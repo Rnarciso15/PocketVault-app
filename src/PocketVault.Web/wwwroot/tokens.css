@@ -1,0 +1,192 @@
+/*
+  PocketVault design tokens for the Web — the only file in the Web where a colour is written.
+
+  Values come from the unified design system (design-system/tokens/colors.json: color.graphite.* / color.blue.*,
+  mapped by color.surface.app.*, color.text.*, color.border.*, color.accent.*); the names stay the Web's
+  (bg-app, surface-1 ...). Graphite only: there is no light vault. The tokens marked "web" are translucent
+  washes derived from a colour above. A test fails if a colour literal appears in any other stylesheet, and
+  another measures the contrast of the pairs the pages rely on.
+*/
+:root {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --bg-app: var(--pv-color-surface-app-base);             /* surface.app.base    (graphite.950) */
+    --bg-sidebar: var(--pv-color-surface-app-sidebar);         /* surface.app.sidebar (graphite.925) */
+    --surface-1: var(--pv-color-surface-app-level-1);          /* surface.app.level-1 (graphite.900) */
+    --surface-2: var(--pv-color-surface-app-level-2);          /* surface.app.level-2 (graphite.850) */
+    --surface-3: var(--pv-color-surface-app-level-3);          /* surface.app.level-3 (graphite.800) */
+    --border-subtle: var(--pv-color-border-subtle);      /* border.subtle (graphite.775) */
+    --border-strong: var(--pv-color-border-strong);      /* border.strong (graphite.750) */
+    /* Boundary of an input control: 3:1 against the page and the cards (WCAG 1.4.11). border.control (graphite.500). */
+    --border-control: var(--pv-color-border-control);
+    /* The same field under the pointer: one step lighter, so hover shows. border.hover (graphite.400), 6:1 on the page. */
+    --border-hover: var(--pv-color-border-hover);
+    /* Fill of a control that is on (checked box, switch, filled slider part). accent.control-on (blue.600): 4.1:1 on the
+       page, where accent.fill (the primary button) gives 2.9:1, under the 3:1 of WCAG 1.4.11. */
+    --control-on: var(--pv-color-accent-control-on);
+    /* Scroll thumb at rest, scroll.thumb (graphite.400 at 65 %): 3:1 or better on every surface it scrolls over. */
+    --scroll-thumb: var(--pv-color-scroll-thumb);
+
+    /* Text */
+    --text-primary: var(--pv-color-text-primary);       /* text.primary   (graphite.100) */
+    --text-secondary: var(--pv-color-text-secondary);     /* text.secondary (graphite.300) */
+    --text-tertiary: var(--pv-color-text-tertiary);      /* text.tertiary  (graphite.400): placeholders, metadata */
+    --text-disabled: var(--pv-color-graphite-500);      /* graphite.500: footers and disabled labels */
+
+    /* Accent: one blue for fills and one for text and rings. White text on --accent-fill is 5.4:1 (on --accent-hover
+       7.5:1); the earlier lighter fill needed dark text and gave 4.9:1. Primary actions, active navigation,
+       selection, links and focus rings only. */
+    --accent-text: var(--pv-color-accent-text);        /* accent.text, blue.300: accent icons and text */
+    --accent-fill: var(--pv-color-accent-fill);        /* accent.fill, blue.700: primary button */
+    --accent-hover: var(--pv-color-accent-fill-hover);       /* accent.fill-hover, blue.800 */
+    --accent-pressed: var(--pv-color-accent-fill-hover);     /* pressed state: same as hover until the system defines one */
+    --accent-subtle: var(--pv-color-accent-subtle);      /* accent.subtle, blue.900: active navigation */
+    --focus-ring: var(--pv-color-focus-ring);         /* focus.ring, blue.300: 2 px, keyboard only */
+    --on-accent: var(--pv-color-text-on-accent);          /* text.on-accent */
+    --on-accent-pressed: var(--pv-color-text-on-accent);
+
+    /* Superfícies claras do Checkout embutido de teste. */
+    --checkout-bg: #F4F7FB;
+    --checkout-surface: #FFFFFF;
+    --checkout-ink: #17243B;
+    --checkout-heading: #14223A;
+    --checkout-muted: #5D6B80;
+    --checkout-border: #DCE4EE;
+    --checkout-accent: #1768C9;   /* was #2F81F7: with --on-accent now white, 5.4:1 as button fill and still readable on the light surface */
+    --checkout-warning-bg: #FFF8E8;
+    --checkout-warning-border: #F3D18A;
+    --checkout-warning-text: #805700;
+    --checkout-success-bg: #E4F4EC;
+    --checkout-success-text: #167447;
+    --checkout-error-bg: #FFF4F5;
+    --checkout-error-border: #F2C8CE;
+    --checkout-error-text: #9D2637;
+    --checkout-shadow: 0 18px 54px rgb(24 47 82 / 9%);
+    --checkout-shadow-subtle: 0 2px 8px rgb(24 47 82 / 4%);
+
+    /* Status */
+    --success: var(--pv-color-status-success);
+    --warning: var(--pv-color-status-warning);            /* status.warning */
+    --warning-subtle: var(--pv-color-status-warning-subtle);     /* status.warning-subtle */
+    --danger-text: var(--pv-color-status-danger);
+    --danger-fill: var(--pv-color-status-danger-fill);        /* destructive, white on it 6.4:1 */
+    --info: var(--pv-color-status-info);
+
+    /* Web: translucent washes derived from the spec colours above */
+    --accent-border: rgb(155 202 255 / 0.35);   /* --accent-text at 35 % */
+    --accent-glow: rgb(23 104 201 / 0.12);      /* --accent-fill at 12 %, decorative washes only */
+    --focus-glow: rgb(155 202 255 / 0.14);      /* --focus-ring at 14 %, the soft halo around it (alpha.blue-14) */
+    --danger-border: rgb(255 154 169 / 0.35);   /* --danger-text at 35 % */
+    --danger-subtle: rgb(179 38 58 / 0.14);     /* --danger-fill at 14 % */
+    --inner-highlight: rgb(255 255 255 / 0.08);
+    --shadow-color: rgb(0 0 0 / 0.34);
+    --scrim: rgb(0 0 0 / 0.5);
+    /* A QR code has to be dark on light to scan, whatever the theme around it. */
+    --qr-light: #FFFFFF;
+    --qr-dark: #141518;
+
+    /* Service avatars: one hue per name, chosen by a hash (Client/ui/avatar.js), so a service always looks the
+       same. Each is at least 4.5:1 on --surface-1, which DesignTokenTests measures. The tile behind a hue is that
+       same hue mixed into the surface, never a second colour. */
+    --hue-1: #4C93FF;            /* blue.500: the earlier #2F81F7 gave 4.2:1 on --surface-1 */
+    --hue-2: #3DD68C;
+    --hue-3: #FF9AA9;
+    --hue-4: #7CC4FF;
+    --hue-5: #F5C26B;
+    --hue-6: #4FD1C5;
+    --hue-7: #FFA36B;
+    --hue-8: #E58CFF;
+
+    /* Typography — system fonts, nothing to embed, as on the Desktop */
+    --font-ui: var(--pv-font-family-sans);
+    --font-mono: "Cascadia Mono", Consolas, monospace;
+    --type-display: 28px;  --leading-display: 36px;
+    --type-title: 20px;    --leading-title: 28px;
+    --type-subtitle: 16px; --leading-subtitle: 22px;
+    --type-body: 14px;     --leading-body: 20px;
+    --type-caption: 12px;  --leading-caption: 16px;
+
+    /* Space, radius */
+    --space-1: var(--pv-space-1); --space-2: var(--pv-space-2); --space-3: var(--pv-space-3); --space-4: var(--pv-space-4);
+    --space-5: calc(var(--pv-space-4) + var(--pv-space-1));
+    --space-6: var(--pv-space-5); --space-7: var(--pv-space-6);
+    --space-8: calc(var(--pv-space-6) + var(--pv-space-2));
+    --space-9: var(--pv-space-7); --space-10: calc(2 * var(--pv-space-6));
+    --radius-chip: var(--pv-radius-xs);
+    --radius-control: var(--pv-radius-sm);
+    --radius-card: var(--pv-radius-md);
+    --radius-dialog: var(--pv-radius-control);
+    --radius-tile: var(--radius-card);
+
+    /* The vault's frame: the icon rail, the detail drawer and the smallest tile */
+    --rail-width: 64px;
+    --drawer-width: 360px;
+    --tile-min: 168px;
+
+    /* Movimento: um só conjunto, lido dos tokens do sistema; motion.js lê daqui as durações e as curvas. */
+    --motion-hover: var(--pv-motion-duration-fast);
+    --motion-enter: var(--pv-motion-duration-fast);
+    --motion-layer-in: var(--pv-motion-duration-base);
+    --motion-layer-out: var(--pv-motion-duration-exit);
+    --motion-ease-enter: var(--pv-motion-easing-enter);
+    --motion-ease-exit: var(--pv-motion-easing-exit);
+    --motion-scale-dialog: var(--pv-motion-scale-dialog);
+    /* Interruptor (pv-switch): ~200 ms, curva suave com ligeiro desaceleramento final. */
+    --motion-switch: var(--pv-motion-duration-attention);
+    --motion-ease-switch: cubic-bezier(0.32, 0.72, 0, 1);
+    /* Skeleton: brilho a deslizar, um ciclo de ~1,4 s. */
+    --motion-skeleton: calc(var(--pv-motion-duration-slower) * 2.5);
+    --shadow-drawer: var(--pv-shadow-drawer);
+    /* Profundidade de indentação das listas do editor de notas: valor por omissão; cada linha define o seu (.pv-md-inN em drawer.css). */
+    --pv-md-depth: 0;
+    /* Número de colunas de uma linha de tabela do editor de notas: valor por omissão; cada linha define o seu (.pv-md-cols-N em drawer.css). */
+    --pv-md-cols: 1;
+}
+
+/* Variante de aplicação: escala legível e movimento da landing, sem alterar a administração. */
+.pv-page, .account-page {
+    --font-mono: var(--pv-font-family-mono);
+    --type-title: var(--pv-font-size-brand);
+    --leading-title: 32px;
+    --type-subtitle: var(--pv-font-size-body);
+    --type-body: var(--pv-font-size-ui);
+    --leading-body: 24px;
+    --type-caption: var(--pv-font-size-caption);
+    --leading-caption: 20px;
+    line-height: var(--pv-font-line-height-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root, .pv-page, .account-page {
+        --motion-hover: 0ms;
+        --motion-enter: 0ms;
+        --motion-layer-in: 0ms;
+        --motion-layer-out: 0ms;
+        --motion-switch: 0ms;
+    }
+}
+
+/* Administração: variante clara confinada ao dashboard, sem alterar o cofre. */
+.admin-app[data-theme="light"] {
+    color-scheme: light;
+    --bg-app: #F4F7FB;
+    --bg-sidebar: #FFFFFF;
+    --surface-1: #FFFFFF;
+    --surface-2: #EDF2F8;
+    --surface-3: #E2EAF4;
+    --border-subtle: #D8E1ED;
+    --border-strong: #A6B7CB;
+    --border-control: #687C97;   /* limite de campos: 3,97:1 sobre #F4F7FB e 4,27:1 sobre #FFFFFF (WCAG 1.4.11) */
+    --text-primary: #14253D;
+    --text-secondary: #465C77;
+    --text-tertiary: #526985;
+    --accent-text: #1F63D1;
+    --on-accent: #FFFFFF;
+    --accent-subtle: #E6EFFD;
+    --focus-ring: #1F63D1;
+    --success: #147846;
+    --warning: #7B4D00;
+    --danger-text: #A21630;
+    --info: #1F63D1;
+}

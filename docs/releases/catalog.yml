@@ -1,0 +1,59 @@
+# Fonte única das notas públicas. Só registos com status diferente de draft são gerados.
+releases:
+  - id: PVR-DESKTOP-0001
+    product: Desktop
+    version: 0.5.3-beta.1
+    tag: v0.5.3-beta.1
+    publishedAt: 2026-10-22T13:00:36Z
+    status: prerelease
+    platforms: [Windows x64]
+    channel: GitHub Releases — PocketVault-Downloads
+    releaseUrl: https://github.com/Rnarciso15/PocketVault-Downloads/releases/tag/v0.5.3-beta.1
+    assets:
+      - name: PocketVaultSetup.exe
+        url: https://github.com/Rnarciso15/PocketVault-Downloads/releases/download/v0.5.3-beta.1/PocketVaultSetup.exe
+        sha256: 9cf3797dc8779f298b9552b0631879a6bd160515f433b2241327861b9888de9c
+      - name: PocketVaultSetup.exe.sha256
+        url: https://github.com/Rnarciso15/PocketVault-Downloads/releases/download/v0.5.3-beta.1/PocketVaultSetup.exe.sha256
+        sha256: 3137637a39703cdbf2ba0159c431cca645abc7b9eae57d3803aa6677996408ab
+    evidence:
+      - https://github.com/Rnarciso15/PocketVault-Downloads/releases/tag/v0.5.3-beta.1
+    locales:
+      pt-PT:
+        status: published
+        reviewed: 2026-11-05
+        title: PocketVault Desktop 0.5.3 beta.1 — versão de teste
+        description: Versão de teste para Windows x64; beta pública, não comercial estável.
+        changes:
+          added: []
+          changed: []
+          fixed: []
+          security: []
+          deprecated: []
+          removed: []
+        knownIssues: []
+        limitations:
+          - O instalador não tem assinatura Authenticode; o Windows pode mostrar um aviso.
+          - A nota oficial recomenda testar a aplicação antes de guardar dados importantes.
+          - A release não documenta disponibilidade de versão Web, extensão ou funcionalidades Cloud.
+        breakingChanges: []
+        updateInstructions: As notas oficiais não especificam um procedimento de atualização. Consulta a release oficial e verifica o SHA-256 do ativo antes de o utilizar.
+      en:
+        status: published
+        reviewed: 2026-11-05
+        title: PocketVault Desktop 0.5.3 beta.1 — test release
+        description: Windows x64 test build; a public beta, not a stable commercial release.
+        changes:
+          added: []
+          changed: []
+          fixed: []
+          security: []
+          deprecated: []
+          removed: []
+        knownIssues: []
+        limitations:
+          - The installer is not Authenticode-signed; Windows may display a warning.
+          - The official note recommends testing the application before storing important data.
+          - The release does not document a Web, browser extension, or Cloud feature release.
+        breakingChanges: []
+        updateInstructions: The official notes do not specify an update procedure. Check the official release and verify the asset's SHA-256 before use.

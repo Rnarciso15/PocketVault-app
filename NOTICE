@@ -1,0 +1,20 @@
+PocketVault
+Copyright (c) 2026 Rodrigo Narciso
+SPDX-License-Identifier: AGPL-3.0-only
+
+Este programa é software livre: podes redistribuí-lo e/ou modificá-lo nos termos da
+GNU Affero General Public License, versão 3, exclusivamente, tal como publicada pela
+Free Software Foundation. O texto integral está no ficheiro LICENSE.
+
+Este programa é distribuído na esperança de que seja útil, mas SEM QUALQUER GARANTIA;
+sem sequer a garantia implícita de COMERCIALIZAÇÃO ou ADEQUAÇÃO A UM DETERMINADO FIM.
+Consulta a GNU Affero General Public License para mais pormenores.
+
+Código-fonte correspondente (AGPL, secção 13): https://github.com/Rnarciso15/PocketVault
+
+A licença acima cobre o código próprio do PocketVault. Componentes de terceiros, ferramentas,
+ícones e marcas mantêm as respetivas licenças e avisos, reunidos em THIRD-PARTY-NOTICES.
+Marcas e logótipos de terceiros pertencem aos respetivos titulares.
+
+Isto é um projeto académico (licenciatura): usa apenas dados sintéticos. Não está aprovado
+para proteger credenciais reais (ver SECURITY.md).

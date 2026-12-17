@@ -1,0 +1,32 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.RecoveryKitView" x:Name="Root"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation">
+ <StackPanel Margin="0,14">
+  <TextBlock Text="Kit de recuperação do cofre" Style="{StaticResource Pv.Text.BodyStrong}"/>
+  <TextBlock Text="Se te esqueceres da palavra-passe principal, este código deixa-te criar uma nova. Quem o tiver pode ler o teu cofre." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+  <StackPanel Visibility="{Binding IsShowingCode, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+   <TextBlock Text="Kit ativo" Style="{StaticResource Pv.Text.BodyStrong}" Visibility="{Binding HasKit, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+   <TextBlock Text="Ainda não tens kit. Sem ele, uma palavra-passe esquecida não se recupera." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,8"
+              Visibility="{Binding HasKit, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+   <StackPanel Visibility="{Binding HasKit, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,4,0,10">
+    <TextBlock Text="Verificar o kit guardado (não altera nada)" Style="{StaticResource Pv.Text.FieldLabel}"/>
+    <TextBox x:Name="VerifyCodeInput" Text="{Binding VerifyCode, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Pv.TextBox}" AutomationProperties.Name="Código do kit a verificar"/>
+    <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Verificar código" Command="{Binding VerifyCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+            ToolTip="Confirma que o código que guardaste abre o kit ativo. Não renova o kit nem muda a palavra-passe."/>
+   </StackPanel>
+   <Button p:Ui.Size="Sm" Click="CreateKit_Click" HorizontalAlignment="Left" Margin="0,4,0,0" Content="Criar kit…" AutomationProperties.Name="Criar o kit de recuperação">
+    <Button.Style>
+     <Style TargetType="Button" BasedOn="{StaticResource Pv.Button.Secondary}">
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding HasKit}" Value="True"><Setter Property="Content" Value="Criar novo kit…"/></DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </Button.Style>
+   </Button>
+  </StackPanel>
+  <TextBlock Text="{Binding Message}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+ </StackPanel>
+</UserControl>

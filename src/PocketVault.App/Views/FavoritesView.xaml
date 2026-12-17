@@ -1,0 +1,388 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.FavoritesView" x:Name="Root"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation" xmlns:views="clr-namespace:PocketVault.App.Views">
+ <UserControl.Resources>
+  <!-- Entradas: a página inicial. -->
+  <Style x:Key="Entries.Header" TargetType="Grid">
+   <Setter Property="Margin" Value="0,0,0,20"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="0,0,0,16"/></Trigger>
+    <DataTrigger Binding="{Binding HasSelection}" Value="True"><Setter Property="Margin" Value="0,0,0,12"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.Title" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Display}">
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="FontSize" Value="24"/><Setter Property="LineHeight" Value="32"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.Search" TargetType="TextBox" BasedOn="{StaticResource Pv.SearchBox}">
+   <Setter Property="p:Ui.Size" Value="Lg"/>
+   <Setter Property="p:Ui.Placeholder" Value="{Binding SearchPlaceholder}"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="p:Ui.Size" Value="Md"/></Trigger>
+    <DataTrigger Binding="{Binding HasSelection}" Value="True"><Setter Property="p:Ui.Size" Value="Sm"/><Setter Property="p:Ui.Placeholder" Value="Pesquisar"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.ListArea" TargetType="Grid">
+   <Setter Property="Margin" Value="-12,16,-12,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="-12,12,-12,0"/></Trigger>
+    <DataTrigger Binding="{Binding HasSelection}" Value="True"><Setter Property="Margin" Value="-12,12,-12,0"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
+
+  <!-- Uma linha: 56 px (52 ao lado do detalhe), raio 8. -->
+  <Style x:Key="Entries.Row" TargetType="ListBoxItem">
+   <Setter Property="Height" Value="56"/>
+   <Setter Property="Margin" Value="0,0,0,2"/>
+   <Setter Property="Padding" Value="12,0"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="FocusVisualStyle" Value="{StaticResource Pv.FocusVisual.Inset}"/>
+   <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+   <EventSetter Event="MouseLeftButtonUp" Handler="Row_MouseLeftButtonUp"/>
+   <EventSetter Event="KeyDown" Handler="Row_KeyDown"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ListBoxItem">
+      <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource Pv.Radius.Card}" Padding="{TemplateBinding Padding}">
+       <ContentPresenter VerticalAlignment="Center"/>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=views:FavoritesView}}" Value="True"><Setter Property="Height" Value="52"/></DataTrigger>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Pv.Surface1}"/></Trigger>
+    <DataTrigger Value="True">
+     <DataTrigger.Binding>
+      <MultiBinding Converter="{StaticResource IdMatchConverter}">
+       <Binding Path="Id"/>
+       <Binding Path="DataContext.SelectedId" RelativeSource="{RelativeSource AncestorType=views:FavoritesView}"/>
+      </MultiBinding>
+     </DataTrigger.Binding>
+     <Setter Property="Background" Value="{StaticResource Pv.AccentSubtle}"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+
+  <DataTemplate x:Key="Entries.RowTemplate">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <views:ServiceIconView EntryName="{Binding Name}" Website="{Binding Host}" ChipSize="32" VerticalAlignment="Center"/>
+    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+     <DockPanel HorizontalAlignment="Left">
+      <p:PvIcon x:Name="FavoriteStar" DockPanel.Dock="Right" Data="{StaticResource PvIcon.Star}" Size="12" StrokeThickness="1.5"
+                Fill="{StaticResource Pv.Star}" Foreground="{StaticResource Pv.Star}" Margin="6,0,0,0" VerticalAlignment="Center"
+                Visibility="{Binding IsFavorite, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+      <TextBlock Text="{Binding Name}" Style="{StaticResource Pv.Text.BodyStrong}" TextTrimming="CharacterEllipsis"/>
+     </DockPanel>
+     <TextBlock Text="{Binding Username}" Style="{StaticResource Pv.Text.Secondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+    </StackPanel>
+    <StackPanel x:Name="RowActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+     <Button Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Copy}" Content="Copiar utilizador"
+             Command="{Binding DataContext.CopyUsernameCommand, RelativeSource={RelativeSource AncestorType=views:FavoritesView}}" CommandParameter="{Binding}" AutomationProperties.Name="Copiar utilizador"/>
+     <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Key}" Content="Copiar palavra-passe" Margin="6,0,0,0"
+             Command="{Binding DataContext.CopyPasswordCommand, RelativeSource={RelativeSource AncestorType=views:FavoritesView}}" CommandParameter="{Binding}" AutomationProperties.Name="Copiar palavra-passe"
+             ToolTip="Limpa da área de transferência sozinha · Ctrl+Shift+C"/>
+    </StackPanel>
+   </Grid>
+   <DataTemplate.Triggers>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions>
+      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+      <Condition Binding="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=views:FavoritesView}}" Value="False"/>
+     </MultiDataTrigger.Conditions>
+     <Setter TargetName="RowActions" Property="Visibility" Value="Visible"/>
+    </MultiDataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions>
+      <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+      <Condition Binding="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=views:FavoritesView}}" Value="False"/>
+     </MultiDataTrigger.Conditions>
+     <Setter TargetName="RowActions" Property="Visibility" Value="Visible"/>
+    </MultiDataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <Style x:Key="Entries.State" TargetType="Border">
+   <Setter Property="Background" Value="{StaticResource Pv.Sidebar}"/>
+   <Setter Property="CornerRadius" Value="{StaticResource Pv.Radius.Dialog}"/>
+   <Setter Property="Padding" Value="24"/>
+   <Setter Property="MaxWidth" Value="440"/>
+   <Setter Property="Margin" Value="12,24,12,0"/>
+   <Setter Property="HorizontalAlignment" Value="Left"/>
+   <Setter Property="VerticalAlignment" Value="Top"/>
+  </Style>
+
+  <Style x:Key="Entries.DetailName" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+   <Setter Property="FontSize" Value="22"/><Setter Property="LineHeight" Value="30"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="FontSize" Value="20"/><Setter Property="LineHeight" Value="26"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.DetailEdit" TargetType="Button" BasedOn="{StaticResource Pv.Button.Secondary}">
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="p:Ui.Size" Value="Sm"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.DetailFields" TargetType="StackPanel">
+   <Setter Property="Margin" Value="0,12,0,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="0,6,0,0"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.DetailRow" TargetType="Grid">
+   <Setter Property="Margin" Value="0,24,0,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="0,18,0,0"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.DetailLabel" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Secondary}">
+   <Setter Property="Foreground" Value="{StaticResource Pv.Text3}"/>
+   <Setter Property="Margin" Value="0,0,0,4"/>
+  </Style>
+  <Style x:Key="Entries.RevealButton" TargetType="Button" BasedOn="{StaticResource Pv.Button.Secondary}">
+   <Setter Property="p:Ui.Size" Value="Sm"/>
+   <Setter Property="p:Ui.Icon" Value="{StaticResource PvIcon.Eye}"/>
+   <Setter Property="ToolTip" Value="Mostrar durante 15 s"/>
+   <Setter Property="AutomationProperties.Name" Value="Mostrar palavra-passe"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding IsPasswordRevealed}" Value="True">
+     <Setter Property="p:Ui.Icon" Value="{StaticResource PvIcon.EyeOff}"/>
+     <Setter Property="ToolTip" Value="Esconder palavra-passe"/>
+     <Setter Property="AutomationProperties.Name" Value="Esconder palavra-passe"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.CopyButton" TargetType="Button" BasedOn="{StaticResource Pv.Button.Primary}">
+   <Setter Property="p:Ui.Size" Value="Sm"/>
+   <Setter Property="MinWidth" Value="156"/>
+   <Setter Property="p:Ui.Icon" Value="{StaticResource PvIcon.Copy}"/>
+   <Setter Property="Content" Value="Copiar palavra-passe"/>
+   <Setter Property="ToolTip" Value="Limpa da área de transferência sozinha · Ctrl+Shift+C"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding IsPasswordCopied}" Value="True">
+     <Setter Property="p:Ui.IsSuccess" Value="True"/>
+     <Setter Property="p:Ui.Icon" Value="{StaticResource PvIcon.Check}"/>
+     <Setter Property="Content" Value="Copiado"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Entries.StarIcon" TargetType="p:PvIcon">
+   <Setter Property="Data" Value="{StaticResource PvIcon.Star}"/>
+   <Setter Property="Size" Value="18"/>
+   <Setter Property="StrokeThickness" Value="1.5"/>
+   <Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding Detail.IsFavorite}" Value="True">
+     <Setter Property="Fill" Value="{StaticResource Pv.Star}"/>
+     <Setter Property="Foreground" Value="{StaticResource Pv.Star}"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+ </UserControl.Resources>
+
+ <Grid>
+  <Grid.ColumnDefinitions>
+   <ColumnDefinition x:Name="ListColumn" Width="*"/>
+   <ColumnDefinition x:Name="DividerColumn" Width="0"/>
+   <ColumnDefinition x:Name="DetailColumn" Width="0"/>
+  </Grid.ColumnDefinitions>
+
+  <Grid x:Name="ListPane" Margin="40,12,40,0">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+   <StackPanel>
+    <!-- A pasta aberta a partir de Pastas: volta-se pelo caminho por onde se entrou. -->
+    <Button Style="{StaticResource Pv.Button.Link}" Height="28" FontSize="13" p:Ui.Icon="{StaticResource PvIcon.ChevronLeft}" Content="Pastas"
+            Command="{Binding BackToFoldersCommand}" AutomationProperties.Name="Voltar a Pastas"
+            Visibility="{Binding IsFolderPage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+   <Grid Style="{StaticResource Entries.Header}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <!-- O nome encolhe com reticências antes de empurrar a contagem para fora: uma pasta pode ter um nome longo. -->
+    <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="{Binding HasSelection, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+     <TextBlock DockPanel.Dock="Right" Text="{Binding TotalCount}" Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text3}" Margin="10,0,0,5" VerticalAlignment="Bottom"/>
+     <TextBlock Text="{Binding Title}" Style="{StaticResource Entries.Title}" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <TextBlock DockPanel.Dock="Right" Text="{Binding TotalCount}" Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" Margin="8,0,0,3" VerticalAlignment="Bottom"/>
+     <TextBlock Text="{Binding Title}" Style="{StaticResource Pv.Text.Heading}" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <Grid Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding CanRenameFolder, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+     <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Icon="{StaticResource PvIcon.Plus}" Content="Nova palavra-passe"
+             Command="{Binding NewEntryCommand}" ToolTip="Nova palavra-passe · Ctrl+N" AutomationProperties.Name="Nova palavra-passe"
+             Visibility="{Binding HasSelection, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+     <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Plus}"
+             Command="{Binding NewEntryCommand}" ToolTip="Nova palavra-passe · Ctrl+N" AutomationProperties.Name="Nova palavra-passe"
+             Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    </Grid>
+    <Grid Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding CanRenameFolder, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Icon="{StaticResource PvIcon.Edit}" Content="Mudar o nome"
+             Command="{Binding RenameFolderCommand}" AutomationProperties.Name="Mudar o nome da pasta"
+             Visibility="{Binding HasSelection, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+     <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Edit}"
+             Command="{Binding RenameFolderCommand}" ToolTip="Mudar o nome da pasta" AutomationProperties.Name="Mudar o nome da pasta"
+             Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    </Grid>
+   </Grid>
+   </StackPanel>
+
+   <TextBox x:Name="SearchBox" Grid.Row="1" Style="{StaticResource Entries.Search}" Tag="Ctrl + K"
+            Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Pesquisar (Ctrl+K)" AutomationProperties.Name="Pesquisar palavras-passe"/>
+
+   <Grid Grid.Row="3" Style="{StaticResource Entries.ListArea}">
+    <TextBlock Text="A atualizar…" Style="{StaticResource Pv.Text.Caption}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-18,12,0" Panel.ZIndex="1"
+               Visibility="{Binding ShowRefresh, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    <p:FooterPanel>
+    <ListBox x:Name="EntriesList" ItemsSource="{Binding Items}" ItemContainerStyle="{StaticResource Entries.Row}" ItemTemplate="{StaticResource Entries.RowTemplate}"
+             Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch"
+             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+             ScrollViewer.CanContentScroll="True" AutomationProperties.Name="Palavras-passe"
+             Visibility="{Binding HasItems, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <ListBox.Template>
+      <ControlTemplate TargetType="ListBox">
+       <ScrollViewer Style="{StaticResource Pv.ScrollViewer}" CanContentScroll="True" Focusable="False" Padding="0,0,10,0">
+        <ItemsPresenter/>
+       </ScrollViewer>
+      </ControlTemplate>
+     </ListBox.Template>
+     <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+    </ListBox>
+
+    <DockPanel Margin="12,16,12,20">
+     <DockPanel.Style>
+      <Style TargetType="DockPanel">
+       <Setter Property="Visibility" Value="Collapsed"/>
+       <Style.Triggers>
+        <MultiDataTrigger>
+         <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding ShowFavoritesHint}" Value="True"/>
+          <Condition Binding="{Binding HasSelection}" Value="False"/>
+         </MultiDataTrigger.Conditions>
+         <Setter Property="Visibility" Value="Visible"/>
+        </MultiDataTrigger>
+       </Style.Triggers>
+      </Style>
+     </DockPanel.Style>
+     <p:PvIcon DockPanel.Dock="Left" Data="{StaticResource PvIcon.Star}" Size="14" StrokeThickness="1.5" Foreground="{StaticResource Pv.Text3}" VerticalAlignment="Top" Margin="0,2,8,0"/>
+     <TextBlock Text="Marca a estrela numa palavra-passe para a encontrares aqui." Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" TextWrapping="Wrap"/>
+    </DockPanel>
+    </p:FooterPanel>
+
+    <!-- Carregamento perceptível (>150 ms, ver LoadingGate/ShowInitialLoading): o esqueleto tem o formato da lista final. -->
+    <p:SkeletonRows Count="7" VerticalAlignment="Top" Margin="0,8,0,0" Visibility="{Binding ShowInitialLoading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+    <Border Style="{StaticResource Entries.State}" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <StackPanel>
+      <p:PvIcon Size="28" Foreground="{StaticResource Pv.Text3}" HorizontalAlignment="Left">
+       <p:PvIcon.Style>
+        <Style TargetType="p:PvIcon">
+         <Setter Property="Data" Value="{StaticResource PvIcon.Key}"/>
+         <Style.Triggers><DataTrigger Binding="{Binding IsFavoritesScope}" Value="True"><Setter Property="Data" Value="{StaticResource PvIcon.Star}"/></DataTrigger></Style.Triggers>
+        </Style>
+       </p:PvIcon.Style>
+      </p:PvIcon>
+      <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource Pv.Text.Subtitle}" Margin="0,12,0,0"/>
+      <TextBlock Text="{Binding EmptyDetail}" Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text2}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+      <WrapPanel Margin="0,16,0,0">
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Icon="{StaticResource PvIcon.Plus}" Content="Nova palavra-passe" Command="{Binding NewEntryCommand}"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Icon="{StaticResource PvIcon.Import}" Content="Importar" Margin="8,0,0,0"
+               Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" CommandParameter="Importar"
+               Visibility="{Binding IsFavoritesScope, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+      </WrapPanel>
+     </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource Entries.State}" Visibility="{Binding HasNoResults, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <StackPanel>
+      <p:PvIcon Data="{StaticResource PvIcon.Search}" Size="28" Foreground="{StaticResource Pv.Text3}" HorizontalAlignment="Left"/>
+      <TextBlock Text="{Binding NoResultsTitle}" Style="{StaticResource Pv.Text.Subtitle}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+      <TextBlock Text="Confirma a escrita, ou pesquisa pelo site ou pelo utilizador." Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text2}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+     </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource Entries.State}" Visibility="{Binding HasLoadError, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <StackPanel>
+      <p:PvIcon Data="{StaticResource PvIcon.Alert}" Size="28" Foreground="{StaticResource Pv.Danger}" HorizontalAlignment="Left"/>
+      <TextBlock Text="Não foi possível carregar as palavras-passe" Style="{StaticResource Pv.Text.Subtitle}" Margin="0,12,0,0"/>
+      <TextBlock Text="O cofre continua intacto. Bloqueia e volta a desbloquear para tentar outra vez." Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text2}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+     </StackPanel>
+    </Border>
+   </Grid>
+  </Grid>
+
+  <Border Grid.Column="1" Background="{StaticResource Pv.BorderSubtle}" Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+  <ScrollViewer x:Name="DetailScroller" Grid.Column="2" Style="{StaticResource Pv.ScrollViewer}" Focusable="False"
+                Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <StackPanel x:Name="DetailPane" MaxWidth="580" HorizontalAlignment="Left" Margin="44,12,44,24" AutomationProperties.Name="Detalhe da palavra-passe">
+    <Grid x:Name="DetailHeader">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <views:ServiceIconView EntryName="{Binding Detail.Name}" Website="{Binding Detail.Website}" ChipSize="40" VerticalAlignment="Top"/>
+     <StackPanel Grid.Column="1" Margin="16,0,12,0">
+      <TextBlock Text="{Binding Detail.Name}" Style="{StaticResource Entries.DetailName}"/>
+      <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+       <p:PvIcon Data="{StaticResource PvIcon.Folder}" Size="14" Foreground="{StaticResource Pv.Text3}" VerticalAlignment="Center"/>
+       <TextBlock Text="{Binding Detail.Folder}" Style="{StaticResource Pv.Text.Secondary}" Margin="6,0,0,0"/>
+      </StackPanel>
+     </StackPanel>
+     <Button Grid.Column="2" Style="{StaticResource Pv.Button.Ghost}" Width="36" Padding="0" VerticalAlignment="Top"
+             Command="{Binding ToggleDetailFavoriteCommand}" ToolTip="{Binding Detail.FavoriteLabel}" AutomationProperties.Name="{Binding Detail.FavoriteLabel}">
+      <p:PvIcon Style="{StaticResource Entries.StarIcon}"/>
+     </Button>
+     <Button Grid.Column="3" Style="{StaticResource Entries.DetailEdit}" p:Ui.Icon="{StaticResource PvIcon.Edit}" Content="Editar" Margin="8,0,0,0" VerticalAlignment="Top"
+             Command="{Binding EditDetailCommand}" AutomationProperties.Name="Editar palavra-passe"/>
+    </Grid>
+
+    <StackPanel Style="{StaticResource Entries.DetailFields}">
+     <Grid Style="{StaticResource Entries.DetailRow}" Visibility="{Binding Detail.HasUsername, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="Utilizador" Style="{StaticResource Entries.DetailLabel}"/>
+      <TextBlock Grid.Row="1" Text="{Binding Detail.Username}" Style="{StaticResource Pv.Text.Value}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Copy}" VerticalAlignment="Center"
+              Command="{Binding CopyDetailUsernameCommand}" ToolTip="Copiar utilizador" AutomationProperties.Name="Copiar utilizador"/>
+     </Grid>
+
+     <Grid Style="{StaticResource Entries.DetailRow}">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="Palavra-passe" Style="{StaticResource Entries.DetailLabel}"/>
+      <TextBlock Grid.Row="1" Text="••••••••••••" Style="{StaticResource Pv.Text}" FontSize="18" LineHeight="28" VerticalAlignment="Center"
+                 Visibility="{Binding IsPasswordRevealed, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+      <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="{Binding IsPasswordRevealed, Converter={StaticResource BooleanToVisibilityConverter}}">
+       <TextBlock Text="{Binding RevealedPassword}" Style="{StaticResource Pv.Text.Mono}" TextWrapping="Wrap" AutomationProperties.Name="Palavra-passe temporariamente visível"/>
+       <TextBlock Text="{Binding RevealCountdown}" Style="{StaticResource Pv.Text.Caption}" Margin="0,2,0,0"/>
+      </StackPanel>
+      <StackPanel x:Name="PasswordActions" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+       <Button Style="{StaticResource Entries.RevealButton}" Command="{Binding ToggleRevealCommand}"/>
+       <Button Style="{StaticResource Entries.CopyButton}" Margin="8,0,0,0" Command="{Binding CopyDetailPasswordCommand}" AutomationProperties.Name="Copiar palavra-passe"/>
+      </StackPanel>
+     </Grid>
+
+     <Grid Style="{StaticResource Entries.DetailRow}" Visibility="{Binding Detail.HasWebsite, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="Website" Style="{StaticResource Entries.DetailLabel}"/>
+      <TextBlock Grid.Row="1" Text="{Binding Detail.Website}" Style="{StaticResource Pv.Text.Value}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0"
+                 ToolTip="{Binding Detail.Website}"/>
+      <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.External}" VerticalAlignment="Center"
+              Command="{Binding OpenDetailWebsiteCommand}" IsEnabled="{Binding Detail.HasValidWebsite, FallbackValue=False}"
+              ToolTip="Abrir no browser" AutomationProperties.Name="Abrir website"/>
+     </Grid>
+
+     <StackPanel Style="{StaticResource Entries.DetailFields}" Margin="0,24,0,0" Visibility="{Binding Detail.HasNotes, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+      <TextBlock Text="Notas" Style="{StaticResource Entries.DetailLabel}"/>
+      <TextBlock Text="{Binding Detail.Notes}" Style="{StaticResource Pv.Text}" FontSize="15" LineHeight="22" Foreground="{StaticResource Pv.Text2}" TextWrapping="Wrap"/>
+     </StackPanel>
+    </StackPanel>
+   </StackPanel>
+  </ScrollViewer>
+ </Grid>
+</UserControl>

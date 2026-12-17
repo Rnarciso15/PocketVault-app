@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 Rodrigo Narciso
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createEntryUpload, ENTRY_WRITE_SCOPE } from '../src/auth/entry-upload.js';
+const vaultId='11111111-1111-4111-8111-111111111111', entryId='22222222-2222-4222-8222-222222222222';
+const request={vaultId,entryId,envelope:'Q0lQSEVS',update:false};
+function setup(fetcher, scope=ENTRY_WRITE_SCOPE) { let logout=0; const calls=[];const upload=createEntryUpload({account:{getAccessToken:async()=>'synthetic-token',logout:async()=>logout++},serverOrigin:'https://vault.example.test',getScope:async()=>scope,uuid:()=>entryId,fetch:async(...a)=>{calls.push(a);return fetcher(...a);}});return{upload,calls,loggedOut:()=>logout}; }
+test('write capability is explicit and read-only token never sends data',async()=>{const s=setup(async()=>({status:201}),'vault.read');assert.deepEqual(await s.upload(request),{ok:false});assert.equal(s.calls.length,0);});
+test('create sends only ciphertext and revision with no cookies and stable key after ambiguous failure',async()=>{let n=0;const s=setup(async()=>{if(!n++)throw new Error('synthetic');return{status:201};});assert.equal((await s.upload(request)).ok,false);assert.equal((await s.upload(request)).ok,true);assert.equal(s.calls[0][1].headers['Idempotency-Key'],s.calls[1][1].headers['Idempotency-Key']);assert.equal(s.calls[0][1].credentials,'omit');assert.equal(s.calls[0][1].redirect,'error');assert.deepEqual(JSON.parse(s.calls[0][1].body),{recordId:entryId,revision:'1',envelope:'Q0lQSEVS'});});
+test('update uses canonical 64-bit revision without numeric rounding',async()=>{const s=setup(async()=>({status:200}));assert.equal((await s.upload({...request,update:true,expectedRevision:'9007199254740993'})).ok,true);assert.deepEqual(JSON.parse(s.calls[0][1].body),{expectedRevision:'9007199254740993',revision:'9007199254740994',envelope:'Q0lQSEVS'});});
+test('invalid ids, plaintext envelope, missing or overflowing revision never send',async()=>{const s=setup(async()=>({status:200}));for(const r of [{...request,vaultId:'../notes'},{...request,envelope:'synthetic password'},{...request,update:true},{...request,update:true,expectedRevision:'01'},{...request,update:true,expectedRevision:'9223372036854775807'}])assert.equal((await s.upload(r)).ok,false);assert.equal(s.calls.length,0);});
+test('conflict remains failure and 401 clears account locally',async()=>{for(const status of[409,401]){const s=setup(async()=>({status}));assert.equal((await s.upload(request)).ok,false);assert.equal(s.loggedOut(),status===401?1:0);}});

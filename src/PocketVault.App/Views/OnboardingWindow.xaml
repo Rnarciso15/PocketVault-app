@@ -1,0 +1,51 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<ui:FluentWindow x:Class="PocketVault.App.Views.OnboardingWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" Title="Primeiros passos" Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" WindowBackdropType="None" Background="{StaticResource Pv.Surface1}" Foreground="{StaticResource Pv.Text1}" FontFamily="{StaticResource Pv.Font.Ui}" ShowInTaskbar="False" AutomationProperties.Name="Primeiros passos">
+ <ui:FluentWindow.Resources>
+  <DataTemplate x:Key="Onboarding.MinutesTemplate">
+   <TextBlock x:Name="Label" Text="{Binding StringFormat={}{0} minutos}"/>
+   <DataTemplate.Triggers><DataTrigger Binding="{Binding}" Value="1"><Setter TargetName="Label" Property="Text" Value="1 minuto"/></DataTrigger></DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="Onboarding.SecondsTemplate">
+   <TextBlock Text="{Binding StringFormat={}{0} segundos}"/>
+  </DataTemplate>
+ </ui:FluentWindow.Resources>
+ <!-- Tutorial inicial: uma escolha por ecrã. «Saltar o tutorial» (Esc) está sempre visível e é o primeiro botão; «Agora não»
+      avança sem alterar nada; o botão principal (Enter) faz a escolha do passo. Não é modal: abre as páginas da aplicação. -->
+ <Grid Margin="24">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Text="{Binding StepCounter}" Style="{StaticResource Pv.Text.Caption}" AutomationProperties.LiveSetting="Polite"/>
+  <TextBlock x:Name="StepTitle" Grid.Row="1" Text="{Binding Current.Title}" Style="{StaticResource Pv.Text.Heading}" TextWrapping="Wrap" Margin="0,6,0,0" Focusable="True" FocusVisualStyle="{x:Null}" AutomationProperties.LiveSetting="Polite"/>
+  <StackPanel Grid.Row="2" Margin="0,8,0,0" MinHeight="304">
+   <TextBlock Text="{Binding Current.Body}" Style="{StaticResource Pv.Text.BodySecondary}" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding Current.Foot}" Style="{StaticResource Pv.Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding HasFoot, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+   <TextBlock Text="{Binding Current.Note}" Style="{StaticResource Pv.Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding HasNote, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+   <StackPanel Margin="0,14,0,0" Visibility="{Binding IsTimingsStep, Converter={StaticResource BooleanToVisibilityConverter}}">
+    <TextBlock Text="{Binding MinutesLabel}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+    <ComboBox x:Name="MinutesBox" Style="{StaticResource Pv.ComboBox}" Margin="0,4,0,12" HorizontalAlignment="Left" Width="200"
+              ItemsSource="{Binding AllowedMinutes}" SelectedItem="{Binding SelectedMinutes}" ItemTemplate="{StaticResource Onboarding.MinutesTemplate}"
+              AutomationProperties.Name="Bloquear automaticamente depois de"/>
+    <TextBlock Text="{Binding ClipboardLabel}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+    <ComboBox x:Name="ClipboardBox" Style="{StaticResource Pv.ComboBox}" Margin="0,4,0,0" HorizontalAlignment="Left" Width="200"
+              ItemsSource="{Binding AllowedClipboardSeconds}" SelectedItem="{Binding SelectedClipboardSeconds}" ItemTemplate="{StaticResource Onboarding.SecondsTemplate}"
+              AutomationProperties.Name="Limpar a área de transferência depois de"/>
+   </StackPanel>
+   <TextBlock Text="{Binding LogosStateText}" Style="{StaticResource Pv.Text.BodyStrong}" Margin="0,14,0,0" Visibility="{Binding IsLogosStep, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+   <ItemsControl ItemsSource="{Binding SummaryLines}" Margin="0,14,0,0" Focusable="False" Visibility="{Binding IsSummaryStep, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="As tuas escolhas">
+    <ItemsControl.ItemTemplate>
+     <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Pv.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,0,0,4"/></DataTemplate>
+    </ItemsControl.ItemTemplate>
+   </ItemsControl>
+   <TextBlock Text="{Binding Message}" Style="{StaticResource Pv.Text.Caption}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding HasMessage, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive"/>
+  </StackPanel>
+  <DockPanel Grid.Row="3" Margin="0,20,0,0" LastChildFill="False">
+   <Button DockPanel.Dock="Left" Content="{Binding SkipLabel}" IsCancel="True" Command="{Binding SkipCommand}" Style="{StaticResource Pv.Button.Ghost}" AutomationProperties.Name="Saltar o tutorial" AutomationProperties.AutomationId="OnboardingSkip"/>
+   <!-- A ordem no código é a do Tab: Saltar, Anterior, Agora não, principal (a mesma da Web). -->
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Button Content="{Binding PreviousLabel}" Command="{Binding PreviousCommand}" Style="{StaticResource Pv.Button.Secondary}" Margin="0,0,8,0" AutomationProperties.AutomationId="OnboardingPrevious"/>
+    <Button Content="{Binding NotNowLabel}" Command="{Binding NotNowCommand}" Style="{StaticResource Pv.Button.Secondary}" Margin="0,0,8,0" Visibility="{Binding ShowNotNow, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.AutomationId="OnboardingNotNow"/>
+    <Button Content="{Binding PrimaryLabel}" IsDefault="True" Command="{Binding PrimaryCommand}" Style="{StaticResource Pv.Button.Primary}" AutomationProperties.AutomationId="OnboardingPrimary"/>
+   </StackPanel>
+  </DockPanel>
+ </Grid>
+</ui:FluentWindow>

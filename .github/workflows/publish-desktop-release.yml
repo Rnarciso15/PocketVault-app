@@ -1,0 +1,184 @@
+name: Publish approved PocketVault installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão estável do artefacto já revisto, por exemplo 0.5.2.'
+        required: true
+        type: string
+      buildRunId:
+        description: 'ID do workflow Build PocketVault Windows installer aprovado.'
+        required: true
+        type: string
+      manifestBase64:
+        description: 'Bytes UTF-8 do manifesto v1 assinado offline, codificados em Base64.'
+        required: true
+        type: string
+      signatureBase64:
+        description: 'Assinatura P1363 de 64 bytes, codificada em Base64.'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+# Uma publicação de cada vez; nunca cancelar uma a meio (a tag e os ativos ficariam num estado parcial).
+concurrency:
+  group: publish-desktop-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish only the reviewed binary assets
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch && vars.POCKETVAULT_RELEASE_APPROVED == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Validate requested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_VERSION -notmatch '^\d+\.\d+\.\d+$') { throw 'A publicação exige uma versão estável MAJOR.MINOR.PATCH, sem sufixo prerelease.' }
+
+      - name: Download the artifact from the specified build run
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: PocketVault-${{ inputs.version }}-win-x64
+          path: ${{ runner.temp }}/release-assets
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.buildRunId }}
+          github-token: ${{ github.token }}
+
+      - name: Check out the approved source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install pinned .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+
+      - name: Validate offline-signed update manifest
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          MANIFEST_BASE64: ${{ inputs.manifestBase64 }}
+          SIGNATURE_BASE64: ${{ inputs.signatureBase64 }}
+          UPDATE_PUBLIC_KEY: ${{ vars.POCKETVAULT_UPDATE_PUBLIC_KEY }}
+          DOWNLOADS_REPOSITORY: ${{ vars.POCKETVAULT_DOWNLOADS_REPOSITORY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:UPDATE_PUBLIC_KEY)) { throw 'Configurar a chave pública P-256 de atualização; a chave privada permanece offline.' }
+          if ($env:DOWNLOADS_REPOSITORY -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Configurar o repositório público de downloads.' }
+          if ($env:MANIFEST_BASE64.Length -gt 65536 -or $env:SIGNATURE_BASE64.Length -gt 256) { throw 'Manifesto ou assinatura excedem o limite de entrada.' }
+          $assetsPath = Join-Path $env:RUNNER_TEMP 'release-assets'
+          $manifestPath = Join-Path $assetsPath 'PocketVaultUpdate.json'
+          $signaturePath = Join-Path $assetsPath 'PocketVaultUpdate.json.sig'
+          $publicKeyPath = Join-Path $env:RUNNER_TEMP 'update-public-key.txt'
+          [IO.File]::WriteAllBytes($manifestPath, [Convert]::FromBase64String($env:MANIFEST_BASE64))
+          [IO.File]::WriteAllBytes($signaturePath, [Convert]::FromBase64String($env:SIGNATURE_BASE64))
+          [IO.File]::WriteAllText($publicKeyPath, $env:UPDATE_PUBLIC_KEY, [Text.UTF8Encoding]::new($false))
+          dotnet run --project tools/PocketVault.UpdateManifestSigner/PocketVault.UpdateManifestSigner.csproj --configuration Release -- check-key $publicKeyPath
+          if ($LASTEXITCODE -ne 0) { throw 'A chave do workflow não coincide com a chave pública fixada no cliente.' }
+          $setup = Join-Path $assetsPath 'PocketVaultSetup.exe'
+          $packageUrl = "https://github.com/$env:DOWNLOADS_REPOSITORY/releases/download/v$env:RELEASE_VERSION/PocketVaultSetup.exe"
+          dotnet run --project tools/PocketVault.UpdateManifestSigner/PocketVault.UpdateManifestSigner.csproj --configuration Release -- verify $manifestPath $signaturePath $publicKeyPath $env:RELEASE_VERSION $setup $packageUrl
+          if ($LASTEXITCODE -ne 0) { throw 'A assinatura offline, a versão ou a integridade do setup não foi validada.' }
+
+      - name: Verify source run, destination and package integrity
+        env:
+          SOURCE_READ_TOKEN: ${{ github.token }}
+          DOWNLOADS_TOKEN: ${{ secrets.POCKETVAULT_DOWNLOADS_TOKEN }}
+          DOWNLOADS_REPOSITORY: ${{ vars.POCKETVAULT_DOWNLOADS_REPOSITORY }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          BUILD_RUN_ID: ${{ inputs.buildRunId }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:BUILD_RUN_ID -notmatch '^\d{1,20}$') { throw 'O ID do workflow de build tem formato inválido.' }
+          if ($env:RELEASE_VERSION -notmatch '^\d+\.\d+\.\d+$') { throw 'A publicação exige uma versão estável MAJOR.MINOR.PATCH, sem sufixo prerelease.' }
+          if ([string]::IsNullOrWhiteSpace($env:DOWNLOADS_TOKEN)) { throw 'Configurar POCKETVAULT_DOWNLOADS_TOKEN com acesso Contents: write apenas ao repositório binário.' }
+          if ($env:DOWNLOADS_REPOSITORY -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Configurar POCKETVAULT_DOWNLOADS_REPOSITORY com owner/repository.' }
+          if ($env:DOWNLOADS_REPOSITORY -ieq $env:GITHUB_REPOSITORY) { throw 'O repositório de downloads tem de ser separado do repositório de código (ADR-0069/ADR-0077; ver docs/github/release-workflows-review-2026-11-11.md).' }
+
+          $runUri = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:BUILD_RUN_ID"
+          $run = Invoke-RestMethod -Method Get -Uri $runUri -Headers @{ Authorization = "Bearer $env:SOURCE_READ_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+          if ($run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.event -ne 'workflow_dispatch' -or $run.head_branch -ne $env:DEFAULT_BRANCH -or $run.head_sha -ne $env:GITHUB_SHA -or $run.path -ne '.github/workflows/release.yml') { throw 'O artefacto tem de vir de um build bem-sucedido, manual, no mesmo commit default e no workflow esperado.' }
+
+          $env:GH_TOKEN = $env:DOWNLOADS_TOKEN
+          $targetVisibility = gh repo view $env:DOWNLOADS_REPOSITORY --json visibility --jq .visibility
+          if ($LASTEXITCODE -ne 0 -or $targetVisibility.Trim() -ne 'PUBLIC') { throw 'O repositório binário tem de ser público.' }
+          $assetsPath = Join-Path $env:RUNNER_TEMP 'release-assets'
+          $setup = Join-Path $assetsPath 'PocketVaultSetup.exe'
+          $sidecar = Join-Path $assetsPath 'PocketVaultSetup.exe.sha256'
+          $metadataPath = Join-Path $assetsPath 'setup-build.json'
+          $manifestPath = Join-Path $assetsPath 'PocketVaultUpdate.json'
+          $signaturePath = Join-Path $assetsPath 'PocketVaultUpdate.json.sig'
+          foreach ($path in @($setup, $sidecar, $metadataPath, $manifestPath, $signaturePath)) { if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Falta o artefacto esperado: $([IO.Path]::GetFileName($path))" } }
+          $sidecarText = (Get-Content -LiteralPath $sidecar -Raw).Trim()
+          if ($sidecarText -notmatch '^([a-fA-F0-9]{64})\s+PocketVaultSetup\.exe$') { throw 'O sidecar SHA-256 tem formato inválido.' }
+          $expectedHash = $Matches[1].ToLowerInvariant()
+          if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedHash) { throw 'O SHA-256 do setup não confere com o sidecar.' }
+          if ((Get-AuthenticodeSignature -LiteralPath $setup).Status -ne [Management.Automation.SignatureStatus]::NotSigned) { throw 'O produto é distribuído sem Authenticode; não usar certificados de teste.' }
+
+          $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
+          if ($metadata.product -ne 'PocketVault' -or $metadata.version -ne $env:RELEASE_VERSION -or $metadata.runtime -ne 'win-x64' -or $metadata.authenticode -ne 'unsigned' -or $metadata.smartScreenMayWarn -ne $true -or $metadata.sha256 -ne $expectedHash -or $metadata.sourceCommit -ne $run.head_sha -or $metadata.sourceDirty -ne $false -or $metadata.releaseApproved -ne $false -or $metadata.publicationApproved -ne $false) { throw 'Metadados de produto, build, origem ou estado de aprovação não conferem.' }
+
+          $env:GH_TOKEN = $env:DOWNLOADS_TOKEN
+          $tag = "v$env:RELEASE_VERSION"
+          $tagUri = "$env:GITHUB_API_URL/repos/$env:DOWNLOADS_REPOSITORY/git/ref/tags/$tag"
+          $tagExists = $false
+          try {
+            Invoke-RestMethod -Method Get -Uri $tagUri -Headers @{ Authorization = "Bearer $env:DOWNLOADS_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' } | Out-Null
+            $tagExists = $true
+          }
+          catch {
+            if ($_.Exception.Response.StatusCode.value__ -ne 404) { throw }
+          }
+          if ($tagExists) { throw 'Esta versão já tem uma tag; não reutilizar tags nem substituir artefactos publicados.' }
+          $metadata.releaseApproved = $true
+          $metadata.publicationApproved = $true
+          $metadata.releaseRepository = $env:DOWNLOADS_REPOSITORY
+          $metadata.buildRunId = [long]$env:BUILD_RUN_ID
+          [IO.File]::WriteAllText($metadataPath, ($metadata | ConvertTo-Json -Depth 5), [Text.UTF8Encoding]::new($false))
+
+      - name: Create public binary release after review
+        env:
+          GH_TOKEN: ${{ secrets.POCKETVAULT_DOWNLOADS_TOKEN }}
+          DOWNLOADS_REPOSITORY: ${{ vars.POCKETVAULT_DOWNLOADS_REPOSITORY }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:RELEASE_VERSION"
+          $notesPath = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          @(
+            "## PocketVault $env:RELEASE_VERSION"
+            ''
+            'Instalador PocketVault para Windows x64. O setup não possui assinatura Authenticode; o Windows SmartScreen poderá apresentar avisos.'
+            'Confirme `PocketVaultSetup.exe` com `PocketVaultSetup.exe.sha256` antes de executar.'
+            'Cofres, backups e configurações persistentes ficam em `%LOCALAPPDATA%\PocketVault` e não fazem parte da instalação.'
+            ''
+            'Demonstração académica em beta: pagamentos de teste, sem cobrança real; usar apenas dados sintéticos.'
+            'Este repositório contém apenas binários de distribuição. O código-fonte está em https://github.com/' + $env:GITHUB_REPOSITORY + ' (consultar a licença no repositório).'
+          ) | Out-File $notesPath -Encoding utf8
+          $assetRoot = Join-Path $env:RUNNER_TEMP 'release-assets'
+          $assets = @(
+            (Join-Path $assetRoot 'PocketVaultSetup.exe'),
+            (Join-Path $assetRoot 'PocketVaultSetup.exe.sha256'),
+            (Join-Path $assetRoot 'setup-build.json'),
+            (Join-Path $assetRoot 'PocketVaultUpdate.json'),
+            (Join-Path $assetRoot 'PocketVaultUpdate.json.sig')
+          )
+          $arguments = @('release', 'create', $tag) + $assets + @('--repo', $env:DOWNLOADS_REPOSITORY, '--title', "PocketVault $env:RELEASE_VERSION", '--notes-file', $notesPath, '--draft')
+          & gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'A criação da Release falhou; verificar o estado antes de repetir.' }

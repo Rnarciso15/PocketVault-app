@@ -1,0 +1,166 @@
+{
+    "version": 1,
+    "locale": "pt-PT",
+    "ui": {
+        "title": "Primeiros passos",
+        "subtitle": "Seis passos rápidos. Podes saltar e voltar mais tarde nas Definições.",
+        "progress": "Passo {n} de {total}",
+        "skip": "Saltar o tutorial",
+        "previous": "Anterior",
+        "notNow": "Agora não",
+        "next": "Seguinte",
+        "finish": "Concluir",
+        "summaryLabels": {
+            "autoLock": "Bloqueio automático",
+            "clipboard": "Limpeza da área de transferência",
+            "siteLogos": "Logos dos sites"
+        },
+        "values": {
+            "on": "ligados",
+            "off": "desligados",
+            "minutes": "{n} minutos",
+            "minutesOne": "1 minuto",
+            "seconds": "{n} segundos",
+            "currently": "Agora: {value}",
+            "webAutoLock": "15 minutos sem usar, ou 1 minuto com a página escondida",
+            "webClipboard": "o browser não garante a limpeza"
+        },
+        "saveFailed": "Não foi possível guardar. Tenta outra vez."
+    },
+    "surfaces": {
+        "desktop": [
+            "local"
+        ],
+        "web": [
+            "demo",
+            "local",
+            "account"
+        ]
+    },
+    "steps": [
+        {
+            "id": "account",
+            "title": "Proteger o acesso",
+            "body": "O kit de recuperação deixa-te voltar a entrar se esqueceres a palavra-passe principal. Guarda-o fora deste computador: sem ele, ninguém a recupera.",
+            "foot": null,
+            "actions": {
+                "desktop": "Abrir a Segurança",
+                "web": "Abrir a conta"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "Neste cofre local, o kit de recuperação e o código do Authenticator ficam em Definições › Segurança. O Authenticator é opcional."
+                },
+                "web": {
+                    "demo": "Esta demonstração não tem conta nem recuperação: nada fica guardado depois de recarregares.",
+                    "local": "Este cofre só existe neste browser e não tem conta nem Authenticator. Guarda a palavra-passe principal fora do browser.",
+                    "account": "A tua conta pede um código do Authenticator. Guarda os códigos de recuperação num sítio seguro, fora deste browser."
+                }
+            }
+        },
+        {
+            "id": "timings",
+            "title": "Bloqueio e área de transferência",
+            "body": "Dois tempos protegem-te num computador partilhado: o bloqueio automático do cofre e a limpeza da área de transferência depois de copiares uma palavra-passe. Tempos mais curtos protegem mais.",
+            "foot": null,
+            "actions": {
+                "desktop": "Guardar",
+                "web": null
+            },
+            "notes": {
+                "desktop": {
+                    "local": "Escolhe os dois tempos e prime Guardar. Ficam só neste computador."
+                },
+                "web": {
+                    "demo": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos.",
+                    "local": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos. O browser não garante a limpeza da área de transferência: evita copiar palavras-passe num computador partilhado.",
+                    "account": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos. O browser não garante a limpeza da área de transferência: evita copiar palavras-passe num computador partilhado."
+                }
+            }
+        },
+        {
+            "id": "backup",
+            "title": "Fazer a primeira cópia de segurança",
+            "body": "Uma cópia cifrada do cofre protege-te de um disco avariado. Guarda-a noutro sítio, por exemplo num disco externo.",
+            "foot": null,
+            "actions": {
+                "desktop": "Fazer cópia agora",
+                "web": "Ver o guia"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "Abre as Cópias de segurança e cria a cópia completa. O cofre só existe neste computador, por isso esta é a tua rede de segurança."
+                },
+                "web": {
+                    "demo": "Esta demonstração não guarda nada, por isso não há nada a copiar.",
+                    "local": "Este cofre só existe neste browser e apagar os dados do site elimina-o. A cópia completa faz-se na aplicação Windows.",
+                    "account": "A cópia completa faz-se na aplicação Windows."
+                }
+            }
+        },
+        {
+            "id": "extension",
+            "title": "Preencher no browser",
+            "body": "A extensão do PocketVault preenche as palavras-passe nos sites quando lhe pedes. Instalá-la é opcional.",
+            "foot": null,
+            "actions": {
+                "desktop": "Ver como instalar",
+                "web": "Ver como instalar"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "A extensão usa o cofre Web da tua conta. Ainda não existe o modo ligado a este cofre local."
+                },
+                "web": {
+                    "demo": "Na demonstração a extensão não se liga.",
+                    "local": "Neste cofre local a extensão não preenche palavras-passe. Para a usar, cria uma conta e usa o cofre alojado.",
+                    "account": "Instala a extensão no Chrome ou no Edge e entra com a tua conta."
+                }
+            }
+        },
+        {
+            "id": "logos",
+            "title": "Mostrar os logos dos sites?",
+            "body": "O PocketVault pode ir buscar o logo de cada site ao próprio site. Esse site, e a tua rede, ficam a saber que este dispositivo o contactou. O pedido não leva o teu utilizador nem a tua palavra-passe e não passa pelos servidores do PocketVault. Os logos ficam cifrados no teu cofre. Está desligado até escolheres.",
+            "foot": "Por agora esta escolha só fica guardada: o PocketVault ainda não vai buscar logos.",
+            "actions": {
+                "desktop": "Mostrar logos",
+                "web": "Mostrar logos"
+            },
+            "actionsOff": {
+                "desktop": "Desligar logos",
+                "web": "Desligar logos"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "A escolha fica guardada neste computador."
+                },
+                "web": {
+                    "demo": "Na demonstração não se guarda nenhuma escolha.",
+                    "local": "A escolha fica guardada neste browser. Na Web os logos só são mostrados; quem os vai buscar é a aplicação Windows.",
+                    "account": "A escolha fica guardada neste browser. Na Web os logos só são mostrados; quem os vai buscar é a aplicação Windows."
+                }
+            }
+        },
+        {
+            "id": "summary",
+            "title": "Está feito",
+            "body": "Estas são as tuas escolhas. Podes mudá-las quando quiseres e rever este tutorial em Definições.",
+            "foot": null,
+            "actions": {
+                "desktop": null,
+                "web": null
+            },
+            "notes": {
+                "desktop": {
+                    "local": ""
+                },
+                "web": {
+                    "demo": "",
+                    "local": "",
+                    "account": ""
+                }
+            }
+        }
+    ]
+}

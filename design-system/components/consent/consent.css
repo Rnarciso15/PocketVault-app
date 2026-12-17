@@ -1,0 +1,100 @@
+/* Banner de cookies e armazenamento local. Usa os tokens --pv-* (Web e Help) e, na landing, os nomes históricos (--paper, --ink...). */
+.pv-consent {
+  --_surface: var(--pv-color-surface-primary, var(--paper));
+  --_text: var(--pv-color-text-primary, var(--ink));
+  --_muted: var(--pv-color-text-secondary, var(--muted));
+  --_border: var(--pv-color-border-default, var(--line));
+  --_fill: var(--pv-color-accent-fill, var(--button-blue));
+  --_on-fill: var(--pv-color-text-on-accent, #fff);
+  --_link: var(--pv-color-text-link, var(--link-blue));
+  --_focus: var(--pv-color-focus-ring, var(--focus));
+  --_target: var(--pv-size-target, 44px);
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: start;
+  box-sizing: border-box;
+  max-block-size: 70dvh;
+  overflow-y: auto;
+  padding: 16px max(16px, calc((100% - 1120px) / 2)) max(16px, env(safe-area-inset-bottom));
+  padding-inline-end: max(64px, calc((100% - 1120px) / 2 + 48px));
+  border-block-start: 1px solid var(--_border);
+  background: var(--_surface);
+  color: var(--_text);
+  font: 15px/1.5 var(--pv-font-family-sans, system-ui, sans-serif);
+  overflow-wrap: anywhere;
+}
+.pv-consent[hidden] { display: none; }
+.pv-consent *, .pv-consent *::before, .pv-consent *::after { box-sizing: border-box; }
+.pv-consent:focus { outline: none; }
+.pv-consent :is(h2, h3, p) { margin: 0; }
+.pv-consent__title { font-size: 17px; font-weight: 650; line-height: 1.3; letter-spacing: normal; }
+.pv-consent__intro { margin-block-start: 4px; color: var(--_muted); }
+.pv-consent__details { margin-block-start: 4px; }
+.pv-consent__summary { display: inline-flex; align-items: center; min-block-size: var(--_target); color: var(--_link); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.pv-consent__panel { display: grid; gap: 6px; padding-block-end: 8px; color: var(--_muted); }
+.pv-consent__heading { margin-block-start: 8px; color: var(--_text); font-size: 15px; font-weight: 650; }
+.pv-consent__current { color: var(--_text); }
+.pv-consent__link { display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--_target); color: var(--_link); text-underline-offset: 3px; }
+.pv-consent__actions { display: flex; flex-wrap: wrap; gap: 12px; align-self: center; }
+.pv-consent__button {
+  min-block-size: var(--_target);
+  min-inline-size: 112px;
+  padding: 8px 20px;
+  border: 2px solid var(--_fill);
+  border-radius: var(--pv-radius-sm, 6px);
+  background: var(--_fill);
+  color: var(--_on-fill);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pv-consent__button:hover { filter: brightness(1.12); }
+.pv-consent__close {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: max(8px, calc((100% - 1120px) / 2));
+  inline-size: var(--_target);
+  block-size: var(--_target);
+  padding: 0;
+  border: 1px solid var(--_border);
+  border-radius: var(--pv-radius-sm, 6px);
+  background: transparent;
+  color: var(--_text);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pv-consent :is(button, summary, a):focus-visible { outline: 3px solid var(--_focus); outline-offset: 2px; }
+.pv-consent__status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+html.pv-consent-open body { padding-block-end: var(--pv-consent-height, 0px); }
+
+@media (max-width: 640px) {
+  .pv-consent { grid-template-columns: minmax(0, 1fr); padding-inline-end: max(16px, calc((100% - 1120px) / 2)); }
+  .pv-consent__copy { padding-inline-end: 48px; }
+  .pv-consent__actions { align-self: stretch; }
+  .pv-consent__button { flex: 1 1 120px; }
+  .pv-consent__close { inset-inline-end: 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-consent:not([hidden]) { animation: pv-consent-in var(--motion-enter, var(--pv-motion-duration-fast, 160ms)) ease-out; }
+  .pv-consent__button { transition: filter var(--motion-hover, var(--pv-motion-duration-fast, 160ms)); }
+  @keyframes pv-consent-in { from { opacity: 0; transform: translateY(8px); } }
+}
+
+@media (forced-colors: active) {
+  .pv-consent { border-block-start: 2px solid CanvasText; background: Canvas; color: CanvasText; }
+  .pv-consent__button { border: 2px solid ButtonText; background: ButtonFace; color: ButtonText; }
+  .pv-consent__close { border-color: ButtonText; color: ButtonText; }
+  .pv-consent :is(button, summary, a):focus-visible { outline-color: Highlight; }
+  .pv-consent__summary, .pv-consent__link { color: LinkText; }
+}
+
+@media print { .pv-consent { display: none; } }

@@ -1,0 +1,141 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.LockedView" x:Name="Root"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation"
+ xmlns:views="clr-namespace:PocketVault.App.Views">
+ <UserControl.Resources>
+  <Style x:Key="Auth.Column" TargetType="StackPanel">
+   <Setter Property="Margin" Value="24,36,24,36"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Margin" Value="24,32,24,8"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Auth.Logo" TargetType="Image">
+   <Setter Property="Width" Value="44"/>
+   <Setter Property="Height" Value="44"/>
+   <Setter Property="HorizontalAlignment" Value="Center"/>
+   <Setter Property="Margin" Value="0,0,0,24"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True">
+     <Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Auth.Title" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+   <Setter Property="FontSize" Value="24"/><Setter Property="LineHeight" Value="32"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style x:Key="Auth.Subtitle" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+   <Setter Property="FontSize" Value="15"/><Setter Property="LineHeight" Value="22"/><Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,8,0,0"/>
+  </Style>
+ </UserControl.Resources>
+
+ <Grid Background="{StaticResource Pv.Bg}">
+  <ScrollViewer x:Name="Scroller" Style="{StaticResource Pv.ScrollViewer}" Focusable="False">
+   <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroller}">
+    <StackPanel x:Name="AuthColumn" Style="{StaticResource Auth.Column}" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center">
+     <Image x:Name="LoginLogo" Style="{StaticResource Auth.Logo}" Source="/PocketVault.App;component/Assets/PocketVault-96.png" Stretch="Uniform"
+            AutomationProperties.Name="PocketVault"/>
+
+     <!-- Porque é que o cofre está bloqueado, quando isso não é óbvio. Por cima do título, onde se lê primeiro. -->
+     <HeaderedContentControl Style="{StaticResource Pv.Notice}" Margin="0,0,0,20"
+                             p:Ui.Kind="{Binding LockNotice.Kind, FallbackValue=Info}" Header="{Binding LockNotice.Title}" Content="{Binding LockNotice.Detail}"
+                             Visibility="{Binding HasLockNotice, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+     <StackPanel Visibility="{Binding ShowUnlockForm, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <TextBlock Text="{Binding UnlockHeading}" Style="{StaticResource Auth.Title}"/>
+      <TextBlock Text="{Binding UnlockSubtitle}" Style="{StaticResource Auth.Subtitle}"/>
+      <StackPanel Margin="0,28,0,0">
+       <TextBlock Text="Palavra-passe principal" Style="{StaticResource Pv.Text.FieldLabel}" Margin="0,0,0,8"/>
+       <views:RevealablePasswordBox x:Name="Master" FieldHeight="44" AutomationProperties.Name="Palavra-passe principal"
+                                    KeyDown="Password_KeyDown" PasswordChanged="Password_Changed"
+                                    p:Ui.IsInvalid="{Binding HasUnlockError}"
+                                    IsEnabled="{Binding SubmitCommand.IsExecuting, ElementName=Root, Converter={StaticResource InverseBooleanConverter}}"/>
+       <ContentControl Style="{StaticResource Pv.FieldError}" Content="{Binding UnlockError}" Margin="0,8,0,0"
+                       Visibility="{Binding HasUnlockError, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+       <StackPanel Margin="0,16,0,0" Visibility="{Binding IsCreatingVault, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <TextBlock Text="Confirmar palavra-passe" Style="{StaticResource Pv.Text.FieldLabel}" Margin="0,0,0,8"/>
+        <views:RevealablePasswordBox x:Name="Confirmation" FieldHeight="44" AutomationProperties.Name="Confirmar palavra-passe principal"
+                                     p:Ui.Placeholder="Repete a palavra-passe" KeyDown="Password_KeyDown" PasswordChanged="Password_Changed"
+                                     p:Ui.IsInvalid="{Binding HasConfirmationError}"
+                                     IsEnabled="{Binding SubmitCommand.IsExecuting, ElementName=Root, Converter={StaticResource InverseBooleanConverter}}"/>
+        <ContentControl Style="{StaticResource Pv.FieldError}" Content="{Binding ConfirmationError}" Margin="0,8,0,0"
+                        Visibility="{Binding HasConfirmationError, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+       </StackPanel>
+
+       <Button x:Name="Submit" Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Lg" HorizontalAlignment="Stretch" Margin="0,16,0,0"
+               Command="{Binding SubmitCommand, ElementName=Root}" p:Ui.IsBusy="{Binding SubmitCommand.IsExecuting, ElementName=Root}"
+               AutomationProperties.Name="{Binding DataContext.UnlockTitle, ElementName=Root}">
+        <views:BusyButtonContent Text="{Binding DataContext.UnlockTitle, ElementName=Root}" BusyText="{Binding DataContext.UnlockBusyText, ElementName=Root}" IsBusy="{Binding SubmitCommand.IsBusyVisible, ElementName=Root}"/>
+       </Button>
+       <!-- O Argon2id demora alguns segundos numa pen. Aparece com o mesmo atraso do botão. -->
+       <TextBlock Text="Pode demorar alguns segundos." Style="{StaticResource Pv.Text.Caption}" Margin="0,12,0,0"
+                  Visibility="{Binding SubmitCommand.IsBusyVisible, ElementName=Root, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+      <Button Style="{StaticResource Pv.Button.Link}" Content="Tenho um código de recuperação do cofre" Click="StartRecovery_Click" HorizontalAlignment="Left" Margin="0,14,0,0"
+              Visibility="{Binding IsCreatingVault, Converter={StaticResource InverseBooleanToVisibilityConverter}}" AutomationProperties.Name="Recuperar o cofre com o código de recuperação"/>
+      </StackPanel>
+     </StackPanel>
+
+    <StackPanel Visibility="{Binding IsVaultRecoveryMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <TextBlock Text="Recuperar o cofre" Style="{StaticResource Auth.Title}"/>
+     <TextBlock Text="Este código recupera o cofre neste dispositivo. Não recupera a conta Web nem a verificação em dois passos." Style="{StaticResource Auth.Subtitle}"/>
+     <StackPanel Margin="0,24,0,0" Visibility="{Binding RecoveryKit.ShowRecoveryCodeEntry, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <TextBlock Text="Código de recuperação" Style="{StaticResource Pv.Text.FieldLabel}" Margin="0,0,0,8"/>
+      <TextBox Text="{Binding RecoveryKit.InputCode, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Pv.TextBox}" AutomationProperties.Name="Código de recuperação do cofre"/>
+      <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Lg" Content="Continuar" Command="{Binding RecoveryKit.BeginRecoveryCommand}" Margin="0,12,0,0"/>
+     </StackPanel>
+     <StackPanel Margin="0,24,0,0" Visibility="{Binding RecoveryKit.IsSettingNewPassword, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <TextBlock Text="Nova palavra-passe principal" Style="{StaticResource Pv.Text.FieldLabel}" Margin="0,0,0,8"/>
+      <PasswordBox x:Name="RecoveryNewPassword" Style="{StaticResource Pv.PasswordBox}" PasswordChanged="RecoveryPassword_Changed" AutomationProperties.Name="Nova palavra-passe principal"/>
+      <TextBlock Text="Confirmar nova palavra-passe" Style="{StaticResource Pv.Text.FieldLabel}" Margin="0,14,0,8"/>
+      <PasswordBox x:Name="RecoveryNewPasswordConfirmation" Style="{StaticResource Pv.PasswordBox}" PasswordChanged="RecoveryPasswordConfirmation_Changed" AutomationProperties.Name="Confirmar nova palavra-passe principal"/>
+      <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Lg" Content="Preparar novo kit" Command="{Binding RecoveryKit.CompleteRecoveryCommand}" Margin="0,12,0,0"/>
+     </StackPanel>
+     <StackPanel Margin="0,24,0,0" Visibility="{Binding RecoveryKit.IsShowingCode, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <TextBlock Text="Novo código de recuperação" Style="{StaticResource Pv.Text.FieldLabel}"/>
+      <Border Background="{StaticResource Pv.Surface2}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}" Padding="12" Margin="0,8">
+       <TextBlock Text="{Binding RecoveryKit.RecoveryCode}" FontFamily="{StaticResource Pv.Font.Mono}" TextWrapping="Wrap" AutomationProperties.Name="Novo código de recuperação completo"/>
+      </Border>
+      <TextBlock Text="Guarda o novo código fora do PocketVault e confirma-o abaixo. O código anterior deixa de funcionar depois da conclusão." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
+      <TextBox Text="{Binding RecoveryKit.Confirmation, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Pv.TextBox}" Margin="0,10,0,0" AutomationProperties.Name="Confirmar novo código de recuperação"/>
+      <CheckBox Style="{StaticResource Pv.Declaration}" IsChecked="{Binding RecoveryKit.Acknowledged}" Margin="0,10,0,0" Content="Confirmo que guardei o novo código do kit num local à minha escolha." AutomationProperties.Name="Confirmo que guardei o novo código do kit"/>
+      <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Lg" Content="Concluir recuperação" Command="{Binding RecoveryKit.ConfirmRecoveryCommand}" Margin="0,12,0,0"/>
+     </StackPanel>
+     <TextBlock Text="Palavra-passe e kit atualizados. Desbloqueia com a nova palavra-passe e volta a inscrever os fatores de segurança." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,24,0,0"
+                Visibility="{Binding RecoveryKit.IsRecoveryComplete, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+     <TextBlock Text="{Binding RecoveryKit.Message}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite"/>
+     <Button Style="{StaticResource Pv.Button.Link}" Content="Voltar ao desbloqueio" Click="CancelRecovery_Click" HorizontalAlignment="Left" Margin="0,14,0,0"/>
+    </StackPanel>
+
+     <!-- Segundo passo. -->
+     <StackPanel Visibility="{Binding IsAwaitingSecondFactor, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <TextBlock Text="Confirma a tua identidade" Style="{StaticResource Auth.Title}"/>
+      <TextBlock Text="Introduz o código de 6 dígitos da tua aplicação de autenticação." Style="{StaticResource Auth.Subtitle}"/>
+      <StackPanel Margin="0,28,0,0">
+       <views:DigitCodeBox x:Name="SecondFactorDigits" HorizontalAlignment="Left"
+                           Code="{Binding SecondFactorCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           IsError="{Binding HasSecondFactorError}" IsAccepted="{Binding SecondFactorAccepted, ElementName=Root}"
+                           KeyDown="SecondFactor_KeyDown" CodeCompleted="SecondFactor_Completed" AutomationProperties.Name="Código de seis dígitos"/>
+       <DockPanel Margin="0,10,0,0" MinHeight="18">
+        <p:PvIcon x:Name="MessageIcon" DockPanel.Dock="Left" Size="16" Margin="0,1,6,0" VerticalAlignment="Top" Visibility="Collapsed"/>
+        <TextBlock x:Name="MessageText" Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" TextWrapping="Wrap"
+                   Text="Podes colar o código." AutomationProperties.LiveSetting="Polite"/>
+       </DockPanel>
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Lg" HorizontalAlignment="Stretch" Margin="0,16,0,0"
+               Command="{Binding SubmitSecondFactorCommand}" p:Ui.IsBusy="{Binding SubmitSecondFactorCommand.IsExecuting}"
+               p:Ui.IsSuccess="{Binding SecondFactorAccepted, ElementName=Root}" p:Ui.Icon="{Binding ConfirmIcon, ElementName=Root}"
+               AutomationProperties.Name="Confirmar código">
+        <views:BusyButtonContent x:Name="ConfirmCodeContent" Text="Confirmar código" BusyText="A confirmar o código" IsBusy="{Binding SubmitSecondFactorCommand.IsBusyVisible}"/>
+       </Button>
+       <Button Style="{StaticResource Pv.Button.Link}" Content="Cancelar e bloquear" p:Ui.Icon="{StaticResource PvIcon.Lock}" Margin="0,12,0,0"
+               Command="{Binding CancelSecondFactorCommand}" AutomationProperties.Name="Cancelar e bloquear"/>
+      </StackPanel>
+     </StackPanel>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+ </Grid>
+</UserControl>

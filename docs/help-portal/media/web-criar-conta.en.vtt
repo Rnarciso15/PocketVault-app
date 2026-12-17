@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:01.202 --> 00:00:05.202
+Open “Create account”. Type your name, email and a password for the account only.
+
+2
+00:00:09.839 --> 00:00:14.239
+Press “Continue”. Step 2: link the Authenticator app with the QR code or the manual key.
+
+3
+00:00:15.787 --> 00:00:20.387
+Type the 6-digit code the app shows. If it is refused, check your phone clock and try the next one.
+
+4
+00:00:20.395 --> 00:00:25.395
+You still confirm your email from the link you receive. In this lab no email is sent: the confirmation was marked by hand.
+
+5
+00:00:28.352 --> 00:00:33.352
+Set the vault master password. It differs from the account password and nobody can recover it for you.
+
+6
+00:00:37.742 --> 00:00:41.142
+Done: the vault opens empty, ready for your first password.

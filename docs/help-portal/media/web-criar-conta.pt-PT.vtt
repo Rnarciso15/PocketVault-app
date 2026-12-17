@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:01.202 --> 00:00:05.202
+Abre «Criar conta». Escreve o nome, o email e uma password só para a conta.
+
+2
+00:00:09.839 --> 00:00:14.239
+Prime «Continuar». Passo 2: liga a app Authenticator com o QR ou com a chave manual.
+
+3
+00:00:15.787 --> 00:00:20.387
+Escreve o código de 6 dígitos que a app mostra. Se for recusado, confirma a hora do telemóvel e tenta o seguinte.
+
+4
+00:00:20.395 --> 00:00:25.395
+Falta confirmar o email pela ligação que recebes. Neste laboratório nenhum email é enviado: a confirmação foi marcada à mão.
+
+5
+00:00:28.352 --> 00:00:33.352
+Define a password principal do cofre. É diferente da password da conta e ninguém a consegue recuperar por ti.
+
+6
+00:00:37.742 --> 00:00:41.142
+Pronto: o cofre abre vazio, à espera da tua primeira password.

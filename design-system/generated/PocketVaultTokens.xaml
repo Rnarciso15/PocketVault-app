@@ -1,0 +1,339 @@
+<!-- Gerado por design-system/tools/build.mjs a partir de design-system/tokens/*.json. NÃO EDITAR À MÃO. -->
+<!-- Recursos PvDs.* e aliases Pv.* consumidos por Themes/VaultPalette.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <Color x:Key="PvDs.Color.Graphite.100">#FFF2F5FA</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.100" Color="{StaticResource PvDs.Color.Graphite.100}"/>
+    <Color x:Key="PvDs.Color.Graphite.200">#FFC3CCDA</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.200" Color="{StaticResource PvDs.Color.Graphite.200}"/>
+    <Color x:Key="PvDs.Color.Graphite.300">#FFC4C6CC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.300" Color="{StaticResource PvDs.Color.Graphite.300}"/>
+    <Color x:Key="PvDs.Color.Graphite.400">#FF9EA2AB</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.400" Color="{StaticResource PvDs.Color.Graphite.400}"/>
+    <Color x:Key="PvDs.Color.Graphite.500">#FF74777F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.500" Color="{StaticResource PvDs.Color.Graphite.500}"/>
+    <Color x:Key="PvDs.Color.Graphite.700">#FF464A52</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.700" Color="{StaticResource PvDs.Color.Graphite.700}"/>
+    <Color x:Key="PvDs.Color.Graphite.750">#FF3F4149</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.750" Color="{StaticResource PvDs.Color.Graphite.750}"/>
+    <Color x:Key="PvDs.Color.Graphite.775">#FF383C43</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.775" Color="{StaticResource PvDs.Color.Graphite.775}"/>
+    <Color x:Key="PvDs.Color.Graphite.800">#FF2D3036</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.800" Color="{StaticResource PvDs.Color.Graphite.800}"/>
+    <Color x:Key="PvDs.Color.Graphite.825">#FF282A2F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.825" Color="{StaticResource PvDs.Color.Graphite.825}"/>
+    <Color x:Key="PvDs.Color.Graphite.850">#FF25262B</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.850" Color="{StaticResource PvDs.Color.Graphite.850}"/>
+    <Color x:Key="PvDs.Color.Graphite.875">#FF222428</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.875" Color="{StaticResource PvDs.Color.Graphite.875}"/>
+    <Color x:Key="PvDs.Color.Graphite.900">#FF1D1E22</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.900" Color="{StaticResource PvDs.Color.Graphite.900}"/>
+    <Color x:Key="PvDs.Color.Graphite.925">#FF1A1B1F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.925" Color="{StaticResource PvDs.Color.Graphite.925}"/>
+    <Color x:Key="PvDs.Color.Graphite.950">#FF141518</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.950" Color="{StaticResource PvDs.Color.Graphite.950}"/>
+    <Color x:Key="PvDs.Color.Graphite.050">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Graphite.050" Color="{StaticResource PvDs.Color.Graphite.050}"/>
+    <Color x:Key="PvDs.Color.Blue.100">#FFDBE9FA</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.100" Color="{StaticResource PvDs.Color.Blue.100}"/>
+    <Color x:Key="PvDs.Color.Blue.200">#FFA8D2FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.200" Color="{StaticResource PvDs.Color.Blue.200}"/>
+    <Color x:Key="PvDs.Color.Blue.300">#FF9BCAFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.300" Color="{StaticResource PvDs.Color.Blue.300}"/>
+    <Color x:Key="PvDs.Color.Blue.400">#FF79B8FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.400" Color="{StaticResource PvDs.Color.Blue.400}"/>
+    <Color x:Key="PvDs.Color.Blue.500">#FF4C93FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.500" Color="{StaticResource PvDs.Color.Blue.500}"/>
+    <Color x:Key="PvDs.Color.Blue.600">#FF2F81F7</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.600" Color="{StaticResource PvDs.Color.Blue.600}"/>
+    <Color x:Key="PvDs.Color.Blue.700">#FF1768C9</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.700" Color="{StaticResource PvDs.Color.Blue.700}"/>
+    <Color x:Key="PvDs.Color.Blue.800">#FF0F55A8</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.800" Color="{StaticResource PvDs.Color.Blue.800}"/>
+    <Color x:Key="PvDs.Color.Blue.825">#FF2D4766</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.825" Color="{StaticResource PvDs.Color.Blue.825}"/>
+    <Color x:Key="PvDs.Color.Blue.850">#FF27405C</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.850" Color="{StaticResource PvDs.Color.Blue.850}"/>
+    <Color x:Key="PvDs.Color.Blue.900">#FF1F2C3D</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.900" Color="{StaticResource PvDs.Color.Blue.900}"/>
+    <Color x:Key="PvDs.Color.Blue.050">#FFD5E8FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Blue.050" Color="{StaticResource PvDs.Color.Blue.050}"/>
+    <Color x:Key="PvDs.Color.Status.Success">#FF3DD68C</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.Success" Color="{StaticResource PvDs.Color.Status.Success}"/>
+    <Color x:Key="PvDs.Color.Status.SuccessSubtle">#FF14261C</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.SuccessSubtle" Color="{StaticResource PvDs.Color.Status.SuccessSubtle}"/>
+    <Color x:Key="PvDs.Color.Status.Warning">#FFE9C46A</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.Warning" Color="{StaticResource PvDs.Color.Status.Warning}"/>
+    <Color x:Key="PvDs.Color.Status.WarningSubtle">#FF33291A</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.WarningSubtle" Color="{StaticResource PvDs.Color.Status.WarningSubtle}"/>
+    <Color x:Key="PvDs.Color.Status.WarningBorder">#FF5A4A22</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.WarningBorder" Color="{StaticResource PvDs.Color.Status.WarningBorder}"/>
+    <Color x:Key="PvDs.Color.Status.Danger">#FFFF9AA9</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.Danger" Color="{StaticResource PvDs.Color.Status.Danger}"/>
+    <Color x:Key="PvDs.Color.Status.DangerFill">#FFB3263A</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.DangerFill" Color="{StaticResource PvDs.Color.Status.DangerFill}"/>
+    <Color x:Key="PvDs.Color.Status.DangerSubtle">#FF2C1519</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.DangerSubtle" Color="{StaticResource PvDs.Color.Status.DangerSubtle}"/>
+    <Color x:Key="PvDs.Color.Status.Info">#FF6BA8FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.Info" Color="{StaticResource PvDs.Color.Status.Info}"/>
+    <Color x:Key="PvDs.Color.Status.InfoSubtle">#FF162033</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.InfoSubtle" Color="{StaticResource PvDs.Color.Status.InfoSubtle}"/>
+    <Color x:Key="PvDs.Color.Status.DangerForm">#FFB13F37</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.DangerForm" Color="{StaticResource PvDs.Color.Status.DangerForm}"/>
+    <Color x:Key="PvDs.Color.Status.DangerFillHover">#FFC22F44</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.DangerFillHover" Color="{StaticResource PvDs.Color.Status.DangerFillHover}"/>
+    <Color x:Key="PvDs.Color.Status.DangerFillPressed">#FF9E2033</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.DangerFillPressed" Color="{StaticResource PvDs.Color.Status.DangerFillPressed}"/>
+    <Color x:Key="PvDs.Color.Status.DangerPressed">#FF3A1A20</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Status.DangerPressed" Color="{StaticResource PvDs.Color.Status.DangerPressed}"/>
+    <Color x:Key="PvDs.Color.Alpha.White055">#0EFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.White055" Color="{StaticResource PvDs.Color.Alpha.White055}"/>
+    <Color x:Key="PvDs.Color.Alpha.White10">#1AFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.White10" Color="{StaticResource PvDs.Color.Alpha.White10}"/>
+    <Color x:Key="PvDs.Color.Alpha.White12">#1FFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.White12" Color="{StaticResource PvDs.Color.Alpha.White12}"/>
+    <Color x:Key="PvDs.Color.Alpha.White18">#2EFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.White18" Color="{StaticResource PvDs.Color.Alpha.White18}"/>
+    <Color x:Key="PvDs.Color.Alpha.White24">#3DFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.White24" Color="{StaticResource PvDs.Color.Alpha.White24}"/>
+    <Color x:Key="PvDs.Color.Alpha.Header">#F7282A2F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.Header" Color="{StaticResource PvDs.Color.Alpha.Header}"/>
+    <Color x:Key="PvDs.Color.Alpha.Scrim">#B8071122</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.Scrim" Color="{StaticResource PvDs.Color.Alpha.Scrim}"/>
+    <Color x:Key="PvDs.Color.Alpha.Blue14">#249BCAFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.Blue14" Color="{StaticResource PvDs.Color.Alpha.Blue14}"/>
+    <Color x:Key="PvDs.Color.Alpha.ScrollThumb">#A69EA2AB</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Alpha.ScrollThumb" Color="{StaticResource PvDs.Color.Alpha.ScrollThumb}"/>
+    <Color x:Key="PvDs.Color.Surface.Page">#FF222428</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Page" Color="{StaticResource PvDs.Color.Surface.Page}"/>
+    <Color x:Key="PvDs.Color.Surface.Primary">#FF282A2F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Primary" Color="{StaticResource PvDs.Color.Surface.Primary}"/>
+    <Color x:Key="PvDs.Color.Surface.Raised">#FF2D3036</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Raised" Color="{StaticResource PvDs.Color.Surface.Raised}"/>
+    <Color x:Key="PvDs.Color.Surface.Field">#FF222428</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Field" Color="{StaticResource PvDs.Color.Surface.Field}"/>
+    <Color x:Key="PvDs.Color.Surface.Header">#F7282A2F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Header" Color="{StaticResource PvDs.Color.Surface.Header}"/>
+    <Color x:Key="PvDs.Color.Surface.Scrim">#B8071122</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Scrim" Color="{StaticResource PvDs.Color.Surface.Scrim}"/>
+    <Color x:Key="PvDs.Color.Surface.App.Base">#FF141518</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.App.Base" Color="{StaticResource PvDs.Color.Surface.App.Base}"/>
+    <Color x:Key="PvDs.Color.Surface.App.Sidebar">#FF1A1B1F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.App.Sidebar" Color="{StaticResource PvDs.Color.Surface.App.Sidebar}"/>
+    <Color x:Key="PvDs.Color.Surface.App.Level1">#FF1D1E22</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.App.Level1" Color="{StaticResource PvDs.Color.Surface.App.Level1}"/>
+    <Color x:Key="PvDs.Color.Surface.App.Level2">#FF25262B</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.App.Level2" Color="{StaticResource PvDs.Color.Surface.App.Level2}"/>
+    <Color x:Key="PvDs.Color.Surface.App.Level3">#FF2D3036</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.App.Level3" Color="{StaticResource PvDs.Color.Surface.App.Level3}"/>
+    <Color x:Key="PvDs.Color.Surface.Draft">#249BCAFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Draft" Color="{StaticResource PvDs.Color.Surface.Draft}"/>
+    <Color x:Key="PvDs.Color.Surface.Glow">#FF293441</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Glow" Color="{StaticResource PvDs.Color.Surface.Glow}"/>
+    <Color x:Key="PvDs.Color.Surface.Selected">#FF343B46</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Surface.Selected" Color="{StaticResource PvDs.Color.Surface.Selected}"/>
+    <Color x:Key="PvDs.Color.Text.Primary">#FFF2F5FA</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Primary" Color="{StaticResource PvDs.Color.Text.Primary}"/>
+    <Color x:Key="PvDs.Color.Text.Secondary">#FFC4C6CC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Secondary" Color="{StaticResource PvDs.Color.Text.Secondary}"/>
+    <Color x:Key="PvDs.Color.Text.Tertiary">#FF9EA2AB</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Tertiary" Color="{StaticResource PvDs.Color.Text.Tertiary}"/>
+    <Color x:Key="PvDs.Color.Text.Footer">#FFC3CCDA</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Footer" Color="{StaticResource PvDs.Color.Text.Footer}"/>
+    <Color x:Key="PvDs.Color.Text.OnAccent">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.OnAccent" Color="{StaticResource PvDs.Color.Text.OnAccent}"/>
+    <Color x:Key="PvDs.Color.Text.Link">#FF9BCAFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Link" Color="{StaticResource PvDs.Color.Text.Link}"/>
+    <Color x:Key="PvDs.Color.Text.LinkHover">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.LinkHover" Color="{StaticResource PvDs.Color.Text.LinkHover}"/>
+    <Color x:Key="PvDs.Color.Text.Emphasis">#FF79B8FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Emphasis" Color="{StaticResource PvDs.Color.Text.Emphasis}"/>
+    <Color x:Key="PvDs.Color.Text.Draft">#FFD5E8FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Draft" Color="{StaticResource PvDs.Color.Text.Draft}"/>
+    <Color x:Key="PvDs.Color.Text.Hero">#FFE1E9F5</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Hero" Color="{StaticResource PvDs.Color.Text.Hero}"/>
+    <Color x:Key="PvDs.Color.Text.HeroLead">#FFEDF3FC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.HeroLead" Color="{StaticResource PvDs.Color.Text.HeroLead}"/>
+    <Color x:Key="PvDs.Color.Text.HeroNote">#FFE0E8F4</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.HeroNote" Color="{StaticResource PvDs.Color.Text.HeroNote}"/>
+    <Color x:Key="PvDs.Color.Text.Panel">#FFF3F6FA</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Panel" Color="{StaticResource PvDs.Color.Text.Panel}"/>
+    <Color x:Key="PvDs.Color.Text.PanelMuted">#FFD4DEEC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.PanelMuted" Color="{StaticResource PvDs.Color.Text.PanelMuted}"/>
+    <Color x:Key="PvDs.Color.Text.Nav">#FFF4F7FC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Nav" Color="{StaticResource PvDs.Color.Text.Nav}"/>
+    <Color x:Key="PvDs.Color.Text.NavHover">#FFB8DCFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.NavHover" Color="{StaticResource PvDs.Color.Text.NavHover}"/>
+    <Color x:Key="PvDs.Color.Text.Followup">#FFC7E3FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Text.Followup" Color="{StaticResource PvDs.Color.Text.Followup}"/>
+    <Color x:Key="PvDs.Color.Border.Subtle">#FF383C43</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Border.Subtle" Color="{StaticResource PvDs.Color.Border.Subtle}"/>
+    <Color x:Key="PvDs.Color.Border.Default">#FF464A52</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Border.Default" Color="{StaticResource PvDs.Color.Border.Default}"/>
+    <Color x:Key="PvDs.Color.Border.Strong">#FF3F4149</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Border.Strong" Color="{StaticResource PvDs.Color.Border.Strong}"/>
+    <Color x:Key="PvDs.Color.Border.Control">#FF74777F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Border.Control" Color="{StaticResource PvDs.Color.Border.Control}"/>
+    <Color x:Key="PvDs.Color.Border.Hover">#FF9EA2AB</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Border.Hover" Color="{StaticResource PvDs.Color.Border.Hover}"/>
+    <Color x:Key="PvDs.Color.Border.Header">#2EFFFFFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Border.Header" Color="{StaticResource PvDs.Color.Border.Header}"/>
+    <Color x:Key="PvDs.Color.Border.MenuToggle">#FF62666F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Border.MenuToggle" Color="{StaticResource PvDs.Color.Border.MenuToggle}"/>
+    <Color x:Key="PvDs.Color.Accent.Fill">#FF1768C9</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.Fill" Color="{StaticResource PvDs.Color.Accent.Fill}"/>
+    <Color x:Key="PvDs.Color.Accent.FillHover">#FF0F55A8</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.FillHover" Color="{StaticResource PvDs.Color.Accent.FillHover}"/>
+    <Color x:Key="PvDs.Color.Accent.ControlOn">#FF2F81F7</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.ControlOn" Color="{StaticResource PvDs.Color.Accent.ControlOn}"/>
+    <Color x:Key="PvDs.Color.Accent.Subtle">#FF1F2C3D</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.Subtle" Color="{StaticResource PvDs.Color.Accent.Subtle}"/>
+    <Color x:Key="PvDs.Color.Accent.Text">#FF9BCAFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.Text" Color="{StaticResource PvDs.Color.Accent.Text}"/>
+    <Color x:Key="PvDs.Color.Accent.SubtleHover">#FF27405C</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.SubtleHover" Color="{StaticResource PvDs.Color.Accent.SubtleHover}"/>
+    <Color x:Key="PvDs.Color.Accent.SubtleBorder">#FF2D4766</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.SubtleBorder" Color="{StaticResource PvDs.Color.Accent.SubtleBorder}"/>
+    <Color x:Key="PvDs.Color.Accent.Highlight">#FF8BC4FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Accent.Highlight" Color="{StaticResource PvDs.Color.Accent.Highlight}"/>
+    <Color x:Key="PvDs.Color.Focus.Ring">#FF9BCAFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Focus.Ring" Color="{StaticResource PvDs.Color.Focus.Ring}"/>
+    <Color x:Key="PvDs.Color.Scroll.Thumb">#A69EA2AB</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Scroll.Thumb" Color="{StaticResource PvDs.Color.Scroll.Thumb}"/>
+    <Color x:Key="PvDs.Color.Brand.Linkedin">#FF0A66C2</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Brand.Linkedin" Color="{StaticResource PvDs.Color.Brand.Linkedin}"/>
+    <Color x:Key="PvDs.Color.Brand.LinkedinHover">#FF4DA3FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Brand.LinkedinHover" Color="{StaticResource PvDs.Color.Brand.LinkedinHover}"/>
+    <Color x:Key="PvDs.Color.Tint.Ice100">#FFF4F7FC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Ice100" Color="{StaticResource PvDs.Color.Tint.Ice100}"/>
+    <Color x:Key="PvDs.Color.Tint.Ice200">#FFF3F6FA</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Ice200" Color="{StaticResource PvDs.Color.Tint.Ice200}"/>
+    <Color x:Key="PvDs.Color.Tint.Ice300">#FFEDF3FC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Ice300" Color="{StaticResource PvDs.Color.Tint.Ice300}"/>
+    <Color x:Key="PvDs.Color.Tint.Ice400">#FFE1E9F5</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Ice400" Color="{StaticResource PvDs.Color.Tint.Ice400}"/>
+    <Color x:Key="PvDs.Color.Tint.Ice500">#FFE0E8F4</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Ice500" Color="{StaticResource PvDs.Color.Tint.Ice500}"/>
+    <Color x:Key="PvDs.Color.Tint.Ice600">#FFD4DEEC</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Ice600" Color="{StaticResource PvDs.Color.Tint.Ice600}"/>
+    <Color x:Key="PvDs.Color.Tint.Sky100">#FFC7E3FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Sky100" Color="{StaticResource PvDs.Color.Tint.Sky100}"/>
+    <Color x:Key="PvDs.Color.Tint.Sky200">#FFB8DCFF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Sky200" Color="{StaticResource PvDs.Color.Tint.Sky200}"/>
+    <Color x:Key="PvDs.Color.Tint.Sky300">#FF8BC4FF</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Sky300" Color="{StaticResource PvDs.Color.Tint.Sky300}"/>
+    <Color x:Key="PvDs.Color.Tint.Slate500">#FF62666F</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Slate500" Color="{StaticResource PvDs.Color.Tint.Slate500}"/>
+    <Color x:Key="PvDs.Color.Tint.Slate700">#FF343B46</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Slate700" Color="{StaticResource PvDs.Color.Tint.Slate700}"/>
+    <Color x:Key="PvDs.Color.Tint.Slate750">#FF293441</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Slate750" Color="{StaticResource PvDs.Color.Tint.Slate750}"/>
+    <Color x:Key="PvDs.Color.Tint.Red500">#FFB13F37</Color>
+    <SolidColorBrush x:Key="PvDs.Brush.Tint.Red500" Color="{StaticResource PvDs.Color.Tint.Red500}"/>
+    <FontFamily x:Key="PvDs.Font.Family.Sans">Segoe UI Variable, Segoe UI</FontFamily>
+    <FontWeight x:Key="PvDs.Font.Weight.Regular">Normal</FontWeight>
+    <FontWeight x:Key="PvDs.Font.Weight.Medium">Medium</FontWeight>
+    <FontWeight x:Key="PvDs.Font.Weight.Semibold">SemiBold</FontWeight>
+    <FontWeight x:Key="PvDs.Font.Weight.Heading">SemiBold</FontWeight>
+    <FontWeight x:Key="PvDs.Font.Weight.Bold">Bold</FontWeight>
+    <sys:Double x:Key="PvDs.Font.Size.Micro">12</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.Caption">13</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.Small">14</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.Ui">15</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.Body">16</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.Lead">20</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.Brand">24</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.BrandTablet">22</sys:Double>
+    <sys:Double x:Key="PvDs.Font.Size.BrandCompact">20</sys:Double>
+    <sys:Double x:Key="PvDs.Space.1">4</sys:Double>
+    <sys:Double x:Key="PvDs.Space.2">8</sys:Double>
+    <sys:Double x:Key="PvDs.Space.3">12</sys:Double>
+    <sys:Double x:Key="PvDs.Space.4">16</sys:Double>
+    <sys:Double x:Key="PvDs.Space.5">24</sys:Double>
+    <sys:Double x:Key="PvDs.Space.6">32</sys:Double>
+    <sys:Double x:Key="PvDs.Space.7">48</sys:Double>
+    <sys:Double x:Key="PvDs.Space.8">72</sys:Double>
+    <sys:Double x:Key="PvDs.Space.TargetGap">8</sys:Double>
+    <sys:Double x:Key="PvDs.Space.GutterTablet">30</sys:Double>
+    <sys:Double x:Key="PvDs.Space.GutterMobile">22</sys:Double>
+    <sys:Double x:Key="PvDs.Space.GutterCompact">16</sys:Double>
+    <sys:Double x:Key="PvDs.Size.Target">44</sys:Double>
+    <sys:Double x:Key="PvDs.Size.TargetPointer">32</sys:Double>
+    <sys:Double x:Key="PvDs.Size.TargetMin">24</sys:Double>
+    <sys:Double x:Key="PvDs.Size.Control">44</sys:Double>
+    <sys:Double x:Key="PvDs.Size.ControlCompact">40</sys:Double>
+    <sys:Double x:Key="PvDs.Size.Header">80</sys:Double>
+    <sys:Double x:Key="PvDs.Size.HeaderCompact">64</sys:Double>
+    <sys:Double x:Key="PvDs.Size.Icon">24</sys:Double>
+    <sys:Double x:Key="PvDs.Size.Logo">36</sys:Double>
+    <sys:Double x:Key="PvDs.Size.LogoMobile">32</sys:Double>
+    <sys:Double x:Key="PvDs.Size.LogoXs">29</sys:Double>
+    <sys:Double x:Key="PvDs.Size.LogoCompact">30</sys:Double>
+    <sys:Double x:Key="PvDs.Size.ContentMax">1280</sys:Double>
+    <sys:Double x:Key="PvDs.Size.ReadingMax">780</sys:Double>
+    <sys:Double x:Key="PvDs.Size.HeaderCompactMobile">60</sys:Double>
+    <sys:Double x:Key="PvDs.Size.NavbarLogoTablet">36</sys:Double>
+    <sys:Double x:Key="PvDs.Size.NavbarLogoCompact">32</sys:Double>
+    <sys:Double x:Key="PvDs.Size.NavbarLogo">40</sys:Double>
+    <CornerRadius x:Key="PvDs.Radius.Xs">4</CornerRadius>
+    <CornerRadius x:Key="PvDs.Radius.Sm">6</CornerRadius>
+    <CornerRadius x:Key="PvDs.Radius.Md">8</CornerRadius>
+    <CornerRadius x:Key="PvDs.Radius.Compact">10</CornerRadius>
+    <CornerRadius x:Key="PvDs.Radius.Control">12</CornerRadius>
+    <CornerRadius x:Key="PvDs.Radius.Card">16</CornerRadius>
+    <CornerRadius x:Key="PvDs.Radius.Surface">20</CornerRadius>
+    <sys:Double x:Key="PvDs.Stroke.Thin">1</sys:Double>
+    <sys:Double x:Key="PvDs.Stroke.Focus">3</sys:Double>
+    <Duration x:Key="PvDs.Motion.Duration.Press">0:0:0.080</Duration>
+    <Duration x:Key="PvDs.Motion.Duration.Exit">0:0:0.120</Duration>
+    <Duration x:Key="PvDs.Motion.Duration.Attention">0:0:0.200</Duration>
+    <Duration x:Key="PvDs.Motion.Duration.Fast">0:0:0.160</Duration>
+    <Duration x:Key="PvDs.Motion.Duration.Base">0:0:0.180</Duration>
+    <Duration x:Key="PvDs.Motion.Duration.Slow">0:0:0.460</Duration>
+    <Duration x:Key="PvDs.Motion.Duration.Slower">0:0:0.560</Duration>
+    <sys:Double x:Key="PvDs.Motion.Scale.Press">0.98</sys:Double>
+    <sys:Double x:Key="PvDs.Motion.Scale.Dialog">0.98</sys:Double>
+    <Duration x:Key="PvDs.Motion.Stagger.Step">0:0:0.030</Duration>
+    <Duration x:Key="PvDs.Motion.Stagger.Max">0:0:0.150</Duration>
+    <sys:Double x:Key="PvDs.Motion.Distance.Lift">-2</sys:Double>
+    <sys:Double x:Key="PvDs.Motion.Distance.Enter">8</sys:Double>
+    <sys:Double x:Key="PvDs.Motion.Distance.Shift">4</sys:Double>
+    <Color x:Key="Pv.Bg.Color">#FF222428</Color>
+    <Color x:Key="Pv.Sidebar.Color">#FF222428</Color>
+    <Color x:Key="Pv.Surface1.Color">#FF282A2F</Color>
+    <Color x:Key="Pv.Surface2.Color">#FF2D3036</Color>
+    <Color x:Key="Pv.Surface3.Color">#FF383C43</Color>
+    <Color x:Key="Pv.Field.Color">#FF222428</Color>
+    <Color x:Key="Pv.BorderSubtle.Color">#FF383C43</Color>
+    <Color x:Key="Pv.BorderStrong.Color">#FF74777F</Color>
+    <Color x:Key="Pv.BorderHover.Color">#FF9EA2AB</Color>
+    <Color x:Key="Pv.Text1.Color">#FFF2F5FA</Color>
+    <Color x:Key="Pv.Text2.Color">#FFC4C6CC</Color>
+    <Color x:Key="Pv.Text3.Color">#FF9EA2AB</Color>
+    <Color x:Key="Pv.TextDisabled.Color">#FF74777F</Color>
+    <Color x:Key="Pv.Accent.Color">#FF9BCAFF</Color>
+    <Color x:Key="Pv.AccentFill.Color">#FF1768C9</Color>
+    <Color x:Key="Pv.ControlOn.Color">#FF2F81F7</Color>
+    <Color x:Key="Pv.ScrollThumb.Color">#A69EA2AB</Color>
+    <Color x:Key="Pv.AccentHover.Color">#FF4C93FF</Color>
+    <Color x:Key="Pv.AccentPressed.Color">#FF0F55A8</Color>
+    <Color x:Key="Pv.PrimaryFill.Color">#FF1768C9</Color>
+    <Color x:Key="Pv.PrimaryHover.Color">#FF0F55A8</Color>
+    <Color x:Key="Pv.AccentSubtle.Color">#FF1F2C3D</Color>
+    <Color x:Key="Pv.FocusRing.Color">#FF9BCAFF</Color>
+    <Color x:Key="Pv.Success.Color">#FF3DD68C</Color>
+    <Color x:Key="Pv.SuccessSubtle.Color">#FF14261C</Color>
+    <Color x:Key="Pv.Warning.Color">#FFE9C46A</Color>
+    <Color x:Key="Pv.WarningSubtle.Color">#FF33291A</Color>
+    <Color x:Key="Pv.Danger.Color">#FFFF9AA9</Color>
+    <Color x:Key="Pv.DangerFill.Color">#FFB3263A</Color>
+    <Color x:Key="Pv.DangerSubtle.Color">#FF2C1519</Color>
+    <Color x:Key="Pv.Info.Color">#FF6BA8FF</Color>
+    <Color x:Key="Pv.InfoSubtle.Color">#FF162033</Color>
+    <FontFamily x:Key="Pv.Font.Ui">Segoe UI Variable, Segoe UI</FontFamily>
+    <CornerRadius x:Key="Pv.Radius.Chip">4</CornerRadius>
+    <CornerRadius x:Key="Pv.Radius.Control">6</CornerRadius>
+    <CornerRadius x:Key="Pv.Radius.Card">8</CornerRadius>
+    <CornerRadius x:Key="Pv.Radius.Dialog">12</CornerRadius>
+</ResourceDictionary>

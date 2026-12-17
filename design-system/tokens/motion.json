@@ -1,0 +1,33 @@
+{
+  "$description": "Movimento discreto e natural. Valores da landing (160–180 ms, `ease`); a curva de entrada é a da landing, que substitui a curva própria do Help Center (praticamente igual). Reduzido: ver guidelines.",
+  "motion": {
+    "duration": {
+      "press": { "$value": "80ms", "$type": "duration", "$description": "Pressão (active) no Web, site, Help e popup. No WPF a pressão continua instantânea." },
+      "exit": { "$value": "120ms", "$type": "duration", "$description": "Saída de camadas (gaveta, diálogo, bloqueio). Mais curta do que a entrada." },
+      "attention": { "$value": "200ms", "$type": "duration", "$description": "Abanão de erro: teto por célula." },
+      "fast": { "$value": "160ms", "$type": "duration", "$description": "Hover, cor, sombra. Landing 150–170 ms; Help Center 140 ms." },
+      "base": { "$value": "180ms", "$type": "duration", "$description": "Expansões, menus, navbar." },
+      "slow": { "$value": "460ms", "$type": "duration", "$description": "Entrada de secções (landing)." },
+      "slower": { "$value": "560ms", "$type": "duration", "$description": "Entrada de ilustrações (landing)." }
+    },
+    "easing": {
+      "standard": { "$value": "ease", "$type": "cubicBezier", "$description": "Transições de estado." },
+      "enter": { "$value": "cubic-bezier(0.22, 1, 0.36, 1)", "$type": "cubicBezier", "$description": "Entradas e expansões." },
+      "exit": { "$value": "cubic-bezier(0.4, 0, 1, 1)", "$type": "cubicBezier", "$description": "Saídas: aceleram ao sair (antes ease-out; sem consumidores fora de generated/)." },
+      "move": { "$value": "cubic-bezier(0.65, 0, 0.35, 1)", "$type": "cubicBezier", "$description": "Reposicionamento (rail, indicador)." }
+    },
+    "scale": {
+      "press": { "$value": 0.98, "$type": "number", "$description": "Pressão discreta; só site e Help." },
+      "dialog": { "$value": 0.98, "$type": "number", "$description": "Entrada de diálogos Desktop (alinha Transitions.DialogScale)." }
+    },
+    "stagger": {
+      "step": { "$value": "30ms", "$type": "duration", "$description": "Intervalo entre itens de uma entrada em cascata; só site." },
+      "max": { "$value": "150ms", "$type": "duration", "$description": "Atraso máximo acumulado da cascata; só site." }
+    },
+    "distance": {
+      "lift": { "$value": "-2px", "$type": "dimension", "$description": "Elevação de hover em ligações/ícones (landing LinkedIn)." },
+      "enter": { "$value": "8px", "$type": "dimension", "$description": "Deslocamento máximo numa animação de entrada (público)." },
+      "shift": { "$value": "4px", "$type": "dimension", "$description": "Deslocamento da app (cofre, Desktop, popup)." }
+    }
+  }
+}

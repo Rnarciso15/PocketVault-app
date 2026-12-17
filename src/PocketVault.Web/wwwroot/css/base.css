@@ -1,0 +1,354 @@
+/* Shared pieces of the vault's interface: icons, buttons, chips, focus.
+   Every colour is a token from ../tokens.css, and every class here starts with pv- so it cannot meet
+   anything else on a page. */
+
+/* The hidden attribute has to win over every display rule below: a class that sets display would otherwise
+   quietly show what the script hid, which happened three times before this line existed. */
+.pv-page [hidden] {
+    display: none !important;
+}
+
+/* --- Icons: drawn by Client/ui/icons.js into a [data-pv-icon] placeholder ----------------------------------- */
+
+[data-pv-icon] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pv-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* --- Focus: a ring for the keyboard, never for the mouse ---------------------------------------------------- */
+
+.pv-page :is(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: var(--pv-stroke-focus) solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* --- Windows em alto contraste (forced-colors) ---------------------------------------------------------------
+   Em alto contraste o browser ignora cores de fundo, border-color e box-shadow: os anéis de foco desenhados só com
+   border-color/box-shadow (campos, pesquisa, dígitos do código) e o estado «ativo/selecionado» só com fundo
+   desapareceriam. Aqui o foco volta a ser um contorno real e os estados ganham um contorno com a cor do sistema. */
+@media (forced-colors: active) {
+    .pv-page :is(input, select, textarea, button, a, summary, [tabindex]):focus-visible,
+    .account-card :is(input, button, a):focus-visible,
+    .pv-page .pv-search:focus-within,
+    .otp-code-field[data-otp-focused="true"] > span[data-otp-active="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+
+    /* O input real do código é transparente por cima das células; em alto contraste não pode voltar a ser desenhado. */
+    .otp-code-field input { forced-color-adjust: none; }
+
+    .pv-rail__item.is-active,
+    .pv-mobile-nav [aria-current="page"],
+    .pv-tile[aria-selected="true"],
+    .pv-iconbutton[aria-pressed="true"],
+    .pv-note-editor__toolbar-shell :is(button, select)[aria-pressed="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}
+
+/* --- Hover dos campos ----------------------------------------------------------------------------------------
+   O contorno de um campo sob o rato aclara um degrau (--border-hover, 6:1 sobre a página; em repouso é --border-control,
+   3,5:1). Nunca pisa o foco, o estado inválido nem o desativado, que têm o seu contorno. */
+:is(.pv-page, .account-card) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select, textarea):hover:not(:disabled, :focus, [aria-invalid="true"]),
+.pv-search:hover:not(:focus-within) {
+    border-color: var(--border-hover);
+}
+
+/* --- Buttons ------------------------------------------------------------------------------------------------ */
+
+.pv-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--type-body);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--motion-hover), border-color var(--motion-hover);
+}
+
+.pv-button:active:not(:disabled) { background: var(--surface-1); }
+
+.pv-button:hover:not(:disabled) {
+    background: var(--surface-3);
+}
+
+.pv-button--primary {
+    border-color: var(--accent-border);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+}
+
+.pv-button--primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.pv-button--primary:active:not(:disabled) { background: var(--accent-pressed); }
+
+.pv-button:disabled {
+    border-color: var(--border-subtle);
+    background: var(--surface-2);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+}
+
+/* A round of Argon2id takes most of a second; the button says so while it runs. */
+.pv-spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--on-accent);
+    border-radius: 50%;
+}
+
+[data-busy] > .pv-spinner {
+    display: inline-block;
+    animation: pv-spin 0.8s linear infinite;
+}
+
+@keyframes pv-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-busy] > .pv-spinner { animation: none; }
+}
+
+.pv-iconbutton {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background var(--motion-hover), color var(--motion-hover);
+}
+
+/* O desenho fica a 36 px; a área clicável sobe a 44 px. O contorno de 1 px fica fora do bloco de posicionamento, por isso
+   a folga é de 5 px por lado. Dentro de um campo só cresce na vertical, para não tapar o segundo botão. */
+.pv-iconbutton::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+}
+
+.pv-field-input .pv-iconbutton::after {
+    inset: -5px 0;
+}
+
+.pv-iconbutton:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--text-primary);
+}
+
+.pv-iconbutton:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+}
+
+.pv-iconbutton[aria-pressed="true"] {
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+}
+
+.pv-textbutton {
+    align-self: center;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    background: transparent;
+    color: var(--text-tertiary);
+    font: inherit;
+    font-size: var(--type-caption);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.pv-textbutton:hover:not(:disabled) { color: var(--accent-text); }
+.pv-textbutton:disabled { color: var(--text-disabled); cursor: not-allowed; }
+
+/* --- A small label: a folder, a tag ------------------------------------------------------------------------- */
+
+.pv-chip {
+    display: inline-block;
+    max-width: 100%;
+    padding: 2px 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-chip);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    font-size: var(--type-caption);
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pv-chip[hidden] {
+    display: none;
+}
+
+/* On a phone or a coarse pointer everything that is pressed is a full finger wide. */
+@media (max-width: 720px), (pointer: coarse) {
+    .pv-iconbutton {
+        width: 44px;
+        height: 44px;
+    }
+
+    .pv-iconbutton::after,
+    .pv-field-input .pv-iconbutton::after {
+        inset: 0;
+    }
+}
+
+/* --- Interruptor (pv-switch): UM componente para todas as opções/definições ----------------------------------------
+   <label class="pv-switch"><input type="checkbox" role="switch" …><span class="pv-switch__track" aria-hidden="true"></span><span>Texto</span></label>
+   O input real cobre a etiqueta (teclado, leitor de ecrã e toque ≥44px); só a bola se move (transform) e o verde aparece
+   por opacidade. Consentimentos e declarações legais ficam com a caixa clássica (.pv-checkbox). */
+.pv-switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.pv-switch > input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+.pv-switch__track {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    overflow: hidden;
+}
+.pv-switch__track::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--success);
+    opacity: 0;
+    transition: opacity var(--motion-switch) var(--motion-ease-switch);
+}
+.pv-switch__track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--on-accent);
+    box-shadow: 0 1px 3px var(--shadow-color);
+    transition: transform var(--motion-switch) var(--motion-ease-switch);
+}
+.pv-switch > input:checked + .pv-switch__track::before { opacity: 1; }
+.pv-switch > input:checked + .pv-switch__track::after { transform: translateX(18px); }
+.pv-switch > input:focus-visible + .pv-switch__track { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.pv-switch > input:disabled { cursor: not-allowed; }
+.pv-switch > input:disabled + .pv-switch__track { opacity: 0.5; }
+@media (pointer: fine) { .pv-switch--compact { min-height: 32px; } }
+@media (forced-colors: active) {
+    .pv-switch__track { border-color: ButtonText; forced-color-adjust: none; background: Canvas; }
+    .pv-switch__track::after { background: ButtonText; box-shadow: none; }
+    .pv-switch > input:checked + .pv-switch__track { background: Highlight; }
+    .pv-switch > input:checked + .pv-switch__track::before { opacity: 0; }
+    .pv-switch > input:checked + .pv-switch__track::after { background: HighlightText; }
+}
+
+/* --- Skeleton (pv-skeleton): blocos cinzentos com a forma do conteúdo e um brilho que desliza ------------------------
+   O brilho só move um pseudo-elemento por transform. Com prefers-reduced-motion o bloco fica estático. O contentor leva
+   aria-busy="true" e um texto «A carregar» só para leitores de ecrã (.pv-sr-only); skeleton.js só o mostra após ~150 ms. */
+.pv-skeleton { display: grid; gap: var(--space-3); }
+.pv-skeleton__block {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--surface-3);
+    min-height: 14px;
+}
+.pv-skeleton__block::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text-primary) 9%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: pv-skeleton-shimmer var(--motion-skeleton) ease-in-out infinite;
+}
+.pv-skeleton__block--title { height: 28px; width: 40%; }
+.pv-skeleton__block--line { height: 14px; }
+.pv-skeleton__block--short { width: 60%; }
+.pv-skeleton__block--card { height: 96px; border-radius: var(--radius-card); }
+.pv-skeleton__block--avatar { flex: none; width: 40px; height: 40px; border-radius: var(--radius-control); }
+.pv-skeleton__row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; }
+.pv-skeleton__row > span:last-child { flex: 1; display: grid; gap: var(--space-2); }
+@keyframes pv-skeleton-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .pv-skeleton__block::after { animation: none; display: none; } }
+
+/* Esqueleto do cofre durante o desbloqueio (sem dados): três colunas no ecrã largo, só a lista no telemóvel. */
+.pv-skeleton-screen { display: grid; grid-template-columns: var(--rail-width, 64px) minmax(0, 1fr) var(--drawer-width, 360px); gap: var(--space-6); padding: var(--space-6); min-height: 60vh; }
+.pv-skeleton-screen[hidden] { display: none; }
+.pv-skeleton-screen > .pv-skeleton { align-content: start; }
+@media (max-width: 1100px) { .pv-skeleton-screen { grid-template-columns: minmax(0, 1fr); } .pv-skeleton-screen__rail, .pv-skeleton-screen__detail { display: none; } }
+
+/* Favorito: estrela interativa (contorno inativa, preenchida ativa); só opacity/transform na transição. */
+.pv-star-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3) 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.pv-star-toggle:hover { background: var(--surface-2); color: var(--text-primary); }
+.pv-star-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pv-star-toggle__icon { position: relative; display: inline-grid; width: 24px; height: 24px; place-items: center; }
+.pv-star-toggle__icon > span { grid-area: 1 / 1; display: inline-flex; }
+.pv-star-toggle__icon .pv-icon { width: 22px; height: 22px; }
+.pv-star-toggle__filled { color: var(--accent-text); opacity: 0; transform: translateY(3px); transition: opacity var(--motion-switch) var(--motion-ease-switch), transform var(--motion-switch) var(--motion-ease-switch); }
+.pv-star-toggle__filled .pv-icon { fill: currentColor; }
+.pv-star-toggle[aria-pressed="true"] { color: var(--text-primary); }
+.pv-star-toggle[aria-pressed="true"] .pv-star-toggle__filled { opacity: 1; transform: translateY(0); }
+.pv-star-toggle[aria-pressed="true"] .pv-star-toggle__outline { opacity: 0; }
+@media (forced-colors: active) { .pv-star-toggle[aria-pressed="true"] .pv-star-toggle__filled { color: Highlight; } }
+
+/* Resposta imediata ao toque ou clique (guia de qualidade 2026-12-08): estado premido com fundo, sem movimento. */
+.pv-iconbutton:active:not(:disabled, [aria-pressed="true"]),
+.pv-star-toggle:active,
+.pv-rail__item:active:not(.is-active),
+.pv-tile:active:not([aria-selected="true"]),
+.pv-mobile-nav :is(button, summary, a):active:not([aria-current="page"]) { background: var(--surface-3); }

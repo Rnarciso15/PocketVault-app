@@ -1,0 +1,16 @@
+{
+  "name": "pocketvault.webcryptoproof",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node browser-core-boundary-test.mjs && node envelope-parser-test.mjs && node vault-header-context-test.mjs && node wrapped-vault-key-context-test.mjs && node vault-header-test.mjs && node wrapped-vault-key-test.mjs && node vault-entry-context-test.mjs && node vault-entry-test.mjs && node vault-entry-payload-test.mjs && node vault-note-context-test.mjs && node vault-note-payload-test.mjs && node vault-note-test.mjs && node vault-note-encryption-test.mjs && node vault-entry-encryption-test.mjs && node browser-core-web-adapter-interop-test.mjs && node vault-document-context-test.mjs && node vault-document-payload-test.mjs && node vault-document-encryption-test.mjs && node production-argon2id-test.mjs && node argon2id-loader-test.mjs && node argon2id-loader-memory-test.mjs && node argon2id-loader-failclosed-test.mjs && node browser-unlock-flow-test.mjs && node browser-unlock-orchestrator-test.mjs && node unlock-controller-test.mjs && node encrypted-vault-replica-transport-test.mjs && node browser-vault-session-test.mjs && node vault-records-transport-test.mjs && node vault-page-test.mjs && node account-page-test.mjs && node motion-test.mjs && node ui-parts-test.mjs && node auto-lock-test.mjs && node authenticator-test.mjs && node pwa-test.mjs && node password-generator-test.mjs && node streaming-sha256-test.mjs && node document-encryption-test.mjs && node document-content-transport-test.mjs && node document-upload-test.mjs && node document-download-test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "type": "commonjs",
+  "dependencies": {
+    "argon2id": "1.0.1"
+  }
+}

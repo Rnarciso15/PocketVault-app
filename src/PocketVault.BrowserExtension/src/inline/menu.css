@@ -1,0 +1,76 @@
+/* Menu do ícone nos campos de login (iframe de origem chrome-extension://). Tokens de pv-tokens.css;
+   sem estilos em linha (CSP da extensão intacta). */
+:root {
+  color-scheme: dark;
+  font-family: var(--pv-font-family-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  --text: var(--pv-color-text-primary);
+  --muted: var(--pv-color-text-secondary);
+  --surface: var(--pv-color-surface-primary);
+  --border: var(--pv-color-border-default);
+  --control-border: var(--pv-color-border-control);
+  color: var(--text);
+  background: transparent;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: transparent; overflow: hidden; }
+.menu {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--pv-radius-control);
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+  /* Só opacidade, dentro do iframe: a moldura injetada na página nunca é animada (content.js valida-a). */
+  transition: opacity var(--pv-motion-duration-exit) var(--pv-motion-easing-exit);
+}
+.menu[hidden], .menu-list[hidden], .menu-suggest[hidden], .menu-body[hidden] { display: none; }
+.menu-head { display: flex; align-items: center; gap: 8px; }
+.brand-logo { display: block; flex: 0 0 auto; width: 24px; height: 24px; }
+.menu-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.menu-body { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.icon-close {
+  position: relative; flex: 0 0 auto; min-width: 32px; min-height: 32px; border: 1px solid transparent; border-radius: var(--pv-radius-compact);
+  background: transparent; color: var(--muted); font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+}
+.icon-close:hover { background: var(--pv-color-surface-raised); color: var(--text); }
+.menu-list { display: grid; gap: 4px; max-height: 232px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.entry {
+  display: grid; width: 100%; min-height: 44px; gap: 2px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--pv-radius-compact);
+  background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+.entry:hover { background: var(--pv-color-surface-raised); }
+.entry-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry-user { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-suggest { display: grid; gap: 8px; }
+.generated {
+  display: block; padding: 8px 10px; border: 1px solid var(--control-border); border-radius: var(--pv-radius-compact); background: var(--pv-color-surface-field);
+  font-family: var(--pv-font-family-mono); font-size: 13px; overflow-wrap: anywhere; user-select: all;
+}
+.menu-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.button {
+  position: relative; display: inline-flex; min-height: 32px; min-width: 44px; align-items: center; justify-content: center; padding: 6px 12px;
+  border: 1px solid transparent; border-radius: var(--pv-radius-compact); font: inherit; font-weight: 600; cursor: pointer;
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+.button-primary { background: var(--pv-color-accent-fill); color: var(--pv-color-text-on-accent); }
+.button-primary:hover:not(:disabled) { background: var(--pv-color-accent-fill-hover); }
+.button-secondary { border-color: var(--control-border); background: var(--surface); color: var(--text); }
+.button-secondary:hover:not(:disabled) { background: var(--pv-color-surface-raised); }
+.menu-status { margin: 0; color: var(--muted); font-size: 12px; }
+.menu-status:empty { display: none; }
+:focus-visible { outline: 3px solid var(--pv-color-focus-ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu, .entry, .button { transition: none; }
+}
+
+/* Alto contraste do Windows: só palavras-chave do sistema. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .menu, .entry, .generated { border-color: CanvasText; }
+  .button { border-color: ButtonText; }
+}

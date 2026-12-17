@@ -1,0 +1,251 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="PocketVaultTokens.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- A paleta e as primitivas partilhadas pelo PocketVault e pelo Creator. Sem conversores
+         nem nada ligado a uma aplicação: o que está aqui tem de compilar nas duas. -->
+
+    <!--
+        Aliases Pv.* gerados a partir de design-system/tokens/aliases.json. São a única
+        fonte de cor, tipo e medida das páginas novas: nenhuma página nova escreve um hex à mão.
+        As chaves Vault* mais abaixo continuam a existir para as páginas que ainda não migraram e
+        para o Creator, mas passam a apontar para estes valores, para que uma página antiga ao
+        lado de uma nova não pareça outra aplicação.
+    -->
+
+    <SolidColorBrush x:Key="Pv.Bg" Color="{StaticResource Pv.Bg.Color}"/>
+    <SolidColorBrush x:Key="Pv.Sidebar" Color="{StaticResource Pv.Sidebar.Color}"/>
+    <SolidColorBrush x:Key="Pv.Surface1" Color="{StaticResource Pv.Surface1.Color}"/>
+    <SolidColorBrush x:Key="Pv.Surface2" Color="{StaticResource Pv.Surface2.Color}"/>
+    <SolidColorBrush x:Key="Pv.Surface3" Color="{StaticResource Pv.Surface3.Color}"/>
+    <SolidColorBrush x:Key="Pv.Surface4" Color="{StaticResource PvDs.Color.Graphite.750}"/>
+    <SolidColorBrush x:Key="Pv.Field" Color="{StaticResource Pv.Field.Color}"/>
+    <SolidColorBrush x:Key="Pv.FieldDisabled" Color="{StaticResource PvDs.Color.Surface.Primary}"/>
+    <SolidColorBrush x:Key="Pv.BorderSubtle" Color="{StaticResource Pv.BorderSubtle.Color}"/>
+    <SolidColorBrush x:Key="Pv.BorderStrong" Color="{StaticResource Pv.BorderStrong.Color}"/>
+    <!-- O contorno de um campo sob o rato: um degrau acima do de repouso (Pv.BorderStrong, que é
+         PvDs.Color.Border.Control), para o hover se ver. Token color.border.hover do design system (2026-11-11). -->
+    <SolidColorBrush x:Key="Pv.BorderHover" Color="{StaticResource Pv.BorderHover.Color}"/>
+    <SolidColorBrush x:Key="Pv.Text1" Color="{StaticResource Pv.Text1.Color}"/>
+    <SolidColorBrush x:Key="Pv.Text2" Color="{StaticResource Pv.Text2.Color}"/>
+    <SolidColorBrush x:Key="Pv.Text3" Color="{StaticResource Pv.Text3.Color}"/>
+    <SolidColorBrush x:Key="Pv.TextDisabled" Color="{StaticResource Pv.TextDisabled.Color}"/>
+    <SolidColorBrush x:Key="Pv.OnAccent" Color="{StaticResource PvDs.Color.Text.OnAccent}"/>
+    <SolidColorBrush x:Key="Pv.Accent" Color="{StaticResource Pv.Accent.Color}"/>
+    <SolidColorBrush x:Key="Pv.AccentFill" Color="{StaticResource Pv.AccentFill.Color}"/>
+    <!-- O preenchimento de um controlo ligado: pista de interruptor, caixa marcada, parte andada do deslizador e
+         indicador de progresso. O azul do botão primário (Pv.AccentFill) fica a 2,86:1 da página, abaixo dos
+         3:1 dos componentes (WCAG 1.4.11); este dá 4,15:1 sobre a página e 3,83:1 sobre a superfície 1, e o
+         puxador/visto branco 3,75:1 sobre ele. Token color.accent.control-on do design system (2026-11-11). -->
+    <SolidColorBrush x:Key="Pv.ControlOn" Color="{StaticResource Pv.ControlOn.Color}"/>
+    <SolidColorBrush x:Key="Pv.AccentHover" Color="{StaticResource Pv.AccentHover.Color}"/>
+    <SolidColorBrush x:Key="Pv.AccentPressed" Color="{StaticResource Pv.AccentPressed.Color}"/>
+    <SolidColorBrush x:Key="Pv.PrimaryFill" Color="{StaticResource Pv.PrimaryFill.Color}"/>
+    <SolidColorBrush x:Key="Pv.PrimaryHover" Color="{StaticResource Pv.PrimaryHover.Color}"/>
+    <SolidColorBrush x:Key="Pv.AccentSubtle" Color="{StaticResource Pv.AccentSubtle.Color}"/>
+    <SolidColorBrush x:Key="Pv.FocusRing" Color="{StaticResource Pv.FocusRing.Color}"/>
+    <!-- O halo do campo com foco: o anel a 16 % de opacidade, fixado e não calculado. -->
+    <SolidColorBrush x:Key="Pv.FocusHalo" Color="{StaticResource PvDs.Color.Alpha.Blue14}"/>
+    <SolidColorBrush x:Key="Pv.Success" Color="{StaticResource Pv.Success.Color}"/>
+    <SolidColorBrush x:Key="Pv.SuccessSubtle" Color="{StaticResource Pv.SuccessSubtle.Color}"/>
+    <SolidColorBrush x:Key="Pv.Warning" Color="{StaticResource Pv.Warning.Color}"/>
+    <SolidColorBrush x:Key="Pv.WarningSubtle" Color="{StaticResource Pv.WarningSubtle.Color}"/>
+    <SolidColorBrush x:Key="Pv.Danger" Color="{StaticResource Pv.Danger.Color}"/>
+    <SolidColorBrush x:Key="Pv.DangerFill" Color="{StaticResource Pv.DangerFill.Color}"/>
+    <SolidColorBrush x:Key="Pv.DangerFillHover" Color="{StaticResource PvDs.Color.Status.DangerFillHover}"/>
+    <SolidColorBrush x:Key="Pv.DangerFillPressed" Color="{StaticResource PvDs.Color.Status.DangerFillPressed}"/>
+    <SolidColorBrush x:Key="Pv.DangerSubtle" Color="{StaticResource Pv.DangerSubtle.Color}"/>
+    <SolidColorBrush x:Key="Pv.DangerPressed" Color="{StaticResource PvDs.Color.Status.DangerPressed}"/>
+    <SolidColorBrush x:Key="Pv.Info" Color="{StaticResource Pv.Info.Color}"/>
+    <SolidColorBrush x:Key="Pv.InfoSubtle" Color="{StaticResource Pv.InfoSubtle.Color}"/>
+    <SolidColorBrush x:Key="Pv.Star" Color="{StaticResource Pv.Warning.Color}"/>
+    <!-- O escurecimento sob diálogos e camadas. É o único fundo translúcido da aplicação. -->
+    <SolidColorBrush x:Key="Pv.Scrim" Color="{StaticResource PvDs.Color.Surface.Scrim}"/>
+    <SolidColorBrush x:Key="Pv.ScrimNested" Color="{StaticResource PvDs.Color.Surface.Scrim}" Opacity="0.83"/>
+    <!-- O puxador em repouso a 65 % (a translucidez vem na cor do token color.scroll.thumb): 3,42:1 sobre a página,
+         3,25:1 sobre a superfície 1 e 3,07:1 sobre a superfície 2 (a 38 % eram 2,05:1, 2,01:1 e 1,94:1).
+         Continua mais discreto que o hover (opaco). -->
+    <SolidColorBrush x:Key="Pv.ScrollThumb" Color="{StaticResource Pv.ScrollThumb.Color}"/>
+    <SolidColorBrush x:Key="Pv.HoverHalo" Color="{StaticResource PvDs.Color.Alpha.White12}"/>
+
+    <!-- Tipografia do sistema: nada a embutir na pen. O WPF não usa os eixos da fonte variável,
+         portanto a instância com nome vem primeiro e a Segoe UI fica para o Windows 10. -->
+    <FontFamily x:Key="Pv.Font.Mono">Cascadia Mono, Consolas</FontFamily>
+
+    <sys:Double x:Key="Pv.Space.4">4</sys:Double>
+    <sys:Double x:Key="Pv.Space.8">8</sys:Double>
+    <sys:Double x:Key="Pv.Space.12">12</sys:Double>
+    <sys:Double x:Key="Pv.Space.16">16</sys:Double>
+    <sys:Double x:Key="Pv.Space.20">20</sys:Double>
+    <sys:Double x:Key="Pv.Space.24">24</sys:Double>
+    <sys:Double x:Key="Pv.Space.32">32</sys:Double>
+    <sys:Double x:Key="Pv.Space.40">40</sys:Double>
+    <sys:Double x:Key="Pv.Space.48">48</sys:Double>
+    <sys:Double x:Key="Pv.Space.64">64</sys:Double>
+    <sys:Double x:Key="Pv.Control.Sm">32</sys:Double>
+    <sys:Double x:Key="Pv.Control.Md">36</sys:Double>
+    <sys:Double x:Key="Pv.Control.Lg">44</sys:Double>
+    <sys:Double x:Key="Pv.Sidebar.Width">200</sys:Double>
+    <sys:Double x:Key="Pv.Form.MaxWidth">720</sys:Double>
+
+    <!-- A escala tipográfica. LineHeight em bloco, para a altura da linha ser a do token e não a
+         que a fonte decidir; nenhum estilo desce abaixo de 12 px. -->
+    <Style x:Key="Pv.Text" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Pv.Font.Ui}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="LineHeight" Value="20"/>
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+        <Setter Property="Foreground" Value="{StaticResource Pv.Text1}"/>
+    </Style>
+    <Style x:Key="Pv.Text.Display" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="28"/><Setter Property="LineHeight" Value="36"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Pv.Text.Title" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="20"/><Setter Property="LineHeight" Value="28"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Pv.Text.Heading" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="18"/><Setter Property="LineHeight" Value="26"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Pv.Text.Subtitle" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="16"/><Setter Property="LineHeight" Value="22"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Pv.Text.Body" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}"/>
+    <Style x:Key="Pv.Text.BodyStrong" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Pv.Text.BodySecondary" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="14"/><Setter Property="LineHeight" Value="20"/><Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+    </Style>
+    <Style x:Key="Pv.Text.Secondary" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="13"/><Setter Property="LineHeight" Value="18"/><Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+    </Style>
+    <Style x:Key="Pv.Text.FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="13"/><Setter Property="LineHeight" Value="18"/><Setter Property="FontWeight" Value="Medium"/><Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+    </Style>
+    <Style x:Key="Pv.Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="12"/><Setter Property="LineHeight" Value="16"/><Setter Property="Foreground" Value="{StaticResource Pv.Text3}"/>
+    </Style>
+    <!-- O WPF não tem espaçamento entre letras no TextBlock: o texto do rótulo já vem em maiúsculas. -->
+    <Style x:Key="Pv.Text.SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Caption}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Pv.Text.Value" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontSize" Value="16"/><Setter Property="LineHeight" Value="24"/>
+    </Style>
+    <Style x:Key="Pv.Text.Mono" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Value}">
+        <Setter Property="FontFamily" Value="{StaticResource Pv.Font.Mono}"/>
+    </Style>
+    <Style x:Key="Pv.Text.MonoCompact" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="FontFamily" Value="{StaticResource Pv.Font.Mono}"/><Setter Property="FontSize" Value="15"/><Setter Property="LineHeight" Value="20"/>
+    </Style>
+
+    <!-- ===== Chaves anteriores ao redesign, agora apontadas para os tokens ===================== -->
+    <SolidColorBrush x:Key="VaultAccent" Color="{StaticResource Pv.Accent.Color}"/>
+    <SolidColorBrush x:Key="VaultBackground" Color="{StaticResource Pv.Bg.Color}"/>
+    <SolidColorBrush x:Key="VaultSurface" Color="{StaticResource Pv.Surface1.Color}"/>
+    <SolidColorBrush x:Key="VaultSurfaceElevated" Color="{StaticResource Pv.Surface2.Color}"/>
+    <SolidColorBrush x:Key="VaultBorder" Color="{StaticResource Pv.BorderSubtle.Color}"/>
+    <SolidColorBrush x:Key="VaultMuted" Color="{StaticResource Pv.Text2.Color}"/>
+    <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="{StaticResource Pv.Accent.Color}"/>
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="{StaticResource Pv.FocusRing.Color}"/>
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{StaticResource Pv.AccentFill.Color}"/>
+    <SolidColorBrush x:Key="SystemAccentColorPrimaryBrush" Color="{StaticResource Pv.Accent.Color}"/>
+    <SolidColorBrush x:Key="SystemAccentColorSecondaryBrush" Color="{StaticResource Pv.AccentHover.Color}"/>
+    <SolidColorBrush x:Key="SystemAccentColorTertiaryBrush" Color="{StaticResource Pv.AccentFill.Color}"/>
+    <SolidColorBrush x:Key="SystemAccentColorBrush" Color="{StaticResource Pv.Accent.Color}"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource PvDs.Color.Accent.Subtle}"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{StaticResource Pv.Text1.Color}"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{StaticResource Pv.AccentSubtle.Color}"/>
+    <!--
+        Estado: sucesso, aviso e informação. Definidos uma só vez aqui porque o mesmo par
+        (traço e fundo) aparece no resultado da importação, no aviso do ficheiro CSV e nos
+        contadores. Antes cada sítio escrevia o seu hex à mão e já tinham começado a divergir.
+        O fundo é a versão escurecida fixada, não opacidade em tempo de execução: um Opacity
+        no Border apagaria também o texto lá dentro.
+    -->
+    <!-- Azul forte do botão primário. Nomeado aqui porque o AccentFillColorDefaultBrush é
+         redefinido pelo dicionário do WPF-UI e não é fiável para pintar fundos nossos. -->
+    <SolidColorBrush x:Key="VaultAccentStrong" Color="{StaticResource Pv.AccentFill.Color}"/>
+    <SolidColorBrush x:Key="VaultSuccess" Color="{StaticResource Pv.Success.Color}"/>
+    <SolidColorBrush x:Key="VaultSuccessSurface" Color="{StaticResource Pv.SuccessSubtle.Color}"/>
+    <SolidColorBrush x:Key="VaultWarning" Color="{StaticResource Pv.Warning.Color}"/>
+    <SolidColorBrush x:Key="VaultWarningSurface" Color="{StaticResource Pv.WarningSubtle.Color}"/>
+    <SolidColorBrush x:Key="VaultInfo" Color="{StaticResource Pv.Info.Color}"/>
+    <SolidColorBrush x:Key="VaultInfoSurface" Color="{StaticResource Pv.InfoSubtle.Color}"/>
+    <sys:Double x:Key="Space4">4</sys:Double>
+    <sys:Double x:Key="Space8">8</sys:Double>
+    <sys:Double x:Key="Space12">12</sys:Double>
+    <sys:Double x:Key="Space16">16</sys:Double>
+    <CornerRadius x:Key="ControlRadius">6</CornerRadius>
+    <CornerRadius x:Key="CardRadius">8</CornerRadius>
+    <SolidColorBrush x:Key="VaultHero" Color="{StaticResource Pv.Surface1.Color}"/>
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource VaultSurface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource VaultBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="{StaticResource CardRadius}"/><Setter Property="Padding" Value="16"/>
+    </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+        <Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="0,4,0,12"/>
+        <Setter Property="Validation.ErrorTemplate"><Setter.Value><ControlTemplate><Border BorderBrush="{StaticResource Pv.Danger}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"><AdornedElementPlaceholder/></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}">
+        <Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="0,4,0,12"/>
+        <Setter Property="Validation.ErrorTemplate"><Setter.Value><ControlTemplate><Border BorderBrush="{StaticResource Pv.Danger}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"><AdornedElementPlaceholder/></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
+        <Setter Property="MinHeight" Value="36"/><Setter Property="Margin" Value="0,4,0,12"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Validation.ErrorTemplate"><Setter.Value><ControlTemplate><Border BorderBrush="{StaticResource Pv.Danger}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"><AdornedElementPlaceholder/></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="12,8"/>
+    </Style>
+
+    <!-- Navegação anterior ao redesign. Sai quando a sidebar nova a substituir. -->
+    <Style x:Key="BreadcrumbLink" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="3,1"/>
+        <Setter Property="Foreground" Value="{DynamicResource VaultMuted}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Pv.Radius.Chip}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource VaultAccent}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{StaticResource Pv.AccentSubtle}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="3,0,0,0"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Margin" Value="0,4"/><Setter Property="Padding" Value="12,10"/>
+        <Style.Triggers><Trigger Property="Tag"><Trigger.Value><sys:Boolean>True</sys:Boolean></Trigger.Value><Setter Property="Background" Value="{StaticResource Pv.AccentSubtle}"/><Setter Property="BorderBrush" Value="{DynamicResource VaultAccent}"/></Trigger></Style.Triggers>
+    </Style>
+
+    <!-- One definition of the favourite star. The outline is a closed figure so Fill paints a
+         solid star, and Fill is left to the style rather than set on the element, or a local
+         value would out-rank the trigger that fills it. Each site supplies only its own
+         binding path, because the cards bind an entry and the editor binds the draft. -->
+    <Geometry x:Key="FavoriteStarGeometry">M 10,1 L 12.8,6.8 19.2,7.7 14.6,12.2 15.7,18.5 10,15.5 4.3,18.5 5.4,12.2 0.8,7.7 7.2,6.8 Z</Geometry>
+    <Style x:Key="FavoriteStar" TargetType="Path">
+        <Setter Property="Data" Value="{StaticResource FavoriteStarGeometry}"/>
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="Stroke" Value="{StaticResource Pv.Star}"/>
+        <Setter Property="StrokeThickness" Value="1.5"/>
+        <Setter Property="Fill" Value="Transparent"/>
+    </Style>
+</ResourceDictionary>

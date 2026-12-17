@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="inlineMenuDocTitle"></title>
+  <link rel="stylesheet" href="../popup/pv-tokens.css">
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+  <div id="menu" class="menu" role="dialog" aria-modal="false" aria-labelledby="menu-title" aria-describedby="menu-body" hidden>
+    <div class="menu-head">
+      <img class="brand-logo" src="../assets/PocketVault-48.png" alt="">
+      <p id="menu-title" class="menu-title"></p>
+      <button id="menu-close" class="icon-close" type="button" data-i18n-aria-label="inlineClose" data-i18n-title="inlineClose">&times;</button>
+    </div>
+    <p id="menu-body" class="menu-body"></p>
+    <ul id="menu-list" class="menu-list" hidden></ul>
+    <div id="menu-suggest" class="menu-suggest" hidden>
+      <code id="menu-generated" class="generated" data-i18n-aria-label="inlineGeneratedLabel"></code>
+      <div class="menu-actions">
+        <button id="menu-use" class="button button-primary" type="button" data-i18n="inlineUsePassword"></button>
+        <button id="menu-another" class="button button-secondary" type="button" data-i18n="inlineAnotherPassword"></button>
+      </div>
+    </div>
+    <p id="menu-status" class="menu-status" role="status" aria-live="polite"></p>
+  </div>
+  <script type="module" src="menu.js"></script>
+</body>
+</html>

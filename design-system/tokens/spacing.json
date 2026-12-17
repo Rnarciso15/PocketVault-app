@@ -1,0 +1,190 @@
+{
+  "$description": "Espaçamento e dimensões de componentes.",
+  "space": {
+    "1": {
+      "$value": "4px",
+      "$type": "dimension"
+    },
+    "2": {
+      "$value": "8px",
+      "$type": "dimension"
+    },
+    "3": {
+      "$value": "12px",
+      "$type": "dimension"
+    },
+    "4": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "5": {
+      "$value": "24px",
+      "$type": "dimension"
+    },
+    "6": {
+      "$value": "32px",
+      "$type": "dimension"
+    },
+    "7": {
+      "$value": "48px",
+      "$type": "dimension"
+    },
+    "8": {
+      "$value": "72px",
+      "$type": "dimension"
+    },
+    "target-gap": {
+      "$value": "8px",
+      "$type": "dimension",
+      "$description": "Folga mínima entre áreas de clique vizinhas."
+    },
+    "gutter": {
+      "$value": "clamp(20px, 5vw, 80px)",
+      "$type": "dimension",
+      "$description": "Landing: --space (margem lateral de página)."
+    },
+    "gutter-tablet": {
+      "$value": "30px",
+      "$type": "dimension",
+      "$description": "Landing: --space até 900 px."
+    },
+    "gutter-mobile": {
+      "$value": "22px",
+      "$type": "dimension",
+      "$description": "Landing: --space até 700 px."
+    },
+    "gutter-compact": {
+      "$value": "16px",
+      "$type": "dimension",
+      "$description": "Landing: --space até 360 px."
+    }
+  },
+  "size": {
+    "target": {
+      "$value": "44px",
+      "$type": "dimension",
+      "$description": "Alvo mínimo de toque/clique (landing: links do rodapé)."
+    },
+    "target-pointer": {
+      "$value": "32px",
+      "$type": "dimension",
+      "$description": "Alvo mínimo com rato (piso Desktop)."
+    },
+    "target-min": {
+      "$value": "24px",
+      "$type": "dimension",
+      "$description": "Piso WCAG 2.2 SC 2.5.8."
+    },
+    "control": {
+      "$value": "44px",
+      "$type": "dimension",
+      "$description": "Altura de botões e campos grandes."
+    },
+    "control-compact": {
+      "$value": "40px",
+      "$type": "dimension",
+      "$description": "Help Center: campo de pesquisa."
+    },
+    "header": {
+      "$value": "80px",
+      "$type": "dimension",
+      "$description": "Landing: altura efetiva da navbar fixa (medida em Chrome; a regra base declara 72px mas styles.css:445 define min-height 80px)."
+    },
+    "header-compact": {
+      "$value": "64px",
+      "$type": "dimension",
+      "$description": "Variante OFICIAL «documentação» (Help Center): navbar sticky mais baixa para poupar altura de leitura; 60px em ≤ 700px."
+    },
+    "icon": {
+      "$value": "24px",
+      "$type": "dimension"
+    },
+    "logo": {
+      "$value": "36px",
+      "$type": "dimension",
+      "$description": "Marca P azul na navbar e no rodapé da landing."
+    },
+    "logo-mobile": {
+      "$value": "32px",
+      "$type": "dimension",
+      "$description": "Landing ≤ 700 px: marca na navbar e no rodapé."
+    },
+    "logo-xs": {
+      "$value": "29px",
+      "$type": "dimension",
+      "$description": "Landing ≤ 360 px: marca na navbar e no rodapé."
+    },
+    "logo-compact": {
+      "$value": "30px",
+      "$type": "dimension",
+      "$description": "Marca na navbar compacta do Help Center."
+    },
+    "content-max": {
+      "$value": "1280px",
+      "$type": "dimension",
+      "$description": "Landing: largura máxima (.wrap)."
+    },
+    "reading-max": {
+      "$value": "780px",
+      "$type": "dimension",
+      "$description": "Help Center: coluna de leitura."
+    },
+    "header-compact-mobile": {
+      "$value": "60px",
+      "$type": "dimension",
+      "$description": "Variante documentação ≤ 700px."
+    },
+    "navbar-logo-tablet": {
+      "$value": "36px",
+      "$type": "dimension",
+      "$description": "Marca na navbar ≤ 1100px."
+    },
+    "navbar-logo-compact": {
+      "$value": "32px",
+      "$type": "dimension",
+      "$description": "Marca na navbar ≤ 360px."
+    },
+    "navbar-logo": {
+      "$value": "40px",
+      "$type": "dimension",
+      "$description": "Marca na navbar (landing e Help). 36px ≤ 1100px e 32px ≤ 360px (ver $responsive)."
+    }
+  },
+  "$responsive": {
+    "$description": "Substituições responsivas de um token (max-width). Lidas pelo gerador; os breakpoints são os de breakpoints.json.",
+    "space.gutter": [
+      {
+        "max": "{breakpoint.lg}",
+        "value": "{space.gutter-tablet}"
+      },
+      {
+        "max": "{breakpoint.md}",
+        "value": "{space.gutter-mobile}"
+      },
+      {
+        "max": "{breakpoint.xs}",
+        "value": "{space.gutter-compact}"
+      }
+    ],
+    "size.navbar-logo": [
+      {
+        "max": "{breakpoint.xl}",
+        "value": "{size.navbar-logo-tablet}"
+      },
+      {
+        "max": "{breakpoint.xs}",
+        "value": "{size.navbar-logo-compact}"
+      }
+    ],
+    "font.size.brand": [
+      {
+        "max": "{breakpoint.xl}",
+        "value": "{font.size.brand-tablet}"
+      },
+      {
+        "max": "{breakpoint.xs}",
+        "value": "{font.size.brand-compact}"
+      }
+    ]
+  }
+}

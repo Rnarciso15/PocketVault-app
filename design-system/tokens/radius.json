@@ -1,0 +1,17 @@
+{
+  "$description": "Raios. Landing: compact/control/card/surface; Help Center: xs/sm/md (cantos pouco arredondados, densidade de documentação). Uma só escala.",
+  "radius": {
+    "xs": { "$value": "4px", "$type": "dimension", "$description": "Help Center: kbd, selos." },
+    "sm": { "$value": "6px", "$type": "dimension", "$description": "Landing páginas de apoio e Help Center: botões e campos." },
+    "md": { "$value": "8px", "$type": "dimension", "$description": "Landing: logótipo; Help Center: painéis." },
+    "compact": { "$value": "10px", "$type": "dimension", "$description": "Landing: --radius-compact." },
+    "control": { "$value": "12px", "$type": "dimension", "$description": "Landing: --radius-control." },
+    "card": { "$value": "16px", "$type": "dimension", "$description": "Landing: --radius-card." },
+    "surface": { "$value": "20px", "$type": "dimension", "$description": "Landing: --radius-surface." },
+    "round": { "$value": "50%", "$type": "dimension" }
+  },
+  "stroke": {
+    "thin": { "$value": "1px", "$type": "dimension", "$description": "Bordas." },
+    "focus": { "$value": "3px", "$type": "dimension", "$description": "Anel de foco visível (landing e Help Center)." }
+  }
+}

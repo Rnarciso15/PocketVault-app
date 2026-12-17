@@ -1,0 +1,24 @@
+{
+  "name": "pocketvault-help-site",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "build:preview": "node scripts/build-site.mjs --preview",
+    "dev": "npm run build:preview && node scripts/serve.mjs .generated-preview 5174 preview",
+    "preview": "npm run build:preview && node scripts/serve.mjs .generated-preview 4174 preview",
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "validate:releases": "node scripts/validate-releases.mjs"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0",
+    "markdown-it": "15.0.3",
+    "puppeteer": "25.16.0",
+    "yaml": "2.9.1"
+  }
+}

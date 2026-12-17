@@ -1,0 +1,225 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.CategoriesView" x:Name="Root"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation"
+ xmlns:views="clr-namespace:PocketVault.App.Views">
+ <UserControl.Resources>
+  <!-- Pastas: as pastas por nome e, depois de uma linha, as entradas sem pasta. -->
+  <Style x:Key="Folders.Pane" TargetType="Grid">
+   <Setter Property="Margin" Value="40,12,40,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="Margin" Value="28,12,28,0"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="40,4,40,0"/></Trigger>
+    <MultiTrigger>
+     <MultiTrigger.Conditions><Condition Property="p:WindowLayout.IsCompact" Value="True"/><Condition Property="p:WindowLayout.IsShort" Value="True"/></MultiTrigger.Conditions>
+     <Setter Property="Margin" Value="28,4,28,0"/>
+    </MultiTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Folders.Header" TargetType="Grid">
+   <Setter Property="Margin" Value="0,0,0,20"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="0,0,0,16"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Folders.Title" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Display}">
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="FontSize" Value="24"/><Setter Property="LineHeight" Value="32"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Folders.ListArea" TargetType="Grid">
+   <Setter Property="Margin" Value="-12,16,-12,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="-12,12,-12,0"/></Trigger>
+   </Style.Triggers>
+  </Style>
+
+  <!-- O menu de uma pasta. -->
+  <ContextMenu x:Key="Folders.Menu" Style="{StaticResource Pv.ContextMenu}" MinWidth="340">
+   <MenuItem Header="Abrir" p:Ui.Icon="{StaticResource PvIcon.ChevronRight}" Style="{StaticResource Pv.MenuItem}" Click="MenuOpen_Click" InputGestureText="Enter"/>
+   <MenuItem Header="Mudar o nome" p:Ui.Icon="{StaticResource PvIcon.Edit}" Style="{StaticResource Pv.MenuItem}" Click="MenuRename_Click" InputGestureText="F2"/>
+  </ContextMenu>
+
+  <!-- «Sem pasta» vem depois de uma linha: o anel do foco desenha-se só à volta da linha e não do separador. -->
+  <Style x:Key="Folders.UnfiledFocus" TargetType="Control">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate>
+      <Border Margin="0,15,0,0" BorderBrush="{StaticResource Pv.FocusRing}" BorderThickness="2" CornerRadius="{StaticResource Pv.Radius.Card}" SnapsToDevicePixels="True"/>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+  <!-- Uma linha: 52 px, raio 8. -->
+  <Style x:Key="Folders.Row" TargetType="ListBoxItem">
+   <Setter Property="Height" Value="52"/>
+   <Setter Property="Margin" Value="0,0,0,2"/>
+   <Setter Property="Padding" Value="12,0"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="FocusVisualStyle" Value="{StaticResource Pv.FocusVisual.Inset}"/>
+   <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+   <Setter Property="ContextMenu" Value="{StaticResource Folders.Menu}"/>
+   <EventSetter Event="MouseLeftButtonUp" Handler="Row_MouseLeftButtonUp"/>
+   <EventSetter Event="KeyDown" Handler="Row_KeyDown"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ListBoxItem">
+      <Grid>
+       <Border x:Name="Hairline" Height="1" Margin="12,6,12,0" VerticalAlignment="Top" Background="{StaticResource Pv.BorderSubtle}" Visibility="Collapsed"/>
+       <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Pv.Radius.Card}" Padding="{TemplateBinding Padding}">
+        <ContentPresenter VerticalAlignment="Center"/>
+       </Border>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <DataTrigger Binding="{Binding IsUnfiled}" Value="True">
+        <Setter TargetName="Hairline" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Chrome" Property="Margin" Value="0,15,0,0"/>
+       </DataTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Pv.Surface1}"/></Trigger>
+    <DataTrigger Binding="{Binding IsUnfiled}" Value="True">
+     <Setter Property="Height" Value="67"/>
+     <Setter Property="ContextMenu" Value="{x:Null}"/>
+     <Setter Property="FocusVisualStyle" Value="{StaticResource Folders.UnfiledFocus}"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+
+  <DataTemplate x:Key="Folders.RowTemplate">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Border Width="32" Height="32" CornerRadius="{StaticResource Pv.Radius.Card}" Background="{StaticResource Pv.Surface2}" VerticalAlignment="Center">
+     <p:PvIcon x:Name="FolderIcon" Data="{StaticResource PvIcon.Folder}" Size="18" Foreground="{StaticResource Pv.Text2}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+     <TextBlock Text="{Binding Name}" Style="{StaticResource Pv.Text.BodyStrong}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Pv.Text.Secondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+     <StackPanel x:Name="RowActions" Orientation="Horizontal" Margin="0,0,6,0" Visibility="Collapsed">
+      <Button Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Edit}" Content="Mudar o nome" ToolTip="Mudar o nome · F2"
+              Command="{Binding DataContext.RenameFolderCommand, RelativeSource={RelativeSource AncestorType=views:CategoriesView}}" CommandParameter="{Binding}" AutomationProperties.Name="Mudar o nome da pasta"/>
+     </StackPanel>
+     <p:PvIcon Data="{StaticResource PvIcon.ChevronRight}" Size="16" Foreground="{StaticResource Pv.Text3}" VerticalAlignment="Center"/>
+    </StackPanel>
+   </Grid>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding IsUnfiled}" Value="True">
+     <Setter TargetName="FolderIcon" Property="Foreground" Value="{StaticResource Pv.Text3}"/>
+    </DataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions>
+      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+      <Condition Binding="{Binding CanRename}" Value="True"/>
+     </MultiDataTrigger.Conditions>
+     <Setter TargetName="RowActions" Property="Visibility" Value="Visible"/>
+    </MultiDataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions>
+      <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+      <Condition Binding="{Binding CanRename}" Value="True"/>
+     </MultiDataTrigger.Conditions>
+     <Setter TargetName="RowActions" Property="Visibility" Value="Visible"/>
+    </MultiDataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <Style x:Key="Folders.State" TargetType="Border">
+   <Setter Property="Background" Value="{StaticResource Pv.Sidebar}"/>
+   <Setter Property="CornerRadius" Value="{StaticResource Pv.Radius.Dialog}"/>
+   <Setter Property="Padding" Value="24"/>
+   <Setter Property="MaxWidth" Value="440"/>
+   <Setter Property="Margin" Value="12,0,12,0"/>
+   <Setter Property="HorizontalAlignment" Value="Center"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Background" Value="Transparent"/>
+  </Style>
+ </UserControl.Resources>
+
+ <Grid Style="{StaticResource Folders.Pane}">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+  <Grid Style="{StaticResource Folders.Header}">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <TextBlock Text="Pastas" Style="{StaticResource Folders.Title}"/>
+    <TextBlock Text="{Binding FolderCount}" Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text3}" Margin="10,0,0,5" VerticalAlignment="Bottom"/>
+    <StackPanel x:Name="RenamingState" Orientation="Horizontal" Margin="16,0,0,5" VerticalAlignment="Bottom" AutomationProperties.LiveSetting="Polite"
+                Visibility="{Binding RenameCategoryCommand.IsBusyVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <p:BusyIndicator IsActive="{Binding RenameCategoryCommand.IsBusyVisible}" Size="14" Foreground="{StaticResource Pv.Accent}" VerticalAlignment="Center"/>
+     <TextBlock Text="A mudar…" Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text2}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+   </StackPanel>
+   <!-- Não há pastas vazias: uma pasta nasce com a primeira entrada que a usa. «Nova pasta» abre essa entrada. -->
+   <Button Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Icon="{StaticResource PvIcon.Plus}" Content="Nova pasta" VerticalAlignment="Center" Margin="16,0,0,0"
+           Command="{Binding NewEntryCommand}" ToolTip="Abre uma palavra-passe nova: a pasta nasce com o nome que escreveres no campo «Pasta»." AutomationProperties.Name="Nova pasta"/>
+  </Grid>
+
+  <TextBox x:Name="SearchBox" Grid.Row="1" Style="{StaticResource Pv.SearchBox}" p:Ui.Placeholder="Pesquisar pastas" Tag="Ctrl + K"
+           Text="{Binding FolderSearch, UpdateSourceTrigger=PropertyChanged}" ToolTip="Pesquisar (Ctrl+K)" AutomationProperties.Name="Pesquisar pastas"/>
+
+  <Grid Grid.Row="2" Style="{StaticResource Folders.ListArea}">
+   <p:FooterPanel Visibility="{Binding HasFolderRows, Converter={StaticResource BooleanToVisibilityConverter}}">
+    <ListBox x:Name="FolderList" ItemsSource="{Binding FolderRows}" ItemContainerStyle="{StaticResource Folders.Row}" ItemTemplate="{StaticResource Folders.RowTemplate}"
+             Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch"
+             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+             ScrollViewer.CanContentScroll="True" AutomationProperties.Name="Pastas">
+     <ListBox.Template>
+      <ControlTemplate TargetType="ListBox">
+       <ScrollViewer Style="{StaticResource Pv.ScrollViewer}" CanContentScroll="True" Focusable="False" Padding="0,0,10,0">
+        <ItemsPresenter/>
+       </ScrollViewer>
+      </ControlTemplate>
+     </ListBox.Template>
+     <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+    </ListBox>
+    <TextBlock Text="Uma pasta nasce quando guardas uma palavra-passe com um nome novo no campo «Pasta»." Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}"
+               TextWrapping="Wrap" Margin="12,14,12,20"/>
+   </p:FooterPanel>
+
+   <p:SkeletonRows Count="6" VerticalAlignment="Top" Margin="0,8,0,0" Visibility="{Binding ShowFolderLoading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+   <Border Style="{StaticResource Folders.State}" Visibility="{Binding HasNoFolderRows, Converter={StaticResource BooleanToVisibilityConverter}}">
+    <StackPanel HorizontalAlignment="Center">
+     <p:PvIcon Size="28" Foreground="{StaticResource Pv.Text3}" HorizontalAlignment="Center">
+      <p:PvIcon.Style>
+       <Style TargetType="p:PvIcon">
+        <Setter Property="Data" Value="{StaticResource PvIcon.Folder}"/>
+        <Style.Triggers><DataTrigger Binding="{Binding HasNoFolderResults}" Value="True"><Setter Property="Data" Value="{StaticResource PvIcon.Search}"/></DataTrigger></Style.Triggers>
+       </Style>
+      </p:PvIcon.Style>
+     </p:PvIcon>
+     <TextBlock Text="{Binding NoFolderRowsTitle}" Style="{StaticResource Pv.Text.Subtitle}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0"/>
+     <TextBlock Margin="0,12,0,0">
+      <TextBlock.Style>
+       <Style TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+        <Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="Text" Value="Uma pasta nasce quando guardas uma palavra-passe com um nome novo no campo «Pasta»."/>
+        <Style.Triggers><DataTrigger Binding="{Binding HasNoFolderResults}" Value="True"><Setter Property="Text" Value="Confirma a escrita do nome da pasta."/></DataTrigger></Style.Triggers>
+       </Style>
+      </TextBlock.Style>
+     </TextBlock>
+     <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Icon="{StaticResource PvIcon.Plus}" Content="Nova palavra-passe" HorizontalAlignment="Center" Margin="0,16,0,0"
+             Command="{Binding NewEntryCommand}" Visibility="{Binding HasNoFolderResults, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+    </StackPanel>
+   </Border>
+
+   <Border Style="{StaticResource Folders.State}" Visibility="{Binding HasLoadError, Converter={StaticResource BooleanToVisibilityConverter}}">
+    <StackPanel>
+     <p:PvIcon Data="{StaticResource PvIcon.Alert}" Size="28" Foreground="{StaticResource Pv.Danger}" HorizontalAlignment="Left"/>
+     <TextBlock Text="Não foi possível carregar as pastas" Style="{StaticResource Pv.Text.Subtitle}" Margin="0,12,0,0"/>
+     <TextBlock Text="O cofre continua intacto. Bloqueia e volta a desbloquear para tentar outra vez." Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text2}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+    </StackPanel>
+   </Border>
+  </Grid>
+ </Grid>
+</UserControl>

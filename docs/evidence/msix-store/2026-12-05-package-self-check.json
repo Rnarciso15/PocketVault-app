@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-05T12:03:13.4826865+00:00",
+  "isPackaged": true,
+  "vaultRoot": "%USERPROFILE%\\PocketVault",
+  "legacyRoot": "%USERPROFILE%\\AppData\\Local\\PocketVault",
+  "relocated": true,
+  "profileProbe": "%USERPROFILE%\\PocketVault-selfcheck\\profile-probe.txt",
+  "appDataProbe": "%USERPROFILE%\\AppData\\Local\\PocketVault-selfcheck\\appdata-probe.txt",
+  "seenInsideProfileProbe": true,
+  "seenInsideAppDataProbe": true
+}

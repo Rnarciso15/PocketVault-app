@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PocketVault MV3 spike</title>
+</head>
+<body>
+    <main>
+        <h1>PocketVault MV3 spike</h1>
+        <p>Uses only the frozen synthetic Desktop fixture. No server or user data is involved.</p>
+        <button id="run-direct" type="button">Run Argon2id in service worker</button>
+        <button id="run-offscreen" type="button">Run via offscreen + Worker</button>
+        <button id="csp-probe" type="button">Probe WebAssembly CSP</button>
+        <button id="status" type="button">Check lifecycle state</button>
+        <button id="lock" type="button">Lock and close offscreen</button>
+        <pre id="result" aria-live="polite">Ready.</pre>
+    </main>
+    <script type="module" src="popup.js"></script>
+</body>
+</html>

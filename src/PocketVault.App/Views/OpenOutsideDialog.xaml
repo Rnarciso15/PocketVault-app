@@ -1,0 +1,21 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<ui:FluentWindow x:Class="PocketVault.App.Views.OpenOutsideDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:p="clr-namespace:PocketVault.App.Presentation" Title="Abrir fora do PocketVault" Width="540" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" WindowBackdropType="None" Background="{StaticResource Pv.Surface1}" Foreground="{StaticResource Pv.Text1}" FontFamily="{StaticResource Pv.Font.Ui}" ShowInTaskbar="False">
+ <!-- Três respostas, e a perigosa não é a predefinida. A do meio existe porque é a resposta
+      certa para metade das pessoas que chegam aqui: quem quer o ficheiro, quer exportá-lo. -->
+ <Border Background="{StaticResource Pv.Surface1}" Padding="24,20">
+ <StackPanel x:Name="Body">
+  <DockPanel>
+   <p:PvIcon DockPanel.Dock="Left" Data="{StaticResource PvIcon.Alert}" Size="20" Foreground="{StaticResource Pv.Warning}" VerticalAlignment="Top" Margin="0,3,10,0"/>
+   <TextBlock x:Name="Heading" Style="{StaticResource Pv.Text.Heading}" TextWrapping="Wrap"/>
+  </DockPanel>
+  <TextBlock Text="É criada uma cópia sem cifragem neste computador. O PocketVault apaga-a quando o programa a largar, mas o Windows pode ter guardado outras cópias."
+             Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+  <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0">
+   <Button x:Name="CancelButton" Content="Cancelar" IsCancel="True" IsDefault="True" Style="{StaticResource Pv.Button.Secondary}" Margin="0,0,8,8" AutomationProperties.Name="Cancelar"/>
+   <Button Content="Exportar em vez disso…" Click="Export_Click" Style="{StaticResource Pv.Button.Secondary}" Margin="0,0,8,8" AutomationProperties.Name="Exportar em vez de abrir"/>
+   <Button Content="Abrir cópia temporária" Click="Open_Click" Style="{StaticResource Pv.Button.DangerFill}" Margin="0,0,0,8" AutomationProperties.Name="Abrir cópia temporária"/>
+  </WrapPanel>
+ </StackPanel>
+ </Border>
+</ui:FluentWindow>

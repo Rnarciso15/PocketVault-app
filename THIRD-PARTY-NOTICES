@@ -1,0 +1,99 @@
+PocketVault — avisos de componentes de terceiros
+================================================
+
+O código próprio do PocketVault é AGPL-3.0-only (ver LICENSE e NOTICE). Os componentes abaixo
+mantêm as suas próprias licenças. Esta lista foi feita a partir dos metadados (nuspec e lockfiles)
+dos pacotes realmente referenciados e de docs/dependencies.md. É um inventário de metadados, não um
+parecer jurídico nem um SBOM do artefacto final: antes de distribuir um instalador ou um pacote
+Web, confirma-se que os ficheiros de licença de cada pacote seguem com o artefacto (ver «Por confirmar»).
+
+Os textos completos de MIT e Apache-2.0 vão junto de cada pacote (ficheiros LICENSE/LICENSE.txt no
+próprio pacote NuGet ou npm). Onde o pacote impõe um texto específico, está transcrito ou indicado abaixo.
+
+1. Pacotes NuGet (Desktop, Web e ferramentas)
+---------------------------------------------
+
+Componente                                   Versão    Licença      Titular / nota
+SkiaSharp (+ SkiaSharp.NativeAssets.Win32)   4.156.1   MIT          (c) Microsoft Corporation. O pacote nativo inclui LICENSE.txt e THIRD-PARTY-NOTICES.txt, que acompanham a distribuição Web.
+WPF-UI (Wpf.Ui)                              4.3.0     MIT          Copyright (C) 2021-2026 Leszek Pomianowski e colaboradores do WPF UI. Ver «Segoe Fluent Icons» abaixo.
+Microsoft.Data.Sqlite                        10.0.11   MIT          (c) Microsoft Corporation.
+SQLitePCLRaw (core, bundle_e_sqlite3,        2.1.12    Apache-2.0   Copyright 2014-2024 SourceGear, LLC. O motor SQLite incluído (e_sqlite3) é de domínio público.
+  lib.e_sqlite3, provider.e_sqlite3)
+Microsoft.EntityFrameworkCore.* (SqlServer,  10.0.11   MIT          (c) Microsoft Corporation.
+  Sqlite), System.Security.Cryptography.*    10.0.x    MIT          (c) Microsoft Corporation.
+Microsoft.Data.SqlClient                     7.1.1     MIT          (c) Microsoft Corporation.
+Microsoft.Data.SqlClient.SNI.runtime         7.1.0     «MICROSOFT SOFTWARE LICENSE TERMS» (licença própria, não OSI). Ver abaixo.
+Konscious.Security.Cryptography.Argon2/      1.3.1 /   MIT          (c) 2024 Keef Aragon.
+  .Blake2                                    1.1.1
+QRCoder                                      1.8.0     MIT          Copyright (c) 2013-2025 Raffael Herrmann; (c) 2024-2025 Shane Krueger.
+MailKit / MimeKit                            4.18.2    MIT          .NET Foundation e colaboradores (Jeffrey Stedfast).
+BouncyCastle.Cryptography (via MimeKit)      2.7.0     MIT          Copyright (c) Legion of the Bouncy Castle Inc. 2000-2026.
+SSH.NET (só tools/PocketVault.WebBackup)     2026.0.0  MIT          Copyright (c) Renci 2010-2026. Ferramenta de operação, fora do instalador.
+
+Apache-2.0 é compatível com AGPLv3. Os pacotes Apache-2.0 acima trazem o respetivo texto de licença e,
+quando existe, o ficheiro NOTICE do titular; preservam-se na distribuição.
+
+1.1 Microsoft.Data.SqlClient.SNI.runtime 7.1.0 (licença própria)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Biblioteca nativa de Windows usada pelo SqlClient no servidor Web. Não é MIT: aplica-se o texto
+«MICROSOFT SOFTWARE LICENSE TERMS — MICROSOFT.DATA.SQLCLIENT.SNI LIBRARY», que consta do ficheiro
+LICENSE.txt do pacote (microsoft.data.sqlclient.sni.runtime/7.1.0/LICENSE.txt). O texto trata o
+software como «Distributable Code» (cláusula 3.a): permite copiar e distribuir o código objeto com as
+aplicações que o usam, sob condições de distribuição (incluindo termos que protejam a Microsoft e
+restrições de uso). Esse ficheiro LICENSE.txt tem de acompanhar o pacote Web. A leitura jurídica da
+sua compatibilidade com a AGPL, no contexto desta distribuição, é decisão do proprietário
+(não fica decidida por este ficheiro).
+
+1.2 Segoe Fluent Icons (WPF-UI)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+O ThirdPartyNotices do WPF-UI 4.3.0 lista «microsoft/segoe-fluent-icons-font» e transcreve que o
+tipo de letra Segoe e os glifos podem ser usados apenas para desenhar, desenvolver e testar programas
+para plataformas Microsoft, sem direito a distribuir ou sublicenciar.
+POR CONFIRMAR: na inspeção local de Wpf.Ui.dll 4.3.0 (net10.0-windows) não foi encontrado nenhum ficheiro
+de tipo de letra (.ttf/.otf) embebido nem no pacote NuGet; só a referência ao nome de família
+«Segoe Fluent Icons», resolvida pelo Windows no computador do utilizador. Falta confirmar no
+artefacto final do instalador que nenhum ficheiro dessa fonte é distribuído pelo PocketVault.
+Se o instalador a incluísse, deixaria de poder seguir como está.
+
+2. Pacotes npm
+--------------
+
+Componente                         Onde                         Licença      Nota
+tldts 7.4.10                       Extensão de browser          MIT          O build copia o texto da licença para dist/vendor/tldts-LICENSE.
+argon2id 1.0.1 (vendorizado)       src/PocketVault.BrowserCore  MIT          Copyright (c) 2022, Proton AG; (c) 2017, Emil Bay (blake2b original). Ver src/PocketVault.BrowserCore/src/kdf/argon2id/LICENSE e NOTICE.md.
+Dependências de build (Vite,       Web, marketing, Ajuda        MIT, ISC, BSD-3-Clause, Apache-2.0, MPL-2.0 e, no Ajuda, outras (ver lockfiles)
+  Rolldown, etc.)
+Remotion + React                   media/remotion               Remotion License (condições próprias)  Ferramenta de vídeo fora da solução e fora do instalador; não distribuída como componente do produto.
+
+Os campos de licença dos lockfiles (package-lock.json de cada pasta) são a fonte para a lista completa
+das dependências de build. A maioria nunca chega ao bundle servido ou à extensão (só ao build). Se uma
+dependência com licença «OR» (por exemplo EPL-2.0 OR GPL-3.0-or-later) ou MPL-2.0 chegar ao bundle
+distribuído, o aviso respetivo tem de acompanhá-lo; por verificar no artefacto final.
+
+3. Ícones e imagens
+-------------------
+
+branding/services/NOTICE.txt e branding/services/catalog.json: ícones de serviços (origem Simple Icons
+16.36.0 e outras fontes) com licenças CC0, CC-BY-4.0 e BSD-3-Clause por ícone. Os logótipos são marcas
+dos respetivos titulares, mostrados só para identificar o serviço, sem implicar afiliação nem apoio.
+Atribuição obrigatória por ícone: ver o NOTICE.txt.
+A autoria do P azul da marca do PocketVault ainda não está provada documentalmente (branding/provenance.json
+só guarda hashes): por confirmar pelo proprietário.
+
+4. Ferramentas de compilação (não distribuídas)
+-----------------------------------------------
+
+Inno Setup 7 e WiX 6 (compiladores do instalador), o SDK .NET e o Node.js são ferramentas de build com
+licenças próprias; nada do seu código entra no payload instalado (installer/README.md).
+
+5. Por confirmar antes de publicar uma release
+----------------------------------------------
+
+- Copiar os LICENSE/THIRD-PARTY-NOTICES dos pacotes NuGet com ativos nativos (SkiaSharp, SQLitePCLRaw,
+  SNI) para o instalador e para o pacote Web, e verificar no artefacto final.
+- Texto de licença do Microsoft.Data.SqlClient.SNI.runtime: parecer do proprietário.
+- Segoe Fluent Icons: confirmar que não é distribuído (secção 1.2).
+- Autoria do P azul e licença dos ícones: ver secção 3.
+- Rever dependências npm com MPL-2.0 ou licenças «OR» que cheguem a bundles distribuídos.

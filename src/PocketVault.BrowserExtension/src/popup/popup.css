@@ -1,0 +1,346 @@
+:root {
+  /* Design System PocketVault: só grafite (sem modo claro nem paleta dependente do esquema do sistema). Os valores vêm de
+     design-system/generated/extension-tokens.css, copiado para o pacote como pv-tokens.css pelo build. */
+  color-scheme: dark;
+  font-family: var(--pv-font-family-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --canvas: var(--pv-color-surface-page);
+  --surface: var(--pv-color-surface-primary);
+  --surface-muted: var(--pv-color-surface-field);
+  --text: var(--pv-color-text-primary);
+  --muted: var(--pv-color-text-secondary);
+  --border: var(--pv-color-border-default);
+  --control-border: var(--pv-color-border-control);
+  --accent: var(--pv-color-text-link);
+  --accent-hover: var(--pv-color-blue-200);
+  --accent-soft: var(--pv-color-surface-raised);
+  --danger: var(--pv-color-status-danger);
+  --success: var(--pv-color-status-success);
+  color: var(--text);
+  background: var(--canvas);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  /* Largura fixa: uma largura relativa à janela colapsava o popup do Chrome para ≈140 px. */
+  width: 380px;
+  min-width: 380px;
+  min-height: 360px;
+  max-height: 600px;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.popup-shell {
+  display: flex;
+  width: 100%;
+  min-height: 360px;
+  max-height: 600px;
+  flex-direction: column;
+  margin: 0 auto;
+  background: var(--canvas);
+}
+
+.app-header {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 4px;
+  background: transparent;
+}
+
+.brand-icon { display: block; width: 34px; height: 34px; flex: 0 0 auto; }
+.app-header h1 { flex: 1; min-width: 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: 16px; font-weight: 680; letter-spacing: -0.02em; line-height: 1.25; }
+h3 { font-size: 13px; font-weight: 650; }
+
+.icon-button {
+  position: relative;
+  display: inline-grid;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--pv-radius-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+
+/* Área de clique de 36 px sem mudar o desenho (princípio 14 de docs/ux/principios-ux-animacao-2026-11-13.md). */
+.icon-button::after { content: ""; position: absolute; inset: -1px; }
+
+.icon-button svg, .nav-button svg, .state-icon svg, .lock-icon svg, .website-mark svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.status-strip {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 7px;
+  background: var(--surface);
+}
+
+.status-label { display: inline-flex; min-width: 0; align-items: center; gap: 7px; }
+.status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--pv-color-text-tertiary); }
+.status { display: inline-block; max-width: 200px; overflow: hidden; padding: 3px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--muted); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.vault-state { background: var(--accent-soft); color: var(--pv-color-text-draft); }
+
+.view-frame { min-height: 180px; flex: 1; overflow: hidden; }
+.view { max-height: 450px; overflow: auto; padding: 14px 16px 16px; scrollbar-color: var(--pv-color-border-control) transparent; scrollbar-width: thin; }
+.view[hidden] { display: none !important; }
+
+.state-panel {
+  display: grid;
+  gap: 11px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--pv-radius-card);
+  background: var(--surface);
+}
+
+.state-icon, .lock-icon, .website-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--pv-radius-control);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.state-icon svg { width: 20px; height: 20px; }
+.lock-icon { width: 32px; height: 32px; }
+.lock-icon svg { width: 18px; height: 18px; }
+.state-icon img { width: 24px; height: 24px; }
+.lock-icon img { width: 20px; height: 20px; }
+.state-panel > p, .supporting-copy { color: var(--muted); font-size: 12px; }
+.state-panel > .vault-summary { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--pv-radius-control); background: var(--surface-muted); color: var(--text); font-size: 13px; font-weight: 600; }
+.state-panel > h2 { max-width: 280px; }
+/* Cartões de estado (sessão por iniciar, cofre bloqueado): tudo centrado, de cima a baixo. */
+.state-panel { justify-items: center; text-align: center; }
+.state-panel > .button, .state-panel > form, .state-panel > select { width: 100%; }
+.state-panel form { text-align: left; }
+.eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.section-heading > div { display: grid; gap: 4px; }
+
+label { display: block; color: var(--text); font-size: 12px; font-weight: 600; }
+.password-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; }
+.password-field input { min-width: 0; }
+.password-field .icon-button { width: 44px; height: 44px; }
+select, input[type="password"], input[type="text"], input[type="number"] {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--pv-radius-compact);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Hover dos campos: o contorno aclara um degrau (token color.border.hover, 6:1 sobre a página), sem pisar o foco. */
+select:hover:not(:disabled):not(:focus), input[type="password"]:hover:not(:disabled):not(:focus), input[type="text"]:hover:not(:disabled):not(:focus), input[type="number"]:hover:not(:disabled):not(:focus) {
+  border-color: var(--pv-color-border-hover);
+}
+
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--pv-radius-compact);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), border-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+
+.button-primary { background: var(--pv-color-accent-fill); color: var(--pv-color-text-on-accent); }
+.button-primary:hover:not(:disabled) { background: var(--pv-color-accent-fill-hover); }
+.button-secondary { border-color: var(--control-border); background: var(--surface); color: var(--text); }
+.button-secondary:hover:not(:disabled) { background: var(--pv-color-surface-raised); }
+.button-small { min-height: 32px; padding: 5px 9px; font-size: 11px; white-space: nowrap; position: relative; }
+.button-small::after { content: ""; position: absolute; inset: -2px; }
+.button:disabled, select:disabled { cursor: not-allowed; opacity: .58; }
+
+#unlock-form { display: grid; gap: 9px; }
+.inline-status { min-height: 0; color: var(--muted); font-size: 12px; }
+#unlock-progress { display: flex; align-items: center; gap: 8px; }
+.spinner { width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid var(--pv-color-border-control); border-top-color: var(--accent); border-radius: 50%; animation: pv-spin calc(var(--pv-motion-duration-slow) * 2) linear infinite; }
+@keyframes pv-spin { to { transform: rotate(360deg); } }
+input[type="password"]:disabled { cursor: not-allowed; opacity: .58; }
+#message { color: var(--danger); }
+.message { min-height: 0; font-size: 12px; }
+.message:empty { display: block; }
+[hidden] { display: none !important; }
+
+.website-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.website-mark { width: 32px; height: 32px; }
+.website-mark svg { width: 18px; height: 18px; }
+.website-copy { min-width: 0; flex: 1; }
+.website-copy h2 { font-size: 14px; }
+.website-host { max-width: 210px; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.credentials-view > .inline-status { margin: 0 0 9px; }
+.search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0 0 10px; }
+.search-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+.search-heading .button { min-height: 28px; padding: 3px 12px; font-size: 12px; background: transparent; border: 1px solid var(--control-border); color: var(--text); }
+.search-heading h2 { margin: 0; font-size: 13px; font-weight: 600; }
+#search-results .credential-actions { display: flex; gap: 8px; }
+#search-results .credential-actions .button { flex: 1 1 0; }
+.credentials-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.credentials-list li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px; border-radius: var(--pv-radius-card); background: var(--surface); }
+.credential-identity { display: grid; grid-template-columns: 32px minmax(0, 1fr); min-width: 0; gap: 2px 10px; }
+.credential-identity > .pv-avatar { grid-row: 1 / span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--pv-radius-compact); overflow: hidden; font-size: 14px; font-weight: 600; }
+.credential-identity strong, .credential-identity span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.credential-identity strong { font-size: 13px; }
+.credential-identity span { color: var(--muted); font-size: 12px; }
+.credential-actions { display: flex; align-items: center; gap: 6px; }
+.credential-actions .fill-button { flex: 1; min-height: 36px; padding: 6px 12px; font-size: 12px; }
+.credential-actions .more-button { width: 36px; height: 36px; flex: 0 0 auto; }
+.more-button svg { stroke-width: 3; }
+.button.is-done { background: color-mix(in srgb, var(--success) 58%, black); }
+.inline-status.is-error { color: var(--danger); }
+/* Menu discreto de ações secundárias. Entra com um esbatimento curto; Esc e clique fora fecham-no. */
+.credential-menu { position: absolute; right: 8px; top: calc(100% - 6px); z-index: 4; min-width: 190px; padding: 4px; border: 1px solid var(--border); border-radius: var(--pv-radius-control); background: var(--pv-color-surface-raised); box-shadow: 0 8px 24px rgb(0 0 0 / 0.45); opacity: 1; transition: opacity var(--pv-motion-duration-fast) var(--pv-motion-easing-enter); }
+.credential-menu[hidden] { display: none; }
+@starting-style { .credential-menu { opacity: 0; } }
+.menu-item { display: flex; width: 100%; min-height: 36px; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-radius: var(--pv-radius-compact); background: transparent; color: var(--text); font: inherit; font-size: 12px; text-align: left; cursor: pointer; transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard); }
+.menu-item svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
+.menu-item:hover:not(:disabled) { background: var(--surface-muted); }
+.menu-item:disabled { cursor: default; opacity: 0.45; }
+.credential-scope { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; padding-top: 2px; }
+.credential-scope input { width: 16px; height: 16px; flex: 0 0 auto; margin: 0; accent-color: var(--accent); }
+.credential-scope label { color: var(--muted); font-size: 11px; font-weight: 500; }
+.checkbox-label { margin-top: 10px; }
+.matching-options > .supporting-copy { margin: 6px 0 0 24px; }
+.checkbox-label { display: flex; min-height: 24px; align-items: center; gap: 8px; color: var(--text); font-size: 12px; font-weight: 500; }
+/* Interruptor (como o Pv.Switch do Desktop e o do site): trilho de 36x20, botão de 14 px que desliza. É o mesmo <input type="checkbox">:
+   o estado, o teclado e os leitores de ecrã não mudam; só o desenho. */
+.checkbox-label input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  position: relative; width: 36px; height: 20px; flex: 0 0 auto; margin: 0; cursor: pointer;
+  border: 1px solid var(--control-border); border-radius: var(--pv-radius-compact); background: var(--surface-muted);
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), border-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+.checkbox-label input[type="checkbox"]::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--pv-color-text-on-accent);
+  transition: transform var(--pv-motion-duration-fast) var(--pv-motion-easing-enter);
+}
+.checkbox-label input[type="checkbox"]:hover { border-color: var(--pv-color-text-tertiary); }
+.checkbox-label input[type="checkbox"]:checked {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--success) 58%, black);
+}
+.checkbox-label input[type="checkbox"]:checked::before { transform: translateX(16px); }
+.checkbox-label input[type="checkbox"]:disabled { cursor: default; opacity: 0.45; }
+.text-button { position: relative; min-height: 32px; padding: 5px 8px; border: 0; border-radius: var(--pv-radius-compact); background: transparent; color: var(--accent); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.text-button::after { content: ""; position: absolute; inset: -2px; }
+
+.view-heading { display: grid; gap: 5px; margin: 1px 0 14px; }
+.account-group:has(#logout[hidden]) { display: none; }
+/* Troca de separador fluida: a vista entra com um fade curto (só opacidade). */
+.view, .state-panel, .credentials-list li { transition: opacity var(--pv-motion-duration-fast) var(--pv-motion-easing-enter); }
+@starting-style { .view:not([hidden]) { opacity: 0; } }
+.view-heading h2 { font-size: 18px; }
+.generator-output { position: relative; min-height: 56px; margin-bottom: 14px; padding: 8px 48px; border: 1px solid var(--border); border-radius: var(--pv-radius-card); background: var(--surface); }
+.generator-output input { min-height: 38px; text-align: center; border: 0; padding: 4px 0; background: transparent; font-family: var(--pv-font-family-mono); font-size: 14px; letter-spacing: .01em; }
+.copy-generated { position: absolute; top: 10px; right: 9px; border-color: var(--control-border); background: var(--surface-muted); }
+.generator-settings { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--pv-radius-card); background: var(--surface); }
+.length-heading { display: flex; align-items: center; justify-content: space-between; }
+.length-heading output { color: var(--accent); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.length-slider { width: 100%; min-height: 20px; margin: 0; accent-color: var(--accent); }
+.generator-settings > .button { margin-top: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.settings-group { display: grid; gap: 9px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.settings-group h3 { margin-bottom: 1px; }
+.never-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.never-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.never-list li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-note { margin-top: 13px; color: var(--muted); font-size: 11px; }
+
+/* A janela do popup é do Chrome (cantos retos): em vez de faixas de ponta a ponta, o cabeçalho funde-se com o fundo e a navegação flutua num cartão arredondado, como no resto do design system. */
+.popup-nav { display: grid; min-height: 56px; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 10px 10px; padding: 4px; border: 1px solid var(--border); border-radius: var(--pv-radius-surface); background: var(--surface); }
+.nav-button { display: grid; min-width: 0; align-content: center; justify-items: center; gap: 2px; padding: 6px 4px 7px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard); }
+.nav-button svg { width: 17px; height: 17px; }
+.nav-button { border-radius: var(--pv-radius-card); }
+.nav-button:hover { background: var(--surface-muted); color: var(--text); }
+.nav-button.is-active { color: var(--accent); }
+.nav-button[aria-current="page"] { background: var(--accent-soft); }
+
+:focus-visible { outline: 3px solid var(--pv-color-focus-ring); outline-offset: 2px; }
+.icon-button:hover:not(:disabled) { background: var(--surface-muted); color: var(--text); }
+.button:focus-visible, .icon-button:focus-visible, .nav-button:focus-visible, .text-button:focus-visible { position: relative; z-index: 1; }
+
+@media (max-height: 420px) {
+  .app-header { min-height: 50px; padding-block: 6px; }
+  .brand-icon { width: 30px; height: 30px; }
+  .status-strip { min-height: 32px; padding-bottom: 4px; }
+  .view { padding-block: 9px; }
+  .popup-nav { min-height: 48px; }
+}
+
+@media (max-width: 340px) {
+  .app-header { padding-inline: 12px; }
+  .status-strip { padding-inline: 12px; }
+  .view { padding-inline: 12px; }
+  .credentials-list li { grid-template-columns: minmax(0, 1fr); }
+  .credential-actions { justify-content: flex-start; }
+}
+
+.state-panel, .credentials-list li, .generator-settings, .generator-output { background: var(--surface); }
+.button-secondary { background: var(--surface-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+  .button, .icon-button, .nav-button, .text-button, .menu-item, .credential-menu { transition: none; }
+  .spinner { animation: none; }
+  .checkbox-label input[type="checkbox"], .checkbox-label input[type="checkbox"]::before { transition: none; }
+}
+
+/* Alto contraste do Windows (forced-colors): o navegador ignora fundos e border-color, pelo que o anel de foco, o item
+   ativo da navegação, os botões sem contorno, o estado desativado e o ponto de estado ganham contornos e cores do
+   sistema. Só palavras-chave do sistema; nenhuma cor do design system. */
+@media (forced-colors: active) {
+  .checkbox-label input[type="checkbox"] { border-color: ButtonText; background: Canvas; forced-color-adjust: none; }
+  .checkbox-label input[type="checkbox"]::before { background: ButtonText; }
+  .checkbox-label input[type="checkbox"]:checked { background: Highlight; border-color: Highlight; }
+  .checkbox-label input[type="checkbox"]:checked::before { background: HighlightText; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .nav-button[aria-current="page"], .nav-button.is-active { outline: 2px solid Highlight; outline-offset: -2px; }
+  .button { border-color: ButtonText; }
+  .button:disabled, select:disabled, input:disabled { border-color: GrayText; color: GrayText; opacity: 1; }
+  .status-dot { forced-color-adjust: none; background: CanvasText; }
+  .spinner { border-color: GrayText; border-top-color: Highlight; }
+  .status, .vault-state { border: 1px solid CanvasText; }
+}
+

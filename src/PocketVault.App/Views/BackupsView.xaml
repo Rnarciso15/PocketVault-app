@@ -1,0 +1,279 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.BackupsView" x:Name="Root"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation"
+ xmlns:views="clr-namespace:PocketVault.App.Views">
+ <UserControl.Resources>
+  <!-- Backups: o último backup, criar, onde estão e o que levam, e a lista para restaurar. -->
+  <Style x:Key="Backups.Pane" TargetType="Grid">
+   <Setter Property="Margin" Value="40,12,40,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="Margin" Value="28,12,28,0"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="40,4,40,0"/></Trigger>
+    <MultiTrigger>
+     <MultiTrigger.Conditions><Condition Property="p:WindowLayout.IsCompact" Value="True"/><Condition Property="p:WindowLayout.IsShort" Value="True"/></MultiTrigger.Conditions>
+     <Setter Property="Margin" Value="28,4,28,0"/>
+    </MultiTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Backups.Header" TargetType="Grid">
+   <Setter Property="Margin" Value="0,0,0,20"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="0,0,0,16"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Backups.Title" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Display}">
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="FontSize" Value="24"/><Setter Property="LineHeight" Value="32"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Backups.Where" TargetType="Border">
+   <Setter Property="Background" Value="{StaticResource Pv.Surface1}"/>
+   <Setter Property="CornerRadius" Value="{StaticResource Pv.Radius.Dialog}"/>
+   <Setter Property="Padding" Value="16,14"/>
+   <Setter Property="Margin" Value="0,20,0,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Padding" Value="16,12"/><Setter Property="Margin" Value="0,14,0,0"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Backups.ListTitle" TargetType="StackPanel">
+   <Setter Property="Orientation" Value="Horizontal"/>
+   <Setter Property="Margin" Value="0,32,0,8"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Margin" Value="0,20,0,8"/></Trigger>
+   </Style.Triggers>
+  </Style>
+
+  <!-- Uma linha: 52 px. -->
+  <Style x:Key="Backups.Row" TargetType="ListBoxItem">
+   <Setter Property="Height" Value="52"/>
+   <Setter Property="Margin" Value="0,0,0,2"/>
+   <Setter Property="Padding" Value="12,0"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="FocusVisualStyle" Value="{StaticResource Pv.FocusVisual.Inset}"/>
+   <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ListBoxItem">
+      <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource Pv.Radius.Card}" Padding="{TemplateBinding Padding}">
+       <ContentPresenter VerticalAlignment="Center"/>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Pv.Surface1}"/></Trigger>
+    <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Background" Value="{StaticResource Pv.Surface1}"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <DataTemplate x:Key="Backups.RowTemplate">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Border Width="32" Height="32" CornerRadius="{StaticResource Pv.Radius.Card}" Background="{StaticResource Pv.Surface2}" VerticalAlignment="Center">
+     <p:PvIcon Data="{StaticResource PvIcon.Archive}" Size="18" Foreground="{StaticResource Pv.Text2}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+     <TextBlock Text="{Binding Title}" Style="{StaticResource Pv.Text.BodyStrong}" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Pv.Text.Secondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+    </StackPanel>
+    <StackPanel x:Name="RowActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+     <Button x:Name="RestoreButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Refresh}" Content="Restaurar…"
+             Command="{Binding DataContext.RestoreItemCommand, RelativeSource={RelativeSource AncestorType=views:BackupsView}}" CommandParameter="{Binding}"
+             AutomationProperties.Name="{Binding Title, StringFormat=Restaurar o backup de {0}}"/>
+     <Button x:Name="DeleteButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Trash}" Content="Apagar…" Margin="8,0,0,0"
+             Command="{Binding DataContext.DeleteItemCommand, RelativeSource={RelativeSource AncestorType=views:BackupsView}}" CommandParameter="{Binding}"
+             AutomationProperties.Name="{Binding Title, StringFormat=Apagar o backup de {0}}"/>
+    </StackPanel>
+   </Grid>
+   <DataTemplate.Triggers>
+    <!-- Escondido (e não recolhido) fora do hover e do foco: a linha não muda de largura. -->
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions>
+      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False"/>
+      <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False"/>
+     </MultiDataTrigger.Conditions>
+     <Setter TargetName="RowActions" Property="Visibility" Value="Hidden"/>
+    </MultiDataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+ </UserControl.Resources>
+
+ <Grid Style="{StaticResource Backups.Pane}">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+  <Grid Style="{StaticResource Backups.Header}">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock Text="Backups" Style="{StaticResource Backups.Title}" VerticalAlignment="Center"/>
+   <Button x:Name="CreateButton" Grid.Column="1" Style="{StaticResource Pv.Button.Primary}" p:Ui.Icon="{StaticResource PvIcon.Archive}" VerticalAlignment="Center" Margin="16,0,0,0"
+           Command="{Binding CreateCommand}" p:Ui.IsBusy="{Binding CreateCommand.IsBusyVisible}" AutomationProperties.Name="Criar backup">
+    <views:BusyButtonContent Text="Criar backup" BusyText="A criar backup…" IsBusy="{Binding CreateCommand.IsBusyVisible}"/>
+   </Button>
+  </Grid>
+
+  <ScrollViewer x:Name="PageScroller" Grid.Row="1" Style="{StaticResource Pv.ScrollViewer}" Focusable="False" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel x:Name="Column" MaxWidth="720" HorizontalAlignment="Left" Margin="0,0,0,24">
+
+    <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="Não foi possível criar o backup" Margin="0,0,0,20"
+                            Visibility="{Binding HasCreateError, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive">
+     <TextBlock Text="{Binding CreateError}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
+    </HeaderedContentControl>
+    <!-- Aviso persistente: o backup foi feito, mas faltavam ficheiros de documentos no disco. Só contagens. -->
+    <HeaderedContentControl x:Name="CreateWarningNotice" Style="{StaticResource Pv.Notice}" p:Ui.Kind="Warning" Header="Alguns documentos ficaram de fora" Margin="0,0,0,20"
+                            Visibility="{Binding HasCreateWarning, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Polite">
+     <TextBlock Text="{Binding CreateWarning}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
+    </HeaderedContentControl>
+
+    <!-- A criar: existe só enquanto o backup completo está a ser escrito. -->
+    <Border x:Name="CreateProgressPanel" Background="{StaticResource Pv.Surface1}" CornerRadius="{StaticResource Pv.Radius.Dialog}" Padding="20" Margin="0,0,0,20"
+            Visibility="{Binding IsCreating, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <StackPanel>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <p:BusyIndicator IsActive="{Binding IsCreating}" Size="18" Foreground="{StaticResource Pv.Accent}" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding CreateProgressText}" Style="{StaticResource Pv.Text.BodyStrong}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+       </StackPanel>
+       <Button x:Name="CancelCreateButton" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Cancelar" Margin="16,0,0,0" VerticalAlignment="Center"
+               Command="{Binding CancelCreateCommand}" AutomationProperties.Name="Cancelar a criação do backup"/>
+      </Grid>
+      <ProgressBar x:Name="CreateProgressBar" Style="{StaticResource Pv.ProgressBar}" Minimum="0" Maximum="1" Value="{Binding CreateProgress, Mode=OneWay}" Margin="0,12,0,0"
+                   AutomationProperties.Name="Progresso do backup"/>
+      <TextBlock Text="Podes cancelar sem problema: o cofre não é alterado." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+     </StackPanel>
+    </Border>
+
+    <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="{Binding LoadError}" Margin="0,0,0,20"
+                            Visibility="{Binding HasLoadError, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive">
+     <StackPanel>
+      <TextBlock Text="Não foi possível ler a pasta dos backups. O cofre não foi alterado." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
+      <Button Style="{StaticResource Pv.Button.Link}" Content="Tentar outra vez" Margin="0,4,0,0" Command="{Binding RefreshCommand}" AutomationProperties.Name="Carregar os backups outra vez"/>
+     </StackPanel>
+    </HeaderedContentControl>
+
+    <Grid x:Name="LatestSummary">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Border Width="40" Height="40" CornerRadius="20" VerticalAlignment="Center">
+      <Border.Style>
+       <Style TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pv.Surface2}"/>
+        <Style.Triggers><DataTrigger Binding="{Binding HasLatest}" Value="True"><Setter Property="Background" Value="{StaticResource Pv.SuccessSubtle}"/></DataTrigger></Style.Triggers>
+       </Style>
+      </Border.Style>
+      <p:PvIcon HorizontalAlignment="Center" VerticalAlignment="Center">
+       <p:PvIcon.Style>
+        <Style TargetType="p:PvIcon">
+         <Setter Property="Data" Value="{StaticResource PvIcon.Archive}"/>
+         <Setter Property="Size" Value="18"/>
+         <Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+         <Style.Triggers>
+          <DataTrigger Binding="{Binding HasLatest}" Value="True">
+           <Setter Property="Data" Value="{StaticResource PvIcon.Check}"/>
+           <Setter Property="Size" Value="20"/>
+           <Setter Property="StrokeThickness" Value="2"/>
+           <Setter Property="Foreground" Value="{StaticResource Pv.Success}"/>
+          </DataTrigger>
+         </Style.Triggers>
+        </Style>
+       </p:PvIcon.Style>
+      </p:PvIcon>
+     </Border>
+     <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+      <TextBlock Text="{Binding LatestTitle}" Style="{StaticResource Pv.Text.Heading}" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding LatestDetail}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+     </StackPanel>
+    </Grid>
+
+    <Border x:Name="WhereCard" Style="{StaticResource Backups.Where}">
+     <StackPanel>
+      <StackPanel Orientation="Horizontal">
+       <p:PvIcon Data="{StaticResource PvIcon.Drive}" Size="18" Foreground="{StaticResource Pv.Text2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+       <TextBlock Text="Onde estão" Style="{StaticResource Pv.Text.BodyStrong}" VerticalAlignment="Center"/>
+      </StackPanel>
+      <TextBlock Text="{Binding Location}" Style="{StaticResource Pv.Text.Mono}" FontSize="13" Foreground="{StaticResource Pv.Text3}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="26,4,0,0"
+                 ToolTip="{Binding Location}" AutomationProperties.Name="{Binding Location, StringFormat=Pasta dos backups: {0}}"/>
+      <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,8,0,0"
+                 Text="Cifrados, com os Documentos incluídos. Copia-os de vez em quando para outro sítio fora deste computador."/>
+      <TextBlock x:Name="SizeNoteText" Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" TextWrapping="Wrap" Margin="0,6,0,0"
+                 Text="{Binding SizeNote}" Visibility="{Binding HasSizeNote, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+     </StackPanel>
+    </Border>
+
+    <HeaderedContentControl x:Name="ExternalBackupErrorNotice" Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error"
+                            Header="Não foi possível criar a cópia externa" Margin="0,16,0,0"
+                            Visibility="{Binding HasExternalBackupError, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            AutomationProperties.LiveSetting="Assertive">
+     <TextBlock Text="{Binding ExternalBackupError}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
+    </HeaderedContentControl>
+
+    <Border x:Name="ExternalBackupCard" Style="{StaticResource Backups.Where}"
+            Visibility="{Binding CanCreateExternalBackup, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <StackPanel>
+      <TextBlock Text="Cópia fora deste computador" Style="{StaticResource Pv.Text.BodyStrong}"/>
+      <TextBlock Text="Guarda uma cópia cifrada numa unidade externa."
+                 Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+      <TextBlock Text="{Binding ExternalDestinationLabel}" Style="{StaticResource Pv.Text.Mono}" Foreground="{StaticResource Pv.Text2}"
+                 TextWrapping="Wrap" AutomationProperties.Name="Destino da cópia externa"/>
+      <WrapPanel Margin="0,12,0,0">
+       <Button x:Name="ChooseExternalDestinationButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Escolher pasta…"
+               Command="{Binding ChangeExternalDestinationCommand}" AutomationProperties.Name="Escolher pasta para a cópia externa"/>
+       <Button x:Name="CreateExternalButton" Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Criar cópia externa"
+               Command="{Binding CreateExternalCommand}" p:Ui.IsBusy="{Binding CreateExternalCommand.IsBusyVisible}"
+               AutomationProperties.Name="Criar cópia de segurança externa" Margin="8,0,0,0"/>
+      </WrapPanel>
+      <StackPanel Margin="0,12,0,0" Visibility="{Binding HasPendingAutomaticBackup, Converter={StaticResource BooleanToVisibilityConverter}}"
+                  AutomationProperties.LiveSetting="Polite">
+       <TextBlock Text="{Binding AutomaticBackupStatus}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
+       <Button x:Name="RetryAutomaticBackupButton" Style="{StaticResource Pv.Button.Link}" Content="Tentar criar a cópia agora"
+               Command="{Binding RetryAutomaticBackupCommand}" p:Ui.IsBusy="{Binding RetryAutomaticBackupCommand.IsBusyVisible}"
+               AutomationProperties.Name="Tentar criar agora a cópia externa pendente" Margin="0,4,0,0"/>
+      </StackPanel>
+     </StackPanel>
+    </Border>
+
+    <Border x:Name="ExportCard" Style="{StaticResource Backups.Where}" Visibility="{Binding CanExport, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <StackPanel>
+      <TextBlock Text="Exportar para outro gestor" Style="{StaticResource Pv.Text.BodyStrong}"/>
+      <TextBlock Text="Cria um ficheiro CSV com as palavras-passe. O ficheiro não é cifrado." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+      <StackPanel Margin="0,0,0,12" AutomationProperties.Name="Formato do ficheiro exportado">
+       <RadioButton GroupName="ExportFormat" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsGoogleExport}" AutomationProperties.Name="Formato Google ou genérico">
+        <StackPanel><TextBlock Text="Google / genérico" Style="{StaticResource Pv.Text.BodyStrong}"/><TextBlock Text="name, url, username, password, note" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/></StackPanel>
+       </RadioButton>
+       <RadioButton GroupName="ExportFormat" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsBitwardenExport}" Margin="0,8,0,0" AutomationProperties.Name="Formato Bitwarden">
+        <StackPanel><TextBlock Text="Bitwarden" Style="{StaticResource Pv.Text.BodyStrong}"/><TextBlock Text="Com pastas e favoritos" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/></StackPanel>
+       </RadioButton>
+       <RadioButton GroupName="ExportFormat" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsKeePassExport}" Margin="0,8,0,0" AutomationProperties.Name="Formato KeePassXC">
+        <StackPanel><TextBlock Text="KeePassXC" Style="{StaticResource Pv.Text.BodyStrong}"/><TextBlock Text="Com grupos" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/></StackPanel>
+       </RadioButton>
+      </StackPanel>
+      <Button x:Name="ExportButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Exportar…" HorizontalAlignment="Left"
+              Command="{Binding ExportCommand}" AutomationProperties.Name="Exportar as palavras-passe para outro gestor"/>
+     </StackPanel>
+    </Border>
+
+    <StackPanel Style="{StaticResource Backups.ListTitle}">
+     <TextBlock Text="Backups neste computador" Style="{StaticResource Pv.Text.Subtitle}"/>
+     <TextBlock Text="{Binding Items.Count}" Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" Margin="8,0,0,1" VerticalAlignment="Bottom"/>
+    </StackPanel>
+
+    <Grid Margin="-12,0,-12,0">
+     <!-- Sem scroll próprio: a página rola inteira, e a retenção mantém a lista abaixo de vinte linhas. -->
+     <ListBox x:Name="BackupList" ItemsSource="{Binding Rows}" ItemContainerStyle="{StaticResource Backups.Row}" ItemTemplate="{StaticResource Backups.RowTemplate}"
+              Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Backups neste computador"
+              Visibility="{Binding HasItems, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <ListBox.Template>
+       <ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate>
+      </ListBox.Template>
+     </ListBox>
+
+     <p:SkeletonRows Count="3" Margin="0,8,0,0" Visibility="{Binding ShowInitialLoading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+     <TextBlock Text="Ainda não há backups neste computador." Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" Margin="12,4,12,0"
+                Visibility="{Binding IsEmptyState, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    </Grid>
+   </StackPanel>
+  </ScrollViewer>
+ </Grid>
+</UserControl>

@@ -1,0 +1,260 @@
+name: Security checks
+
+# Corre em cada push, cada PR, e semanalmente — ao contrário do Release, que só corre numa tag.
+# Um problema de dependências ou um segredo commitado por engano têm de aparecer no commit que os
+# introduziu, não só na próxima tag. Este workflow nunca publica nada; só falha o job.
+on:
+  push:
+  pull_request:
+  schedule:
+    # Segundas às 06:00 UTC: apanha uma dependência que ficou vulnerável depois de já estar no
+    # repositório, sem que ninguém tenha tocado nela entretanto.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+
+jobs:
+  dependency-audit:
+    name: Dependency vulnerability audit
+    # Mesmo runner do Release: a solução inclui projetos WPF (net10.0-windows), e restaurar
+    # exatamente como o build a sério faz evita surpresas específicas de plataforma.
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Check out the commit
+        # actions/checkout v7.0.1, fixado por SHA — a mesma versão do Release.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned .NET SDK
+        # actions/setup-dotnet v6.0.0, fixado por SHA.
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+
+      - name: Install the pinned Node
+        # actions/setup-node v7.0.0, fixado por SHA. Necessário para o restore da solução, que
+        # compila o JavaScript do PocketVault.Web com Vite dentro do dotnet build.
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.19.0
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: List vulnerable NuGet packages
+        # dotnet list package --vulnerable não falha por si: escreve texto e sai com 0 mesmo
+        # quando encontra algo. O job só falha se essa frase aparecer na saída.
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = dotnet list PocketVault.slnx package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Host $output
+          if ($output -match 'has the following vulnerable packages') {
+            Write-Error 'Foram encontrados pacotes NuGet com vulnerabilidades conhecidas — ver a saída acima.'
+            exit 1
+          }
+
+      - name: npm audit (PocketVault.Web)
+        working-directory: src/PocketVault.Web
+        run: |
+          npm ci
+          # Auditoria completa (execução e ferramentas de build). A exceção temporária do picomatch/Vite
+          # (GHSA-fc5q-39xc-vjpf) deixou de ser necessária: o GitHub retirou o aviso em 2026-11-18
+          # (ver docs/dependencies.md).
+          npm audit --audit-level=high
+
+      - name: npm audit (WebCryptoProof)
+        working-directory: experiments/PocketVault.WebCryptoProof
+        run: |
+          npm ci
+          npm audit --audit-level=high
+
+      - name: Browser crypto and Web client tests
+        run: npm test --prefix experiments/PocketVault.WebCryptoProof
+
+      - name: Check generated design tokens
+        run: npm run check --prefix design-system
+
+      - name: npm audit (Browser extension)
+        working-directory: src/PocketVault.BrowserExtension
+        run: |
+          npm ci
+          npm audit --audit-level=high
+
+      - name: Browser extension tests
+        run: npm test --prefix src/PocketVault.BrowserExtension
+
+      - name: Browser extension production build (synthetic configuration)
+        env:
+          POCKETVAULT_SERVER_ORIGIN: https://vault.example.test
+          POCKETVAULT_PUBLIC_CLIENT_ID: synthetic-client
+        run: npm run build --prefix src/PocketVault.BrowserExtension
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    # Runner Linux, não Windows: este job só lê o histórico do git, não compila nada — não há
+    # razão para pagar o arranque mais lento do runner Windows aqui.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install gitleaks (verified by SHA-256)
+        # O CLI gitleaks é MIT e de código aberto; a "gitleaks-action" oficial exige licença para
+        # uso em organizações, por isso instala-se o binário diretamente, com o hash publicado
+        # pelo próprio projeto — não se confia num wrapper de terceiros nem numa ação não fixada.
+        run: |
+          set -euo pipefail
+          version=8.30.1
+          expected_sha256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          curl -sSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz"
+          actual_sha256=$(sha256sum gitleaks.tar.gz | cut -d' ' -f1)
+          if [ "$actual_sha256" != "$expected_sha256" ]; then
+            echo "SHA-256 do gitleaks não corresponde ao esperado — recusa-se a continuar." >&2
+            exit 1
+          fi
+          tar -xzf gitleaks.tar.gz gitleaks
+          chmod +x gitleaks
+
+      - name: Scan the full git history for secrets
+        # A lista de fingerprints cobre apenas ocorrências históricas verificadas:
+        # fixtures sintéticos, IDs públicos de migração e a antiga baseline. Um achado
+        # novo continua a falhar; --redact impede expor valores nos logs.
+        run: |
+          ./gitleaks git --log-opts="--all" --gitleaks-ignore-path .gitleaksignore --redact=100 -v
+
+  sast:
+    name: Static analysis (CodeQL, ${{ matrix.language }})
+    # O SARIF fica como artefacto do próprio workflow (upload: never), sem depender do separador
+    # Security do GitHub. Num repositório público o carregamento do SARIF para esse separador é
+    # gratuito e pode substituir o artefacto; é uma decisão do proprietário (ver a lista de
+    # verificação antes da publicação). Corre no mesmo runner Windows do build a sério, para o C# seguir o
+    # `dotnet build` real (WPF incluído) em vez de um "autobuild" que adivinha o comando.
+    #
+    # Duas entradas de matriz, não uma só com as duas linguagens: o csharp precisa de
+    # build-mode "manual" (é compilado, o CodeQL tem de ver o dotnet build a sério), mas o
+    # javascript-typescript não suporta esse modo — é sempre extraído do código-fonte, nunca
+    # compilado. Tentar as duas linguagens numa só chamada com um build-mode partilhado falha:
+    # "JavaScript/TypeScript does not support the manual build mode" — descoberto na primeira
+    # corrida real deste job, exatamente o que a nota abaixo já previa poder acontecer.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: csharp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+    permissions:
+      # O bloco de permissões que o GitHub documenta como exigido pela codeql-action, mesmo com
+      # upload: never: o passo de análise chama a API (actions: read, para o contexto da corrida)
+      # ao adicionar impressões digitais ao SARIF, mesmo sem nunca o publicar. Sem isto falha no
+      # fim, depois de a análise já ter corrido toda — descoberto na segunda corrida real deste
+      # job, com "Resource not accessible by integration" na chamada a actions/workflow-runs.
+      contents: read
+      actions: read
+      security-events: write
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+
+      - name: Install the pinned Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.19.0
+
+      - name: Initialize CodeQL
+        # github/codeql-action v4.38.2, fixado por SHA.
+        uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Restore and build (traced by CodeQL)
+        # Só a entrada csharp da matriz constrói algo; o javascript-typescript (build-mode
+        # "none") não tem nenhum passo de build a correr — é extraído do código-fonte.
+        if: matrix.build-mode == 'manual'
+        run: |
+          dotnet restore
+          dotnet build PocketVault.slnx --configuration Release -m:1
+
+      - name: Run CodeQL analysis
+        uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2
+        with:
+          # 'never': o SARIF sai como artefacto (próximo passo) em vez de ir para o separador
+          # Security do GitHub.
+          upload: never
+          output: sarif-results
+
+      - name: Upload SARIF as a build artifact
+        # actions/upload-artifact v7.0.1, fixado por SHA — a mesma versão do Release.
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: codeql-sarif-${{ matrix.language }}
+          path: sarif-results
+          retention-days: 30
+
+      # Nota (primeira versão deste job): ainda não falha o job por achado nenhum. Os resultados
+      # ficam só como artefacto para revisão manual até se confirmar, numa corrida real, que as
+      # regras por omissão não produzem ruído esmagador neste código — só depois disso faz
+      # sentido transformar um achado real num gate que bloqueia o push.
+
+  fuzz:
+    name: Fuzz the binary parsers
+    # Só no agendamento semanal e manualmente, nunca em cada push: um fuzzer corre melhor com mais
+    # tempo do que espremido no caminho crítico de cada commit. Um achado aqui tem prioridade sobre
+    # tudo o resto do plano de segurança — ver tools/PocketVault.FuzzHarness/Program.cs.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+
+      - name: Fuzz CryptoEnvelopeCodec.Deserialize and PvDocFormat.ReadHeaderAsync
+        run: dotnet run --project tools/PocketVault.FuzzHarness -c Release -- --seconds 300

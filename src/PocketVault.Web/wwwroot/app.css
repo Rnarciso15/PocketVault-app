@@ -1,0 +1,76 @@
+﻿html,
+body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+}
+
+html {
+    color-scheme: dark;
+}
+
+body {
+    min-width: 320px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+a {
+    color: inherit;
+}
+
+::selection {
+    background: var(--surface-3);
+    color: var(--text-primary);
+}
+
+/* The QR code for the authenticator. Its modules are created by script, so it is styled here and not in
+   an isolated stylesheet. */
+.qr{width:min(100%,240px);margin:0 auto;padding:10px;border-radius:var(--pv-radius-control);background:var(--qr-light)}
+.qr svg{display:block;width:100%;height:auto}
+.qr-light{fill:var(--qr-light)}
+.qr-dark{fill:var(--qr-dark)}
+.totp-secret{margin:0;color:var(--text-primary);font-family:var(--font-mono);font-size:.95rem;letter-spacing:.06em;overflow-wrap:anywhere;user-select:all}
+
+/* Registering an authenticator: the same block on the sign-in screen and on the account page. */
+.enroll{margin-top:16px;display:grid;gap:10px;text-align:left}
+.enroll[hidden]{display:none}
+.enroll p{margin:0;color:var(--text-tertiary);font-size:.8rem;line-height:1.5}
+.enroll label{color:var(--text-primary);font-size:.8rem;font-weight:550}
+.enroll input{width:100%;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--pv-radius-compact);outline:0;background:var(--surface-1);color:var(--text-primary);font-family:var(--font-mono);font-size:1rem;letter-spacing:.3em;text-align:center}
+.enroll input:focus-visible{border-color:var(--focus-ring);box-shadow:0 0 0 3px var(--focus-glow)}
+.enroll .totp-link{display:inline-block;color:var(--accent-text);font-size:.8rem}
+
+/* The page the service worker shows when the server cannot be reached (wwwroot/offline.html). */
+.offline-page{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:grid;align-content:center;justify-items:center;gap:14px;padding:32px 24px;text-align:center;background:var(--bg-app);color:var(--text-primary)}
+.offline-page h1{margin:0;font-size:1.5rem;font-weight:650;letter-spacing:-.02em}
+.offline-page p{margin:0;max-width:34rem;color:var(--text-tertiary);line-height:1.6}
+.offline-page .offline-note{font-size:.8rem}
+.offline-page p{color:var(--text-secondary)}
+.offline-page .offline-note{color:var(--text-tertiary)}
+
+/* Páginas de estado (erro, não encontrada, sem ligação): ícone, título, frase e uma única ação. Só tokens. O primário
+   leva texto branco sobre --accent-fill (5,4:1; 7,5:1 no hover). */
+.status-page{display:grid;justify-items:center;gap:var(--space-3);width:min(100%,440px);text-align:center}
+.status-page h1{margin:0;color:var(--text-primary);font-size:clamp(24px,4.6vw,var(--type-display));font-weight:650;line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
+.status-page p{margin:0;max-width:46ch;color:var(--text-secondary);font-size:var(--type-body);line-height:1.6}
+.status-page .status-code{color:var(--text-tertiary);font-size:var(--type-caption)}
+.status-page code{padding:2px var(--space-2);border-radius:var(--radius-chip);background:var(--surface-2);color:var(--text-primary);font-family:var(--font-mono);overflow-wrap:anywhere;user-select:all}
+.status-page .status-code code{display:block;margin-top:var(--space-2)}
+.status-icon{display:grid;width:56px;height:56px;place-items:center;margin-bottom:var(--space-2);border:1px solid var(--accent-border);border-radius:var(--pv-radius-card);background:var(--accent-subtle);color:var(--accent-text)}
+.status-icon--danger{border-color:var(--danger-border);background:var(--danger-subtle);color:var(--danger-text)}
+.status-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.status-action,.offline-retry{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:48px;margin-top:var(--space-4);padding:0 var(--space-6);border:1px solid var(--accent-border);border-radius:var(--pv-radius-compact);background:var(--accent-fill);color:var(--on-accent);font-size:var(--type-body);font-weight:650;text-decoration:none;transition:border-color var(--motion-hover) ease}
+.status-action:hover,.offline-retry:hover{border-color:var(--focus-ring);background:var(--accent-hover)}
+.status-action:focus-visible,.offline-retry:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.status-action svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.status-action,.offline-retry{transition:none}}

@@ -1,0 +1,545 @@
+{
+  "$description": "Cores PocketVault. Primitivos = valores reais encontrados nas interfaces (landing é a referência); semânticos = o que o código das interfaces consome. Só tema grafite: não há modo claro.",
+  "color": {
+    "graphite": {
+      "100": {
+        "$value": "#f2f5fa",
+        "$type": "color",
+        "$description": "Landing: --ink."
+      },
+      "200": {
+        "$value": "#c3ccda",
+        "$type": "color",
+        "$description": "Landing: texto secundário do rodapé (tom ligeiramente azulado)."
+      },
+      "300": {
+        "$value": "#c4c6cc",
+        "$type": "color",
+        "$description": "Landing: --muted."
+      },
+      "400": {
+        "$value": "#9ea2ab",
+        "$type": "color",
+        "$description": "Help Center: texto terciário (--faint)."
+      },
+      "500": {
+        "$value": "#74777f",
+        "$type": "color",
+        "$description": "Aplicação: limite de controlo de entrada (3:1, WCAG 1.4.11)."
+      },
+      "700": {
+        "$value": "#464a52",
+        "$type": "color",
+        "$description": "Landing: --line (bordas de controlos e cartões)."
+      },
+      "750": {
+        "$value": "#3f4149",
+        "$type": "color",
+        "$description": "Aplicação: borda forte."
+      },
+      "775": {
+        "$value": "#383c43",
+        "$type": "color",
+        "$description": "Landing: separador fino (rodapé). Substitui #363940 do Help Center (diferença de 2 degraus)."
+      },
+      "800": {
+        "$value": "#2d3036",
+        "$type": "color",
+        "$description": "Landing e Help Center: superfície elevada / hover de superfície."
+      },
+      "825": {
+        "$value": "#282a2f",
+        "$type": "color",
+        "$description": "Landing: --paper (cabeçalho, cartões, painéis)."
+      },
+      "850": {
+        "$value": "#25262b",
+        "$type": "color",
+        "$description": "Superfície 2 da aplicação."
+      },
+      "875": {
+        "$value": "#222428",
+        "$type": "color",
+        "$description": "Landing: fundo de página escuro, rodapé, campo. Help Center: --field."
+      },
+      "900": {
+        "$value": "#1d1e22",
+        "$type": "color",
+        "$description": "Superfície 1 da aplicação."
+      },
+      "925": {
+        "$value": "#1a1b1f",
+        "$type": "color",
+        "$description": "Barra lateral da aplicação."
+      },
+      "950": {
+        "$value": "#141518",
+        "$type": "color",
+        "$description": "Fundo da aplicação Web (grafite 2026-11-04)."
+      },
+      "$description": "Rampa neutra fria. 875/825/775/700 são os valores da landing; 950–900 vêm do cofre Web grafite aprovado em 2026-11-04 (superfícies de aplicação, mais fundas que as páginas públicas); 800 é o «raised» comum à landing e ao Help Center.",
+      "050": {
+        "$value": "#ffffff",
+        "$type": "color",
+        "$description": "Branco puro: texto sobre fundos de acento e navbar."
+      }
+    },
+    "blue": {
+      "100": {
+        "$value": "#dbe9fa",
+        "$type": "color"
+      },
+      "200": {
+        "$value": "#a8d2ff",
+        "$type": "color"
+      },
+      "300": {
+        "$value": "#9bcaff",
+        "$type": "color",
+        "$description": "Landing: --link-blue e --focus."
+      },
+      "400": {
+        "$value": "#79b8ff",
+        "$type": "color",
+        "$description": "Landing: --blue (destaque discreto)."
+      },
+      "500": {
+        "$value": "#4c93ff",
+        "$type": "color",
+        "$description": "Aplicação: acento sobre grafite (5,5:1 sobre surface-1)."
+      },
+      "600": {
+        "$value": "#2f81f7",
+        "$type": "color",
+        "$description": "Aplicação: preenchimento de acento."
+      },
+      "700": {
+        "$value": "#1768c9",
+        "$type": "color",
+        "$description": "Landing: --button-blue (texto branco 5,6:1)."
+      },
+      "800": {
+        "$value": "#0f55a8",
+        "$type": "color",
+        "$description": "Landing: --button-hover."
+      },
+      "825": {
+        "$value": "#2d4766",
+        "$type": "color",
+        "$description": "Help Center: contorno do item ativo da navegação."
+      },
+      "850": {
+        "$value": "#27405c",
+        "$type": "color",
+        "$description": "Help Center: hover do botão do visualizador."
+      },
+      "900": {
+        "$value": "#1f2c3d",
+        "$type": "color",
+        "$description": "Help Center: fundo subtil de item ativo."
+      },
+      "$description": "Azul PocketVault.",
+      "050": {
+        "$value": "#d5e8ff",
+        "$type": "color",
+        "$description": "Landing: texto da etiqueta «Minuta»."
+      }
+    },
+    "status": {
+      "$description": "Estados semânticos sobre grafite. Valores do Desktop (VaultPalette) e do Help Center; nenhum é novo.",
+      "success": {
+        "$value": "#3dd68c",
+        "$type": "color"
+      },
+      "success-subtle": {
+        "$value": "#14261c",
+        "$type": "color"
+      },
+      "warning": {
+        "$value": "#e9c46a",
+        "$type": "color",
+        "$description": "Help Center. O Desktop usa #ffc56c; unificado no valor do Help (mais legível sobre grafite claro)."
+      },
+      "warning-subtle": {
+        "$value": "#33291a",
+        "$type": "color"
+      },
+      "warning-border": {
+        "$value": "#5a4a22",
+        "$type": "color"
+      },
+      "danger": {
+        "$value": "#ff9aa9",
+        "$type": "color"
+      },
+      "danger-fill": {
+        "$value": "#b3263a",
+        "$type": "color"
+      },
+      "danger-subtle": {
+        "$value": "#2c1519",
+        "$type": "color"
+      },
+      "info": {
+        "$value": "#6ba8ff",
+        "$type": "color"
+      },
+      "info-subtle": {
+        "$value": "#162033",
+        "$type": "color"
+      },
+      "danger-form": {
+        "$value": "{color.tint.red-500}",
+        "$type": "color",
+        "$description": "Erro de validação nos formulários das páginas de apoio (landing)."
+      },
+      "danger-fill-hover": {
+        "$value": "#c22f44",
+        "$type": "color"
+      },
+      "danger-fill-pressed": {
+        "$value": "#9e2033",
+        "$type": "color"
+      },
+      "danger-pressed": {
+        "$value": "#3a1a20",
+        "$type": "color"
+      }
+    },
+    "alpha": {
+      "$description": "Sobreposições brancas usadas pela navbar e pelo rodapé da landing.",
+      "white-055": {
+        "$value": "rgb(255 255 255 / 0.055)",
+        "$type": "color"
+      },
+      "white-10": {
+        "$value": "rgb(255 255 255 / 0.1)",
+        "$type": "color"
+      },
+      "white-12": {
+        "$value": "rgb(255 255 255 / 0.12)",
+        "$type": "color"
+      },
+      "white-18": {
+        "$value": "rgb(255 255 255 / 0.18)",
+        "$type": "color"
+      },
+      "white-24": {
+        "$value": "rgb(255 255 255 / 0.24)",
+        "$type": "color"
+      },
+      "header": {
+        "$value": "rgb(40 42 47 / 0.97)",
+        "$type": "color",
+        "$description": "Landing: fundo da navbar fixa (graphite.825 a 97 %)."
+      },
+      "scrim": {
+        "$value": "rgb(7 17 34 / 0.72)",
+        "$type": "color",
+        "$description": "Landing: fundo atrás de diálogos."
+      },
+      "blue-14": {
+        "$value": "rgb(155 202 255 / 0.14)",
+        "$type": "color",
+        "$description": "Landing: fundo da etiqueta «Minuta»."
+      },
+      "scroll-thumb": {
+        "$value": "rgb(158 162 171 / 0.65)",
+        "$type": "color",
+        "$description": "Puxador de scroll em repouso: graphite.400 a 65 %. Dá 3,07:1 a 3,42:1 sobre as superfícies da aplicação (a 38 % eram 1,9:1 a 2,05:1, WCAG 1.4.11)."
+      }
+    },
+    "surface": {
+      "page": {
+        "$value": "{color.graphite.875}",
+        "$type": "color",
+        "$description": "Fundo de página das superfícies públicas."
+      },
+      "primary": {
+        "$value": "{color.graphite.825}",
+        "$type": "color",
+        "$description": "Painéis, cartões, cabeçalho."
+      },
+      "raised": {
+        "$value": "{color.graphite.800}",
+        "$type": "color"
+      },
+      "field": {
+        "$value": "{color.graphite.875}",
+        "$type": "color"
+      },
+      "header": {
+        "$value": "{color.alpha.header}",
+        "$type": "color"
+      },
+      "scrim": {
+        "$value": "{color.alpha.scrim}",
+        "$type": "color"
+      },
+      "app": {
+        "base": {
+          "$value": "{color.graphite.950}",
+          "$type": "color"
+        },
+        "sidebar": {
+          "$value": "{color.graphite.925}",
+          "$type": "color"
+        },
+        "level-1": {
+          "$value": "{color.graphite.900}",
+          "$type": "color"
+        },
+        "level-2": {
+          "$value": "{color.graphite.850}",
+          "$type": "color"
+        },
+        "level-3": {
+          "$value": "{color.graphite.800}",
+          "$type": "color"
+        }
+      },
+      "draft": {
+        "$value": "{color.alpha.blue-14}",
+        "$type": "color"
+      },
+      "glow": {
+        "$value": "{color.tint.slate-750}",
+        "$type": "color",
+        "$description": "Halo decorativo do hero (usado com opacidade)."
+      },
+      "selected": {
+        "$value": "{color.tint.slate-700}",
+        "$type": "color",
+        "$description": "Seletor de idioma ativo."
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "{color.graphite.100}",
+        "$type": "color"
+      },
+      "secondary": {
+        "$value": "{color.graphite.300}",
+        "$type": "color"
+      },
+      "tertiary": {
+        "$value": "{color.graphite.400}",
+        "$type": "color"
+      },
+      "footer": {
+        "$value": "{color.graphite.200}",
+        "$type": "color"
+      },
+      "on-accent": {
+        "$value": "{color.graphite.050}",
+        "$type": "color"
+      },
+      "link": {
+        "$value": "{color.blue.300}",
+        "$type": "color"
+      },
+      "link-hover": {
+        "$value": "{color.graphite.050}",
+        "$type": "color"
+      },
+      "emphasis": {
+        "$value": "{color.blue.400}",
+        "$type": "color"
+      },
+      "draft": {
+        "$value": "{color.blue.050}",
+        "$type": "color"
+      },
+      "hero": {
+        "$value": "{color.tint.ice-400}",
+        "$type": "color",
+        "$description": "Texto principal do hero e do bloco de lançamento."
+      },
+      "hero-lead": {
+        "$value": "{color.tint.ice-300}",
+        "$type": "color",
+        "$description": "Descrição do hero."
+      },
+      "hero-note": {
+        "$value": "{color.tint.ice-500}",
+        "$type": "color",
+        "$description": "Nota do hero."
+      },
+      "panel": {
+        "$value": "{color.tint.ice-200}",
+        "$type": "color",
+        "$description": "Texto corrente nos painéis de conteúdo local."
+      },
+      "panel-muted": {
+        "$value": "{color.tint.ice-600}",
+        "$type": "color",
+        "$description": "Texto atenuado nos painéis de conteúdo local."
+      },
+      "nav": {
+        "$value": "{color.tint.ice-100}",
+        "$type": "color",
+        "$description": "Ligações da barra de navegação da landing."
+      },
+      "nav-hover": {
+        "$value": "{color.tint.sky-200}",
+        "$type": "color",
+        "$description": "Hover das ligações da barra de navegação."
+      },
+      "followup": {
+        "$value": "{color.tint.sky-100}",
+        "$type": "color",
+        "$description": "Ligações de seguimento do lançamento."
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "{color.graphite.775}",
+        "$type": "color"
+      },
+      "default": {
+        "$value": "{color.graphite.700}",
+        "$type": "color"
+      },
+      "strong": {
+        "$value": "{color.graphite.750}",
+        "$type": "color"
+      },
+      "control": {
+        "$value": "{color.graphite.500}",
+        "$type": "color"
+      },
+      "hover": {
+        "$value": "{color.graphite.400}",
+        "$type": "color",
+        "$description": "Contorno de um campo sob o rato: um degrau acima de border.control (que em repouso tem o mesmo valor que antes tinha o hover). 6,08:1 sobre surface.page."
+      },
+      "header": {
+        "$value": "{color.alpha.white-18}",
+        "$type": "color"
+      },
+      "menu-toggle": {
+        "$value": "{color.tint.slate-500}",
+        "$type": "color",
+        "$description": "Contorno do botão de menu móvel da landing."
+      }
+    },
+    "accent": {
+      "fill": {
+        "$value": "{color.blue.700}",
+        "$type": "color",
+        "$description": "Botão primário."
+      },
+      "fill-hover": {
+        "$value": "{color.blue.800}",
+        "$type": "color"
+      },
+      "control-on": {
+        "$value": "{color.blue.600}",
+        "$type": "color",
+        "$description": "Preenchimento de um controlo ligado (interruptor, caixa marcada, parte andada do deslizador, indicador de progresso). accent.fill dá 2,86:1 sobre a página; este dá 4,15:1 (WCAG 1.4.11). O botão primário continua a usar accent.fill."
+      },
+      "subtle": {
+        "$value": "{color.blue.900}",
+        "$type": "color"
+      },
+      "text": {
+        "$value": "{color.blue.300}",
+        "$type": "color"
+      },
+      "subtle-hover": {
+        "$value": "{color.blue.850}",
+        "$type": "color"
+      },
+      "subtle-border": {
+        "$value": "{color.blue.825}",
+        "$type": "color"
+      },
+      "highlight": {
+        "$value": "{color.tint.sky-300}",
+        "$type": "color",
+        "$description": "Ponto de estado e realce discreto sobre fundo escuro."
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{color.blue.300}",
+        "$type": "color",
+        "$description": "Anel de foco de 3 px, compensado em 2–4 px."
+      }
+    },
+    "scroll": {
+      "thumb": {
+        "$value": "{color.alpha.scroll-thumb}",
+        "$type": "color",
+        "$description": "Puxador de uma barra de deslocamento em repouso."
+      }
+    },
+    "brand": {
+      "$description": "Identidade de terceiros usada em ligações externas; não faz parte da paleta PocketVault.",
+      "linkedin": {
+        "$value": "#0a66c2",
+        "$type": "color",
+        "$description": "Landing: ícone LinkedIn do rodapé."
+      },
+      "linkedin-hover": {
+        "$value": "#4da3ff",
+        "$type": "color"
+      }
+    },
+    "tint": {
+      "$description": "Primitivos herdados da landing (valores exatos, 2026-11-05). Não usar diretamente nas interfaces: consumir os semânticos que os referenciam. Seis são quase iguais a primitivos existentes (ΔRGB ≤ 8); convergir é uma decisão visual futura.",
+      "ice-100": {
+        "$value": "#f4f7fc",
+        "$type": "color"
+      },
+      "ice-200": {
+        "$value": "#f3f6fa",
+        "$type": "color"
+      },
+      "ice-300": {
+        "$value": "#edf3fc",
+        "$type": "color"
+      },
+      "ice-400": {
+        "$value": "#e1e9f5",
+        "$type": "color"
+      },
+      "ice-500": {
+        "$value": "#e0e8f4",
+        "$type": "color"
+      },
+      "ice-600": {
+        "$value": "#d4deec",
+        "$type": "color"
+      },
+      "sky-100": {
+        "$value": "#c7e3ff",
+        "$type": "color"
+      },
+      "sky-200": {
+        "$value": "#b8dcff",
+        "$type": "color"
+      },
+      "sky-300": {
+        "$value": "#8bc4ff",
+        "$type": "color"
+      },
+      "slate-500": {
+        "$value": "#62666f",
+        "$type": "color"
+      },
+      "slate-700": {
+        "$value": "#343b46",
+        "$type": "color"
+      },
+      "slate-750": {
+        "$value": "#293441",
+        "$type": "color"
+      },
+      "red-500": {
+        "$value": "#b13f37",
+        "$type": "color"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 Rodrigo Narciso
+# Só para o cenário de falha da base de dados (-Chaos): o Web liga-se ao SQL Server através de um Toxiproxy (Shopify, MIT),
+# que na rede «chaosnet» responde pelo nome «sqlserver». O Web fica só em chaosnet (nunca vê o SQL real); o Toxiproxy
+# está nas duas redes e encaminha para o SQL Server pelo IP. Nenhuma porta publicada; só pilha de teste, nada vai para produção.
+services:
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    networks:
+      loadnet: {}
+      chaosnet:
+        aliases: [sqlserver]
+    restart: "no"
+  web:
+    networks: !override [chaosnet]
+    depends_on: !override
+      toxiproxy: { condition: service_started }
+networks:
+  chaosnet:
+    driver: bridge

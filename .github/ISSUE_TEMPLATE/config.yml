@@ -1,0 +1,12 @@
+# Seletor de issues do PocketVault. Vulnerabilidades NÃO se reportam em issues públicas.
+# Os links abaixo requerem acesso ao repositório enquanto este permanecer privado.
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar uma vulnerabilidade de segurança (privado)
+    url: https://github.com/Rnarciso15/PocketVault/security/policy
+    about: Não abras uma issue pública. Segue o canal privado disponível em SECURITY.md. Nunca anexes cofres, passwords, chaves, tokens nem dumps.
+  - name: Centro de Ajuda
+    # Enquanto o Help não estiver publicado em https://help.pocketvault.pt (gate G4), aponta para a
+    # fonte no repositório. Trocar o URL quando a publicação for confirmada.
+    url: https://github.com/Rnarciso15/PocketVault/tree/master/docs/help-portal/content
+    about: Primeiros passos, instalação (incluindo o aviso do Windows), backup e recuperação. Consulta antes de abrir uma issue de suporte.

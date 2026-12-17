@@ -1,0 +1,639 @@
+@page "/vault"
+@page "/app"
+@page "/entrar"
+@page "/criar-conta"
+@page "/login"
+@page "/vault-demo"
+@page "/vault-local"
+@inject NavigationManager Navigation
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+<PageTitle>@(IsRegisterRoute ? "Criar conta | PocketVault" : IsLoginRoute ? "Entrar | PocketVault" : "Cofre | PocketVault")</PageTitle>
+
+@*
+    One page, and the browser code (Client/security/vault-page.js) shows signing in, unlocking, or the open vault. A code from the authenticator app
+    authorises this browser to read the ciphertext; the master password then derives the key that decrypts it,
+    here and nowhere else.
+
+    Every data-vault-* attribute is a hook that script and tests find elements by, so they are stable names, not
+    styling. The PocketVault P is the brand mark; functional lock controls keep their icon.
+*@
+<div class="pv-page" data-vault-view="list" data-pocketvault-vault-page data-vault-state="locked" data-vault-detail="closed" data-vault-demo="@(IsDemoRoute ? "true" : "false")" data-vault-local="@(IsLocalRoute ? "true" : "false")" data-vault-sharing="@(SharingEnabled ? "true" : "false")" data-vault-pwned="@(PwnedRelayEnabled && !IsLocalRoute && !IsDemoRoute ? "true" : "false")" data-academic-public-registration="@(AcademicRegistrationEnabled ? "true" : "false")">
+
+    @if (IsDemoRoute)
+    {
+        <p class="pv-demo-banner" role="status">Demonstração temporária: o conteúdo existe só neste separador e desaparece ao recarregar ou fechar. Para guardar o que importa, usa o teu cofre.</p>
+    }
+    @if (IsLocalRoute)
+    {
+        <p class="pv-demo-banner" data-vault-local-banner role="status">Cofre local: os dados cifrados ficam apenas no perfil deste browser. Não existe cópia de segurança nesta versão; apagar ou perder os dados do site pode eliminar o cofre.</p>
+    }
+
+    <section class="pv-gate pv-auth" data-vault-signin hidden="@(!IsLoginRoute)" aria-labelledby="pv-signin-title">
+        @* Só diz o que já existe (Google e SSO entram nas Fases 3 e 4). A password da conta chega ao servidor; a principal não (ADR-0055/0056). *@
+        <aside class="pv-auth__brand" aria-label="Sobre o PocketVault">
+            <p class="pv-access-eyebrow">PocketVault Web</p>
+            <p class="pv-auth__headline">As tuas passwords, <span>só para ti.</span></p>
+            <ul class="pv-auth__benefits">
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4" /></svg>
+                    <div><strong>Cifrado neste dispositivo</strong><p>O cofre é cifrado neste browser com a password principal. O servidor guarda apenas dados cifrados.</p></div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM12 18h.01" /></svg>
+                    <div><strong>Segundo fator na tua conta</strong><p>A conta exige o Authenticator e tem códigos de recuperação.</p></div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M12 12a10 10 0 0 1-.97 4.3M17.8 20.8A22 22 0 0 0 18 17M22 12a10 10 0 0 1-.4 4M9 12c0-1.7 1.3-3 3-3s3 1.3 3 3c0 1.4-.1 2.7-.4 4" /></svg>
+                    <div><strong>Passkey, se preferires</strong><p>Entras sem escrever a password da conta, neste dispositivo.</p></div>
+                </li>
+            </ul>
+        </aside>
+        <div class="pv-auth__main">
+        <img class="pv-gate__logo" src="/images/pocketvault-primary-blue.png" alt="" />
+        <h1 class="pv-gate__title" id="pv-signin-title" data-vault-signin-title tabindex="-1">@(IsRegisterRoute && AcademicRegistrationEnabled ? "Cria a tua conta" : "Entrar no PocketVault")</h1>
+        <p class="pv-gate__lead" data-vault-signin-lead>@(IsRegisterRoute && AcademicRegistrationEnabled ? "Define o email e a password da conta. Cada pessoa fica com a sua conta e o seu cofre pessoal. Se já tens conta, entra para continuar." : "A password da conta e o Authenticator validam o acesso. A password principal abre o cofre neste browser.")</p>
+        @* Entrar: email, depois password da conta, depois o código do Authenticator (um assunto por ecrã). *@
+        <div data-vault-login-method>
+            @* A passkey vem primeiro, mas só aparece se este browser a suporta (vault-page.js decide); sem ela, o email é a ação principal. *@
+            <div class="pv-passkey-first" data-vault-login-passkey hidden>
+                <button type="button" class="pv-button pv-button--primary" data-vault-passkey-signin>Entrar com passkey</button>
+                <p class="pv-or" aria-hidden="true"><span>ou com email</span></p>
+            </div>
+            @* Google: só aparece se o servidor as tiver configuradas (vault-page.js decide). O código do Authenticator continua obrigatório. *@
+            <div class="pv-passkey-first" data-vault-login-external hidden>
+                <button type="button" class="pv-button" data-vault-external="google" hidden>Continuar com Google</button>
+                <p class="pv-or" aria-hidden="true"><span>ou com email</span></p>
+            </div>
+            <form class="pv-form" data-vault-login-email>
+                <label for="vault-account-email">Email</label>
+                <input id="vault-account-email" data-vault-account-email type="email" autocomplete="username webauthn" required maxlength="320" />
+                <button type="submit" class="pv-button pv-button--primary" data-vault-email-continue>Continuar</button>
+                <button type="button" class="pv-textbutton" data-vault-show-register>Criar conta</button>
+            </form>
+        </div>
+        <form class="pv-form" data-vault-login-password hidden>
+            <p class="pv-account-email"><span data-vault-account-email-echo></span> <button type="button" class="pv-textbutton" data-vault-login-change-email>Alterar</button></p>
+            @* Gestores de passwords em dois passos: o email vem do passo anterior; este campo (fora do ecrã) dá-lhes o utilizador para preencher/guardar o par. *@
+            <input type="email" class="pv-username-hint" data-vault-account-username-hint autocomplete="username" tabindex="-1" aria-hidden="true" readonly />
+            <label for="vault-account-password">Password da conta</label>
+            <div class="pv-field-input">
+                <input id="vault-account-password" data-vault-account-password type="password" autocomplete="current-password" required maxlength="256" />
+                <button type="button" class="pv-iconbutton" data-password-toggle="vault-account-password" data-password-label="a password" aria-controls="vault-account-password" aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-password-show data-pv-icon="eye" aria-hidden="true"></span><span data-password-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+            </div>
+            <button type="submit" class="pv-button pv-button--primary" data-vault-password-submit>Continuar</button>
+            <a class="pv-textbutton" data-vault-forgot-password href="/account/password-recovery" data-enhance-nav="false">Esqueceste-te da password?</a>
+        </form>
+        <form class="pv-form" data-vault-login-totp hidden>
+            <label for="vault-code" data-vault-totp-label>Código do Authenticator</label>
+            <div class="otp-code-field" data-vault-totp-field>
+                <span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span>
+                <input id="vault-code" data-vault-code type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="Código do Authenticator" required />
+            </div>
+            <div data-vault-recovery-field hidden>
+                <label for="vault-recovery-code">Código de recuperação de uso único</label>
+                <div class="pv-field-input">
+                    <input id="vault-recovery-code" data-vault-recovery-code type="password" autocomplete="off" spellcheck="false" minlength="43" maxlength="43" />
+                    <button type="button" class="pv-iconbutton" data-password-toggle="vault-recovery-code" data-password-label="o código" aria-controls="vault-recovery-code" aria-label="Mostrar o código" title="Mostrar o código" aria-pressed="false"><span data-password-show data-pv-icon="eye" aria-hidden="true"></span><span data-password-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+                </div>
+            </div>
+            <button type="submit" class="pv-button pv-button--primary" data-vault-code-submit><span class="pv-spinner" aria-hidden="true"></span><span data-vault-code-label>Entrar com o código</span></button>
+            <button type="button" class="pv-textbutton" data-vault-recovery-toggle>Usar código de recuperação</button>
+            <button type="button" class="pv-textbutton" data-vault-login-back>Voltar</button>
+        </form>
+        <section class="pv-form" data-vault-register hidden aria-label="Criar conta">
+            <div class="pv-steps" data-vault-register-steps>
+                <ol aria-label="Passos para criar a conta">
+                    <li data-vault-register-step data-state="todo" aria-current="step">Conta</li>
+                    <li data-vault-register-step data-state="todo">Authenticator</li>
+                    <li data-vault-register-step data-state="todo">Password principal</li>
+                </ol>
+                <p class="pv-step" data-vault-register-step-text>Passo 1 de 3 · Conta</p>
+            </div>
+            <form class="pv-form" data-vault-register-credentials>
+                <label for="vault-register-first-name">Nome</label>
+                <input id="vault-register-first-name" data-vault-register-first-name type="text" autocomplete="given-name" required maxlength="64" />
+                <label for="vault-register-last-name">Apelido</label>
+                <input id="vault-register-last-name" data-vault-register-last-name type="text" autocomplete="family-name" required maxlength="64" />
+                <label for="vault-register-email">Email</label>
+                <input id="vault-register-email" data-vault-register-email type="email" autocomplete="username" required maxlength="320" />
+                <label for="vault-register-password">Password da conta</label>
+                <div class="pv-field-input">
+                    <input id="vault-register-password" data-vault-register-password type="password" autocomplete="new-password" required minlength="12" maxlength="256" />
+                    <button type="button" class="pv-iconbutton" data-password-toggle="vault-register-password" data-password-label="a password" aria-controls="vault-register-password" aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-password-show data-pv-icon="eye" aria-hidden="true"></span><span data-password-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+                </div>
+                <button type="submit" class="pv-button pv-button--primary">Continuar</button>
+                <button type="button" class="pv-textbutton" data-vault-show-login>Já tenho conta</button>
+            </form>
+            <form class="pv-form" data-vault-register-totp hidden>
+                <div class="qr" data-vault-qr></div>
+                <p>Chave manual: <span class="totp-secret" data-vault-totp-secret></span></p>
+                <a class="totp-link" data-vault-totp-link>Abrir no Authenticator</a>
+                <label for="vault-enroll-code">Código de confirmação</label>
+                <div class="otp-code-field">
+                    <span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span><span data-otp-digit aria-hidden="true"></span>
+                    <input id="vault-enroll-code" data-vault-enroll-code type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="Código de confirmação" required />
+                </div>
+                <button type="submit" class="pv-button pv-button--primary" data-vault-enroll-confirm>Confirmar o código do Authenticator</button>
+            </form>
+            <form class="pv-form" data-vault-register-master hidden>
+                <label for="vault-register-master-password">Password principal do cofre</label>
+                <div class="pv-field-input">
+                    <input id="vault-register-master-password" data-vault-register-master-password type="password" autocomplete="new-password" required minlength="12" maxlength="256" />
+                    <button type="button" class="pv-iconbutton" data-password-toggle="vault-register-master-password" data-password-label="a password" aria-controls="vault-register-master-password" aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-password-show data-pv-icon="eye" aria-hidden="true"></span><span data-password-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+                </div>
+                <label for="vault-register-master-password-confirm">Confirmar password principal</label>
+                <div class="pv-field-input">
+                    <input id="vault-register-master-password-confirm" data-vault-register-master-password-confirm type="password" autocomplete="new-password" required minlength="12" maxlength="256" />
+                    <button type="button" class="pv-iconbutton" data-password-toggle="vault-register-master-password-confirm" data-password-label="a password" aria-controls="vault-register-master-password-confirm" aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-password-show data-pv-icon="eye" aria-hidden="true"></span><span data-password-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+                </div>
+                <p class="pv-auth-note">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10ZM12 8v4M12 16h.01" /></svg>
+                    <span>Guarda esta password num sítio seguro. Ninguém a consegue recuperar por ti: sem ela, perdes o acesso ao cofre.</span>
+                </p>
+                <label class="pv-checkbox" for="vault-register-loss-ack">
+                    <input type="checkbox" id="vault-register-loss-ack" data-vault-loss-ack required />
+                    <span>Percebo que a Web não tem kit de recuperação do cofre (o kit offline existe só nos cofres locais da aplicação Desktop). Se me esquecer da password principal, estes dados não se podem recuperar e vou guardá-la num local seguro.</span>
+                </label>
+                <details class="pv-disclosure pv-why">
+                    <summary>Porque preciso de duas passwords?</summary>
+                    <p>A password da conta identifica-te no servidor e é enviada ao servidor quando entras. A password principal cifra o cofre no teu browser e este formulário não a envia. Por isso tem de ser diferente: se fossem iguais, o servidor poderia ver a password que cifra o cofre.</p>
+                </details>
+                <button type="submit" class="pv-button pv-button--primary">Continuar</button>
+            </form>
+            <section class="pv-form" data-vault-register-passkey hidden>
+                <button type="button" class="pv-button" data-vault-passkey-add>Configurar passkey</button>
+                <button type="button" class="pv-button pv-button--primary" data-vault-passkey-skip>Continuar sem passkey</button>
+            </section>
+        </section>
+        <p class="pv-gate__status pv-gate__error" id="vault-signin-error" data-vault-signin-error role="alert" hidden></p>
+        <p class="pv-gate__status" data-vault-signin-status aria-live="polite"></p>
+        </div>
+    </section>
+
+    @* Conta antiga (sem email e password): a atualização saiu da interface (ADR-0065). Fica este ecrã mínimo, para quem ainda tenha uma. *@
+    <section class="pv-gate" data-vault-upgrade-blocked hidden aria-labelledby="pv-upgrade-title">
+        <img class="pv-gate__logo" src="/images/pocketvault-primary-blue.png" alt="" />
+        <h1 class="pv-gate__title" id="pv-upgrade-title">Conta por atualizar</h1>
+        <p class="pv-gate__lead">Esta conta precisa de ser atualizada. Contacta o suporte.</p>
+        <button type="button" class="pv-button" data-vault-upgrade-signout>Sair</button>
+    </section>
+
+    <section class="pv-gate" data-vault-local-checking hidden="@(!IsLocalRoute)" aria-labelledby="pv-local-checking-title">
+        <img class="pv-gate__logo" src="/images/pocketvault-primary-blue.png" alt="" />
+        <h1 class="pv-gate__title" id="pv-local-checking-title">A verificar o cofre local</h1>
+        <p class="pv-gate__lead">A verificar o armazenamento deste perfil do browser.</p>
+    </section>
+
+    <section class="pv-gate" data-vault-local-create hidden aria-labelledby="pv-local-create-title">
+        <img class="pv-gate__logo" src="/images/pocketvault-primary-blue.png" alt="" />
+        <h1 class="pv-gate__title" id="pv-local-create-title" data-vault-local-create-title>Criar cofre local</h1>
+        <p class="pv-gate__lead" data-vault-local-create-lead>Este perfil ainda não tem um cofre. Define e confirma uma password principal para o criar.</p>
+        <form class="pv-form" data-vault-local-create-form>
+            <label for="vault-local-create-password">Password principal</label>
+            <div class="pv-field-input">
+                <input id="vault-local-create-password" data-vault-local-create-password type="password" autocomplete="new-password" required maxlength="256" />
+                <button type="button" class="pv-iconbutton" data-password-toggle="vault-local-create-password" data-password-label="a password" aria-controls="vault-local-create-password" aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-password-show data-pv-icon="eye" aria-hidden="true"></span><span data-password-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+            </div>
+            <label for="vault-local-create-confirm">Confirmar password principal</label>
+            <div class="pv-field-input">
+                <input id="vault-local-create-confirm" data-vault-local-create-confirm type="password" autocomplete="new-password" required maxlength="256" />
+                <button type="button" class="pv-iconbutton" data-password-toggle="vault-local-create-confirm" data-password-label="a password" aria-controls="vault-local-create-confirm" aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-password-show data-pv-icon="eye" aria-hidden="true"></span><span data-password-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+            </div>
+            <label class="pv-checkbox" for="vault-local-loss-ack">
+                <input type="checkbox" id="vault-local-loss-ack" data-vault-loss-ack required />
+                <span>Percebo que a Web não tem kit de recuperação do cofre (o kit offline existe só nos cofres locais da aplicação Desktop). Se me esquecer da password principal, estes dados não se podem recuperar e vou guardá-la num local seguro.</span>
+                </label>
+            <button type="submit" class="pv-button pv-button--primary" data-vault-local-create-button disabled>Criar cofre local</button>
+        </form>
+        <p class="pv-gate__status" data-vault-local-create-status aria-live="polite"></p>
+        <button type="button" class="pv-textbutton" data-vault-setup-signout hidden>Sair da conta</button>
+    </section>
+
+    <section class="pv-gate" data-vault-local-error hidden aria-labelledby="pv-local-error-title">
+        <img class="pv-gate__logo" src="/images/pocketvault-primary-blue.png" alt="" />
+        <h1 class="pv-gate__title" id="pv-local-error-title">Não foi possível verificar o cofre local</h1>
+        <p class="pv-gate__status" data-vault-local-error-message role="alert"></p>
+        <button type="button" class="pv-button" data-vault-local-retry>Tentar novamente</button>
+    </section>
+
+    <section class="pv-gate pv-unlock" data-vault-locked hidden="@(IsLoginRoute || IsLocalRoute)" aria-labelledby="pv-unlock-title">
+        <aside class="pv-unlock__intro" aria-label="Estado do cofre">
+            <p class="pv-access-eyebrow">De volta ao teu espaço</p>
+            <p class="pv-unlock__headline">Está tudo aqui.<br /><span>Só falta abrir.</span></p>
+            @if (IsLocalRoute)
+            {
+                <p>Cofre local neste browser. Usa a password principal para o abrir; não há conta nem sessão.</p>
+            }
+            else
+            {
+                <p>A tua sessão está pronta. Usa a password principal para abrir o cofre neste browser.</p>
+            }
+            <img class="pv-unlock__illustration" src="/images/vault-illustration.svg" alt="" width="600" height="500" />
+            <div class="pv-unlock__steps">@if (!IsLocalRoute) {<span class="pv-unlock__account-state"><span data-pv-icon="check" aria-hidden="true"></span>Conta autenticada</span>}<span><span data-pv-icon="lock" aria-hidden="true"></span>Cofre bloqueado</span></div>
+        </aside>
+        <div class="pv-unlock__main">
+            <div class="pv-unlock__symbol" aria-hidden="true"><span data-pv-icon="lock"></span></div>
+            <p class="pv-access-eyebrow">Password principal</p>
+            <h1 class="pv-gate__title" id="pv-unlock-title">Desbloquear cofre</h1>
+            <p class="pv-gate__lead">Introduz a password principal para abrir esta sessão.</p>
+            <div class="pv-form">
+                <label for="vault-master-password">Password principal</label>
+                <div class="pv-field-input">
+                    <input id="vault-master-password" data-vault-password type="password" autocomplete="current-password" placeholder="A tua password principal" disabled />
+                    <button type="button" class="pv-iconbutton" data-vault-password-reveal aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-pv-icon="eye" aria-hidden="true"></span></button>
+                </div>
+                <button type="button" class="pv-button pv-button--primary" data-vault-unlock disabled><span class="pv-spinner" aria-hidden="true"></span><span data-vault-unlock-label>Desbloquear</span></button>
+            </div>
+            <p class="pv-gate__status" data-vault-status aria-live="polite"></p>
+            <p class="pv-unlock__hint"><span data-pv-icon="lock" aria-hidden="true"></span>Usa a password principal que definiste ao criar o cofre.</p>
+            <div class="pv-unlock__exit" hidden="@IsLocalRoute"><button type="button" class="pv-textbutton" data-vault-locked-signout>Sair da conta</button></div>
+        </div>
+    </section>
+
+    @* Esqueleto do cofre: só formas, nenhum dado nem texto de dados. Aparece se o desbloqueio passar de ~150 ms (vault-page.js,
+       pane()) e desaparece em erro, bloqueio ou quando o cofre abre. *@
+    <div class="pv-skeleton-screen" data-vault-skeleton hidden aria-busy="true" aria-hidden="true">
+        <div class="pv-skeleton pv-skeleton-screen__rail"><span class="pv-skeleton__block pv-skeleton__block--title"></span><span class="pv-skeleton__block pv-skeleton__block--card"></span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line"></span></div>
+        <div class="pv-skeleton pv-skeleton-screen__main"><span class="pv-skeleton__block pv-skeleton__block--title"></span><span class="pv-skeleton__block pv-skeleton__block--line"></span><div class="pv-skeleton__row"><span class="pv-skeleton__block pv-skeleton__block--avatar"></span><span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line pv-skeleton__block--short"></span></span></div><div class="pv-skeleton__row"><span class="pv-skeleton__block pv-skeleton__block--avatar"></span><span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line pv-skeleton__block--short"></span></span></div><div class="pv-skeleton__row"><span class="pv-skeleton__block pv-skeleton__block--avatar"></span><span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line pv-skeleton__block--short"></span></span></div><div class="pv-skeleton__row"><span class="pv-skeleton__block pv-skeleton__block--avatar"></span><span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line pv-skeleton__block--short"></span></span></div><div class="pv-skeleton__row"><span class="pv-skeleton__block pv-skeleton__block--avatar"></span><span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line pv-skeleton__block--short"></span></span></div></div>
+        <div class="pv-skeleton pv-skeleton-screen__detail"><span class="pv-skeleton__block pv-skeleton__block--avatar"></span><span class="pv-skeleton__block pv-skeleton__block--title"></span><span class="pv-skeleton__block pv-skeleton__block--line"></span><span class="pv-skeleton__block pv-skeleton__block--line pv-skeleton__block--short"></span></div>
+        <span class="pv-sr-only" role="status">A carregar</span>
+    </div>
+    <div class="pv-app" data-vault-content hidden>
+
+        <nav class="pv-rail" aria-label="Cofre">
+            <div class="pv-rail__identity">
+                <img class="pv-rail__brand" src="/images/pocketvault-primary-blue.png" alt="" />
+                <span class="pv-rail__wordmark"><strong>Pocket</strong>Vault</span>
+            </div>
+            <p class="pv-nav-label">Cofre</p>
+            <div class="pv-rail__group">
+                <button type="button" class="pv-rail__item" data-vault-nav="entries" title="Passwords" aria-label="Passwords"><span data-pv-icon="key" aria-hidden="true"></span><span class="pv-rail__label">Passwords</span></button>
+                <button type="button" class="pv-rail__item" data-vault-nav="favorites" title="Favoritos" aria-label="Favoritos"><span data-pv-icon="star" aria-hidden="true"></span><span class="pv-rail__label">Favoritos</span></button>
+                <button type="button" class="pv-rail__item" data-vault-nav="folders" title="Pastas" aria-label="Pastas"><span data-pv-icon="folder" aria-hidden="true"></span><span class="pv-rail__label">Pastas</span></button>
+                <p class="pv-nav-label pv-nav-label--inner">Conteúdo</p>
+                <button type="button" class="pv-rail__item" data-vault-nav="notes" title="Notas" aria-label="Notas"><span data-pv-icon="note" aria-hidden="true"></span><span class="pv-rail__label">Notas</span></button>
+                <button type="button" class="pv-rail__item" data-vault-nav="documents" title="Documentos" aria-label="Documentos"><span data-pv-icon="document" aria-hidden="true"></span><span class="pv-rail__label">Documentos</span></button>
+            </div>
+            <div class="pv-rail__group pv-rail__group--end">
+                @* data-enhance-nav="false": /vault e /account carregam sempre os dois pontos de entrada (ClientScripts.razor
+                   injeta-os em qualquer página), por isso a navegação melhorada nunca vê esses <script> como alterados
+                   e nunca os reexecuta. Um
+                   recarregamento completo garante que o módulo da página de destino corre, como foi desenhado. *@
+                <a class="pv-rail__item" href="/account" title="Conta e definições" aria-label="Conta e definições" data-enhance-nav="false"><span data-pv-icon="account" aria-hidden="true"></span><span class="pv-rail__label">Conta e definições</span></a>
+                @if (SharingEnabled)
+                {
+                    <button type="button" class="pv-rail__item" data-vault-shares-open title="Partilhas" aria-label="Partilhas"><span data-pv-icon="external" aria-hidden="true"></span><span class="pv-rail__label">Partilhas</span></button>
+                }
+                <button type="button" class="pv-rail__item" data-vault-onboarding-open title="Primeiros passos" aria-label="Primeiros passos"><span data-pv-icon="check" aria-hidden="true"></span><span class="pv-rail__label">Primeiros passos</span></button>
+                <button type="button" class="pv-rail__item" data-pwa-install hidden title="Instalar a app" aria-label="Instalar a app"><span data-pv-icon="download" aria-hidden="true"></span><span class="pv-rail__label">Instalar a app</span></button>
+                <a class="pv-rail__item" href="/guide/index.html" title="Ajuda" aria-label="Ajuda" data-enhance-nav="false"><span data-pv-icon="help" aria-hidden="true"></span><span class="pv-rail__label">Ajuda</span></a>
+                <a class="pv-rail__item" href="/feedback/index.html?origem=cofre" title="Avaliar o PocketVault" aria-label="Avaliar o PocketVault" data-enhance-nav="false" data-vault-feedback-link><span data-pv-icon="pencil" aria-hidden="true"></span><span class="pv-rail__label">Avaliar o PocketVault</span></a>
+                <button type="button" class="pv-rail__item" data-vault-export-open title="Exportar as palavras-passe" aria-label="Exportar as palavras-passe"><span data-pv-icon="download" aria-hidden="true"></span><span class="pv-rail__label">Exportar</span></button>
+                <button type="button" class="pv-rail__item" data-vault-lock title="Bloquear (Alt + Shift + L)" aria-keyshortcuts="Alt+Shift+L" aria-label="Bloquear"><span data-pv-icon="lock" aria-hidden="true"></span><span class="pv-rail__label">Bloquear</span></button>
+            </div>
+        </nav>
+
+        <section class="pv-main">
+            <div class="pv-workspace-bar">
+                <label class="pv-search">
+                    <span class="pv-search__icon" data-pv-icon="search" aria-hidden="true"></span>
+                    <input type="search" data-vault-search placeholder="Pesquisar no cofre" aria-label="Pesquisar no cofre" aria-keyshortcuts="Control+K" title="Pesquisar (Ctrl + K ou /)" autocomplete="off" spellcheck="false" />
+                    <kbd>Ctrl + K</kbd>
+                </label>
+            </div>
+            <header class="pv-topbar">
+                <div class="pv-workspace-heading">
+                    <div class="pv-topbar__heading">
+                        <button type="button" class="pv-iconbutton" data-vault-folder-back hidden aria-label="Voltar às pastas" title="Voltar às pastas"><span data-pv-icon="back" aria-hidden="true"></span></button>
+                        <h1 class="pv-topbar__title" data-vault-title>Passwords</h1>
+                        <button type="button" class="pv-iconbutton" data-vault-folder-rename hidden aria-label="Mudar o nome da pasta" title="Mudar o nome da pasta"><span data-pv-icon="pencil" aria-hidden="true"></span></button>
+                        <button type="button" class="pv-iconbutton" data-vault-folder-delete hidden aria-label="Apagar a pasta" title="Apagar a pasta"><span data-pv-icon="trash" aria-hidden="true"></span></button>
+                    </div>
+                </div>
+                <button type="button" class="pv-button pv-button--primary pv-create" data-vault-new aria-label="Nova password" aria-keyshortcuts="N Alt+Shift+P" title="Nova password (N na lista; Alt + Shift + P)"><span data-pv-icon="plus" aria-hidden="true"></span><span data-vault-new-label>Nova password</span></button>
+                <input type="file" data-vault-document-upload-input hidden aria-hidden="true" />
+                <input type="file" data-vault-document-replace-input hidden aria-hidden="true" />
+            </header>
+            <p class="pv-notice" data-vault-copy-notice role="note"></p>
+            <p class="pv-notice" data-pwa-hint role="status" aria-live="polite" hidden></p>
+            <p class="pv-notice" data-vault-folder-notice role="status" aria-live="polite" hidden></p>
+            <p class="pv-notice" data-vault-document-notice role="status" aria-live="polite" hidden></p>
+            <div class="pv-scroll">
+                <div class="pv-collection">
+                    <div class="pv-collection__heading"><div><strong data-vault-collection-title>Passwords</strong><span class="pv-topbar__count" data-vault-count role="status"></span></div><button type="button" class="pv-iconbutton" data-vault-view-toggle aria-pressed="true" aria-label="Vista em lista" title="Vista em lista"><span data-pv-icon="key" aria-hidden="true"></span></button></div>
+                    <div class="pv-collection__columns" aria-hidden="true"><span>Nome</span><span>Pasta</span><span></span></div>
+                    <div class="pv-grid" role="listbox" aria-label="Passwords" data-vault-list></div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="pv-drawer" data-vault-drawer aria-label="Detalhe" tabindex="-1">
+            <article class="pv-detail" data-vault-entry hidden>
+                <header class="pv-detail__head">
+                    <button type="button" class="pv-iconbutton pv-detail__close" data-vault-drawer-close aria-label="Fechar o detalhe" title="Fechar o detalhe"><span class="pv-detail__close-wide" data-pv-icon="close" aria-hidden="true"></span><span class="pv-detail__close-narrow" data-pv-icon="back" aria-hidden="true"></span></button>
+                    <span class="pv-avatar pv-avatar--lg" data-vault-avatar aria-hidden="true"></span>
+                    <div class="pv-detail__identity">
+                        <h2 id="vault-entry-heading" data-vault-name></h2>
+                        <span class="pv-chip" data-vault-category hidden></span>
+                    </div>
+                    @if (SharingEnabled)
+                    {
+                        <button type="button" class="pv-iconbutton" data-vault-entry-share aria-label="Partilhar" title="Partilhar"><span data-pv-icon="external" aria-hidden="true"></span></button>
+                    }
+                    <button type="button" class="pv-iconbutton" data-vault-entry-edit aria-label="Editar" title="Editar"><span data-pv-icon="pencil" aria-hidden="true"></span></button>
+                    <button type="button" class="pv-iconbutton" data-vault-entry-delete aria-label="Apagar" title="Apagar"><span data-pv-icon="trash" aria-hidden="true"></span></button>
+                </header>
+                <dl class="pv-fields">
+                    <div class="pv-field" data-vault-row="username">
+                        <dt>Utilizador</dt>
+                        <dd><span class="pv-field__value" data-vault-username></span><button type="button" class="pv-iconbutton" data-vault-copy-username aria-label="Copiar o utilizador" aria-keyshortcuts="U" title="Copiar o utilizador (U)"><span data-pv-icon="copy" aria-hidden="true"></span></button></dd>
+                    </div>
+                    <div class="pv-field" data-vault-row="password">
+                        <dt>Password</dt>
+                        <dd>
+                            <span class="pv-secret" data-vault-password-display></span>
+                            <span class="pv-timer" data-vault-reveal-timer hidden aria-hidden="true"></span>
+                            <button type="button" class="pv-iconbutton" data-vault-reveal aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-vault-reveal-show data-pv-icon="eye" aria-hidden="true"></span><span data-vault-reveal-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+                            <button type="button" class="pv-iconbutton" data-vault-copy-password aria-label="Copiar a password" aria-keyshortcuts="C" title="Copiar a password (C)"><span data-pv-icon="copy" aria-hidden="true"></span></button>
+                        </dd>
+                    </div>
+                    <div class="pv-field" data-vault-row="url">
+                        <dt>Website</dt>
+                        <dd><span class="pv-field__value" data-vault-url></span><button type="button" class="pv-iconbutton" data-vault-open-url aria-label="Abrir o website" title="Abrir o website"><span data-pv-icon="external" aria-hidden="true"></span></button></dd>
+                    </div>
+                    <div class="pv-field pv-field--block" data-vault-row="notes">
+                        <dt>Notas</dt>
+                        <dd data-vault-notes></dd>
+                    </div>
+                    <div class="pv-field pv-field--block" data-vault-row="tags">
+                        <dt>Etiquetas</dt>
+                        <dd class="pv-tags" data-vault-tags></dd>
+                    </div>
+                </dl>
+                <p class="pv-feedback" data-vault-feedback role="status" aria-live="polite"></p>
+            </article>
+
+            <article class="pv-detail" data-vault-note hidden>
+                <header class="pv-detail__head">
+                    <button type="button" class="pv-iconbutton pv-detail__close" data-vault-drawer-close-note aria-label="Fechar o detalhe" title="Fechar o detalhe"><span class="pv-detail__close-wide" data-pv-icon="close" aria-hidden="true"></span><span class="pv-detail__close-narrow" data-pv-icon="back" aria-hidden="true"></span></button>
+                    <div class="pv-detail__identity">
+                        <h2 id="vault-note-heading" data-vault-note-title tabindex="-1"></h2>
+                        <span class="pv-chip" data-vault-note-category hidden></span>
+                    </div>
+                    <button type="button" class="pv-iconbutton" data-vault-note-edit aria-label="Editar" title="Editar"><span data-pv-icon="pencil" aria-hidden="true"></span></button>
+                    <button type="button" class="pv-iconbutton" data-vault-note-delete aria-label="Apagar" title="Apagar"><span data-pv-icon="trash" aria-hidden="true"></span></button>
+                </header>
+                <p class="pv-detail__meta">Atualizada em <span data-vault-note-updated></span></p>
+                <div class="pv-note pv-markdown-preview" data-vault-note-content></div>
+                <p class="pv-feedback" data-vault-note-feedback role="status" aria-live="polite"></p>
+            </article>
+
+            @* O detalhe de um documento (ADR-0036, F7): só metadados — nome, tipo, tamanho, descrição — nunca o
+               conteúdo, que só existe fora deste painel, decifrado bloco a bloco no momento da descarga. Editar
+               muda apenas o nome e a descrição (metadados cifrados); o conteúdo nunca é reenviado. *@
+            <article class="pv-detail" data-vault-document hidden>
+                <header class="pv-detail__head">
+                    <button type="button" class="pv-iconbutton pv-detail__close" data-vault-drawer-close-document aria-label="Fechar o detalhe" title="Fechar o detalhe"><span class="pv-detail__close-wide" data-pv-icon="close" aria-hidden="true"></span><span class="pv-detail__close-narrow" data-pv-icon="back" aria-hidden="true"></span></button>
+                    <span class="pv-avatar pv-avatar--lg pv-avatar--symbol" aria-hidden="true"><span data-pv-icon="document" aria-hidden="true"></span></span>
+                    <div class="pv-detail__identity">
+                        <h2 id="vault-document-heading" data-vault-document-name></h2>
+                        <span class="pv-chip" data-vault-document-meta></span>
+                    </div>
+                    <button type="button" class="pv-iconbutton" data-vault-document-edit aria-label="Editar nome e descrição" title="Editar nome e descrição (F2)"><span data-pv-icon="pencil" aria-hidden="true"></span></button>
+                    <button type="button" class="pv-iconbutton" data-vault-document-replace aria-label="Substituir conteúdo" title="Substituir conteúdo…"><span data-pv-icon="replace" aria-hidden="true"></span></button>
+                    <button type="button" class="pv-iconbutton" data-vault-document-download aria-label="Descarregar" title="Descarregar"><span data-pv-icon="download" aria-hidden="true"></span></button>
+                    <button type="button" class="pv-iconbutton" data-vault-document-delete aria-label="Apagar" title="Apagar"><span data-pv-icon="trash" aria-hidden="true"></span></button>
+                </header>
+                <dl class="pv-fields">
+                    <div class="pv-field pv-field--block" data-vault-document-description-row hidden>
+                        <dt>Descrição</dt>
+                        <dd data-vault-document-description></dd>
+                    </div>
+                </dl>
+                <form class="pv-form pv-document-edit" data-vault-document-edit-form novalidate hidden>
+                    <label for="vault-document-name-input">Nome do ficheiro</label>
+                    <input id="vault-document-name-input" data-vault-document-name-input type="text" autocomplete="off" maxlength="260" required />
+                    <label for="vault-document-description-input">Descrição</label>
+                    <textarea id="vault-document-description-input" data-vault-document-description-input rows="4" maxlength="2000"></textarea>
+                    <p class="pv-feedback" id="pv-document-edit-error" data-vault-document-edit-error role="status" aria-live="polite"></p>
+                    <div class="pv-document-edit__actions">
+                        <button type="button" class="pv-iconbutton" data-vault-document-edit-save aria-label="Guardar" aria-keyshortcuts="Control+S" title="Guardar (Ctrl+S)"><span data-pv-icon="save" aria-hidden="true"></span></button>
+                        <button type="button" class="pv-iconbutton" data-vault-document-edit-cancel aria-label="Descartar" title="Descartar (Esc)"><span data-pv-icon="undo" aria-hidden="true"></span></button>
+                    </div>
+                    <div class="pv-conflict" data-vault-document-edit-conflict hidden role="alert">
+                        <p>Isto foi alterado noutro sítio entretanto.</p>
+                        <button type="button" class="pv-button" data-vault-document-edit-conflict-mine>Manter as minhas alterações</button>
+                        <button type="button" class="pv-button" data-vault-document-edit-conflict-theirs>Usar a versão do servidor</button>
+                    </div>
+                </form>
+                <p class="pv-feedback" data-vault-document-feedback role="status" aria-live="polite"></p>
+            </article>
+
+            @* Criar e editar entrada e nota (ADR-0036, F5): uma gaveta com formulário, não um pop-up — o mesmo
+               padrão do resto do cofre. O mesmo par de painéis serve os dois casos; o título e o botão dizem
+               qual está ativo. Resolver um conflito 409 com uma escolha na interface fica para um incremento
+               seguinte: por agora, uma escrita recusada por a entrada ter mudado noutro sítio diz para reabrir. *@
+            <article class="pv-detail" data-vault-entry-form hidden aria-labelledby="pv-entry-form-title">
+                <header class="pv-detail__head">
+                    <button type="button" class="pv-iconbutton pv-detail__close" data-vault-entry-form-cancel aria-label="Cancelar" title="Cancelar"><span data-pv-icon="close" aria-hidden="true"></span></button>
+                    <span class="pv-avatar" data-vault-entry-form-icon aria-hidden="true"></span>
+                    <h2 id="pv-entry-form-title" data-vault-entry-form-heading>Nova password</h2>
+                </header>
+                <form class="pv-form" data-vault-entry-form-submit>
+                    <label for="vault-entry-form-name">Nome</label>
+                    <input id="vault-entry-form-name" data-vault-entry-form-name type="text" autocomplete="off" maxlength="512" placeholder="Por exemplo, GitHub" />
+
+                    <label for="vault-entry-form-username">Utilizador</label>
+                    <input id="vault-entry-form-username" data-vault-entry-form-username type="text" autocomplete="off" maxlength="2048" />
+
+                    <label for="vault-entry-form-password">Password</label>
+                    <div class="pv-password-row">
+                        <div class="pv-field-input">
+                        <input id="vault-entry-form-password" data-vault-entry-form-password type="password" autocomplete="new-password" maxlength="4096" />
+                        <button type="button" class="pv-iconbutton" data-vault-entry-form-password-reveal aria-label="Mostrar a password" title="Mostrar a password" aria-pressed="false"><span data-vault-entry-form-password-reveal-show data-pv-icon="eye" aria-hidden="true"></span><span data-vault-entry-form-password-reveal-hide data-pv-icon="eye-off" hidden aria-hidden="true"></span></button>
+                        </div>
+                        <button type="button" class="pv-button pv-generate" data-vault-entry-form-generate aria-label="Gerar uma password" aria-describedby="vault-entry-form-generate-help" title="Gerar uma password"><span data-pv-icon="sparkle" aria-hidden="true"></span><span class="pv-generate-label">Gerar</span></button>
+                    </div>
+                    @if (PwnedRelayEnabled && !IsLocalRoute && !IsDemoRoute)
+                    {
+                        <button type="button" class="pv-textbutton" data-vault-entry-form-pwned>Verificar se esta password foi exposta</button>
+                        <p class="pv-hint" data-vault-entry-form-pwned-status role="status" aria-live="polite" hidden></p>
+                    }
+                    <details class="pv-disclosure" data-vault-entry-form-generate-details>
+                        <summary>Como funciona o gerador?</summary>
+                        <p id="vault-entry-form-generate-help">Cria uma password aleatória de 20 caracteres, com pelo menos uma letra maiúscula, uma minúscula, um número e um símbolo. Evita caracteres parecidos (I, l, 1, O, 0 e o) para ser fácil de ler e copiar. A password só fica guardada quando guardares a entrada.</p>
+                    </details>
+
+                    <label for="vault-entry-form-url">Website</label>
+                    <input id="vault-entry-form-url" data-vault-entry-form-url type="text" autocomplete="off" maxlength="4096" placeholder="https://" />
+
+                    <label for="vault-entry-folder-select">Pasta</label>
+                    <select id="vault-entry-folder-select" data-vault-entry-folder-select></select>
+                    <div class="pv-folder-custom" data-vault-entry-folder-custom hidden>
+                        <label for="vault-entry-form-category">Nome da nova pasta</label>
+                        <input id="vault-entry-form-category" data-vault-entry-form-category type="text" autocomplete="off" maxlength="512" />
+                    </div>
+
+                    <label for="vault-entry-form-notes">Notas</label>
+                    <textarea id="vault-entry-form-notes" data-vault-entry-form-notes maxlength="65536" rows="4"></textarea>
+
+                    <button type="button" class="pv-star-toggle" data-vault-entry-form-favorite aria-pressed="false"><span class="pv-star-toggle__icon" aria-hidden="true"><span class="pv-star-toggle__outline" data-pv-icon="star"></span><span class="pv-star-toggle__filled" data-pv-icon="star"></span></span><span>Favorito</span></button>
+
+                    <button type="submit" class="pv-button pv-button--primary" data-vault-entry-form-save title="Guardar"><span data-pv-icon="save" aria-hidden="true"></span><span class="pv-spinner" aria-hidden="true"></span><span data-vault-entry-form-save-label>Guardar</span></button>
+                </form>
+                <p class="pv-feedback" id="pv-entry-form-error" data-vault-entry-form-error role="status" aria-live="polite" tabindex="-1"></p>
+                @* Um 409: a entrada mudou noutro sítio entretanto. As duas escolhas são do dono, nunca automáticas. *@
+                <div class="pv-conflict" data-vault-entry-form-conflict hidden role="alert">
+                    <p>Isto foi alterado noutro sítio entretanto.</p>
+                    <button type="button" class="pv-button" data-vault-entry-form-conflict-mine>Manter as minhas alterações</button>
+                    <button type="button" class="pv-button" data-vault-entry-form-conflict-theirs>Usar a versão do servidor</button>
+                </div>
+            </article>
+
+            <article class="pv-detail pv-note-editor-screen" data-vault-note-form hidden aria-labelledby="pv-note-form-title">
+                <form class="pv-note-editor__form" data-vault-note-form-submit>
+                    <header class="pv-note-editor__header">
+                        <button type="button" class="pv-button pv-note-editor__back" data-vault-note-form-cancel data-vault-note-editor-back><span data-pv-icon="back" aria-hidden="true"></span>Voltar</button>
+                        <div class="pv-note-editor__identity">
+                            <h1 id="pv-note-form-title" data-vault-note-form-heading>Nova nota</h1>
+                            <input id="vault-note-form-title" data-vault-note-form-title type="text" aria-label="Título da nota" autocomplete="off" maxlength="200" placeholder="Título da nota" />
+                        </div>
+                        <p class="pv-note-editor__status" id="vault-note-editor-status" data-vault-note-editor-status data-vault-note-state role="status" aria-live="polite">Sem alterações por guardar</p>
+                        <button type="button" class="pv-button pv-note-editor__lock" data-vault-note-editor-lock><span data-pv-icon="lock" aria-hidden="true"></span>Bloquear</button>
+                        <button type="submit" class="pv-button pv-button--primary pv-note-editor__save" data-vault-note-form-save title="Guardar (Ctrl+S)"><span data-pv-icon="save" aria-hidden="true"></span><span class="pv-spinner" aria-hidden="true"></span><span data-vault-note-form-save-label>Guardar</span></button>
+                    </header>
+                    @* O erro fica junto à barra (não no fim da página, fora do ecrã): role="alert" anuncia a causa e o passo seguinte. *@
+                    <p class="pv-feedback pv-note-editor__error" id="pv-note-form-error" data-vault-note-form-error role="alert"></p>
+                    <div class="pv-note-editor__toolbar-shell">
+                    <div class="pv-note-editor__toolbar" data-vault-note-editor-toolbar role="group" aria-label="Comandos de formatação da nota" aria-describedby="vault-note-toolbar-overflow" tabindex="0">
+                        <div class="pv-note-editor__tool-group" role="group" aria-label="Formatação em linha">
+                        <button type="button" data-markdown-command="bold" data-vault-note-format="bold" aria-label="Negrito" aria-pressed="false" title="Negrito (Ctrl+B)"><span data-pv-icon="bold" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="italic" data-vault-note-format="italic" aria-label="Itálico" aria-pressed="false" title="Itálico (Ctrl+I)"><span data-pv-icon="italic" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="strike" data-vault-note-format="strike" aria-label="Riscado" aria-pressed="false" title="Riscado (Ctrl+Shift+X)"><span data-pv-icon="strikethrough" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="inline-code" aria-label="Código em linha" aria-pressed="false" title="Código em linha (Ctrl+E)"><code>&lt;/&gt;</code></button>
+                        </div>
+                        <div class="pv-note-editor__tool-group" role="group" aria-label="Estrutura do texto">
+                        <select data-vault-note-heading data-vault-note-format="heading" aria-label="Estilo de parágrafo" title="Estilo de parágrafo (Ctrl+Shift+1 a 6)">
+                            <option value="">Texto</option><option value="1">Título 1</option><option value="2">Título 2</option><option value="3">Título 3</option><option value="4">Título 4</option><option value="5">Título 5</option><option value="6">Título 6</option>
+                        </select>
+                        <button type="button" data-markdown-command="bullet" data-vault-note-format="bullet" aria-label="Lista com pontos" aria-pressed="false" title="Lista com pontos (Ctrl+Shift+8)"><span data-pv-icon="list" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="ordered" data-vault-note-format="ordered" aria-label="Lista numerada" aria-pressed="false" title="Lista numerada (Ctrl+Shift+7)"><span data-pv-icon="list-ordered" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="task" data-vault-note-format="task" aria-label="Lista de tarefas" aria-pressed="false" title="Lista de tarefas (Ctrl+Shift+9)"><span data-pv-icon="checklist" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="quote" data-vault-note-format="quote" aria-label="Citação" aria-pressed="false" title="Citação (Ctrl+Shift+.)"><span data-pv-icon="quote" aria-hidden="true"></span></button>
+                        </div>
+                        <div class="pv-note-editor__tool-group" role="group" aria-label="Ligações e código">
+                        <button type="button" data-markdown-command="link" data-vault-note-format="link" aria-label="Inserir ou remover ligação" title="Ligação (Ctrl+K)"><span data-pv-icon="link" aria-hidden="true"></span></button>
+                        <select data-vault-note-language aria-label="Linguagem do bloco de código">
+                            <option value="text">Texto</option><option value="csharp">C#</option><option value="kql">KQL</option><option value="sql">SQL</option><option value="json">JSON</option><option value="xml">XML</option><option value="javascript">JavaScript</option><option value="powershell">PowerShell</option>
+                        </select>
+                        <button type="button" data-markdown-command="code" data-vault-note-format="code" aria-label="Inserir bloco de código" title="Bloco de código"><span data-pv-icon="code" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="rule" data-vault-note-format="rule" aria-label="Inserir linha horizontal" title="Linha horizontal"><span data-pv-icon="rule" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="image" aria-label="Inserir imagem" title="Inserir imagem cifrada (PNG, JPEG, WebP ou GIF até 10 MB; também por Ctrl+V)"><span data-pv-icon="upload" aria-hidden="true"></span></button>
+                        <select data-vault-table-menu aria-label="Tabela" title="Tabela: inserir, linhas, colunas e alinhamento (Tab muda de célula)">
+                            <option value="">Tabela…</option><option value="insert">Inserir tabela 3×3</option><option value="row-above">Linha acima</option><option value="row-below">Linha abaixo</option><option value="col-left">Coluna à esquerda</option><option value="col-right">Coluna à direita</option><option value="delete-row">Remover linha</option><option value="delete-col">Remover coluna</option><option value="align-left">Alinhar coluna à esquerda</option><option value="align-center">Centrar coluna</option><option value="align-right">Alinhar coluna à direita</option><option value="align-none">Sem alinhamento</option>
+                        </select>
+                        </div>
+                        <div class="pv-note-editor__tool-group" role="group" aria-label="Histórico de edição">
+                        <button type="button" data-markdown-command="undo" aria-label="Anular" title="Anular (Ctrl+Z)"><span data-pv-icon="undo" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="redo" aria-label="Refazer" title="Refazer (Ctrl+Y)"><span data-pv-icon="redo" aria-hidden="true"></span></button>
+                        </div>
+                        <div class="pv-note-editor__tool-group" role="group" aria-label="Vista do texto">
+                        <button type="button" data-markdown-command="raw" data-vault-note-raw class="pv-note-editor__raw" aria-label="Ver Markdown (MD)" aria-pressed="false" title="Ver Markdown (Alt+Shift+M)"><code aria-hidden="true">MD</code></button>
+                        <button type="button" data-markdown-command="find" aria-label="Procurar e substituir" title="Procurar (Ctrl+F) e substituir (Ctrl+H)"><span data-pv-icon="search" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="zoom-out" class="pv-note-editor__text-tool" aria-label="Reduzir texto" title="Reduzir texto (Ctrl+roda do rato)"><span aria-hidden="true">A−</span></button>
+                        <button type="button" data-markdown-command="zoom-in" class="pv-note-editor__text-tool" aria-label="Ampliar texto" title="Ampliar texto (Ctrl+roda do rato)"><span aria-hidden="true">A+</span></button>
+                        <button type="button" data-markdown-command="focus-mode" class="pv-note-editor__text-tool" aria-label="Modo de foco" aria-pressed="false" title="Modo de foco: esconde o cabeçalho e a pasta, mantém a barra"><span aria-hidden="true">⤢</span></button>
+                        <button type="button" data-markdown-command="typography" class="pv-note-editor__text-tool" aria-label="Aspas tipográficas" aria-pressed="false" title="Aspas “ ” e travessões ao escrever (desligado por omissão)"><span aria-hidden="true">“ ”</span></button>
+                        <button type="button" data-markdown-command="export-html" aria-label="Exportar HTML" title="Exportar a nota para HTML (ficheiro em claro)"><span data-pv-icon="download" aria-hidden="true"></span></button>
+                        <button type="button" data-markdown-command="shortcuts" aria-label="Atalhos de teclado" title="Atalhos de teclado (Ctrl+/)"><span data-pv-icon="help" aria-hidden="true"></span></button>
+                        </div>
+                    </div>
+                    </div>
+                    <p class="pv-note-editor__overflow" id="vault-note-toolbar-overflow" data-vault-note-toolbar-overflow role="status" aria-live="polite" hidden></p>
+                    <div class="pv-note-editor__content" data-vault-note-editor-content>
+                        <label class="pv-note-editor__category" for="vault-note-folder-select">Pasta <select id="vault-note-folder-select" data-vault-note-folder-select></select></label>
+                        <div class="pv-folder-custom" data-vault-note-folder-custom hidden>
+                            <label for="vault-note-form-category">Nome da nova pasta</label>
+                            <input id="vault-note-form-category" data-vault-note-form-category type="text" autocomplete="off" maxlength="512" />
+                        </div>
+                        <label class="pv-note-editor__content-label" id="vault-note-content-label" for="vault-note-form-content">Conteúdo Markdown</label>
+                        <div class="pv-note-find" data-vault-note-find role="search" aria-label="Procurar na nota" hidden>
+                            <div class="pv-note-find__row">
+                                <label class="pv-sr-only" for="vault-note-find-input">Procurar</label>
+                                <input id="vault-note-find-input" class="pv-note-find__input" data-vault-note-find-input type="search" autocomplete="off" spellcheck="false" placeholder="Procurar" maxlength="200" />
+                                <p class="pv-note-find__count" data-vault-note-find-count role="status" aria-live="polite"></p>
+                                <button type="button" class="pv-iconbutton" data-vault-note-find-previous aria-label="Ocorrência anterior" title="Anterior (Shift+F3)"><span aria-hidden="true">↑</span></button>
+                                <button type="button" class="pv-iconbutton" data-vault-note-find-next aria-label="Ocorrência seguinte" title="Seguinte (F3)"><span aria-hidden="true">↓</span></button>
+                                <label class="pv-switch pv-switch--compact pv-note-find__option"><input type="checkbox" role="switch" data-vault-note-find-case /><span class="pv-switch__track" aria-hidden="true"></span><span>Maiúsculas</span></label>
+                                <label class="pv-switch pv-switch--compact pv-note-find__option"><input type="checkbox" role="switch" data-vault-note-find-word /><span class="pv-switch__track" aria-hidden="true"></span><span>Palavra inteira</span></label>
+                                <button type="button" class="pv-iconbutton" data-vault-note-find-close aria-label="Fechar procura" title="Fechar (Esc)"><span data-pv-icon="close" aria-hidden="true"></span></button>
+                            </div>
+                            <div class="pv-note-find__row" data-vault-note-find-replace-row hidden>
+                                <label class="pv-sr-only" for="vault-note-replace-input">Substituir por</label>
+                                <input id="vault-note-replace-input" class="pv-note-find__input" data-vault-note-replace-input type="text" autocomplete="off" spellcheck="false" placeholder="Substituir por" maxlength="200" />
+                                <button type="button" class="pv-button" data-vault-note-replace-one>Substituir</button>
+                                <button type="button" class="pv-button" data-vault-note-replace-all>Substituir tudo</button>
+                            </div>
+                        </div>
+                        <div class="pv-note-editor__surface">
+                            <div class="pv-md-live" id="vault-note-live" data-vault-note-live role="textbox" aria-multiline="true" aria-labelledby="vault-note-content-label" aria-describedby="vault-note-editor-status vault-note-live-help" tabindex="0" spellcheck="true" hidden></div>
+                            <textarea id="vault-note-form-content" data-vault-note-form-content rows="14" maxlength="262144" aria-describedby="vault-note-editor-status"></textarea>
+                        </div>
+                        <p class="pv-note-editor__stats" data-vault-note-stats></p>
+                        <span class="pv-sr-only" id="vault-note-image-unavailable" data-vault-note-image-unavailable hidden></span>
+                        <p class="pv-sr-only" id="vault-note-live-help">Editor de Markdown de um só painel. Os marcadores aparecem no elemento onde está o cursor. Tab sai do editor, exceto numa lista (indenta) ou numa tabela (muda de célula); Esc volta à barra de formatação. Alt+Shift+M alterna o Markdown cru. Ctrl+/ mostra todos os atalhos.</p>
+                        <p class="pv-sr-only" role="status" aria-live="polite" data-vault-note-announce></p>
+                        <div class="pv-conflict" data-vault-note-form-conflict hidden role="alert">
+                            <p>Isto foi alterado noutro sítio entretanto.</p>
+                            <button type="button" class="pv-button" data-vault-note-form-conflict-mine>Manter as minhas alterações</button>
+                            <button type="button" class="pv-button" data-vault-note-form-conflict-theirs>Usar a versão do servidor</button>
+                        </div>
+                    </div>
+                </form>
+            </article>
+        </aside>
+        <nav class="pv-mobile-nav" aria-label="Navegação do cofre">
+            <button type="button" data-vault-mobile-nav="entries"><span data-pv-icon="key" aria-hidden="true"></span><span class="pv-mobile-nav__label">Passwords</span></button>
+            <button type="button" data-vault-mobile-nav="favorites"><span data-pv-icon="star" aria-hidden="true"></span><span class="pv-mobile-nav__label">Favoritos</span></button>
+            <details class="pv-mobile-more">
+                <summary><span data-pv-icon="more" aria-hidden="true"></span><span class="pv-mobile-nav__label">Mais</span></summary>
+                <div class="pv-mobile-menu">
+                    <button type="button" data-vault-mobile-nav="folders"><span data-pv-icon="folder" aria-hidden="true"></span>Pastas</button>
+                    <button type="button" data-vault-mobile-nav="notes"><span data-pv-icon="note" aria-hidden="true"></span>Notas</button>
+                    <button type="button" data-vault-mobile-nav="documents"><span data-pv-icon="document" aria-hidden="true"></span>Documentos</button>
+                    <a href="/account" data-enhance-nav="false"><span data-pv-icon="account" aria-hidden="true"></span>Conta e definições</a>
+                    <button type="button" data-vault-onboarding-open><span data-pv-icon="check" aria-hidden="true"></span>Primeiros passos</button>
+                    <button type="button" data-pwa-install hidden><span data-pv-icon="download" aria-hidden="true"></span>Instalar a app</button>
+                    <a href="/guide/index.html"><span data-pv-icon="help" aria-hidden="true"></span>Ajuda</a>
+                    <a href="/support/index.html">Suporte</a>
+                    <a href="/feedback/index.html?origem=cofre" data-vault-feedback-link><span data-pv-icon="pencil" aria-hidden="true"></span>Avaliar o PocketVault</a>
+                    <button type="button" data-vault-mobile-lock aria-keyshortcuts="Alt+Shift+L"><span data-pv-icon="lock" aria-hidden="true"></span>Bloquear</button>
+                </div>
+            </details>
+        </nav>
+    </div>
+</div>
+
+@code {
+    [Inject] private Microsoft.Extensions.Hosting.IHostEnvironment HostEnvironment { get; set; } = default!;
+    // ADR-0100: partilha entre contas desligada por omissão; o mesmo interruptor liga as rotas e esta interface.
+    private bool PwnedRelayEnabled => Configuration.GetValue<bool>("PocketVault:Security:PwnedRelayEnabled");
+    private bool SharingEnabled => Configuration.GetValue<bool>("PocketVault:Sharing:Enabled");
+    private bool AcademicRegistrationEnabled => PocketVault.Web.Billing.AcademicRegistrationSetting.IsEnabled(Configuration, HostEnvironment);
+    // /entrar e /criar-conta são ecrãs do mesmo documento que /vault (a password principal do registo só existe em memória
+    // e é consumida sem recarregar; ADR-0065, emenda técnica). /login é o nome antigo e continua a abrir a entrada.
+    private string RoutePath => new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/');
+    private bool IsRegisterRoute => string.Equals(RoutePath, "/criar-conta", StringComparison.OrdinalIgnoreCase);
+    private bool IsLoginRoute => IsRegisterRoute
+        || string.Equals(RoutePath, "/entrar", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(RoutePath, "/login", StringComparison.OrdinalIgnoreCase);
+    private bool IsDemoRoute => string.Equals(
+        new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/'),
+        "/vault-demo",
+        StringComparison.OrdinalIgnoreCase);
+    private bool IsLocalRoute => string.Equals(
+        new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/'),
+        "/vault-local",
+        StringComparison.OrdinalIgnoreCase);
+}

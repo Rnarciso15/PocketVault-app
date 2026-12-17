@@ -1,0 +1,5 @@
+# WPF — alinhamento e linguagem no acesso ao cofre, 2026-10-23
+
+Concluído antes da fase Feedback por pedido do proprietário. Logótipo centrado na coluna, mantendo o P oficial96px e tamanhos44/32DIP. Títulos «Criar cofre»/«Abrir cofre», instrução direta sobre password esquecida, botões e estados de espera consistentes. Texto MFA e explicação da chave de recuperação revistos em português europeu, sem mudar o funcionamento ou as limitações de recuperação. A revisão foi limitada ao fluxo de entrada/criação/MFA; não houve substituição indiscriminada de pontuação no produto.
+
+Ficheiros: LockedView.xaml, LockedView.xaml.cs, ShellViewModel.UnlockFeedback.cs e apenas texto no ShellViewModel.cs, preservando WIP alheio. Build Release e dois testes PresentationTests passaram com -m:1; render sintético900×480 revisto, logótipo ao centro e formulário legível. Artefactos em artifacts/wpf-login-copy-20261023/. Não iniciou serviços reais nem alterou aplicação instalada; não testou manualmente MFA real. Sem commit ou publicação. Skills UI, PT-PT e dotnet-testing.

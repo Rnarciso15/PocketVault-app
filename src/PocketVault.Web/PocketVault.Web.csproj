@@ -1,0 +1,97 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- Development secrets only (scripts/web-dev-secrets.ps1). ASP.NET loads user-secrets in the
+         Development environment and nowhere else; Production takes its configuration from the host. -->
+    <UserSecretsId>b349e20a-3c0b-436b-a331-f841640d1fc8</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PocketVault.Web.IntegrationTests" />
+    <ProjectReference Include="..\PocketVault.Core\PocketVault.Core.csproj" />
+    <ProjectReference Include="..\PocketVault.Web.Application\PocketVault.Web.Application.csproj" />
+    <ProjectReference Include="..\PocketVault.Web.Infrastructure\PocketVault.Web.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!--
+    The browser code. Sources live in Client/ and are built by Vite into wwwroot/dist; nothing in
+    Client/ is served as it is. Set ClientBuild=false to skip it on a machine without Node.
+
+    The static web assets are inventoried from @(Content), which is globbed when the project is
+    evaluated - before any target runs - so on a clean build the files Vite writes would never be
+    served. IncludeClientOutput adds them to Content before ResolveProjectStaticWebAssets runs.
+  -->
+  <ItemGroup>
+    <ClientSource Include="Client\**\*;package.json;package-lock.json;vite.config.js;..\PocketVault.BrowserCore\src\**\*;..\PocketVault.BrowserCore\package.json;..\..\design-system\components\consent\*;..\..\design-system\components\legal\*" />
+    <Content Update="package.json;package-lock.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+    <!-- Kept out of evaluation entirely. Whatever dist held when the project was evaluated may be
+         gone once Vite rebuilds, and a Remove inside a target matches globs against the disk, so it
+         could not take back an item whose file had just been deleted. -->
+    <Content Remove="wwwroot\dist\**" />
+    <Content Remove="wwwroot\design-tokens.css" />
+    <Content Remove="wwwroot\service-icons.css" />
+    <Content Remove="wwwroot\consent.css" />
+    <Content Remove="wwwroot\css\site-footer.css" />
+    <Content Remove="wwwroot\images\services\**" />
+  </ItemGroup>
+
+  <!-- A landing tem build próprio: não publicar fontes, testes ou a configuração IIS estática. -->
+  <Target Name="RestoreMarketing" Condition="'$(MarketingBuild)' != 'false'"
+          Inputs="..\..\marketing\package-lock.json" Outputs="..\..\marketing\node_modules\.package-lock.json">
+    <Exec WorkingDirectory="..\..\marketing" Command="npm ci --ignore-scripts --no-audit --no-fund" />
+  </Target>
+  <Target Name="BuildMarketing" Condition="'$(MarketingBuild)' != 'false'" DependsOnTargets="RestoreMarketing" BeforeTargets="PrepareForBuild">
+    <Exec WorkingDirectory="..\..\marketing" Command="npm run build" />
+  </Target>
+  <Target Name="IncludeMarketingOutput" DependsOnTargets="BuildMarketing" AfterTargets="ComputeFilesToPublish">
+    <Error Condition="!Exists('..\..\marketing\dist\index.html')" Text="Build the marketing site with npm ci and npm run build before packaging." />
+    <ItemGroup>
+      <MarketingOutput Include="..\..\marketing\dist\**\*" Exclude="..\..\marketing\dist\web.config;..\..\marketing\dist\**\*.br;..\..\marketing\dist\**\*.gz" />
+      <ResolvedFileToPublish Include="@(MarketingOutput)">
+        <RelativePath>wwwroot\marketing\%(MarketingOutput.RecursiveDir)%(MarketingOutput.Filename)%(MarketingOutput.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="RestoreClient" Condition="'$(ClientBuild)' != 'false'" Inputs="package-lock.json" Outputs="node_modules\.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" />
+  </Target>
+
+  <Target Name="BuildClient" Condition="'$(ClientBuild)' != 'false'" DependsOnTargets="RestoreClient" Inputs="@(ClientSource)" Outputs="wwwroot\dist\.vite\manifest.json">
+    <Exec Command="npm run build" />
+  </Target>
+
+  <Target Name="IncludeClientOutput" DependsOnTargets="BuildClient" BeforeTargets="ResolveProjectStaticWebAssets">
+    <ItemGroup>
+      <Content Include="wwwroot\dist\**" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="IncludeDesignTokens" BeforeTargets="ResolveProjectStaticWebAssets">
+    <Error Condition="!Exists('..\..\design-system\generated\tokens.css')" Text="Generate the design system tokens before building the Web application." />
+    <Copy SourceFiles="..\..\design-system\generated\tokens.css" DestinationFiles="wwwroot\design-tokens.css" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\..\design-system\generated\service-icons.css" DestinationFiles="wwwroot\service-icons.css" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\..\design-system\components\consent\consent.css" DestinationFiles="wwwroot\consent.css" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\..\design-system\generated\web-footer.css" DestinationFiles="wwwroot\css\site-footer.css" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ServiceIconAsset Include="..\..\branding\services\NOTICE.txt" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ServiceIconAsset)" DestinationFolder="wwwroot\images\services" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\..\design-system\generated\service-icons.svg" DestinationFiles="wwwroot\images\services\icons.svg" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <Content Include="wwwroot\design-tokens.css" />
+      <Content Include="wwwroot\service-icons.css" />
+      <Content Include="wwwroot\consent.css" />
+      <Content Include="wwwroot\css\site-footer.css" />
+      <Content Include="@(ServiceIconAsset->'wwwroot\images\services\%(Filename)%(Extension)')" />
+      <Content Include="wwwroot\images\services\icons.svg" />
+    </ItemGroup>
+  </Target>
+
+</Project>

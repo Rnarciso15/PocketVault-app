@@ -1,0 +1,19 @@
+{
+  "name": "@pocketvault/browser-extension",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node build.mjs",
+    "pack": "node pack.mjs",
+    "test:browser": "node tests/browser-e2e.mjs",
+    "test:browser:save-prompt": "node tests/browser-save-prompt-smoke.mjs",
+    "test:browser:inline-icon": "node tests/browser-e2e.mjs --inline-icon-e2e --browser=chrome",
+    "test:browser:screenshots": "node tests/browser-e2e.mjs --browser=edge --screenshots-only && node tests/browser-e2e.mjs --browser=edge --screenshots-only --dark-theme"
+  },
+  "dependencies": {
+    "tldts": "7.4.10"
+  }
+}

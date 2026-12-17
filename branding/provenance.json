@@ -1,0 +1,16 @@
+{
+  "primary_asset": "branding/pocketvault-primary-blue.png",
+  "source": "PocketVault-logo-sem-moldura.png — versão aprovada pelo proprietário",
+  "source_sha256": "769d6caeaad94c64185c662985f71fcd9330b9dd86e785fe79cbda15e6a7ad9b",
+  "frame": [
+    1254,
+    1254
+  ],
+  "source_state": "Versão nítida com transparência exterior, sem moldura branca; branco central preservado. Aprovada e aplicada em 2026-10-10.",
+  "previous_logo": "Legacy padlock PNG and ten ICO copies removed on 2026-10-11; retained only in Git history",
+  "approved_blue": "#2F81F7",
+  "palette_evidence": "PR #6, ca3b1bcebe2e8dc522983f3537aa61ee283b5382",
+  "date": "2026-10-10",
+  "original_source_sha256": "d28bf5aeda3cfcef2a245c1a277c35b43433808d535a091e6aa614cfd3d9b6b2",
+  "previous_primary_sha256": "d64548628cc0c8d90d7dbad51f91108155b7ffefbd3bbe428189f440579e9440"
+}

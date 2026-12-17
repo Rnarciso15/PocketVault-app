@@ -1,0 +1,30 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PocketVault.App/PocketVault.App.csproj" />
+    <Project Path="src/PocketVault.Application/PocketVault.Application.csproj" />
+    <Project Path="src/PocketVault.ClipboardGuard/PocketVault.ClipboardGuard.csproj" />
+    <Project Path="src/PocketVault.Core/PocketVault.Core.csproj" />
+    <Project Path="src/PocketVault.E2EFixtures/PocketVault.E2EFixtures.csproj" />
+    <Project Path="src/PocketVault.Infrastructure/PocketVault.Infrastructure.csproj" />
+    <Project Path="src/PocketVault.Sync/PocketVault.Sync.csproj" />
+    <Project Path="src/PocketVault.Web/PocketVault.Web.csproj" />
+    <Project Path="src/PocketVault.Web.Application/PocketVault.Web.Application.csproj" />
+    <Project Path="src/PocketVault.Web.Infrastructure/PocketVault.Web.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PocketVault.ClipboardGuard.Tests/PocketVault.ClipboardGuard.Tests.csproj" />
+    <Project Path="tests/PocketVault.IntegrationTests/PocketVault.IntegrationTests.csproj" />
+    <Project Path="tests/PocketVault.UnitTests/PocketVault.UnitTests.csproj" />
+    <Project Path="tests/PocketVault.DataProtectionProcessProbe/PocketVault.DataProtectionProcessProbe.csproj" />
+    <Project Path="tests/PocketVault.WebBackup.Tests/PocketVault.WebBackup.Tests.csproj" />
+    <Project Path="tests/PocketVault.Web.IntegrationTests/PocketVault.Web.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PocketVault.UpdateManifestSigner/PocketVault.UpdateManifestSigner.csproj" />
+    <Project Path="tools/PocketVault.E2EFixture/PocketVault.E2EFixture.csproj" />
+    <Project Path="tools/PocketVault.FuzzHarness/PocketVault.FuzzHarness.csproj" />
+    <Project Path="tools/PocketVault.WebDevelopmentReplica/PocketVault.WebDevelopmentReplica.csproj" />
+    <Project Path="tools/PocketVault.WebReplicaImport/PocketVault.WebReplicaImport.csproj" />
+    <Project Path="tools/PocketVault.WebBackup/PocketVault.WebBackup.csproj" />
+  </Folder>
+</Solution>

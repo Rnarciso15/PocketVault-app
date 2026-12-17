@@ -1,0 +1,44 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
+
+<div class="vault-shell">
+    <header class="vault-header">
+        <a class="brand" href="/" aria-label="PocketVault">
+            <img class="brand-mark" src="/images/pocketvault-primary-blue.png" alt="" width="40" height="40" />
+            <span>Pocket<span class="brand-vault">Vault</span></span>
+        </a>
+        <nav class="vault-header-links" aria-label="Navegação de acesso">
+            <a href="/">Voltar ao site</a>
+            <a class="vault-header-login" href="/entrar">Já tenho conta</a>
+        </nav>
+    </header>
+
+    <main class="vault-content">
+        @Body
+    </main>
+
+    @* Rodapé único do Design System (também na landing, no suporte e no Centro de Ajuda). *@
+    <div class="vault-footer-slot">
+        <SiteFooter External="@(!IsTokenPage)" />
+        @if (ShowSourceLink)
+        {
+            <p class="vault-source">Software livre (AGPL-3.0-only). <a href="https://github.com/Rnarciso15/PocketVault" rel="noopener noreferrer" target="_blank" data-source-code-link>Código-fonte (AGPL-3.0)</a></p>
+        }
+    </div>
+</div>
+
+<div id="blazor-error-ui" role="alert" data-nosnippet>
+    Ocorreu um erro inesperado.
+    <a href="." class="reload">Recarregar</a>
+</div>
+
+@code {
+    // As páginas de recuperação de password levam o token no URL e não podem ter ligações externas (controlo de privacidade);
+    // a ligação ao código-fonte (AGPL §13) aparece em todas as outras.
+    // O repositório só é «público» quando o proprietário o decidir: até lá a ligação não aparece (chave
+    // PocketVault:Community:SourceCodePublished=true) para não apontar para um repositório privado.
+    private bool SourcePublished => string.Equals(Configuration["PocketVault:Community:SourceCodePublished"], "true", StringComparison.OrdinalIgnoreCase);
+    private bool IsTokenPage => Navigation.ToBaseRelativePath(Navigation.Uri).Contains("account/password-", StringComparison.OrdinalIgnoreCase);
+    private bool ShowSourceLink => SourcePublished && !IsTokenPage;
+}

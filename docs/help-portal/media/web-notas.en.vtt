@@ -1,0 +1,13 @@
+WEBVTT
+
+1
+00:00:01.931 --> 00:00:04.331
+Under “Notes”, press “New note”.
+
+2
+00:00:04.331 --> 00:00:08.731
+Give it a title and write in Markdown: “## ” makes a heading and “- ” makes a list.
+
+3
+00:00:08.955 --> 00:00:12.155
+Press “Save”. The note is stored encrypted in the vault.

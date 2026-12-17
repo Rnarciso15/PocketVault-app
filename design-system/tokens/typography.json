@@ -1,0 +1,136 @@
+{
+  "$description": "Tipografia. Família e escala da landing; micro/small e mono vêm do Help Center (densidade de documentação).",
+  "font": {
+    "family": {
+      "sans": {
+        "$value": "\"Segoe UI Variable\", \"Segoe UI\", system-ui, sans-serif",
+        "$type": "fontFamily",
+        "$description": "Sem fontes externas: a pilha do sistema."
+      },
+      "mono": {
+        "$value": "ui-monospace, SFMono-Regular, Consolas, monospace",
+        "$type": "fontFamily"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$value": 400,
+        "$type": "fontWeight"
+      },
+      "medium": {
+        "$value": 500,
+        "$type": "fontWeight"
+      },
+      "semibold": {
+        "$value": 600,
+        "$type": "fontWeight"
+      },
+      "heading": {
+        "$value": 650,
+        "$type": "fontWeight",
+        "$description": "Título: 650 (landing h1–h3, Help)."
+      },
+      "bold": {
+        "$value": 700,
+        "$type": "fontWeight"
+      }
+    },
+    "size": {
+      "micro": {
+        "$value": "12px",
+        "$type": "dimension",
+        "$description": "Help Center: legendas de grupo."
+      },
+      "caption": {
+        "$value": "13px",
+        "$type": "dimension",
+        "$description": "Landing: --type-caption."
+      },
+      "small": {
+        "$value": "14px",
+        "$type": "dimension",
+        "$description": "Help Center: ligações de navegação."
+      },
+      "ui": {
+        "$value": "15px",
+        "$type": "dimension",
+        "$description": "Landing: --type-ui."
+      },
+      "body": {
+        "$value": "16px",
+        "$type": "dimension",
+        "$description": "Landing: --type-body."
+      },
+      "lead": {
+        "$value": "20px",
+        "$type": "dimension",
+        "$description": "Landing: --type-lead."
+      },
+      "heading": {
+        "$value": "clamp(30px, 3.8vw, 48px)",
+        "$type": "dimension",
+        "$description": "Landing: --type-heading."
+      },
+      "display": {
+        "$value": "clamp(40px, 4.8vw, 68px)",
+        "$type": "dimension",
+        "$description": "Landing: --type-display."
+      },
+      "brand": {
+        "$value": "24px",
+        "$type": "dimension",
+        "$description": "Wordmark «PocketVault» na navbar (landing e Help). 22px ≤ 1100px e 20px ≤ 360px."
+      },
+      "brand-tablet": {
+        "$value": "22px",
+        "$type": "dimension",
+        "$description": "Wordmark ≤ 1100px."
+      },
+      "brand-compact": {
+        "$value": "20px",
+        "$type": "dimension",
+        "$description": "Wordmark ≤ 360px."
+      }
+    },
+    "line-height": {
+      "tight": {
+        "$value": 1.06,
+        "$type": "number",
+        "$description": "Display/h1."
+      },
+      "heading": {
+        "$value": 1.2,
+        "$type": "number"
+      },
+      "ui": {
+        "$value": 1.5,
+        "$type": "number"
+      },
+      "body": {
+        "$value": 1.65,
+        "$type": "number",
+        "$description": "Landing e Help Center."
+      }
+    },
+    "letter-spacing": {
+      "display": {
+        "$value": "-0.035em",
+        "$type": "dimension"
+      },
+      "brand": {
+        "$value": "-0.04em",
+        "$type": "dimension"
+      },
+      "label": {
+        "$value": "0.04em",
+        "$type": "dimension",
+        "$description": "Rótulos em maiúsculas."
+      },
+      "overline": {
+        "$value": "0.08em",
+        "$type": "dimension",
+        "$description": "Help Center: grupos da barra lateral."
+      }
+    }
+  }
+}

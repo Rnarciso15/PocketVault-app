@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PocketVault</title>
+  <link rel="stylesheet" href="pv-tokens.css">
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="service-icons.css">
+  <link rel="preload" as="image" href="../service-icons/icons.svg">
+</head>
+<body>
+  <main class="popup-shell" aria-labelledby="title">
+    <header class="app-header">
+      <img class="brand-icon" src="../assets/PocketVault-48.png" alt="">
+      <h1 id="title">PocketVault</h1>
+    </header>
+
+    <div class="status-strip visually-hidden" role="group" data-i18n-aria-label="statusGroupLabel">
+      <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span id="account-status" class="status" role="status" data-i18n="accountSignedOut"></span></span>
+      <span id="vault-status" class="status vault-state" role="status" data-i18n="vaultLocked"></span>
+    </div>
+
+    <div class="view-frame">
+      <section id="view-credentials" class="view" data-i18n-aria-label="passwords">
+        <div id="signed-out-state" class="state-panel">
+          <div class="state-icon" aria-hidden="true">
+            <img src="../assets/PocketVault-48.png" alt="" width="24" height="24">
+          </div>
+          <h2 data-i18n="signedOutHeading"></h2>
+          <p data-i18n="signedOutBody"></p>
+          <button id="login" class="button button-primary" type="button" data-i18n="signIn"></button>
+        </div>
+
+        <div id="authenticated-state" hidden>
+          <section id="vault-locked-view" class="state-panel" aria-labelledby="vault-heading" hidden>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow" data-i18n="webVaultEyebrow"></p>
+                <h2 id="vault-heading" data-i18n="unlockHeading"></h2>
+              </div>
+              <span class="lock-icon" aria-hidden="true">
+                <img src="../assets/PocketVault-48.png" alt="" width="20" height="20">
+              </span>
+            </div>
+            <p class="supporting-copy" data-i18n="unlockExplanation"></p>
+            <label id="vault-list-label" for="vault-list" data-i18n="selectVault" hidden></label>
+            <select id="vault-list" hidden disabled aria-describedby="vault-selection-help"></select>
+            <p id="vault-summary" class="vault-summary" role="status" data-i18n="vaultsLoading"></p>
+            <p id="vault-selection-help" class="supporting-copy" data-i18n="unlockSelectionHelp"></p>
+            <button id="prepare" class="button button-primary" type="button" data-i18n="prepareUnlock" disabled hidden></button>
+            <form id="unlock-form" hidden>
+              <label for="master-password" data-i18n="masterPassword"></label>
+              <div id="password-field" class="password-field">
+                <input id="master-password" type="password" autocomplete="current-password" minlength="1" maxlength="4096" required>
+                <button id="password-reveal" class="icon-button" type="button" aria-controls="master-password" data-i18n-aria-label="showMasterPassword" data-i18n-title="showMasterPassword" aria-pressed="false">
+                  <svg id="password-reveal-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg id="password-reveal-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="m3 3 18 18M10.6 5.1A12.4 12.4 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.3M6.3 6.3A18 18 0 0 0 2 12s3.5 7 10 7a12 12 0 0 0 5.7-1.4M10 10a3 3 0 0 0 4 4"/></svg>
+                </button>
+              </div>
+              <div class="button-row">
+                <button id="unlock" class="button button-primary" type="submit" data-i18n="unlock"></button>
+                <button id="cancel" class="button button-secondary" type="button" data-i18n="cancel"></button>
+              </div>
+              <p id="unlock-progress" class="inline-status" role="status" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="unlock-progress-text" data-i18n="unlockProgress"></span>
+              </p>
+            </form>
+            <p id="message" class="message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section id="vault-unlocked-view" class="credentials-view" aria-labelledby="credentials-heading" hidden>
+            <div class="website-heading">
+              <div class="website-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+              </div>
+              <div class="website-copy">
+                <h2 id="credentials-heading" data-i18n="thisWebsite"></h2>
+                <p id="website-host" class="website-host" data-i18n="currentHttpsPage"></p>
+              </div>
+              <button id="refresh-credentials" class="icon-button" type="button" data-i18n-aria-label="refresh" data-i18n-title="refresh"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5 M19.8 3.4V7h-3.6"/></svg></button>
+            </div>
+            <form id="search-form" class="search-form" role="search" autocomplete="off">
+              <label for="search-input" class="visually-hidden" data-i18n="searchLabel"></label>
+              <input id="search-input" type="text" maxlength="100" spellcheck="false" autocomplete="off" data-i18n-placeholder="searchPlaceholder">
+              <button id="search-submit" class="button button-primary" type="submit" data-i18n="searchButton"></button>
+            </form>
+            <div id="search-panel" hidden>
+              <div class="search-heading">
+                <h2 id="search-heading" data-i18n="searchResultsHeading"></h2>
+                <button id="search-clear" class="button" type="button" data-i18n="searchClear"></button>
+              </div>
+              <p id="search-status" class="inline-status" role="status" aria-live="polite"></p>
+              <ul id="search-results" class="credentials-list" aria-labelledby="search-heading"></ul>
+            </div>
+            <p id="credentials-status" class="inline-status" role="status" aria-live="polite" data-i18n="searchingMatches"></p>
+            <ul id="credentials-list" class="credentials-list" data-i18n-aria-label="matchingPasswords"></ul>
+            <p id="credential-action-status" class="inline-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-generator" class="view" aria-labelledby="generator-heading" hidden>
+        <div class="view-heading">
+          <h2 id="generator-heading" data-i18n="generatePasswordHeading"></h2>
+        </div>
+        <div class="generator-output">
+          <label class="visually-hidden" for="generated-password" data-i18n="generatedPassword"></label>
+          <input id="generated-password" type="text" autocomplete="off" data-i18n-aria-label="generatedPassword" readonly>
+          <button id="copy-password" class="icon-button copy-generated" type="button" data-i18n-aria-label="copyGeneratedPassword" data-i18n-title="copy" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+        </div>
+        <div class="generator-settings">
+          <div class="length-heading"><label for="password-length" data-i18n="length"></label><output id="password-length-value" for="password-length">20</output></div>
+          <input id="password-length" class="length-slider" type="range" min="12" max="64" value="20">
+          <label class="checkbox-label"><input id="exclude-ambiguous" type="checkbox" role="switch"> <span data-i18n="excludeAmbiguous"></span></label>
+          <button id="generate-password" class="button button-primary" type="button" data-i18n="generateAnother"></button>
+          <p id="generator-status" class="inline-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view" aria-labelledby="settings-heading" hidden>
+        <div class="view-heading">
+          <h2 id="settings-heading" data-i18n="settings"></h2>
+        </div>
+        <section class="settings-group" aria-labelledby="source-heading">
+          <h3 id="source-heading" data-i18n="vaultSourceHeading"></h3>
+          <label for="vault-mode" data-i18n="mode"></label>
+          <select id="vault-mode">
+            <option value="WEB">PocketVault Web</option>
+            <option value="DESKTOP" data-i18n="modeDesktopUnavailable" disabled></option>
+          </select>
+          <p id="mode-message" class="supporting-copy" role="status"></p>
+        </section>
+        <section class="settings-group account-group" aria-labelledby="account-heading">
+          <h3 id="account-heading" data-i18n="accountHeading"></h3>
+          <button id="logout" class="button button-secondary" type="button" data-i18n="signOut" hidden></button>
+        </section>
+        <section class="settings-group" aria-labelledby="vault-heading-settings">
+          <h3 id="vault-heading-settings" data-i18n="matchingOptions"></h3>
+          <label class="checkbox-label"><input id="allow-subdomains" type="checkbox" role="switch"> <span data-i18n="includeSubdomains"></span></label>
+          <p class="supporting-copy" data-i18n="subdomainWarning"></p>
+          <button id="lock" class="button button-secondary" type="button" data-i18n="lockVault" hidden></button>
+        </section>
+        <section class="settings-group" aria-labelledby="save-prompt-heading">
+          <h3 id="save-prompt-heading" data-i18n="savePromptHeading"></h3>
+          <label class="checkbox-label"><input id="save-prompt-enabled" type="checkbox" role="switch" disabled> <span data-i18n="savePromptToggle"></span></label>
+          <p id="save-prompt-message" class="supporting-copy" role="status" aria-live="polite" data-i18n="saveSettingsLoading"></p>
+          <ul id="save-prompt-never" class="never-list" data-i18n-aria-label="savePromptNeverList" hidden></ul>
+        </section>
+        <section class="settings-group" aria-labelledby="inline-icon-heading">
+          <h3 id="inline-icon-heading" data-i18n="inlineSettingsHeading"></h3>
+          <label class="checkbox-label"><input id="inline-icon-enabled" type="checkbox" disabled> <span data-i18n="inlineSettingsToggle"></span></label>
+          <p id="inline-icon-message" class="supporting-copy" role="status" aria-live="polite" data-i18n="saveSettingsLoading"></p>
+        </section>
+      </section>
+    </div>
+
+    <nav class="popup-nav" data-i18n-aria-label="mainNavigation">
+      <button id="nav-credentials" class="nav-button is-active" type="button" aria-current="page" aria-controls="view-credentials">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z M11 12l8.5-8.5 M16.5 6.5l2.5 2.5"/></svg><span data-i18n="passwords"></span>
+      </button>
+      <button id="nav-generator" class="nav-button" type="button" aria-controls="view-generator">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4l1.7 4.8 4.8 1.7-4.8 1.7L11 17l-1.7-4.8-4.8-1.7 4.8-1.7z M18 15l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span data-i18n="generator"></span>
+      </button>
+      <button id="nav-settings" class="nav-button" type="button" aria-controls="view-settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9 M17 7h3 M13 7a2 2 0 1 1 4 0 2 2 0 1 1-4 0Z M4 17h3 M11 17h9 M7 17a2 2 0 1 1 4 0 2 2 0 1 1-4 0Z"/></svg><span data-i18n="settings"></span>
+      </button>
+    </nav>
+  </main>
+  <script type="module" src="index.js"></script>
+</body>
+</html>

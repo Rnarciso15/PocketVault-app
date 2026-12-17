@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="barDocTitle"></title>
+  <link rel="stylesheet" href="../popup/pv-tokens.css">
+  <link rel="stylesheet" href="bar.css">
+</head>
+<body>
+  <div id="prompt" class="prompt" role="alertdialog" aria-modal="false" aria-labelledby="prompt-title" aria-describedby="prompt-description" hidden>
+    <div class="prompt-main">
+      <img class="brand-logo" src="../assets/PocketVault-48.png" alt="">
+      <div class="prompt-text">
+        <p id="prompt-title" class="prompt-title"></p>
+        <p id="prompt-description" class="prompt-description"></p>
+      </div>
+      <button id="action-more" class="icon-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="action-menu" data-i18n-aria-label="barMoreActions" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="prompt-actions" role="group" data-i18n-aria-label="barActions">
+      <button id="action-update" class="button button-primary" type="button" data-action="UPDATE" data-i18n="barUpdate" hidden></button>
+      <button id="action-save" class="button button-primary" type="button" data-action="SAVE" data-i18n="barSave" hidden></button>
+      <button id="action-close" class="button button-secondary" type="button" data-action="CLOSE" data-i18n="barClose" hidden></button>
+    </div>
+    <div id="action-menu" class="action-menu" role="menu" data-i18n-aria-label="barMoreActions" hidden>
+      <button id="action-not-now" class="menu-item" type="button" role="menuitem" data-action="NOT_NOW" data-i18n="barNotNow" hidden></button>
+      <button id="action-save-new" class="menu-item" type="button" role="menuitem" data-action="SAVE" data-i18n="barSaveAsNew" hidden></button>
+      <button id="action-edit" class="menu-item" type="button" role="menuitem" data-action="EDIT" aria-expanded="false" aria-controls="edit-panel" data-i18n="barEdit" hidden></button>
+      <button id="action-never" class="menu-item" type="button" role="menuitem" data-action="NEVER" data-i18n="barNever" hidden></button>
+      <button id="action-close-menu" class="menu-item" type="button" role="menuitem" data-action="CLOSE" data-i18n="barClose" hidden></button>
+    </div>
+    <form id="edit-panel" class="edit-panel" hidden>
+      <div class="field">
+        <label for="edit-name" data-i18n="barName"></label>
+        <input id="edit-name" name="name" type="text" maxlength="512" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="edit-username" data-i18n="barUsername"></label>
+        <input id="edit-username" name="username" type="text" maxlength="2048" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="edit-folder" data-i18n="barFolder"></label>
+        <input id="edit-folder" name="folder" type="text" maxlength="512" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="edit-submit" class="button button-primary" type="submit" data-action="SAVE" data-i18n="barSaveWithChanges"></button>
+    </form>
+    <p id="prompt-status" class="prompt-status" role="status" aria-live="polite"></p>
+  </div>
+  <script type="module" src="bar.js"></script>
+</body>
+</html>

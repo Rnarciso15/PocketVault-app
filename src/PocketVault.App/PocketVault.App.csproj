@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PocketVault.Core\PocketVault.Core.csproj" />
+    <ProjectReference Include="..\PocketVault.Application\PocketVault.Application.csproj" />
+    <ProjectReference Include="..\PocketVault.Infrastructure\PocketVault.Infrastructure.csproj" />
+    <ProjectReference Include="..\PocketVault.Sync\PocketVault.Sync.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PocketVault.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\PocketVault.MultiSize.ico</ApplicationIcon>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <SatelliteResourceLanguages>en;pt-PT</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\PocketVault.MultiSize.ico" />
+    <Resource Include="Assets\PocketVault-48.png" />
+    <Resource Include="Assets\PocketVault-96.png" />
+    <Page Include="..\..\design-system\generated\PocketVaultTokens.xaml" Link="Themes\PocketVaultTokens.xaml" />
+    <Content Include="..\..\branding\services\NOTICE.txt" Link="Assets\Services\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\..\design-system\generated\ServiceBrands.g.cs" Link="Presentation\ServiceBrands.g.cs" />
+    <!-- Guia do tutorial inicial: o mesmo ficheiro que a Web importa (ADR-0084, T1). WithCulture=false: «pt-PT» no nome não é uma cultura de satélite. -->
+    <EmbeddedResource Include="..\..\design-system\onboarding\guide.pt-PT.json" LogicalName="PocketVault.Onboarding.guide.pt-PT.json" WithCulture="false" />
+    <Resource Include="..\..\branding\services\*.png" Link="Assets\Services\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- O harness de memória (tools/, fora de PocketVault.slnx) compõe a aplicação por CompositionRoot.Compose, que é internal. -->
+    <InternalsVisibleTo Include="PocketVault.MemoryHarness" />
+  </ItemGroup>
+
+</Project>

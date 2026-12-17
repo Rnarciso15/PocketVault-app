@@ -1,0 +1,21 @@
+/* Diálogo legal partilhado (site, Centro de Ajuda e cofre Web). Só tokens --pv-*, sem nomes históricos nem estilos em linha. */
+.legal-dialog[data-ui] { width: min(760px, calc(100vw - 32px)); max-width: none; max-height: min(86vh, 900px); padding: 0; overflow: hidden; border: 1px solid var(--pv-color-border-default); border-radius: var(--pv-radius-surface); background: var(--pv-color-surface-primary); color: var(--pv-color-text-primary); box-shadow: var(--pv-shadow-dialog); font-family: var(--pv-font-family-sans); line-height: 1.6; }
+.legal-dialog::backdrop { background: var(--pv-color-surface-scrim); }
+.legal-dialog *, .legal-dialog *::before, .legal-dialog *::after { box-sizing: border-box; }
+.legal-dialog-surface { max-height: min(86vh, 900px); display: flex; flex-direction: column; }
+.legal-dialog[data-ui] .legal-dialog-header { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 24px; border-bottom: 1px solid var(--pv-color-border-default); background: var(--pv-color-surface-primary); }
+.legal-dialog-meta { margin: 0; color: var(--pv-color-text-secondary); font-size: var(--pv-font-size-caption); font-weight: 600; }
+.legal-dialog[data-ui] .legal-dialog-close { width: 44px; height: 44px; flex: 0 0 44px; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--pv-color-border-default); border-radius: var(--pv-radius-compact); background: var(--pv-color-surface-field); color: var(--pv-color-text-primary); cursor: pointer; transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), border-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard); }
+.legal-dialog[data-ui] .legal-dialog-close-icon { display: block; width: 16px; height: 16px; pointer-events: none; }
+.legal-dialog[data-ui] .legal-dialog-close:hover { background: var(--pv-color-surface-primary); border-color: var(--pv-color-text-primary); }
+.legal-dialog[data-ui] .legal-dialog-close:focus-visible { outline: 2px solid var(--pv-color-text-primary); outline-offset: 2px; }
+.legal-dialog-content { overflow-y: auto; padding: 30px clamp(22px, 5vw, 44px) 40px; overscroll-behavior: contain; }
+.legal-dialog-content h2 { max-width: none; margin: 0; font-size: var(--pv-font-size-heading); font-weight: 650; line-height: 1.1; letter-spacing: -.02em; }
+.legal-dialog-content h2:focus { outline: none; }
+.legal-dialog-content .legal-updated { margin: 10px 0 0; color: var(--pv-color-text-secondary); font-size: var(--pv-font-size-caption); }
+.legal-dialog-content .legal-copy { display: grid; gap: 22px; margin-top: 30px; }
+.legal-dialog-content .legal-copy h3 { margin: 0 0 8px; font-size: var(--pv-font-size-lead); font-weight: 650; }
+.legal-dialog-content .legal-copy p { margin: 0 0 10px; font-size: var(--pv-font-size-ui); color: var(--pv-color-text-secondary); }
+.legal-dialog-content a { color: var(--pv-color-text-link); text-decoration: underline; text-underline-offset: 3px; }
+.legal-dialog-content a:focus-visible { outline: var(--pv-stroke-focus) solid var(--pv-color-focus-ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .legal-dialog[data-ui] .legal-dialog-close { transition: none; } }

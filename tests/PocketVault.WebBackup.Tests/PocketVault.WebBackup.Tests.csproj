@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Fotografia congelada do esquema legado de produção (dados puros, sem dependências): serve de oráculo ao RecoveryValidator. -->
+    <Compile Include="..\PocketVault.Web.IntegrationTests\Rehearsal\ProductionLegacySchema.cs" Link="Recovery\ProductionLegacySchema.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\tools\PocketVault.WebBackup\PocketVault.WebBackup.csproj" />
+    <ProjectReference Include="..\..\src\PocketVault.Infrastructure\PocketVault.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\PocketVault.Web.Infrastructure\PocketVault.Web.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

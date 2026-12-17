@@ -1,0 +1,56 @@
+@page "/status/{Code:int}"
+@layout MainLayout
+
+<PageTitle>@Title - PocketVault</PageTitle>
+
+@*
+    Página para os códigos de estado sem corpo (UseStatusCodePagesWithReExecute): o código HTTP original mantém-se.
+    Sem detalhes técnicos; a língua segue o Accept-Language do pedido (PT-PT por omissão, EN quando preferido).
+*@
+<section class="status-page" aria-labelledby="status-title" lang="@(English ? "en" : "pt-PT")">
+    <span class="status-icon @(Code >= 500 ? "status-icon--danger" : "")" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01" /></svg>
+    </span>
+    <h1 id="status-title">@Title</h1>
+    <p>@Text</p>
+    <a class="status-action" href="/vault" data-enhance-nav="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>
+        <span>@(English ? "Back to the vault" : "Voltar ao cofre")</span>
+    </a>
+</section>
+
+@code {
+    [Parameter] public int Code { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool English => HttpContext?.Request.Headers.AcceptLanguage.ToString()
+        .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+        .Select(language => language.Split(';')[0])
+        .FirstOrDefault(language => language.StartsWith("en", StringComparison.OrdinalIgnoreCase) || language.StartsWith("pt", StringComparison.OrdinalIgnoreCase))
+        ?.StartsWith("en", StringComparison.OrdinalIgnoreCase) == true;
+
+    private string Title => (Code, English) switch
+    {
+        (404, false) => "Página não encontrada",
+        (404, true) => "Page not found",
+        (503, false) => "Serviço temporariamente indisponível",
+        (503, true) => "Service temporarily unavailable",
+        (>= 500, false) => "Ocorreu um erro",
+        (>= 500, true) => "Something went wrong",
+        (_, false) => "Pedido não concluído",
+        (_, true) => "Request not completed"
+    };
+
+    private string Text => (Code, English) switch
+    {
+        (404, false) => "O endereço que abriste não existe ou já não está disponível.",
+        (404, true) => "The address you opened does not exist or is no longer available.",
+        (503, false) => "O PocketVault está em manutenção ou sobrecarregado. Tenta novamente daqui a pouco; o cofre local no Desktop continua a funcionar sem Internet.",
+        (503, true) => "PocketVault is under maintenance or overloaded. Try again shortly; the local vault on the Desktop keeps working offline.",
+        (>= 500, false) => "Não foi possível concluir o pedido. Tenta novamente; se o problema continuar, indica o identificador do pedido ao suporte.",
+        (>= 500, true) => "The request could not be completed. Try again; if the problem continues, give the request identifier to support.",
+        (_, false) => "O pedido não pôde ser concluído.",
+        (_, true) => "The request could not be completed."
+    };
+}

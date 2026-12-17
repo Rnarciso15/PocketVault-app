@@ -1,0 +1,30 @@
+{
+  "$generated": "design-system/tools/build.mjs",
+  "font": "'Segoe UI', Arial, sans-serif",
+  "colors": {
+    "page": "#222428",
+    "card": "#282a2f",
+    "textPrimary": "#f2f5fa",
+    "textSecondary": "#c4c6cc",
+    "border": "#383c43",
+    "link": "#9bcaff",
+    "button": "#1768c9",
+    "onButton": "#ffffff",
+    "footerText": "#c3ccda"
+  },
+  "inline": {
+    "body": "margin:0;padding:0;background-color:#222428;color:#f2f5fa;font-family:'Segoe UI', Arial, sans-serif;",
+    "card": "background-color:#282a2f;border:1px solid #383c43;border-radius:12px;",
+    "heading": "margin:0 0 12px;color:#f2f5fa;font-family:'Segoe UI', Arial, sans-serif;font-size:22px;line-height:1.2;font-weight:650;",
+    "paragraph": "margin:0 0 16px;color:#c4c6cc;font-family:'Segoe UI', Arial, sans-serif;font-size:15px;line-height:1.6;",
+    "link": "color:#9bcaff;text-decoration:underline;",
+    "button": "display:inline-block;padding:12px 24px;background-color:#1768c9;color:#ffffff;border-radius:8px;font-family:'Segoe UI', Arial, sans-serif;font-size:15px;font-weight:600;text-decoration:none;",
+    "divider": "border:0;border-top:1px solid #383c43;margin:24px 0;",
+    "footer": "color:#c3ccda;font-family:'Segoe UI', Arial, sans-serif;font-size:13px;line-height:1.5;"
+  },
+  "notes": [
+    "Usar tabelas e atributos bgcolor/color além do estilo em linha.",
+    "Não depender de variáveis CSS, gradientes nem sombras.",
+    "Se um cliente impuser outro esquema de cores, o contraste mínimo (4,5:1) vem do par texto/fundo, nunca só da cor do fundo."
+  ]
+}

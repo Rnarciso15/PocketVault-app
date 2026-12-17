@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+    "profiles": {
+      "https": {
+        "commandName": "Project",
+        "dotnetRunMessages": true,
+        "launchBrowser": true,
+        "applicationUrl": "https://localhost:7083;http://localhost:5276",
+        "environmentVariables": {
+          "ASPNETCORE_ENVIRONMENT": "Development",
+          "PocketVault__WebAuthn__RpId": "localhost",
+          "PocketVault__WebAuthn__AllowedOrigin": "https://localhost:7083"
+        }
+      },
+      "http": {
+        "commandName": "Project",
+        "dotnetRunMessages": true,
+        "launchBrowser": true,
+        "applicationUrl": "http://localhost:5276",
+        "environmentVariables": {
+          "ASPNETCORE_ENVIRONMENT": "Development",
+          "PocketVault__WebAuthn__RpId": "localhost",
+          "PocketVault__WebAuthn__AllowedOrigin": "http://localhost:5276"
+        }
+      }
+    }
+  }

@@ -1,0 +1,20 @@
+<Project>
+  <!-- Metadados de licença comuns a todos os projetos .NET (AGPL-3.0-only; ver LICENSE e NOTICE).
+       Não altera versões, pacotes nem restauros: só preenche AssemblyCopyright e metadados de pacote. -->
+  <PropertyGroup>
+    <Copyright>Copyright (c) 2026 Rodrigo Narciso</Copyright>
+    <Authors>Rodrigo Narciso</Authors>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Rnarciso15/PocketVault</RepositoryUrl>
+  </PropertyGroup>
+  <!-- Canal PocketVault Portable (ADR-0104, experimental): só um build com -p:PocketVaultPortable=true compila o ramo portátil.
+       Saídas separadas (obj-portable e bin-portable) para nunca misturar com os canais MSI/MSIX. -->
+  <PropertyGroup Condition="'$(PocketVaultPortable)' == 'true'">
+    <DefineConstants>$(DefineConstants);POCKETVAULT_PORTABLE</DefineConstants>
+    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)\obj-portable\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildProjectDirectory)\bin-portable\</BaseOutputPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**;obj-portable/**;bin-portable/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

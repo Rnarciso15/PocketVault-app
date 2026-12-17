@@ -1,0 +1,11 @@
+@* The Vite-built entry scripts, content-hashed; see ClientAssetManifest. *@
+@inject ClientAssetManifest Client
+
+@foreach (var script in (Administrative ? Client.AdminEntryScripts : Client.EntryScripts))
+{
+    <script type="module" src="@script"></script>
+}
+
+@code {
+    [Parameter] public bool Administrative { get; set; }
+}

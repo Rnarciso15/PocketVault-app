@@ -1,0 +1,20 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>pt-pt</Cultures>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.5.0</PackageVersion>
+    <DefineConstants>PayloadDirectory=$(PayloadDirectory);PackageVersion=$(PackageVersion)</DefineConstants>
+    <OutputName>PocketVault-Setup-$(PackageVersion)-win-x64</OutputName>
+    <!-- ICE91 avisa sobre instalações para todas as contas; este MSI só instala por utilizador. -->
+    <SuppressIces>ICE91</SuppressIces>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="6.0.2" />
+    <Compile Include="$(PublishedFilesSource)" Condition="'$(PublishedFilesSource)' != ''" />
+  </ItemGroup>
+  <Target Name="RequirePayload" BeforeTargets="CoreCompile">
+    <Error Condition="'$(PayloadDirectory)' == '' Or !Exists('$(PayloadDirectory)/PocketVault.App.exe')" Text="Publicar o Desktop através de scripts/build-desktop-setup.ps1 antes de construir o MSI." />
+    <Error Condition="'$(PublishedFilesSource)' == '' Or !Exists('$(PublishedFilesSource)')" Text="Gerar a lista de componentes através de scripts/build-desktop-setup.ps1." />
+  </Target>
+</Project>

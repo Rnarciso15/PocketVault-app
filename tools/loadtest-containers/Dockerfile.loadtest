@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1
+# Imagem do host de teste de carga (PocketVault.Web em ambiente Testing + endpoints /__loadtest, só loopback).
+# Contexto: raiz do repositório; o Dockerfile.loadtest.dockerignore ao lado limita o que entra. Nunca é publicada.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /repo
+COPY . .
+# ClientBuild/MarketingBuild=false: o cliente já vem em wwwroot/dist (construído fora); não é preciso Node na imagem.
+RUN dotnet publish tools/PocketVault.LoadTestHost/PocketVault.LoadTestHost.csproj -c Release -m:1 \
+      -p:ClientBuild=false -p:MarketingBuild=false -o /out
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS run
+# O host procura src/PocketVault.Web/PocketVault.Web.csproj acima da pasta da aplicação (raiz de conteúdo do Web).
+WORKDIR /repo/tools/out
+COPY --from=build /out ./
+COPY --from=build /repo/src/PocketVault.Web /repo/src/PocketVault.Web
+# Manifestos de ficheiros estáticos do Web (o publish do host de carga não os copia).
+RUN cp /repo/src/PocketVault.Web/bin/Release/net10.0/PocketVault.Web.staticwebassets.*.json /repo/tools/out/
+# Em Testing o host serve o site público a partir de marketing/dist (relativo à raiz de conteúdo do Web).
+COPY --from=build /repo/marketing/dist /repo/marketing/dist
+RUN mkdir -p /data/docs && chmod 777 /data/docs
+ENV ASPNETCORE_ENVIRONMENT=Testing DOTNET_ENVIRONMENT=Testing LOADTEST_CONTAINER=1 \
+    DOTNET_gcServer=0 DOTNET_EnableDiagnostics=0
+ENTRYPOINT ["dotnet", "PocketVault.LoadTestHost.dll"]

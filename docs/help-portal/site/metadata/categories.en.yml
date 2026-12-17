@@ -1,0 +1,72 @@
+categories:
+  - id: comecar
+    slug: getting-started
+    title: Getting started
+    description: Learn about PocketVault, create your account and try a first vault.
+    subcategories:
+      - id: primeiros-passos
+        title: First steps
+      - id: conta-e-web
+        title: Account and Web vault
+  - id: cofre-local
+    slug: local-vault
+    title: Local vault
+    description: Use your vault and its tools, and keep your data safe.
+    subcategories:
+      - id: passwords-e-notas
+        title: Passwords, folders and documents
+      - id: ferramentas
+        title: Generator and shortcuts
+      - id: copias-de-seguranca
+        title: Backups
+  - id: seguranca
+    slug: security
+    title: Security and privacy
+    description: Boundaries, credentials, recovery and security model limits.
+    subcategories:
+      - id: modelo-de-seguranca
+        title: Security model
+      - id: conta-e-recuperacao
+        title: Account and recovery
+  - id: desktop
+    slug: desktop
+    title: Desktop
+    description: Desktop
+    subcategories:
+      - id: guias
+        title: Guides
+  - id: conta
+    slug: account
+    title: Account and sign-in
+    description: Account and sign-in
+    subcategories:
+      - id: guias
+        title: Guides
+  - id: sincronizacao
+    slug: sync
+    title: Sync
+    description: Sync
+    subcategories:
+      - id: guias
+        title: Guides
+  - id: extensao
+    slug: extension
+    title: Browser extension
+    description: Browser extension
+    subcategories:
+      - id: guias
+        title: Guides
+  - id: problemas
+    slug: troubleshooting
+    title: Troubleshooting
+    description: Troubleshooting
+    subcategories:
+      - id: guias
+        title: Guides
+  - id: faq
+    slug: faq
+    title: Frequently asked questions
+    description: Frequently asked questions
+    subcategories:
+      - id: guias
+        title: Guides

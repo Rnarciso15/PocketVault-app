@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.ServiceIconView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Focusable="False">
+ <!-- Decorative: the row already announces the entry name, so this adds no screen-reader noise. -->
+ <Border x:Name="Chip" CornerRadius="{StaticResource Pv.Radius.Card}" Width="30" Height="30" SnapsToDevicePixels="True">
+  <Grid>
+   <Image x:Name="BrandImage" Margin="2" Stretch="Uniform" Visibility="Collapsed" ImageFailed="OnBrandImageFailed"/>
+   <TextBlock x:Name="Monogram" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"/>
+  </Grid>
+ </Border>
+</UserControl>

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 Rodrigo Narciso
+# Só para a Fase F (fugas de segredos): registos ao nível mais detalhado, para uma procura de canários o mais exigente possível.
+services:
+  web:
+    environment:
+      LOADTEST_LOG_LEVEL: "Trace"
+      Logging__LogLevel__Default: "Trace"
+      Logging__LogLevel__Microsoft: "Trace"
+      Logging__LogLevel__System: "Trace"
+      Logging__LogLevel__Microsoft.AspNetCore: "Trace"
+      Logging__LogLevel__Microsoft.EntityFrameworkCore: "Trace"

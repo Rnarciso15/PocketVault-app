@@ -1,0 +1,671 @@
+{
+  "extDescription": {
+    "message": "Fill in passwords from your PocketVault vault in the browser. The vault stays encrypted and is only opened on this device."
+  },
+  "documentLang": {
+    "message": "en-GB"
+  },
+  "actionTitle": {
+    "message": "PocketVault"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "statusGroupLabel": {
+    "message": "Account and vault status"
+  },
+  "accountSignedOut": {
+    "message": "Signed out"
+  },
+  "accountAuthenticated": {
+    "message": "Signed in"
+  },
+  "accountUnknown": {
+    "message": "Unknown sign-in status"
+  },
+  "vaultLocked": {
+    "message": "Locked"
+  },
+  "vaultUnlocking": {
+    "message": "Unlocking"
+  },
+  "vaultUnlocked": {
+    "message": "Unlocked"
+  },
+  "vaultUnknown": {
+    "message": "Unknown vault status"
+  },
+  "passwords": {
+    "message": "Passwords"
+  },
+  "signedOutHeading": {
+    "message": "Sign in to PocketVault Web"
+  },
+  "signedOutBody": {
+    "message": "Get to the passwords in your encrypted vault."
+  },
+  "signIn": {
+    "message": "Sign in"
+  },
+  "webVaultEyebrow": {
+    "message": "WEB VAULT"
+  },
+  "unlockHeading": {
+    "message": "Unlock to continue"
+  },
+  "unlockExplanation": {
+    "message": "Your master password is used on this device to open the vault keys."
+  },
+  "selectVault": {
+    "message": "Select vault"
+  },
+  "vaultsLoading": {
+    "message": "Loading vaults…"
+  },
+  "unlockSelectionHelp": {
+    "message": "The extension uses your master password briefly to unlock the vault on this device. It does not store it or send it to the server."
+  },
+  "prepareUnlock": {
+    "message": "Prepare unlock"
+  },
+  "masterPassword": {
+    "message": "Master password"
+  },
+  "showMasterPassword": {
+    "message": "Show master password"
+  },
+  "unlock": {
+    "message": "Unlock"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "unlockProgress": {
+    "message": "Checking the password and unlocking the vault…"
+  },
+  "thisWebsite": {
+    "message": "On this website"
+  },
+  "currentHttpsPage": {
+    "message": "Current HTTPS page"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "searchingMatches": {
+    "message": "Looking for matches…"
+  },
+  "matchingPasswords": {
+    "message": "Matching passwords"
+  },
+  "matchingOptions": {
+    "message": "Matching"
+  },
+  "includeSubdomains": {
+    "message": "Include related subdomains"
+  },
+  "subdomainWarning": {
+    "message": "Each fill on another subdomain needs your confirmation. The website can read the fields that are filled in."
+  },
+  "lockVault": {
+    "message": "Lock vault"
+  },
+  "generatePasswordHeading": {
+    "message": "Generate password"
+  },
+  "generatedPassword": {
+    "message": "Generated password"
+  },
+  "copyGeneratedPassword": {
+    "message": "Copy generated password"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "length": {
+    "message": "Length"
+  },
+  "excludeAmbiguous": {
+    "message": "Exclude ambiguous characters"
+  },
+  "generator": {
+    "message": "Generator"
+  },
+  "vaultSourceHeading": {
+    "message": "Vault source"
+  },
+  "mode": {
+    "message": "Mode"
+  },
+  "modeDesktopUnavailable": {
+    "message": "Desktop app (unavailable)"
+  },
+  "modeDesktopNote": {
+    "message": "The connection to the Desktop vault is not available yet."
+  },
+  "modeUnavailable": {
+    "message": "The selected mode is not available in this browser."
+  },
+  "accountHeading": {
+    "message": "Account"
+  },
+  "signOut": {
+    "message": "Sign out"
+  },
+  "savePromptHeading": {
+    "message": "Save passwords"
+  },
+  "savePromptToggle": {
+    "message": "Offer to save passwords when you sign in to sites"
+  },
+  "savePromptNeverList": {
+    "message": "Sites that never ask to save"
+  },
+  "mainNavigation": {
+    "message": "Main navigation"
+  },
+  "unlockToSearch": {
+    "message": "Unlock the vault to look for passwords."
+  },
+  "signInAndUnlockToSearch": {
+    "message": "Sign in and unlock a vault to look for passwords."
+  },
+  "httpsOnly": {
+    "message": "Autofill only works on HTTPS pages."
+  },
+  "pageCheckFailed": {
+    "message": "Could not check this page."
+  },
+  "noMatches": {
+    "message": "There are no passwords matching this website."
+  },
+  "noUsername": {
+    "message": "No username"
+  },
+  "savedForSubdomain": {
+    "message": "Password saved for $HOST$; confirm the current subdomain.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmFillAria": {
+    "message": "I confirm filling in on $PAGE$: $NAME$, saved for $HOST$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      },
+      "host": {
+        "content": "$3"
+      }
+    }
+  },
+  "confirmFill": {
+    "message": "I confirm filling in on $PAGE$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "fill": {
+    "message": "Fill in"
+  },
+  "filled": {
+    "message": "Filled in. The form was not submitted."
+  },
+  "noLoginForm": {
+    "message": "No compatible sign-in form was found."
+  },
+  "vaultLockedUnlockAgain": {
+    "message": "The vault is locked. Unlock it to continue."
+  },
+  "fillFailed": {
+    "message": "Could not fill in this page."
+  },
+  "copyUsername": {
+    "message": "Copy username"
+  },
+  "usernameCopied": {
+    "message": "Username copied."
+  },
+  "usernameCopyFailed": {
+    "message": "Could not copy the username."
+  },
+  "copyPassword": {
+    "message": "Copy password"
+  },
+  "authorisingCopy": {
+    "message": "Authorising the copy…"
+  },
+  "passwordCopied": {
+    "message": "Password copied. The clipboard may be readable by other applications."
+  },
+  "passwordCopyFailed": {
+    "message": "Could not copy the password."
+  },
+  "lengthRange": {
+    "message": "Enter a length between 12 and 64 characters."
+  },
+  "sessionExpired": {
+    "message": "Your session has expired or was revoked. Sign in again."
+  },
+  "personalVault": {
+    "message": "Personal vault"
+  },
+  "vaultNumber": {
+    "message": "Vault $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "noVaults": {
+    "message": "There are no vaults available in this account."
+  },
+  "vaultsLoadFailed": {
+    "message": "Could not load the vaults."
+  },
+  "serverUnavailable": {
+    "message": "The server is unavailable."
+  },
+  "authorisedPressAgain": {
+    "message": "Access authorised. Press again to sign in."
+  },
+  "signInFailed": {
+    "message": "Could not sign in."
+  },
+  "signedOutLocally": {
+    "message": "The session was ended on this device."
+  },
+  "preparingUnlock": {
+    "message": "Preparing the unlock…"
+  },
+  "prepareFailed": {
+    "message": "The server is unavailable or the unlock could not be prepared."
+  },
+  "prepareExpired": {
+    "message": "The unlock preparation has expired. Prepare it again to continue."
+  },
+  "unlockFailed": {
+    "message": "Could not unlock the vault. Check your master password and try again."
+  },
+  "cancelUnconfirmed": {
+    "message": "Could not confirm the cancellation. Prepare the unlock again."
+  },
+  "clipboardPermissionDenied": {
+    "message": "Allow clipboard access to copy the password."
+  },
+  "generatedCopied": {
+    "message": "Password copied. The clipboard may stay readable by other applications."
+  },
+  "copyManually": {
+    "message": "Could not copy. Select the password and copy it yourself."
+  },
+  "saveSettingsLoading": {
+    "message": "Loading…"
+  },
+  "saveSettingsUnavailable": {
+    "message": "Not available in this version: the server does not yet let the extension write to the vault."
+  },
+  "saveSettingsOff": {
+    "message": "Off. Once you turn it on, the extension asks for permission to see form submissions on HTTPS sites."
+  },
+  "saveSettingsOn": {
+    "message": "On. When you sign in to a site, we ask whether you want to save the password."
+  },
+  "saveSettingsDenied": {
+    "message": "Without permission to access sites, this feature stays off."
+  },
+  "saveSettingsFailed": {
+    "message": "Could not change this setting."
+  },
+  "askAgain": {
+    "message": "Ask again"
+  },
+  "askAgainFor": {
+    "message": "Ask again on $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barDocTitle": {
+    "message": "PocketVault: save password"
+  },
+  "barActions": {
+    "message": "Request actions"
+  },
+  "barUpdate": {
+    "message": "Update password"
+  },
+  "barSave": {
+    "message": "Save"
+  },
+  "barNotNow": {
+    "message": "Not now"
+  },
+  "barNever": {
+    "message": "Never for this site"
+  },
+  "barEdit": {
+    "message": "Edit"
+  },
+  "barClose": {
+    "message": "Close"
+  },
+  "barName": {
+    "message": "Name"
+  },
+  "barUsername": {
+    "message": "Username"
+  },
+  "barFolder": {
+    "message": "Folder"
+  },
+  "barSaveWithChanges": {
+    "message": "Save with these changes"
+  },
+  "barSaveAsNew": {
+    "message": "Save as new password"
+  },
+  "barConfirmUpdate": {
+    "message": "Confirm update"
+  },
+  "barConfirmNotice": {
+    "message": "This replaces the saved password. Click again to confirm."
+  },
+  "barLockedTitle": {
+    "message": "Unlock PocketVault to save"
+  },
+  "barLockedBody": {
+    "message": "The vault is locked. The password for $HOST$ was not saved or kept.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barUpdateTitle": {
+    "message": "Update password?"
+  },
+  "barUpdateBody": {
+    "message": "You have already saved $HOST$, but with a different password.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barUpdateBodyUser": {
+    "message": "You have already saved $HOST$ for $USERNAME$, but with a different password.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "barSaveTitle": {
+    "message": "Save password?"
+  },
+  "barSaveBody": {
+    "message": "Save the password for $HOST$ in your PocketVault vault.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barSaveBodyUser": {
+    "message": "Save the password for $HOST$ for $USERNAME$ in your PocketVault vault.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "barResultSaved": {
+    "message": "Password saved in the vault."
+  },
+  "barResultUpdated": {
+    "message": "Password updated in the vault."
+  },
+  "barResultWriteUnavailable": {
+    "message": "Not saved: this version of the extension can only read the Cloud vault."
+  },
+  "barResultNeverSaved": {
+    "message": "We will not ask again on this site. You can change this in the extension's Settings."
+  },
+  "barResultDismissed": {
+    "message": "Request closed. The password was not saved."
+  },
+  "barResultExpired": {
+    "message": "The request expired. The password was not saved."
+  },
+  "barResultFailed": {
+    "message": "Could not save. The password was not saved."
+  },
+  "moreActions": {
+    "message": "More actions for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "fillDone": {
+    "message": "Filled"
+  },
+  "inlineIconLabel": {
+    "message": "Fill with PocketVault"
+  },
+  "inlineMenuDocTitle": {
+    "message": "PocketVault menu"
+  },
+  "inlineMenuTitle": {
+    "message": "PocketVault"
+  },
+  "inlineLoading": {
+    "message": "Looking for credentials…"
+  },
+  "inlineSignedOutTitle": {
+    "message": "Sign in to PocketVault"
+  },
+  "inlineSignedOutBody": {
+    "message": "Open PocketVault from the browser toolbar to sign in."
+  },
+  "inlineLockedTitle": {
+    "message": "Unlock PocketVault"
+  },
+  "inlineLockedBody": {
+    "message": "Open PocketVault from the browser toolbar and unlock the vault. The master password is never requested on this page."
+  },
+  "inlineNoneTitle": {
+    "message": "No credentials for this site"
+  },
+  "inlineNoneBody": {
+    "message": "There are no saved credentials for $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "inlineNoneBodyNoHost": {
+    "message": "There are no saved credentials for this site."
+  },
+  "inlineListTitle": {
+    "message": "Credentials for $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "inlineEntryLabel": {
+    "message": "Fill with $NAME$ ($USER$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "inlineFilled": {
+    "message": "Credentials filled in."
+  },
+  "inlineFillFailed": {
+    "message": "Could not fill in. Try PocketVault from the browser toolbar."
+  },
+  "inlineErrorBody": {
+    "message": "Could not get the credentials. Try PocketVault from the browser toolbar."
+  },
+  "inlineClose": {
+    "message": "Close"
+  },
+  "inlineGenerateTitle": {
+    "message": "Suggested strong password"
+  },
+  "inlineGenerateNotice": {
+    "message": "Generated on this computer. It is not saved in PocketVault: copy or save it before continuing."
+  },
+  "inlineGeneratedLabel": {
+    "message": "Suggested password"
+  },
+  "inlineUsePassword": {
+    "message": "Use this password"
+  },
+  "inlineAnotherPassword": {
+    "message": "Generate another"
+  },
+  "inlineSettingsHeading": {
+    "message": "Icon in login fields"
+  },
+  "inlineSettingsToggle": {
+    "message": "Show the icon in login fields"
+  },
+  "inlineSettingsUnavailable": {
+    "message": "Not available in this version."
+  },
+  "inlineSettingsOff": {
+    "message": "Off. When you turn it on, the extension asks for access to HTTPS sites to show the icon in login fields. It does not read what you type."
+  },
+  "inlineSettingsOn": {
+    "message": "On. The icon appears in login and sign-up fields; it only fills in what you choose."
+  },
+  "inlineSettingsDenied": {
+    "message": "Without permission to access sites the icon stays off."
+  },
+  "inlineSettingsFailed": {
+    "message": "Could not change this setting."
+  },
+  "barMoreActions": {
+    "message": "More actions"
+  },
+  "barSaving": {
+    "message": "Saving…"
+  },
+  "barRetry": {
+    "message": "Try again"
+  },
+  "barResultFailedRetry": {
+    "message": "Could not save yet. The password is still only in memory; try again."
+  },
+  "searchLabel": {
+    "message": "Search all passwords"
+  },
+  "searchPlaceholder": {
+    "message": "Search all passwords"
+  },
+  "searchButton": {
+    "message": "Search"
+  },
+  "searchResultsHeading": {
+    "message": "Search results"
+  },
+  "searchClear": {
+    "message": "Clear"
+  },
+  "searchRunning": {
+    "message": "Searching…"
+  },
+  "searchNoResults": {
+    "message": "No results."
+  },
+  "searchFailed": {
+    "message": "Could not search. Try again."
+  },
+  "searchTruncated": {
+    "message": "Showing the first $COUNT$ results. Refine your search.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "generateAnother": {
+    "message": "Generate another"
+  },
+  "inlineFilledUsername": {
+    "message": "Username filled in. On the next step, pick this account again for the password."
+  },
+  "inlineFilledPassword": {
+    "message": "Password filled in."
+  },
+  "filledUsername": {
+    "message": "Username filled in. When the page asks for the password, fill again."
+  },
+  "filledPassword": {
+    "message": "Password filled in. The form was not submitted."
+  },
+  "commandFillLogin": {
+    "message": "Fill the login on this site"
+  },
+  "shortcutFilled": {
+    "message": "PocketVault: credentials filled in."
+  },
+  "shortcutNoMatch": {
+    "message": "PocketVault: no saved credentials for $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "shortcutNoMatchNoHost": {
+    "message": "PocketVault: no saved credentials for this site."
+  },
+  "shortcutMultiple": {
+    "message": "PocketVault: several accounts match this site. Pick one in PocketVault."
+  },
+  "shortcutLocked": {
+    "message": "PocketVault: unlock the vault from the extension button."
+  },
+  "shortcutSignedOut": {
+    "message": "PocketVault: sign in first from the extension button."
+  },
+  "shortcutNoForm": {
+    "message": "PocketVault: no login form found on this page."
+  },
+  "shortcutUnsupported": {
+    "message": "PocketVault: this page cannot be filled (HTTPS only)."
+  },
+  "shortcutFailed": {
+    "message": "PocketVault: could not fill in."
+  }
+}

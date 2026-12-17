@@ -1,0 +1,234 @@
+@page "/account"
+@page "/account/recovery"
+@inject PocketVault.Web.Application.Beta.BetaAccessOptions Beta
+
+<PageTitle>Definições e conta - PocketVault</PageTitle>
+
+@*
+    Tema único: o cofre Web é grafite (decisão do proprietário, 2026-11-04). Esta página já não tem seletor de
+    tema; data-vault-theme fica fixo em "dark" e nada o altera. A marca é o P azul de branding/; os ícones dos
+    botões são decorativos (aria-hidden) porque cada botão tem o seu texto visível. O id "settings" é o destino de
+    /account#settings, a ligação «Definições» da barra lateral do cofre.
+
+    Redesenho de 2026-11-25 (decisões do proprietário): à entrada ficam visíveis Perfil, Segurança e Apoiar o projeto;
+    sessões, instalações Desktop e eliminação da conta ficam recolhidas no fim («Sessões e zona de perigo»). Títulos
+    curtos, no máximo uma frase de apoio por secção; o que explica mais vai para um «Saber mais» recolhível.
+    Uma só ação primária na página («Voltar ao cofre»); as restantes são secundárias.
+*@
+<section class="account-page" data-account-page data-account-state="loading" data-vault-theme="dark" aria-labelledby="account-title">
+    <section id="settings" class="account-card">
+        <header class="account-heading">
+            <img class="account-mark" src="/images/pocketvault-primary-blue.png" alt="" width="56" height="56" />
+            <p class="eyebrow">Conta</p>
+            <h1 id="account-title">Definições</h1>
+            <p class="account-lead" data-account-description></p>
+        </header>
+
+        <div class="account-loading" data-account-loading role="status">
+            <span class="account-spinner" aria-hidden="true"></span>
+            <span>A verificar a sessão…</span>
+        </div>
+
+        <section class="account-panel" data-account-email-settings hidden aria-labelledby="account-email-title">
+            <h2 id="account-email-title">Email</h2>
+            <p>Confirma o endereço desta conta.</p>
+            <button type="button" class="account-button" data-account-email-verification-resend>Reenviar ligação</button>
+        </section>
+
+        <section class="account-panel" data-account-email-confirmation hidden aria-labelledby="account-email-confirmation-title">
+            <h2 id="account-email-confirmation-title">Confirmar email</h2>
+            <p>Abre a ligação do email e confirma aqui.</p>
+            <button type="button" class="account-button" data-account-email-confirmation-submit>Confirmar email</button>
+        </section>
+
+        <div data-account-anonymous hidden>
+            <div class="account-actions">
+                @* Ver o comentário em Vault.razor sobre data-enhance-nav: sem isto, /vault ficava preso em "A verificar a sessão…" ao vir daqui. *@
+                <a class="account-signin" href="/vault" data-enhance-nav="false">
+                    <svg class="account-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>
+                    <span>Entrar no cofre</span>
+                </a>
+            </div>
+        </div>
+
+        <div data-account-authenticated hidden>
+            <div class="account-actions account-actions--row">
+                <a class="account-signin" href="/vault" data-enhance-nav="false">Voltar ao cofre</a>
+                <a class="account-signin account-signin--secondary" href="/vault#primeiros-passos" data-enhance-nav="false" data-account-onboarding-reopen>Rever os primeiros passos</a>
+                <button type="button" class="account-button" data-account-logout>
+                    <svg class="account-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                    <span>Sair</span>
+                </button>
+            </div>
+
+            <section class="account-panel" aria-labelledby="account-profile-title">
+                <h2 id="account-profile-title">Perfil</h2>
+                <div class="account-photo-row">
+                    <div class="account-photo-preview">
+                        <img data-account-photo hidden width="128" height="128" alt="Fotografia de perfil da tua conta" />
+                        <span data-account-photo-placeholder aria-hidden="true">PV</span>
+                    </div>
+                    <div class="account-photo-controls">
+                        <div data-account-photo-zone></div>
+                        <div class="account-actions account-actions--row">
+                            <button type="button" class="account-button" data-account-photo-remove>Remover fotografia</button>
+                        </div>
+                    </div>
+                </div>
+                <details class="account-more">
+                    <summary>Sobre a fotografia</summary>
+                    <p>Fica guardada à parte do cofre cifrado: o serviço e os administradores da base de dados conseguem vê-la. Cópias em backups SQL seguem a retenção configurada.</p>
+                </details>
+                <div data-account-profile-name></div>
+            </section>
+
+            <section class="account-panel" aria-labelledby="account-security-title">
+                <h2 id="account-security-title">Segurança</h2>
+                <section class="account-sub" aria-labelledby="account-totp-title">
+                    <h3 id="account-totp-title">Authenticator</h3>
+                    <p data-account-totp-description>Configura o Authenticator para entrares com um código de seis dígitos.</p>
+                    <button type="button" class="account-button" data-account-totp-begin>
+                        <svg class="account-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+                        <span>Configurar Authenticator</span>
+                    </button>
+                    <div class="enroll" data-account-enroll hidden>
+                        <div class="qr" data-account-qr></div>
+                        <p>Lê o QR ou escreve esta chave:</p>
+                        <p class="totp-secret" data-account-totp-secret></p>
+                        <a class="totp-link" data-account-totp-link>Abrir no Authenticator (neste telemóvel)</a>
+                        <p id="account-enroll-proof-help">Para trocar o Authenticator, confirma com o anterior ou com um código de recuperação.</p>
+                        <div class="account-field">
+                            <label for="account-enroll-proof-code">Código do Authenticator anterior</label>
+                            <input id="account-enroll-proof-code" data-account-enroll-proof-code type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="account-enroll-proof-help" />
+                        </div>
+                        <div class="account-field">
+                            <label for="account-enroll-proof-recovery">Ou código de recuperação</label>
+                            <input id="account-enroll-proof-recovery" data-account-enroll-proof-recovery type="password" autocomplete="off" spellcheck="false" minlength="43" maxlength="43" aria-describedby="account-enroll-proof-help" />
+                        </div>
+                        <div class="account-field">
+                            <label for="account-enroll-code">Código do novo Authenticator</label>
+                            <input id="account-enroll-code" data-account-enroll-code type="text" inputmode="numeric" autocomplete="off" maxlength="7" />
+                        </div>
+                        <div class="account-actions account-actions--row">
+                            <button type="button" class="account-button" data-account-enroll-confirm>
+                                <svg class="account-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>
+                                <span>Confirmar</span>
+                            </button>
+                            <button type="button" class="account-button" data-account-enroll-cancel>Fechar</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="account-sub account-recovery" aria-labelledby="account-recovery-title">
+                    <h3 id="account-recovery-title">Códigos de recuperação</h3>
+                    <p>Oito códigos de uso único para entrares sem o Authenticator.</p>
+                    <p data-account-recovery-prerequisite hidden>Configura primeiro o Authenticator.</p>
+                    <p id="account-recovery-warning">Gerar novos códigos invalida os anteriores. Não recuperam os dados do cofre.</p>
+                    <label class="account-recovery-confirm" for="account-recovery-confirm">
+                        <input id="account-recovery-confirm" data-account-recovery-confirm type="checkbox" aria-describedby="account-recovery-warning" />
+                        Compreendo que os códigos anteriores deixam de funcionar.
+                    </label>
+                    <div class="account-field">
+                        <label for="account-recovery-totp">Código do Authenticator</label>
+                        <input id="account-recovery-totp" data-account-recovery-totp type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" />
+                    </div>
+                    <button type="button" class="account-button" data-account-recovery-generate>
+                        <svg class="account-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+                        <span>Gerar códigos</span>
+                    </button>
+                    <ol data-account-recovery-list hidden aria-label="Códigos de recuperação de uso único"></ol>
+                    <button type="button" class="account-button" data-account-recovery-hide hidden>Já guardei os códigos: ocultar</button>
+                </section>
+
+                <section class="account-sub" data-account-external hidden aria-labelledby="account-external-title">
+                    <h3 id="account-external-title">Entrar com Google</h3>
+                    <p>Liga uma conta Google para entrares mais depressa. O código do Authenticator continua a ser pedido sempre que entras.</p>
+                    <div class="account-field">
+                        <label for="account-external-totp">Código do Authenticator (para ligar ou desligar)</label>
+                        <input id="account-external-totp" data-account-external-totp type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" />
+                    </div>
+                    <ul class="account-device-list" data-account-external-list aria-label="Contas externas"></ul>
+                    <p data-account-external-status role="status"></p>
+                </section>
+
+                <details class="account-more">
+                    <summary>Como funciona</summary>
+                    <p>O código do Authenticator autentica a conta Web. A palavra-passe principal continua a abrir o cofre apenas neste browser.</p>
+                </details>
+            </section>
+
+            <section class="account-panel" aria-labelledby="account-support-title">
+                <h2 id="account-support-title">Apoiar o projeto</h2>
+                <p>O PocketVault é gratuito. Os donativos são voluntários e opcionais.</p>
+                <ul>
+                    <li>Podem contribuir para a continuidade, a manutenção, o alojamento e a documentação.</li>
+                    <li>Nenhuma funcionalidade depende deles: sem vantagens nem subscrições.</li>
+                    <li>Podes ignorar esta opção.</li>
+                </ul>
+                <a class="account-textlink" href="@PocketVault.Core.Community.ProjectLinks.SupportUrl" target="_blank" rel="noopener noreferrer">Buy Me a Coffee (ligação externa)</a>
+            </section>
+
+            <details class="account-danger" data-account-danger>
+                <summary>Sessões e zona de perigo</summary>
+                <section class="account-sub" aria-labelledby="account-session-title">
+                    <h3 id="account-session-title">Sessões</h3>
+                    <p class="authenticated-message">Sessão da conta ativa.</p>
+                    <button type="button" class="account-button" data-account-revoke-others>
+                        <svg class="account-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4M14.5 12.5l-5-5M9.5 12.5l5-5" /></svg>
+                        <span>Terminar outras sessões</span>
+                    </button>
+                </section>
+
+                <section class="account-sub" aria-labelledby="account-devices-title">
+                    <h3 id="account-devices-title">Instalações Desktop</h3>
+                    <p>No máximo @Beta.MaxDesktopClientsPerAccount instalações Desktop. Remove uma que já não uses.</p>
+                    <ul class="account-device-list" data-account-devices aria-label="Instalações Desktop ligadas"></ul>
+                    <p data-account-devices-empty hidden>Ainda não há instalações Desktop ligadas.</p>
+                </section>
+
+                <section class="account-sub account-panel--danger" data-account-delete data-delete-state="idle" aria-labelledby="account-delete-title">
+                    <h3 id="account-delete-title">Eliminar a conta</h3>
+                    <p id="account-delete-warning">Elimina a conta Web, o cofre cifrado e os documentos no servidor. <strong>Não há recuperação.</strong></p>
+                    <ul class="account-delete-warning" aria-label="O que acontece">
+                        <li>Guarda antes uma cópia (backup) do cofre no Desktop.</li>
+                    </ul>
+                    <button type="button" class="account-button account-button--danger" data-account-delete-open aria-expanded="false" aria-controls="account-delete-form">
+                        <svg class="account-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                        <span>Eliminar a minha conta…</span>
+                    </button>
+                    <div id="account-delete-form" role="group" aria-labelledby="account-delete-title" aria-describedby="account-delete-warning" data-account-delete-form hidden>
+                        <div class="account-field">
+                            <label for="account-delete-password">Palavra-passe da conta</label>
+                            <input id="account-delete-password" data-account-delete-password type="password" autocomplete="current-password" maxlength="256" />
+                        </div>
+                        <div class="account-field">
+                            <label for="account-delete-totp">Código do Authenticator</label>
+                            <input id="account-delete-totp" data-account-delete-totp type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" />
+                        </div>
+                        <div class="account-field">
+                            <label for="account-delete-recovery">Ou código de recuperação</label>
+                            <input id="account-delete-recovery" data-account-delete-recovery type="password" autocomplete="off" spellcheck="false" maxlength="43" />
+                        </div>
+                        <div class="account-field">
+                            <label for="account-delete-phrase">Para confirmar, escreve: <strong>ELIMINAR A MINHA CONTA</strong></label>
+                            <input id="account-delete-phrase" data-account-delete-phrase type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" />
+                        </div>
+                        <div class="account-actions account-actions--row">
+                            <button type="button" class="account-button account-button--danger" data-account-delete-submit>Eliminar definitivamente</button>
+                            <button type="button" class="account-button" data-account-delete-cancel>Cancelar</button>
+                        </div>
+                    </div>
+                    <p class="account-delete-status" role="alert" data-account-delete-status></p>
+                </section>
+            </details>
+        </div>
+
+        <p class="account-status" data-account-status aria-live="polite"></p>
+        <nav class="account-links" aria-label="Ajuda e informação">
+            <a href="/guide/index.html">Ajuda</a>
+            <a href="/support/index.html">Suporte</a>
+            <a href="/feedback/index.html?origem=cofre">Avaliar o PocketVault</a>
+            <a href="/">Informação legal</a>
+        </nav>
+    </section>
+</section>

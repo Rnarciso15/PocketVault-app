@@ -1,0 +1,23 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.BusyButtonContent"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation"
+ x:Name="Root" IsHitTestVisible="False" Focusable="False">
+ <!--
+     O texto normal fica na grelha escondido enquanto o botão está ocupado, para a largura não
+     saltar. O indicador é criado só enquanto IsBusy é verdadeiro: um anel escondido à espera
+     continuava a animar para sempre, e eram quinze destes o CPU gasto em repouso.
+ -->
+ <Grid>
+  <TextBlock Text="{Binding Text, ElementName=Root}" HorizontalAlignment="Center" VerticalAlignment="Center">
+   <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsBusy, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Hidden"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+  </TextBlock>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+   <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsBusy, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+   <p:BusyIndicator IsActive="{Binding IsBusy, ElementName=Root}" Size="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
+   <TextBlock Text="{Binding BusyText, ElementName=Root}" VerticalAlignment="Center"/>
+  </StackPanel>
+ </Grid>
+</UserControl>

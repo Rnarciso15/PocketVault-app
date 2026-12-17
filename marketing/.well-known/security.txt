@@ -1,0 +1,5 @@
+Contact: mailto:support@pocketvault.pt
+Expires: 2027-06-30T23:59:59.000Z
+Preferred-Languages: pt, en
+Canonical: https://pocketvault.pt/.well-known/security.txt
+Policy: https://pocketvault.pt/support/

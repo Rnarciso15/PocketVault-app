@@ -1,0 +1,4 @@
+{
+  "$description": "Cores que a landing usa e que NÃO são tokens. Vazio desde 2026-11-05: as 13 cores residuais passaram a tokens (color.tint.* + semânticos color.text.hero/nav/panel/followup, color.accent.highlight, color.surface.glow/selected, color.border.menu-toggle, color.status.danger-form) com o valor exato, sem alterar o aspeto (4683 elementos comparados antes/depois em 3 larguras, 0 diferenças). O teste landing-parity falha se a landing voltar a usar uma cor fora dos tokens.",
+  "hex": {}
+}

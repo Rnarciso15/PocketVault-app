@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-PT" data-theme="dark"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Informação prática e ajuda para experimentar o PocketVault com confiança."><meta name="theme-color" content="#282a2f"><meta name="color-scheme" content="dark"><title>Diz-nos o que achas | PocketVault</title><link rel="canonical" href="https://pocketvault.pt/feedback/"><link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/feedback/"><link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/feedback/"><link rel="icon" href="/assets/favicon.webp" type="image/webp"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/public-pages.css"><script type="module" src="/public-pages.js"></script></head><body class="public-page"><a class="skip-link" href="#conteudo">Saltar para o conteúdo</a><header class="public-header wrap"><a class="brand" href="/"><img src="/assets/favicon.webp" width="36" height="36" alt=""><span>Pocket<span class="brand-vault">Vault</span></span></a><div class="public-header-actions"><a href="/en/feedback/index.html" lang="en">EN</a></div></header><main id="conteudo" class="public-main wrap" tabindex="-1"><nav class="page-breadcrumb" aria-label="Navegação de apoio"><a href="/feedback/index.html">Feedback</a><a href="/support/index.html">Suporte</a></nav><h1>Diz-nos o que achas</h1><p class="page-lead">Avalia o PocketVault em seis perguntas. As respostas ajudam-nos a melhorar a aplicação.</p><section class="decline-panel" data-decline hidden tabindex="-1" aria-labelledby="decline-title"><h2 id="decline-title">Não queres este convite?</h2><p>Confirma e não voltamos a enviar-te mensagens sobre ele.</p><button type="button" class="button button-outline" data-decline-confirm>Confirmar recusa</button><p class="form-status" role="status" aria-live="polite" tabindex="-1"></p></section><noscript><p>Ativa o JavaScript para enviar o formulário.</p></noscript><form class="public-form" data-public-form="feedback" method="post" action="/api/feedback">
+  <p class="field-hint" id="feedback-notice">As respostas são para avaliação interna. Consulta a <a href="/privacidade/" data-legal-document="privacy">privacidade da avaliação</a>.</p>
+  <input type="hidden" name="category" value="experience">
+  <fieldset class="choice-field survey-question"><legend>Como avalias o PocketVault?</legend>
+    <label class="survey-option"><input type="radio" name="rating" value="1" aria-describedby="rating-error" required> Muito mau</label>
+    <label class="survey-option"><input type="radio" name="rating" value="2" aria-describedby="rating-error" required> Mau</label>
+    <label class="survey-option"><input type="radio" name="rating" value="3" aria-describedby="rating-error" required> Razoável</label>
+    <label class="survey-option"><input type="radio" name="rating" value="4" aria-describedby="rating-error" required> Bom</label>
+    <label class="survey-option"><input type="radio" name="rating" value="5" aria-describedby="rating-error" required> Muito bom</label>
+    <p class="field-error" id="rating-error" data-error-for="rating" hidden></p>
+  </fieldset>
+  <fieldset class="choice-field survey-question"><legend>Onde usaste o PocketVault?</legend>
+    <label class="survey-option"><input type="radio" name="usageContext" value="desktop" aria-describedby="usageContext-error"> Aplicação para Windows</label>
+    <label class="survey-option"><input type="radio" name="usageContext" value="web" aria-describedby="usageContext-error"> Cofre Web</label>
+    <label class="survey-option"><input type="radio" name="usageContext" value="extension" aria-describedby="usageContext-error"> Extensão</label>
+    <label class="survey-option"><input type="radio" name="usageContext" value="multiple" aria-describedby="usageContext-error"> Em mais do que um destes</label>
+    <label class="survey-option"><input type="radio" name="usageContext" value="not-used" aria-describedby="usageContext-error"> Ainda não usei</label>
+    <p class="field-error" id="usageContext-error" data-error-for="usageContext" hidden></p>
+  </fieldset>
+  <fieldset class="choice-field survey-question"><legend>Quão fácil foi fazer o que querias?</legend>
+    <label class="survey-option"><input type="radio" name="usability" value="1" aria-describedby="usability-error"> Muito difícil</label>
+    <label class="survey-option"><input type="radio" name="usability" value="2" aria-describedby="usability-error"> Difícil</label>
+    <label class="survey-option"><input type="radio" name="usability" value="3" aria-describedby="usability-error"> Nem fácil nem difícil</label>
+    <label class="survey-option"><input type="radio" name="usability" value="4" aria-describedby="usability-error"> Fácil</label>
+    <label class="survey-option"><input type="radio" name="usability" value="5" aria-describedby="usability-error"> Muito fácil</label>
+    <label class="survey-option"><input type="radio" name="usability" value="" aria-describedby="usability-error"> Ainda não experimentei</label>
+    <p class="field-error" id="usability-error" data-error-for="usability" hidden></p>
+  </fieldset>
+  <fieldset class="choice-field survey-question"><legend>Em que momento precisaste de mais orientação?</legend>
+    <label class="survey-option"><input type="radio" name="guidanceNeeded" value="installation" aria-describedby="guidanceNeeded-error"> Instalação</label>
+    <label class="survey-option"><input type="radio" name="guidanceNeeded" value="vault" aria-describedby="guidanceNeeded-error"> Criar ou abrir o cofre</label>
+    <label class="survey-option"><input type="radio" name="guidanceNeeded" value="account" aria-describedby="guidanceNeeded-error"> Conta e verificação em dois passos</label>
+    <label class="survey-option"><input type="radio" name="guidanceNeeded" value="sync-extension" aria-describedby="guidanceNeeded-error"> Sincronização ou extensão</label>
+    <label class="survey-option"><input type="radio" name="guidanceNeeded" value="recovery" aria-describedby="guidanceNeeded-error"> Recuperação</label>
+    <label class="survey-option"><input type="radio" name="guidanceNeeded" value="none" aria-describedby="guidanceNeeded-error"> Nenhum destes</label>
+    <p class="field-error" id="guidanceNeeded-error" data-error-for="guidanceNeeded" hidden></p>
+  </fieldset>
+  <fieldset class="choice-field survey-question"><legend>O que melhorarias primeiro?</legend>
+    <label class="survey-option"><input type="radio" name="improvementPriority" value="usability" aria-describedby="improvementPriority-error"> Facilidade de utilização</label>
+    <label class="survey-option"><input type="radio" name="improvementPriority" value="instructions" aria-describedby="improvementPriority-error"> Clareza das instruções</label>
+    <label class="survey-option"><input type="radio" name="improvementPriority" value="performance" aria-describedby="improvementPriority-error"> Desempenho</label>
+    <label class="survey-option"><input type="radio" name="improvementPriority" value="features" aria-describedby="improvementPriority-error"> Funcionalidades</label>
+    <label class="survey-option"><input type="radio" name="improvementPriority" value="support" aria-describedby="improvementPriority-error"> Suporte</label>
+    <label class="survey-option"><input type="radio" name="improvementPriority" value="none" aria-describedby="improvementPriority-error"> Nada neste momento</label>
+    <p class="field-error" id="improvementPriority-error" data-error-for="improvementPriority" hidden></p>
+  </fieldset>
+  <label for="comment">Que melhoria, funcionalidade ou crítica construtiva gostarias de partilhar? (opcional)</label>
+  <textarea id="comment" name="comment" maxlength="4000" rows="4" aria-describedby="comment-help comment-error"></textarea>
+  <p class="field-hint" id="comment-help">Omite palavras-passe e códigos de recuperação.</p>
+  <p class="field-error" id="comment-error" data-error-for="comment" hidden></p>
+  <div class="spam-field" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  <button class="button button-primary" type="submit">Enviar avaliação</button>
+  <p class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+</form><section class="submission-result" hidden tabindex="-1" aria-labelledby="result-title"><h2 id="result-title">Obrigado!</h2><p data-result-delivery></p><p data-result-reference></p></section></main><footer class="site-footer"><div class="footer-main wrap"><div class="footer-brand"><a class="brand" href="/" aria-label="PocketVault | início"><img src="/assets/favicon.webp" alt="" width="36" height="36"><span>Pocket<span class="brand-vault">Vault</span></span></a><p>O teu cofre, no teu computador.</p><a class="footer-support" href="https://buymeacoffee.com/pocketvault" target="_blank" rel="noopener noreferrer"><img src="/assets/buy-me-a-coffee.png" width="160" height="45" alt="Apoiar o PocketVault no Buy Me a Coffee"></a></div><nav class="footer-nav" aria-label="Navegação do produto"><h2>Produto</h2><a href="/#como-funciona">Como funciona</a><a href="/#funcionalidades">Funcionalidades</a><a href="/#lancamento">Descarregar para Windows</a></nav><nav class="footer-help" aria-label="Ajuda e suporte"><h2>Ajuda</h2><a href="https://help.pocketvault.pt/pt-PT/" rel="noopener noreferrer">Centro de Ajuda</a><a href="/support/index.html">Suporte</a><a href="/feedback/index.html">Avaliar o PocketVault</a></nav><nav class="footer-legal" aria-label="Informação legal"><h2>Informação</h2><button class="legal-dialog-trigger" type="button" data-legal-document="terms">Termos e condições</button><button class="legal-dialog-trigger" type="button" data-legal-document="cookies">Cookies</button><button class="legal-dialog-trigger" type="button" data-legal-document="privacy">Política de privacidade</button><button class="legal-dialog-trigger" type="button" data-consent-open>Preferências de cookies</button></nav></div><div class="footer-bottom wrap"><p>© 2026 PocketVault</p><a class="footer-linkedin" href="https://www.linkedin.com/in/rodrigo-narciso-21886a304/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Rodrigo Narciso"><img src="/assets/linkedin-in.png" width="635" height="540" alt="" /></a></div></footer></body></html>

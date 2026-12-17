@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:p="clr-namespace:PocketVault.App.Presentation">
+    <!-- A paleta vive à parte porque o Creator também a usa, por link. Aqui ficam só os
+         conversores desta aplicação — o do QR code é do segundo fator e não tem lugar numa
+         ferramenta de instalação. -->
+    <ResourceDictionary.MergedDictionaries>
+        <!-- A paleta vem dentro dos componentes, que precisam dela para carregar. -->
+        <ResourceDictionary Source="Components.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- No tema, e não no App.xaml, para vir com o dicionário onde quer que ele seja usado:
+         o harness de render carrega os temas mas não corre o App.xaml. -->
+    <p:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
+    <p:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+    <p:IdMatchConverter x:Key="IdMatchConverter"/>
+    <p:QrCodeGeometryConverter x:Key="QrCodeGeometryConverter"/>
+</ResourceDictionary>

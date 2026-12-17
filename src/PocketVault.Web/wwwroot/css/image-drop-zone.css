@@ -1,0 +1,227 @@
+/* Zona de carregar imagens (2026-11-25): fotografia de perfil, avatar de família e imagens das notas. Só tokens --pv-*
+   (funciona na conta e no cofre), sem estilos inline (CSP) e sem tema: grafite. O movimento vive no único bloco
+   prefers-reduced-motion: no-preference (prova: tests/client/image-drop-zone.test.js). */
+
+.pv-dropzone {
+    display: grid;
+    gap: var(--pv-space-3);
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.pv-dropzone [hidden] {
+    display: none !important;
+}
+
+/* A área é um <button>: Enter/Espaço abrem o seletor; o tracejado diz «larga aqui». */
+.pv-dropzone .pv-dropzone__area {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--pv-space-1);
+    inline-size: 100%;
+    min-block-size: calc(var(--pv-space-8) + var(--pv-space-6));
+    box-sizing: border-box;
+    padding: var(--pv-space-4);
+    border: var(--pv-stroke-thin) dashed var(--pv-color-border-control);
+    border-radius: var(--pv-radius-card);
+    background: var(--pv-color-surface-page);
+    color: var(--pv-color-text-secondary);
+    font: inherit;
+    font-size: var(--pv-font-size-small);
+    text-align: center;
+    cursor: pointer;
+}
+
+.pv-dropzone .pv-dropzone__icon {
+    inline-size: var(--pv-size-icon);
+    block-size: var(--pv-size-icon);
+    fill: none;
+    stroke: var(--pv-color-accent-text);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pv-dropzone .pv-dropzone__title {
+    color: var(--pv-color-text-primary);
+    font-weight: var(--pv-font-weight-semibold);
+}
+
+.pv-dropzone .pv-dropzone__hint {
+    color: var(--pv-color-text-tertiary);
+    font-size: var(--pv-font-size-caption);
+}
+
+.pv-dropzone .pv-dropzone__area:hover:not(:disabled) {
+    border-color: var(--pv-color-border-hover);
+    background: var(--pv-color-surface-primary);
+}
+
+.pv-dropzone .pv-dropzone__area:focus-visible,
+.pv-dropzone .pv-dropzone__button:focus-visible {
+    outline: var(--pv-stroke-focus) solid var(--pv-color-focus-ring);
+    outline-offset: var(--pv-space-1);
+}
+
+/* Arrastar por cima: tracejado passa a contínuo e o fundo ganha destaque (o contorno também muda: não depende só da cor). */
+.pv-dropzone[data-state="dragover"] .pv-dropzone__area {
+    border-style: solid;
+    border-color: var(--pv-color-accent-text);
+    background: var(--pv-color-accent-subtle);
+}
+
+.pv-dropzone[data-state="checking"] .pv-dropzone__area,
+.pv-dropzone[data-disabled="true"] .pv-dropzone__area {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+.pv-dropzone[data-invalid="true"] .pv-dropzone__area {
+    border-color: var(--pv-color-status-danger);
+}
+
+.pv-dropzone .pv-dropzone__area:disabled {
+    cursor: not-allowed;
+}
+
+/* Pré-visualização desenhada em canvas: nunca <img> nem blob:. O círculo é do CSS; o canvas guarda o recorte quadrado. */
+.pv-dropzone .pv-dropzone__preview {
+    display: grid;
+    justify-items: start;
+    gap: var(--pv-space-3);
+}
+
+.pv-dropzone .pv-dropzone__canvas {
+    display: block;
+    max-inline-size: 100%;
+    border: var(--pv-stroke-thin) solid var(--pv-color-border-default);
+    background: var(--pv-color-surface-raised);
+}
+
+.pv-dropzone--circle .pv-dropzone__canvas {
+    inline-size: calc(var(--pv-space-8) + var(--pv-space-7) + var(--pv-space-2));
+    block-size: calc(var(--pv-space-8) + var(--pv-space-7) + var(--pv-space-2));
+    border-radius: var(--pv-radius-round);
+}
+
+.pv-dropzone--rect .pv-dropzone__canvas {
+    block-size: auto;
+    max-block-size: calc(var(--pv-space-8) * 3);
+    border-radius: var(--pv-radius-control);
+    object-fit: contain;
+}
+
+.pv-dropzone .pv-dropzone__name {
+    margin: 0;
+    color: var(--pv-color-text-secondary);
+    font-size: var(--pv-font-size-small);
+    overflow-wrap: anywhere;
+}
+
+.pv-dropzone .pv-dropzone__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pv-space-2);
+}
+
+.pv-dropzone .pv-dropzone__button {
+    min-block-size: var(--pv-size-target);
+    padding: 0 var(--pv-space-4);
+    border: var(--pv-stroke-thin) solid var(--pv-color-border-control);
+    border-radius: var(--pv-radius-control);
+    background: transparent;
+    color: var(--pv-color-text-primary);
+    font: inherit;
+    font-weight: var(--pv-font-weight-semibold);
+    cursor: pointer;
+}
+
+.pv-dropzone .pv-dropzone__button:hover:not(:disabled) {
+    border-color: var(--pv-color-border-hover);
+    background: var(--pv-color-surface-primary);
+}
+
+.pv-dropzone .pv-dropzone__button--primary {
+    border-color: transparent;
+    background: var(--pv-color-accent-fill);
+    color: var(--pv-color-text-on-accent);
+}
+
+.pv-dropzone .pv-dropzone__button--primary:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--pv-color-accent-fill-hover);
+}
+
+.pv-dropzone .pv-dropzone__button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.pv-dropzone[data-state="uploading"] .pv-dropzone__button--primary {
+    cursor: progress;
+}
+
+.pv-dropzone .pv-dropzone__status {
+    margin: 0;
+    color: var(--pv-color-text-secondary);
+    font-size: var(--pv-font-size-caption);
+}
+
+.pv-dropzone .pv-dropzone__status:empty {
+    display: none;
+}
+
+/* O erro não depende só da cor: o «!» e o texto dizem o que correu mal e o que fazer. */
+.pv-dropzone .pv-dropzone__error {
+    margin: 0;
+    color: var(--pv-color-status-danger);
+    font-size: var(--pv-font-size-small);
+}
+
+.pv-dropzone .pv-dropzone__error::before {
+    content: "!\00a0" / "";
+    font-weight: var(--pv-font-weight-bold);
+}
+
+@media (max-width: 480px) {
+    .pv-dropzone .pv-dropzone__actions > * {
+        flex: 1 1 100%;
+    }
+}
+
+@media (forced-colors: active) {
+    .pv-dropzone .pv-dropzone__area {
+        border-color: ButtonText;
+    }
+
+    .pv-dropzone[data-state="dragover"] .pv-dropzone__area {
+        border-color: Highlight;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes pv-dropzone-in {
+        from { opacity: 0; transform: translateY(var(--pv-motion-distance-shift)); }
+        to { opacity: 1; transform: none; }
+    }
+
+    .pv-dropzone .pv-dropzone__area,
+    .pv-dropzone .pv-dropzone__button {
+        transition:
+            background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard),
+            border-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard),
+            transform var(--pv-motion-duration-fast) var(--pv-motion-easing-enter);
+    }
+
+    .pv-dropzone .pv-dropzone__button:active:not(:disabled),
+    .pv-dropzone .pv-dropzone__area:active:not(:disabled) {
+        transform: translateY(var(--pv-motion-distance-lift));
+        transition-duration: var(--pv-motion-duration-press);
+    }
+
+    .pv-dropzone .pv-dropzone__preview:not([hidden]),
+    .pv-dropzone .pv-dropzone__error:not([hidden]) {
+        animation: pv-dropzone-in var(--pv-motion-duration-fast) var(--pv-motion-easing-enter) both;
+    }
+}

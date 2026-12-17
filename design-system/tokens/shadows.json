@@ -1,0 +1,15 @@
+{
+  "$description": "Sombras. Poucas e discretas; o grafite separa sobretudo por borda.",
+  "shadow": {
+    "none": { "$value": "none", "$type": "shadow" },
+    "sm": { "$value": "0 1px 2px rgb(0 0 0 / 0.4)", "$type": "shadow", "$description": "Help Center: --shadow-1 (#0006)." },
+    "md": { "$value": "0 10px 30px rgb(0 0 0 / 0.47)", "$type": "shadow", "$description": "Help Center: --shadow-2 (#0007), menus e resultados de pesquisa." },
+    "dialog": { "$value": "0 24px 80px rgb(0 0 0 / 0.32)", "$type": "shadow", "$description": "Landing: diálogos. Substitui 0 25px 100px #000a do visualizador do Help Center." },
+    "drawer": { "$value": "-12px 0 32px rgb(0 0 0 / 0.34)", "$type": "shadow", "$description": "Gaveta lateral do cofre Web (antes --shadow-color)." }
+  },
+  "elevation": {
+    "rest": { "$value": "{shadow.none}", "$type": "shadow", "$description": "Sem elevação: superfícies em repouso." },
+    "floating": { "$value": "{shadow.md}", "$type": "shadow", "$description": "Menus e resultados flutuantes." },
+    "modal": { "$value": "{shadow.dialog}", "$type": "shadow", "$description": "Diálogos." }
+  }
+}

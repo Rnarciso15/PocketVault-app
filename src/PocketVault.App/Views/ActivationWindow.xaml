@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<ui:FluentWindow x:Class="PocketVault.App.Views.ActivationWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" Title="Ativar o PocketVault" Width="464" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" WindowBackdropType="None" Background="{StaticResource Pv.Surface1}" Foreground="{StaticResource Pv.Text1}" FontFamily="{StaticResource Pv.Font.Ui}" AutomationProperties.Name="Ativar o PocketVault" AutomationProperties.AutomationId="ActivationWindow">
+ <!-- Ecrã de ativação antes de abrir o cofre. Não tem campos de password nem de código MFA: esses passos são no browser. -->
+ <Grid Margin="24">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Image Source="/Assets/PocketVault-48.png" Width="40" Height="40" HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="PocketVault"/>
+  <TextBlock Grid.Row="1" x:Name="TitleText" Text="{Binding Title}" Style="{StaticResource Pv.Text.Heading}" TextWrapping="Wrap" Focusable="True" FocusVisualStyle="{StaticResource Pv.FocusVisual}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.AutomationId="ActivationTitle"/>
+  <TextBlock Grid.Row="2" Text="{Binding Message}" Style="{StaticResource Pv.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="ActivationMessage"/>
+  <StackPanel Grid.Row="3" Margin="0,16,0,0" Visibility="{Binding IsWaiting, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <ProgressBar Style="{StaticResource Pv.ProgressBar}" IsIndeterminate="True" Height="4" IsTabStop="False" AutomationProperties.Name="A aguardar pelo navegador"/>
+   <TextBlock Text="A aguardar pelo navegador…" Style="{StaticResource Pv.Text.BodySecondary}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+  </StackPanel>
+  <WrapPanel Grid.Row="4" Margin="0,24,0,0" HorizontalAlignment="Right">
+   <Button Content="Sair" IsCancel="True" Command="{Binding ExitCommand}" Style="{StaticResource Pv.Button.Ghost}" AutomationProperties.Name="Sair do PocketVault sem ativar" AutomationProperties.AutomationId="ActivationExit"/>
+   <Button Content="Cancelar" Command="{Binding CancelCommand}" Visibility="{Binding IsWaiting, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="12,0,0,0" Style="{StaticResource Pv.Button.Secondary}" AutomationProperties.AutomationId="ActivationCancel"/>
+   <Button Content="{Binding ActivateLabel}" IsDefault="True" Command="{Binding ActivateCommand}" Visibility="{Binding ShowActivate, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="12,0,0,0" Style="{StaticResource Pv.Button.Primary}" AutomationProperties.AutomationId="ActivationActivate"/>
+  </WrapPanel>
+ </Grid>
+</ui:FluentWindow>

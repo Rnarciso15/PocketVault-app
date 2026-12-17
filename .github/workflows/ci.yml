@@ -1,0 +1,267 @@
+name: CI
+
+# Integração contínua do ramo main e dos pull requests (ADR-0077 #4 e #6).
+#
+# O que este workflow faz e não faz:
+# - Compila e testa o que corre num runner Windows sem serviços externos: Unit, integração do
+#   Desktop, WebBackup e ClipboardGuard (.NET), mais as suites Node de cada pacote.
+# - Faz uma varredura de segredos da ÁRVORE DE TRABALHO (gitleaks dir). O histórico completo é
+#   verificado por security-checks.yml (job secret-scan, com .gitleaksignore); não se repete aqui.
+# - Não repete o que security-checks.yml já faz: auditoria NuGet/npm, CodeQL, fuzz e a varredura do
+#   histórico. Há uma sobreposição consciente: as suites da extensão e do WebCryptoProof também
+#   correm lá.
+# - Não publica nada, não tem segredos e não escreve no repositório.
+#
+# A suite Web.IntegrationTests precisa de SQL Server; fica num job opcional e manual (web-sql).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_web_sql:
+        description: 'Correr também Web.IntegrationTests contra LocalDB descartável (só se o runner tiver sqllocaldb).'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+
+jobs:
+  dotnet:
+    name: .NET (restore, build, Unit, Desktop Integration, WebBackup)
+    # windows-2025 como em release.yml e security-checks.yml: a solução tem projetos WPF
+    # (net10.0-windows) e o build compila o cliente Web com Vite.
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the commit
+        # actions/checkout v7.0.1, fixado por SHA (a mesma versão dos outros workflows).
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned .NET SDK
+        # actions/setup-dotnet v6.0.0, fixado por SHA.
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+
+      - name: Install the pinned Node
+        # actions/setup-node v7.0.0, fixado por SHA. O dotnet build executa «npm ci» e Vite
+        # (PocketVault.Web e marketing) dentro do MSBuild.
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.19.0
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (Release, sequencial)
+        # -m:1 é obrigatório neste projeto (AGENTS.md): um comando igual em todo o lado.
+        run: dotnet build PocketVault.slnx --configuration Release -m:1 --no-restore
+
+      - name: Unit tests
+        run: dotnet test tests/PocketVault.UnitTests/PocketVault.UnitTests.csproj --configuration Release --no-build -m:1
+
+      - name: Desktop integration tests
+        run: dotnet test tests/PocketVault.IntegrationTests/PocketVault.IntegrationTests.csproj --configuration Release --no-build -m:1
+
+      - name: WebBackup tests
+        run: dotnet test tests/PocketVault.WebBackup.Tests/PocketVault.WebBackup.Tests.csproj --configuration Release --no-build -m:1
+
+      - name: ClipboardGuard tests
+        # Já compilado pela solução; corre em loopback e com um limpador de histórico simulado (sem tocar no clipboard real).
+        run: dotnet test tests/PocketVault.ClipboardGuard.Tests/PocketVault.ClipboardGuard.Tests.csproj --configuration Release --no-build -m:1
+
+  node:
+    name: Node (${{ matrix.name }})
+    # Windows, como security-checks.yml: é onde estas suites foram validadas até hoje. Passar a
+    # ubuntu-latest é uma otimização possível, mas só depois de uma corrida verde comparada.
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: web-client
+            # Os testes do cliente Web vivem em tests/client e importam src/PocketVault.Web/Client.
+            dir: '.'
+            needs_web_deps: true
+            install: ''
+            test: node --test tests/client/*.test.js tests/client/*.test.mjs
+          - name: webcryptoproof
+            dir: experiments/PocketVault.WebCryptoProof
+            needs_web_deps: true
+            install: npm ci --no-audit --no-fund
+            test: npm test
+          - name: browser-extension
+            dir: src/PocketVault.BrowserExtension
+            needs_web_deps: false
+            install: npm ci --ignore-scripts --no-audit --no-fund
+            test: npm test
+          - name: marketing
+            dir: marketing
+            needs_web_deps: false
+            install: npm ci --ignore-scripts --no-audit --no-fund
+            test: npm test
+          - name: help-portal
+            # «validate:releases» consulta a API do GitHub e não corre aqui (precisa de rede e de
+            # releases já publicadas). O build com Chrome também fica de fora.
+            dir: docs/help-portal/site
+            needs_web_deps: false
+            install: npm ci --ignore-scripts --no-audit --no-fund
+            test: npm test
+          - name: design-system
+            # Sem dependências npm: não há «install».
+            dir: design-system
+            needs_web_deps: false
+            install: ''
+            test: npm run check && npm test
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.19.0
+
+      - name: Install Web client dependencies
+        if: matrix.needs_web_deps
+        working-directory: src/PocketVault.Web
+        run: npm ci --no-audit --no-fund
+
+      - name: Install dependencies
+        if: matrix.install != ''
+        working-directory: ${{ matrix.dir }}
+        run: ${{ matrix.install }}
+
+      - name: Test
+        working-directory: ${{ matrix.dir }}
+        run: ${{ matrix.test }}
+
+  secret-scan-tree:
+    name: Secret scan (gitleaks, working tree)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install gitleaks (verified by SHA-256)
+        # Mesmo binário e mesmo hash de security-checks.yml: o CLI é MIT; a ação oficial exige
+        # licença em organizações, por isso instala-se o binário verificado.
+        run: |
+          set -euo pipefail
+          version=8.30.1
+          expected_sha256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          curl -sSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz"
+          actual_sha256=$(sha256sum gitleaks.tar.gz | cut -d' ' -f1)
+          if [ "$actual_sha256" != "$expected_sha256" ]; then
+            echo "SHA-256 do gitleaks não corresponde ao esperado — recusa-se a continuar." >&2
+            exit 1
+          fi
+          tar -xzf gitleaks.tar.gz gitleaks
+          chmod +x gitleaks
+
+      - name: Scan the working tree
+        # «dir» examina os ficheiros tal como estão (sem git); a configuração .gitleaks.toml leva as
+        # exceções estreitas aos fixtures sintéticos. --redact=100 impede valores nos logs.
+        run: ./gitleaks dir . --config .gitleaks.toml --redact=100 --no-banner -v
+
+  docs-and-policy:
+    name: Docs e políticas dos workflows
+    # Não existe verificador de ligações de Markdown no repositório (verificado em 2026-11-11):
+    # este job corre as verificações que existem — os testes de política dos workflows, os de
+    # distribuição e a testes de conteúdo do Help (job «node», help-portal).
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Workflow policy tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($test in 'scripts/tests/release-workflow-policy.tests.ps1', 'scripts/tests/security-workflow-policy.tests.ps1') {
+            & ./$test
+            if ($LASTEXITCODE -ne 0 -and $null -ne $LASTEXITCODE) { throw "Falhou: $test" }
+          }
+
+  web-sql:
+    name: Web.IntegrationTests (LocalDB, opcional)
+    # Só manual (workflow_dispatch com run_web_sql). NÃO se assume LocalDB no runner: a imagem
+    # windows-2025 do GitHub não garante o SQL Server Express/LocalDB. O primeiro passo verifica e,
+    # se não existir sqllocaldb, termina com aviso sem falhar. A suite completa (1023 testes Web em
+    # 2026-11-11) continua a ser validada localmente, em SQL Server real, antes de cada release.
+    if: github.event_name == 'workflow_dispatch' && inputs.run_web_sql
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check LocalDB availability
+        id: localdb
+        run: |
+          $found = $null -ne (Get-Command sqllocaldb -ErrorAction SilentlyContinue)
+          "available=$($found.ToString().ToLowerInvariant())" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if (-not $found) { Write-Warning 'sqllocaldb não está disponível neste runner; os testes Web SQL não correm. Usar a validação local (docs/testing-strategy.md).' }
+
+      - name: Install the pinned .NET SDK
+        if: steps.localdb.outputs.available == 'true'
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+
+      - name: Install the pinned Node
+        if: steps.localdb.outputs.available == 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.19.0
+
+      - name: Prepare disposable LocalDB and run the Web suite
+        if: steps.localdb.outputs.available == 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lines = & ./scripts/testing/Prepare-DisposableLocalDb.ps1
+          foreach ($line in $lines) {
+            if ($line -match '^(POCKETVAULT_TEST_SQL_[A-Z_]+)=([0-9A-Za-z_]+)$') {
+              "$($Matches[1])=$($Matches[2])" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+            }
+          }
+          dotnet restore
+          dotnet build PocketVault.slnx --configuration Release -m:1 --no-restore
+          dotnet test tests/PocketVault.Web.IntegrationTests/PocketVault.Web.IntegrationTests.csproj --configuration Release --no-build -m:1

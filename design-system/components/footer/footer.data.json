@@ -1,0 +1,88 @@
+{
+  "$description": "Rodapé oficial PocketVault. Fonte única de textos e ligações para a landing (PT e EN) e para o Help Center, com as mesmas colunas e o botão de apoio no Buy Me a Coffee. A landing é a referência canónica: o teste landing-parity prova que renderFooter(context=landing) reproduz o rodapé de marketing/index.html e marketing/en/index.html.",
+  "origin": "https://www.pocketvault.pt",
+  "copyright": "© 2026 PocketVault",
+  "support": {
+    "href": "https://buymeacoffee.com/pocketvault"
+  },
+  "sourceCode": {
+    "$description": "Ligação ao repositório público (AGPL-3.0). Só passa a aparecer quando published=true: o repositório é privado até o proprietário o tornar público; mudar para true e republicar o site, a ajuda e o Web.",
+    "published": false,
+    "href": "https://github.com/Rnarciso15/PocketVault"
+  },
+  "linkedin": {
+    "href": "https://www.linkedin.com/in/rodrigo-narciso-21886a304/"
+  },
+  "languages": {
+    "pt-PT": {
+      "brandLabel": "PocketVault | início",
+      "tagline": "O teu cofre, no teu computador.",
+      "supportAlt": "Apoiar o PocketVault no Buy Me a Coffee",
+      "linkedinLabel": "LinkedIn de Rodrigo Narciso",
+      "product": {
+        "title": "Produto",
+        "aria": "Navegação do produto",
+        "links": [
+          { "id": "how", "label": "Como funciona", "www": "/#como-funciona", "anchor": "#como-funciona" },
+          { "id": "features", "label": "Funcionalidades", "www": "/#funcionalidades", "anchor": "#funcionalidades" },
+          { "id": "download", "label": "Descarregar para Windows", "www": "/#lancamento", "anchor": "#lancamento" }
+        ]
+      },
+      "help": {
+        "title": "Ajuda",
+        "aria": "Ajuda e suporte",
+        "links": [
+          { "label": "Centro de Ajuda", "href": "https://help.pocketvault.pt/pt-PT/" },
+          { "label": "Suporte", "www": "/support/index.html" },
+          { "label": "Avaliar o PocketVault", "www": "/feedback/index.html" },
+          { "label": "Código-fonte (AGPL-3.0)", "source": true }
+        ]
+      },
+      "legal": {
+        "title": "Informação",
+        "aria": "Informação legal",
+        "consent": "Preferências de cookies",
+        "links": [
+          { "id": "terms", "label": "Termos e condições" },
+          { "id": "cookies", "label": "Cookies" },
+          { "id": "privacy", "label": "Política de privacidade" }
+        ]
+      }
+    },
+    "en": {
+      "brandLabel": "PocketVault | home",
+      "tagline": "Your vault, on your computer.",
+      "supportAlt": "Support PocketVault on Buy Me a Coffee",
+      "linkedinLabel": "Rodrigo Narciso on LinkedIn",
+      "product": {
+        "title": "Product",
+        "aria": "Product navigation",
+        "links": [
+          { "id": "how", "label": "How it works", "www": "/en/#como-funciona", "anchor": "#como-funciona" },
+          { "id": "features", "label": "Features", "www": "/en/#funcionalidades", "anchor": "#funcionalidades" },
+          { "id": "download", "label": "Download for Windows", "www": "/en/#lancamento", "anchor": "#lancamento" }
+        ]
+      },
+      "help": {
+        "title": "Help",
+        "aria": "Help and support",
+        "links": [
+          { "label": "Help Centre", "href": "https://help.pocketvault.pt/en/" },
+          { "label": "Support", "www": "/en/support/index.html" },
+          { "label": "Review PocketVault", "www": "/en/feedback/index.html" },
+          { "label": "Source code (AGPL-3.0)", "source": true }
+        ]
+      },
+      "legal": {
+        "title": "Information",
+        "aria": "Legal information",
+        "consent": "Cookie preferences",
+        "links": [
+          { "id": "terms", "label": "Terms and conditions" },
+          { "id": "cookies", "label": "Cookies" },
+          { "id": "privacy", "label": "Privacy policy" }
+        ]
+      }
+    }
+  }
+}

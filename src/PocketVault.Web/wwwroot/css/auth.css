@@ -1,0 +1,436 @@
+/* Entrada e criação de conta: regiões dos passos; só tokens de ../tokens.css. */
+
+/* O título do passo recebe o foco por programa quando o passo muda: não é um controlo, por isso sem anel. */
+.pv-gate__title:focus {
+    outline: none;
+}
+
+.pv-gate__error {
+    color: var(--danger-text);
+    font-weight: 550;
+}
+
+.pv-form :is(input)[aria-invalid="true"],
+.pv-form .otp-code-field:has(input[aria-invalid="true"]) > span {
+    border-color: var(--danger-text);
+}
+
+/* O email escolhido, à vista no passo da password, com «Alterar» ao lado. */
+.pv-account-email {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-1);
+    color: var(--text-secondary);
+    font-size: var(--type-body);
+}
+
+.pv-account-email > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Passkey primeiro (só aparece com suporte do browser), com o separador «ou com email». */
+.pv-passkey-first {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.pv-or {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+}
+
+.pv-or::before,
+.pv-or::after {
+    content: "";
+    height: 1px;
+    background: var(--border-subtle);
+}
+
+/* Indicador de passos do registo: uma lista ordenada com aria-current="step" e o texto «Passo n de 3». */
+.pv-steps {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.pv-steps ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pv-steps li {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+}
+
+.pv-steps li::before {
+    content: "";
+    height: 4px;
+    border-radius: 2px;
+    background: var(--surface-3);
+}
+
+.pv-steps li[data-state="done"]::before,
+.pv-steps li[aria-current="step"]::before {
+    background: var(--accent-text);
+}
+
+.pv-steps li[data-state="done"] {
+    color: var(--text-secondary);
+}
+
+.pv-steps li[aria-current="step"] {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* Código de configuração recolhido. */
+.pv-disclosure summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--accent-text);
+    font-size: var(--type-body);
+    font-weight: 600;
+}
+
+.pv-disclosure[open] summary {
+    margin-bottom: var(--space-2);
+}
+
+.pv-disclosure {
+    display: grid;
+}
+
+
+/* Entrada e criação de conta: um cartão com o painel de marca à esquerda e a coluna do formulário à direita; num ecrã
+   estreito fica só a coluna do formulário. Só tokens (nenhuma cor aqui), sem URLs de dados (a CSP tem img-src 'self'),
+   movimento reduzido tratado no fim. */
+
+.pv-gate.pv-auth {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    width: min(100%, 980px);
+    margin: var(--space-8) auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-dialog);
+    background: var(--surface-1);
+}
+
+/* Painel de marca: o que a entrada promete, só o que já existe. */
+.pv-auth__brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-7);
+    padding: var(--space-8);
+    border-right: 1px solid var(--border-subtle);
+    background: radial-gradient(120% 80% at 0% 0%, var(--accent-glow), transparent 60%), var(--bg-sidebar);
+}
+
+.pv-auth__headline {
+    max-width: 15ch;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 650;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.pv-auth__headline span {
+    color: var(--accent-text);
+}
+
+.pv-auth__benefits {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pv-auth__benefits li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--space-3);
+}
+
+.pv-auth__benefits svg,
+.pv-auth-note svg {
+    fill: none;
+    stroke: var(--accent-text);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pv-auth__benefits svg {
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+}
+
+.pv-auth__benefits strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: var(--type-subtitle);
+    font-weight: 650;
+}
+
+.pv-auth__benefits p {
+    margin: 2px 0 0;
+    color: var(--text-secondary);
+    font-size: var(--type-body);
+    line-height: 1.55;
+}
+
+/* Coluna do formulário. */
+.pv-auth__main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-8) var(--space-7);
+}
+
+/* A marca já está no cabeçalho da página e, em ecrã largo, no painel: o logótipo da coluna só serve ao ecrã estreito. */
+.pv-auth .pv-gate__logo {
+    display: none;
+}
+
+.pv-auth .pv-gate__title {
+    font-size: clamp(24px, 4vw, 28px);
+    text-align: left;
+}
+
+.pv-auth .pv-gate__lead {
+    margin: var(--space-3) 0 var(--space-6);
+    color: var(--text-secondary);
+    text-align: left;
+}
+
+.pv-auth .pv-gate__status {
+    min-height: 0;
+    margin: var(--space-4) 0 0;
+    text-align: left;
+}
+
+.pv-auth .pv-gate__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    font-size: var(--type-caption);
+    text-align: left;
+}
+
+/* O erro leva um sinal além da cor. */
+.pv-auth .pv-gate__error::before {
+    content: "!";
+    content: "!" / "";
+    display: grid;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    place-items: center;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Campos, botões e ligações. */
+.pv-auth .pv-form {
+    gap: var(--space-3);
+}
+
+.pv-auth .pv-form label {
+    font-size: var(--type-body);
+    font-weight: 600;
+}
+
+/* Campo de utilizador só para gestores de passwords (passo da password): fora do ecrã, sem foco e sem leitura por tecnologias de apoio. */
+.pv-auth .pv-username-hint {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* «Abrir no Authenticator» é uma ação isolada, não uma ligação dentro de uma frase: alvo de pelo menos 44 px (WCAG 2.5.8). */
+.pv-auth .totp-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+/* A chave manual do Authenticator é um span em linha: com o padding de .totp-secret (account.css) a caixa cobria o
+   rótulo «Chave manual:» e partia o código a meio de um grupo. Em bloco, fica por baixo do rótulo e centrada. */
+.pv-auth [data-vault-totp-secret] {
+    display: block;
+    margin-top: var(--space-2);
+}
+
+/* O limite do campo tem 3:1 sobre o cartão (WCAG 1.4.11). Os campos de código ficam de fora: o input real é transparente. */
+.pv-auth .pv-form input:not([data-vault-code], [data-vault-enroll-code]) {
+    border-color: var(--border-control);
+    border-radius: var(--radius-dialog);
+}
+
+.pv-auth .pv-form input[aria-invalid="true"] {
+    border-color: var(--danger-text);
+}
+
+.pv-auth .otp-code-field > span {
+    min-height: 52px;
+    border-color: var(--border-control);
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.pv-auth .otp-code-field {
+    min-height: 52px;
+}
+
+.pv-auth .pv-button {
+    min-height: 48px;
+    border-radius: var(--radius-dialog);
+    font-size: var(--type-body);
+    font-weight: 650;
+}
+
+.pv-auth .pv-textbutton {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    color: var(--accent-text);
+    font-size: var(--type-body);
+    font-weight: 600;
+}
+
+.pv-auth .pv-textbutton:hover {
+    color: var(--text-primary);
+}
+
+/* A nota da password principal e o «porquê duas passwords». */
+.pv-auth-note {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-dialog);
+    background: var(--accent-subtle);
+    color: var(--text-primary);
+    font-size: var(--type-body);
+    line-height: 1.55;
+}
+
+.pv-auth-note svg {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+}
+
+.pv-why {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-dialog);
+    background: var(--bg-app);
+}
+
+.pv-why summary {
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    list-style: none;
+    color: var(--text-primary);
+}
+
+.pv-why summary::-webkit-details-marker {
+    display: none;
+}
+
+.pv-why summary::after {
+    content: "+";
+    content: "+" / "";
+    margin-left: auto;
+    color: var(--text-tertiary);
+    font-size: 20px;
+}
+
+.pv-why[open] summary::after {
+    content: "\2212";
+    content: "\2212" / "";
+}
+
+.pv-why[open] summary {
+    margin-bottom: 0;
+}
+
+.pv-why p {
+    margin: 0;
+    padding: 0 var(--space-4) var(--space-4);
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+    .pv-gate.pv-auth {
+        grid-template-columns: minmax(0, 1fr);
+        margin: 0 auto;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .pv-auth__brand {
+        display: none;
+    }
+
+    .pv-auth .pv-gate__logo {
+        display: block;
+        width: 48px;
+        height: 48px;
+        margin: 0 0 var(--space-4);
+    }
+
+    .pv-auth__main {
+        padding: var(--space-6) var(--space-4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pv-auth .pv-button,
+    .pv-auth .pv-form input,
+    .pv-auth .otp-code-field > span {
+        transition: none;
+    }
+}

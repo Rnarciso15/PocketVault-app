@@ -1,0 +1,832 @@
+/* A página «Definições» (/account): a mesma linguagem calma do ecrã de entrada do cofre (marca ao topo, uma coluna,
+   superfícies grafite). Só tokens: os nomes do cofre de ../tokens.css (todos resolvem para --pv-*) e --pv-* diretos
+   para espaço, tamanho, raio, tipo e movimento; nenhum valor literal de cor, raio, espaço ou sombra. Sem estilos
+   inline (CSP) e sem seletor de tema: o cofre Web é exclusivamente grafite. Todo o movimento vive no único bloco
+   prefers-reduced-motion: no-preference (prova: tests/client/account-design-system.test.js). */
+
+.account-page [hidden] {
+    display: none !important;
+}
+
+.account-page {
+    --bg-app: var(--pv-color-surface-page);
+    --surface-1: var(--pv-color-surface-primary);
+    --surface-2: var(--pv-color-surface-raised);
+    --surface-3: var(--pv-color-surface-selected);
+    display: grid;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    place-items: start center;
+    padding: clamp(var(--pv-space-7), 9vh, var(--pv-space-8)) var(--pv-space-4) var(--pv-space-7);
+    box-sizing: border-box;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+}
+
+.account-card {
+    position: relative;
+    display: grid;
+    gap: var(--pv-space-4);
+    width: min(100%, calc(var(--pv-space-8) * 9));
+}
+
+/* --- Cabeçalho ---------------------------------------------------------------------------------------------- */
+
+.account-heading {
+    display: grid;
+    justify-items: start;
+    gap: var(--pv-space-2);
+    margin-bottom: var(--pv-space-2);
+}
+
+.account-mark {
+    display: block;
+    width: calc(var(--pv-space-7) + var(--pv-space-2));
+    height: calc(var(--pv-space-7) + var(--pv-space-2));
+    margin-bottom: var(--pv-space-2);
+    object-fit: contain;
+}
+
+.account-heading p,
+.account-heading h1 {
+    margin: 0;
+}
+
+.account-heading .eyebrow {
+    color: var(--text-tertiary);
+    font-size: var(--pv-font-size-caption);
+    font-weight: var(--pv-font-weight-semibold);
+    letter-spacing: var(--pv-font-letter-spacing-overline);
+    text-transform: uppercase;
+}
+
+.account-heading h1 {
+    color: var(--text-primary);
+    font-size: var(--pv-font-size-brand);
+    font-weight: var(--pv-font-weight-heading);
+    line-height: var(--pv-font-line-height-heading);
+    letter-spacing: var(--pv-font-letter-spacing-display);
+    text-wrap: balance;
+}
+
+.account-lead {
+    max-width: 46ch;
+    color: var(--text-secondary);
+    font-size: var(--pv-font-size-body);
+    line-height: var(--pv-font-line-height-ui);
+    text-wrap: balance;
+}
+
+.account-lead:empty {
+    display: none;
+}
+
+/* --- Estado de carregamento --------------------------------------------------------------------------------- */
+
+.account-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pv-space-3);
+    padding: var(--pv-space-5) 0;
+    color: var(--text-secondary);
+    font-size: var(--pv-font-size-body);
+}
+
+.account-spinner {
+    width: var(--pv-space-4);
+    height: var(--pv-space-4);
+    border: calc(var(--pv-stroke-thin) * 2) solid var(--border-strong);
+    border-top-color: var(--accent-text);
+    border-radius: var(--pv-radius-round);
+}
+
+/* --- Cartões (sessão autenticada) --------------------------------------------------------------------------- */
+
+[data-account-authenticated]:not([hidden]),
+[data-account-anonymous]:not([hidden]) {
+    display: grid;
+    gap: var(--pv-space-4);
+}
+
+.account-panel {
+    display: grid;
+    gap: var(--pv-space-4);
+    padding: var(--pv-space-5);
+    border: var(--pv-stroke-thin) solid var(--border-subtle);
+    border-radius: var(--pv-radius-md);
+    background: var(--surface-1);
+}
+
+.account-panel h2,
+.account-panel h3,
+.account-panel p,
+.account-sub p {
+    margin: 0;
+}
+
+.account-panel h2 {
+    color: var(--text-primary);
+    font-size: var(--pv-font-size-body);
+    font-weight: var(--pv-font-weight-heading);
+    line-height: var(--pv-font-line-height-ui);
+}
+
+/* Blocos dentro de um cartão (Authenticator, códigos, sessões): separados por um fio, sem outro cartão. */
+.account-sub {
+    display: grid;
+    gap: var(--pv-space-3);
+}
+
+.account-sub + .account-sub {
+    padding-top: var(--pv-space-4);
+    border-top: var(--pv-stroke-thin) solid var(--border-subtle);
+}
+
+.account-sub h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--pv-font-size-ui);
+    font-weight: var(--pv-font-weight-semibold);
+    line-height: var(--pv-font-line-height-ui);
+}
+
+.account-panel p,
+.account-sub p,
+.account-more p {
+    color: var(--text-secondary);
+    font-size: var(--pv-font-size-ui);
+    line-height: var(--pv-font-line-height-ui);
+}
+
+.authenticated-message {
+    color: var(--text-primary);
+}
+
+.account-current-name {
+    color: var(--text-primary);
+    font-weight: var(--pv-font-weight-semibold);
+}
+
+.account-hint:empty {
+    display: none;
+}
+
+.account-actions {
+    display: grid;
+    gap: var(--pv-space-2);
+}
+
+/* Ações lado a lado quando há espaço; em ecrãs estreitos empilham em largura total. */
+.account-actions--row {
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--pv-space-8) * 2), 1fr));
+}
+
+.account-photo-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--pv-space-4);
+}
+
+.account-photo-controls {
+    display: grid;
+    gap: var(--pv-space-3);
+}
+
+.account-photo-preview {
+    display: grid;
+    width: calc(var(--pv-space-8) + var(--pv-space-7) + var(--pv-space-2));
+    height: calc(var(--pv-space-8) + var(--pv-space-7) + var(--pv-space-2));
+    overflow: hidden;
+    place-items: center;
+    border: var(--pv-stroke-thin) solid var(--border-subtle);
+    border-radius: var(--pv-radius-round);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+}
+
+.account-photo-preview img,
+.account-photo-preview span {
+    grid-area: 1 / 1;
+}
+
+.account-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Lista de membros: sem marcadores (o avatar já identifica a linha). */
+.family-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Avatar de família (ADR-0086 §10): imagem do próprio servidor ou monograma; redondo, sem animação. */
+.family-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--pv-size-control-compact);
+    block-size: var(--pv-size-control-compact);
+    margin-inline-end: var(--pv-space-3);
+    border-radius: var(--pv-radius-round);
+    object-fit: cover;
+    vertical-align: middle;
+    background: var(--surface-2);
+    color: var(--accent-text);
+    font-weight: var(--pv-font-weight-heading);
+}
+
+/* --- Ícones: contorno de 1,7 px, herdam a cor do texto -------------------------------------------------------- */
+
+.account-glyph {
+    flex: 0 0 auto;
+    width: calc(var(--pv-size-icon) - var(--pv-space-1));
+    height: calc(var(--pv-size-icon) - var(--pv-space-1));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* --- Botões: secundário por omissão; só «Voltar ao cofre» (ou «Entrar no cofre») é primário ---------------------- */
+
+.account-button,
+.account-signin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pv-space-2);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--pv-size-control);
+    padding: 0 var(--pv-space-4);
+    border: var(--pv-stroke-thin) solid var(--border-strong);
+    border-radius: var(--pv-radius-sm);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--pv-font-size-ui);
+    font-weight: var(--pv-font-weight-semibold);
+    line-height: var(--pv-font-line-height-ui);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-button:hover:not(:disabled) {
+    border-color: var(--text-tertiary);
+    background: var(--surface-3);
+}
+
+.account-button:active:not(:disabled) {
+    background: var(--surface-1);
+}
+
+/* A ação principal da página: texto branco sobre o azul de ação do design system (5,4:1; 7,5:1 no hover). */
+.account-signin,
+.account-button--primary {
+    border-color: var(--pv-color-accent-subtle-border);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+}
+
+.account-signin:hover,
+.account-button--primary:hover:not(:disabled) {
+    border-color: var(--focus-ring);
+    background: var(--accent-hover);
+}
+
+.account-button--primary:active:not(:disabled),
+.account-signin:active {
+    background: var(--accent-pressed);
+}
+
+.account-button:disabled {
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+}
+
+[data-account-authenticated][aria-busy="true"] .account-button {
+    cursor: progress;
+}
+
+.account-card :is(button, a, input, summary):focus-visible {
+    outline: var(--pv-stroke-focus) solid var(--focus-ring);
+    outline-offset: var(--pv-space-1);
+}
+
+/* --- Zona de perigo e secções recolhíveis -------------------------------------------------------------------- */
+
+.account-panel--danger {
+    padding-top: var(--pv-space-4);
+}
+
+.account-button--danger {
+    border-color: var(--danger-text);
+    color: var(--danger-text);
+}
+
+.account-delete-warning {
+    margin: 0;
+    padding-left: var(--pv-space-5);
+    color: var(--text-secondary);
+    font-size: var(--pv-font-size-ui);
+    line-height: var(--pv-font-line-height-ui);
+}
+
+.account-delete-warning li + li {
+    margin-top: var(--pv-space-1);
+}
+
+.account-delete-status {
+    min-height: var(--pv-space-5);
+    margin: var(--pv-space-2) 0 0;
+    color: var(--danger-text);
+}
+
+/* «Sessões e zona de perigo»: recolhida no fim; o contorno vermelho só aparece quando se abre. */
+.account-danger,
+.account-more {
+    border-radius: var(--pv-radius-md);
+}
+
+.account-danger {
+    border: var(--pv-stroke-thin) solid var(--border-subtle);
+    background: var(--surface-1);
+}
+
+.account-danger[open] {
+    border-color: var(--danger-text);
+}
+
+.account-danger > summary,
+.account-more > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pv-space-3);
+    min-height: var(--pv-size-target);
+    padding: var(--pv-space-2) var(--pv-space-5);
+    border-radius: var(--pv-radius-md);
+    color: var(--text-primary);
+    font-size: var(--pv-font-size-ui);
+    font-weight: var(--pv-font-weight-semibold);
+    list-style: none;
+    cursor: pointer;
+}
+
+.account-more > summary {
+    padding-inline: 0;
+    color: var(--accent-text);
+    font-weight: var(--pv-font-weight-regular);
+}
+
+.account-danger > summary::-webkit-details-marker,
+.account-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.account-danger > summary::after,
+.account-more > summary::after {
+    content: "+" / "";
+    color: var(--accent-text);
+    font-size: var(--pv-font-size-lead);
+    line-height: 1;
+}
+
+.account-danger[open] > summary::after,
+.account-more[open] > summary::after {
+    content: "\2212" / "";
+}
+
+.account-danger > summary:hover,
+.account-more > summary:hover {
+    color: var(--text-primary);
+}
+
+.account-danger > :not(summary) {
+    margin-inline: var(--pv-space-5);
+}
+
+.account-danger > :not(summary):last-child {
+    margin-bottom: var(--pv-space-5);
+}
+
+.account-danger > :not(summary) + :not(summary) {
+    margin-top: var(--pv-space-4);
+}
+
+.account-more > :not(summary) {
+    margin-bottom: var(--pv-space-2);
+}
+
+/* --- Campos ------------------------------------------------------------------------------------------------- */
+
+.account-field {
+    display: grid;
+    gap: var(--pv-space-2);
+}
+
+.account-field label,
+.enroll label {
+    color: var(--text-primary);
+    font-size: var(--pv-font-size-small);
+    font-weight: var(--pv-font-weight-semibold);
+}
+
+/* 16 px: abaixo disso o iOS faz zoom ao focar o campo. */
+.account-card input:not([type="checkbox"]) {
+    width: 100%;
+    height: var(--pv-size-control);
+    box-sizing: border-box;
+    padding: 0 var(--pv-space-3);
+    border: var(--pv-stroke-thin) solid var(--border-control);
+    border-radius: var(--pv-radius-sm);
+    outline: 0;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: var(--pv-font-size-body);
+    text-align: start;
+}
+
+/* Só os códigos numéricos ficam em monoespaçado, espaçados e centrados; nome, email e frases de confirmação são texto normal. */
+.account-card input:is([inputmode="numeric"], [autocomplete="one-time-code"]):not([type="checkbox"]) {
+    font-family: var(--font-mono);
+    letter-spacing: 0.3em;
+    text-align: center;
+}
+
+/* Listas de escolha (tetos da família): mesmo aspeto e alvo mínimo dos campos de texto. */
+.account-card select {
+    width: 100%;
+    min-height: var(--pv-size-control);
+    box-sizing: border-box;
+    padding: 0 var(--pv-space-3);
+    border: var(--pv-stroke-thin) solid var(--border-control);
+    border-radius: var(--pv-radius-sm);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: var(--pv-font-size-body);
+}
+
+.account-card select:focus-visible,
+.account-card input:focus-visible {
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 var(--pv-stroke-focus) var(--pv-color-alpha-blue-14);
+    outline: 0;
+}
+
+.account-card [aria-invalid="true"] {
+    border-color: var(--danger-text);
+}
+
+.account-recovery-confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--pv-space-2);
+    min-height: var(--pv-size-target);
+    cursor: pointer;
+    color: var(--text-primary);
+    font-size: var(--pv-font-size-small);
+    line-height: var(--pv-font-line-height-ui);
+}
+
+.account-recovery-confirm input {
+    flex: 0 0 auto;
+    width: var(--pv-size-icon);
+    height: var(--pv-size-icon);
+    margin: 0;
+    accent-color: var(--control-on);
+}
+
+/* --- Registo do Authenticator ------------------------------------------------------------------------------ */
+
+.enroll {
+    display: grid;
+    gap: var(--pv-space-3);
+    padding-top: var(--pv-space-4);
+    border-top: var(--pv-stroke-thin) solid var(--border-subtle);
+}
+
+.enroll p {
+    color: var(--text-secondary);
+    font-size: var(--pv-font-size-small);
+    line-height: var(--pv-font-line-height-ui);
+}
+
+.totp-secret {
+    padding: var(--pv-space-3);
+    border-radius: var(--pv-radius-md);
+    background: var(--bg-app);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.enroll .totp-link {
+    justify-self: start;
+    min-height: var(--pv-size-target-min);
+    font-size: var(--pv-font-size-small);
+}
+
+/* --- Códigos de recuperação --------------------------------------------------------------------------------- */
+
+.account-recovery ol {
+    display: grid;
+    gap: var(--pv-space-2);
+    margin: 0;
+    padding: var(--pv-space-4) var(--pv-space-4) var(--pv-space-4) var(--pv-space-8);
+    border: var(--pv-stroke-thin) solid var(--border-subtle);
+    border-radius: var(--pv-radius-md);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+}
+
+/* --- Estado e ligações --------------------------------------------------------------------------------------- */
+
+.account-status {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--pv-font-size-small);
+    line-height: var(--pv-font-line-height-ui);
+    text-align: center;
+}
+
+/* Vazio, a região viva continua na árvore de acessibilidade mas sai do fluxo, para não somar um espaço à coluna. */
+.account-status:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.account-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--pv-space-3);
+    margin-top: var(--pv-space-2);
+    padding-top: var(--pv-space-4);
+    border-top: var(--pv-stroke-thin) solid var(--border-subtle);
+}
+
+.account-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--pv-size-target);
+    min-height: var(--pv-size-target);
+    color: var(--accent-text);
+    font-size: var(--pv-font-size-ui);
+}
+
+.account-device-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--pv-space-2);
+}
+
+.account-device-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pv-space-3);
+    flex-wrap: wrap;
+}
+
+/* Ligação de texto solta («Voltar a entrar»): o desenho é o da ligação; o alvo de toque tem a altura mínima. */
+.account-textlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--pv-size-target);
+}
+
+/* Só uma ação primária por ecrã: «Voltar ao cofre» é a principal; «Rever os primeiros passos» é secundária. */
+.account-signin.account-signin--secondary {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-primary);
+}
+
+.account-signin.account-signin--secondary:hover {
+    border-color: var(--text-tertiary);
+    background: var(--surface-3);
+}
+
+.account-signin.account-signin--secondary:active {
+    background: var(--surface-3);
+}
+
+/* Etiqueta e controlo dos formulários dinâmicos (nome, família): a etiqueta fica por cima, com folga fixa. */
+[data-account-profile-name] {
+    display: grid;
+    gap: var(--pv-space-3);
+}
+
+[data-account-profile-name] form,
+[data-account-family] form {
+    display: grid;
+    gap: var(--pv-space-3);
+    margin-block-start: var(--pv-space-3);
+}
+
+[data-account-profile-name] p,
+[data-account-family] p {
+    margin: 0;
+}
+
+[data-account-profile-name] label,
+[data-account-family] label {
+    display: grid;
+    gap: var(--pv-space-2);
+    color: var(--text-primary);
+    font-size: var(--pv-font-size-small);
+    font-weight: var(--pv-font-weight-semibold);
+}
+
+[data-account-family] section,
+[data-account-profile-name] > * + * {
+    margin-block-start: var(--pv-space-3);
+}
+
+[data-account-family] h3 {
+    margin: 0;
+    font-size: var(--pv-font-size-ui);
+    font-weight: var(--pv-font-weight-semibold);
+}
+
+[data-account-family] li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pv-space-2) var(--pv-space-3);
+    padding-block: var(--pv-space-2);
+}
+
+[data-account-family] li > span:not(.family-avatar) {
+    flex: 1 1 calc(var(--pv-space-8) * 2);
+    min-width: 0;
+}
+
+[data-account-family] li > form {
+    flex: 1 1 100%;
+}
+
+/* A escolha pendente do avatar e o seu erro ficam juntos. */
+[data-account-family] [data-family-avatar-pending] {
+    display: grid;
+    gap: var(--pv-space-2);
+}
+
+/* Erro junto ao formulário que o originou (role="alert"): lido, visível e com foco, nunca só no estado do topo. */
+.account-panel p.account-form-error,
+.account-form-error {
+    margin: 0;
+    padding: var(--pv-space-2) var(--pv-space-3);
+    border: var(--pv-stroke-thin) solid var(--danger-text);
+    border-radius: var(--pv-radius-sm);
+    color: var(--danger-text);
+    font-size: var(--pv-font-size-ui);
+    line-height: var(--pv-font-line-height-ui);
+}
+
+.account-form-error[hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .account-actions--row {
+        grid-template-columns: 1fr;
+    }
+
+    .account-photo-row {
+        grid-template-columns: 1fr;
+        justify-items: start;
+    }
+
+    .account-photo-controls {
+        width: 100%;
+    }
+}
+
+@media (max-width: 374px) {
+    .account-panel {
+        padding: var(--pv-space-4);
+    }
+
+    .account-danger > summary,
+    .account-danger > :not(summary) {
+        margin-inline: var(--pv-space-4);
+    }
+}
+
+/* --- Movimento: subtil e funcional (120 a 200 ms, tokens --pv-motion-*); desligado com movimento reduzido ------- */
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes account-rise {
+        from { opacity: 0; transform: translateY(var(--pv-motion-distance-shift)); }
+        to { opacity: 1; transform: none; }
+    }
+
+    .account-spinner {
+        animation: pv-spin calc(var(--pv-motion-duration-slow) * 2) linear infinite;
+    }
+
+    /* Entrada escalonada: o cabeçalho e, quando a sessão é confirmada, cada cartão (passo de 30 ms, no máximo 150 ms). */
+    .account-heading,
+    [data-account-authenticated]:not([hidden]) > *,
+    [data-account-anonymous]:not([hidden]) > *,
+    .account-panel:not([hidden]) {
+        animation: account-rise var(--pv-motion-duration-base) var(--pv-motion-easing-enter) both;
+    }
+
+    [data-account-authenticated]:not([hidden]) > :nth-child(2) { animation-delay: var(--pv-motion-stagger-step); }
+    [data-account-authenticated]:not([hidden]) > :nth-child(3) { animation-delay: calc(var(--pv-motion-stagger-step) * 2); }
+    [data-account-authenticated]:not([hidden]) > :nth-child(4) { animation-delay: calc(var(--pv-motion-stagger-step) * 3); }
+    [data-account-authenticated]:not([hidden]) > :nth-child(5) { animation-delay: calc(var(--pv-motion-stagger-step) * 4); }
+    [data-account-authenticated]:not([hidden]) > :nth-child(n + 6) { animation-delay: var(--pv-motion-stagger-max); }
+
+    /* Estados dos controlos e mensagens. */
+    .account-button,
+    .account-signin,
+    .account-card input,
+    .account-card select {
+        transition:
+            background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard),
+            border-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard),
+            box-shadow var(--pv-motion-duration-fast) var(--pv-motion-easing-standard),
+            color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+    }
+
+    .account-button:active:not(:disabled),
+    .account-signin:active {
+        transition-duration: var(--pv-motion-duration-press);
+    }
+
+    .account-status:not(:empty),
+    .account-form-error:not([hidden]),
+    .account-delete-status:not(:empty),
+    .enroll:not([hidden]),
+    [data-account-recovery-list]:not([hidden]),
+    .account-delete-warning,
+    #account-delete-form:not([hidden]) {
+        animation: account-rise var(--pv-motion-duration-fast) var(--pv-motion-easing-enter) both;
+    }
+
+    /* Secções recolhíveis: a altura anima de 0 ao conteúdo (interpolate-size) e o sinal +/- troca sem salto. */
+    .account-danger,
+    .account-more {
+        interpolate-size: allow-keywords;
+    }
+
+    .account-danger::details-content,
+    .account-more::details-content {
+        block-size: 0;
+        overflow: clip;
+        overflow-clip-margin: var(--pv-space-2);
+        opacity: 0;
+        transition:
+            block-size var(--pv-motion-duration-base) var(--pv-motion-easing-enter),
+            opacity var(--pv-motion-duration-fast) var(--pv-motion-easing-standard),
+            content-visibility var(--pv-motion-duration-base) allow-discrete;
+    }
+
+    .account-danger[open]::details-content,
+    .account-more[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+
+    .account-danger,
+    .account-danger > summary,
+    .account-more > summary {
+        transition:
+            border-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard),
+            color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+    }
+}
+
+/* Movimento reduzido: sem animações nem transições; o estado continua visível por cor, texto e símbolo. */
+@media (prefers-reduced-motion: reduce) {
+    .account-page *,
+    .account-page *::before,
+    .account-page *::after {
+        animation: none;
+        transition: none;
+    }
+}

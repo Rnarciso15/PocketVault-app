@@ -1,0 +1,117 @@
+/* Cartão «Guardar password?» desenhada pela extensão (iframe de origem chrome-extension://).
+   Tokens grafite de pv-tokens.css; sem estilos em linha (CSP da extensão intacta). */
+:root {
+  color-scheme: dark;
+  font-family: var(--pv-font-family-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  --text: var(--pv-color-text-primary);
+  --muted: var(--pv-color-text-secondary);
+  --surface: var(--pv-color-surface-primary);
+  --border: var(--pv-color-border-default);
+  --control-border: var(--pv-color-border-control);
+  --accent: var(--pv-color-text-link);
+  color: var(--text);
+  background: transparent;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 8px; background: transparent; overflow: hidden; }
+.prompt {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--pv-radius-card);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  opacity: 1;
+  /* Movimento curto e só dentro do iframe: a moldura injetada na página nunca é animada (content.js valida-a com styleIntact). */
+  transition: opacity var(--pv-motion-duration-fast) var(--pv-motion-easing-enter);
+}
+@starting-style { .prompt { opacity: 0; } }
+.prompt[hidden], .edit-panel[hidden], .button[hidden], .icon-button[hidden], .action-menu[hidden], .menu-item[hidden] { display: none; }
+.prompt-main { display: flex; align-items: flex-start; gap: 10px; }
+.brand-logo { display: block; flex: 0 0 auto; width: 28px; height: 28px; }
+.prompt-text { flex: 1 1 auto; min-width: 0; }
+.prompt-title { margin: 0; font-size: 14px; font-weight: 600; }
+.prompt-description { margin: 2px 0 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.prompt-actions { display: flex; gap: 8px; }
+.prompt-actions .button { flex: 1 1 auto; }
+.icon-button {
+  display: grid; flex: 0 0 auto; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid transparent;
+  border-radius: var(--pv-radius-compact); background: transparent; color: var(--muted); cursor: pointer;
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+.icon-button svg { width: 18px; height: 18px; fill: currentColor; }
+.icon-button:hover:not(:disabled) { background: var(--pv-color-surface-raised); color: var(--text); }
+.icon-button:disabled { cursor: default; opacity: .45; }
+/* Menu «⋯»: mesmo desenho do menu das credenciais do popup (role=menu / menuitem), em linha para caber no iframe. */
+.action-menu { display: grid; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--pv-radius-control); background: var(--pv-color-surface-raised); }
+.menu-item {
+  display: flex; width: 100%; min-height: 36px; align-items: center; padding: 6px 10px; border: 0; border-radius: var(--pv-radius-compact);
+  background: transparent; color: var(--text); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+.menu-item:hover:not(:disabled) { background: var(--pv-color-surface-field); }
+.menu-item:disabled { cursor: default; opacity: .45; }
+.button {
+  position: relative;
+  display: inline-flex;
+  min-height: 36px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--pv-radius-compact);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), border-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard), color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);
+}
+.button-primary { background: var(--pv-color-accent-fill); color: var(--pv-color-text-on-accent); }
+.button-primary:hover:not(:disabled) { background: var(--pv-color-accent-fill-hover); }
+.button-secondary { border-color: var(--control-border); background: var(--surface); color: var(--text); }
+.button-secondary:hover:not(:disabled) { background: var(--pv-color-surface-raised); }
+.button:disabled { cursor: not-allowed; opacity: .58; }
+:focus-visible { outline: 3px solid var(--pv-color-focus-ring); outline-offset: 2px; }
+.edit-panel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.field { display: grid; gap: 4px; flex: 1 1 160px; }
+.field label { color: var(--muted); font-size: 11px; font-weight: 600; }
+.field input {
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--pv-radius-compact);
+  background: var(--pv-color-surface-field);
+  color: var(--text);
+  font: inherit;
+}
+.prompt-status { margin: 0; color: var(--muted); font-size: 12px; }
+.prompt[data-state="saving"] .prompt-status::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; margin-inline-end: 8px; vertical-align: -2px;
+  border: 2px solid var(--control-border); border-top-color: var(--accent); border-radius: 50%; animation: pv-spin calc(var(--pv-motion-duration-slow) * 2) linear infinite;
+}
+.prompt[data-state="success"] .prompt-status { color: var(--text); }
+.prompt[data-state="success"] .prompt-status::before { content: "\2713"; margin-inline-end: 8px; color: var(--pv-color-status-success, var(--accent)); font-weight: 700; }
+.prompt[data-state="error"] .prompt-status { color: var(--text); }
+.prompt[data-state="error"] .prompt-status::before { content: "!"; margin-inline-end: 8px; font-weight: 700; }
+@keyframes pv-spin { to { transform: rotate(360deg); } }
+.prompt-status:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt, .button, .icon-button, .menu-item { transition: none; }
+  @starting-style { .prompt { opacity: 1; } }
+  /* Sem rotação: o estado «a guardar» passa a ser só o texto. */
+  .prompt[data-state="saving"] .prompt-status::before { animation: none; border-top-color: var(--control-border); }
+}
+
+/* Alto contraste do Windows: replica o bloco de popup.css (só palavras-chave do sistema). */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .prompt { border: 2px solid CanvasText; }
+  .action-menu { border-color: CanvasText; }
+  .button { border-color: ButtonText; }
+  .button:disabled, input:disabled { border-color: GrayText; color: GrayText; opacity: 1; }
+  .field input { border-color: ButtonText; }
+}

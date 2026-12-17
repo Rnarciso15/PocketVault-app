@@ -1,0 +1,21 @@
+{
+  "linkedin-in.png": {
+    "source": "https://brand.linkedin.com/downloads",
+    "download": "https://content.linkedin.com/content/dam/me/business/en-us/amp/xbu/linkedin-revised-brand-guidelines/logos/in-logo.zip",
+    "member": "in-logo/LI-In-Bug.png",
+    "sha256": "3c0149f26168b5fe0f43e68664abe40341a6443b3cd435d18a73e12f64f8b600",
+    "reviewed": "2026-11-07",
+    "terms": "https://brand.linkedin.com/in-logo",
+    "usage": "Ligacao social ao perfil; nao distribuido pelo catalogo de credenciais."
+  },
+  "../../marketing/assets/linkedin-in-white.png": {
+    "source": "https://brand.linkedin.com/downloads",
+    "download": "https://content.linkedin.com/content/dam/me/business/en-us/amp/xbu/linkedin-revised-brand-guidelines/logos/in-logo.zip",
+    "member": "in-logo/InBug-White.png",
+    "sha256": "ed22a5ab46c171e3449708ff34923de7298da00ac204c7f85444db05bf888791",
+    "zipSha256": "32c4b7bbf902c1d957881e2eca16bc765891dc86da8ce4d416a849f161222a87",
+    "downloaded": "2026-12-06",
+    "terms": "https://brand.linkedin.com/in-logo",
+    "usage": "Ligacao ao perfil profissional do autor no rodape da pagina inicial; ficheiro sem edicao. O pacote oficial so contem PNG (nao ha SVG oficial)."
+  }
+}

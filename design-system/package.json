@@ -1,0 +1,19 @@
+{
+  "name": "pocketvault-design-system",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Design System oficial do PocketVault: tokens, componentes canónicos e ferramentas de validação (sem dependências de execução).",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "extract-footer": "node tools/extract-footer-css.mjs",
+    "audit-css": "node tools/audit-css.mjs",
+    "test": "node --test tests/tokens.test.mjs tests/landing-parity.test.mjs tests/help-center.test.mjs tests/web-footer.test.mjs",
+    "compare-footer": "node tools/compare-footer.mjs",
+    "compare-navbar": "node tools/compare-navbar.mjs",
+    "audit-platforms": "node tools/audit-platforms.mjs",
+    "snapshot-styles": "node tools/snapshot-styles.mjs",
+    "capture-pages": "node tools/capture-pages.mjs"
+  }
+}

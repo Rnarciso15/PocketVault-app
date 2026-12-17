@@ -1,0 +1,509 @@
+/* The open vault's frame: an icon rail, the main column (title, search, the tiles), and a drawer for the detail.
+
+   Three sizes, decided by width, not by device:
+     wide     rail | main | drawer, side by side; opening the drawer narrows the main column
+     medium   rail | main, the drawer floats over the right edge
+     narrow   main above, the rail as a bar along the bottom, the drawer a full screen over everything
+*/
+
+.pv-app {
+    display: grid;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--text-primary);
+}
+
+.pv-app[hidden] {
+    display: none;
+}
+
+.pv-mobile-nav { display: none; }
+
+.pv-rail__identity { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding-bottom: var(--space-4); }
+.pv-rail__wordmark { display: none; font-size: var(--pv-font-size-brand-compact); letter-spacing: var(--pv-font-letter-spacing-brand); color: var(--text-primary); white-space: nowrap; }
+.pv-rail__wordmark strong { font-weight: var(--pv-font-weight-bold); }
+.pv-create { flex: 0 0 auto; padding-inline: var(--space-3); }
+
+/* --- The rail ------------------------------------------------------------------------------------------------ */
+
+.pv-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    border-right: 1px solid var(--border-subtle);
+    background: var(--bg-sidebar);
+}
+
+.pv-rail__group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+/* Account, settings and lock sit at the bottom, apart from the main destinations. */
+.pv-rail__group--end {
+    margin-top: auto;
+}
+
+.pv-rail__brand {
+    width: 32px;
+    height: 32px;
+    margin-bottom: var(--space-3);
+    border-radius: var(--radius-card);
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+}
+
+.pv-rail__brand .pv-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.pv-rail__item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--motion-hover), color var(--motion-hover);
+}
+
+.pv-rail__item:hover {
+    background: var(--surface-2);
+    color: var(--text-primary);
+}
+
+.pv-rail__item.is-active {
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+}
+
+/* The selected mark of the spec: a bar 2 px wide and 16 px tall, on the rail's own edge. */
+.pv-rail__item.is-active::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    width: 2px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--accent-fill);
+}
+
+.pv-rail__label {
+    display: none;
+}
+
+/* --- The main column ----------------------------------------------------------------------------------------- */
+
+.pv-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.pv-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-7) var(--space-4);
+}
+
+.pv-topbar__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.pv-topbar__heading .pv-iconbutton {
+    align-self: center;
+}
+
+/* Mudar o nome e Apagar a pasta: 16 px entre desenhos dão 8 px entre áreas de clique de 44 px. */
+.pv-topbar__heading .pv-iconbutton + .pv-iconbutton {
+    margin-inline-start: 4px;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+    .pv-topbar__heading .pv-iconbutton + .pv-iconbutton {
+        margin-inline-start: 0;
+    }
+}
+
+.pv-topbar__title {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-primary);
+    font-size: var(--type-title);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pv-topbar__count {
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+    white-space: nowrap;
+}
+
+.pv-search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 0 1 380px;
+    height: var(--pv-size-control);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-1);
+    color: var(--text-tertiary);
+}
+
+.pv-search:focus-within {
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 3px var(--focus-glow);
+}
+
+/* A caixa mede 44 px com o contorno; o campo ocupa-a toda (sobe 1 px por lado), para o alvo de toque ser o da caixa. */
+.pv-search input {
+    flex: 1;
+    min-width: 0;
+    height: calc(100% + 2px);
+    margin-block: -1px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--type-body);
+}
+
+/* O anel de foco desta caixa é o do contentor (`.pv-search:focus-within`, arredondado). Sem esta regra, o contorno
+   genérico de `base.css` (`.pv-page :is(button, a, input, ...):focus-visible`, especificidade 0,3,0) ganha ao
+   `outline: 0` de cima (0,1,1) e desenha um segundo retângulo dentro do primeiro. */
+.pv-page .pv-search input:focus-visible {
+    outline: 0;
+}
+
+.pv-search input::placeholder {
+    color: var(--text-tertiary);
+}
+
+.pv-search kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-chip);
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+/* How old the copy is: the first thing to know about it. */
+.pv-notice {
+    margin: 0;
+    padding: 0 var(--space-7) var(--space-4);
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+    line-height: 1.4;
+}
+
+.pv-notice:empty {
+    display: none;
+}
+
+.pv-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: var(--space-2) var(--space-7) var(--space-8);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+/* --- Sizes --------------------------------------------------------------------------------------------------- */
+
+@media (min-width: 1101px) {
+    .pv-app { --rail-width: 232px; }
+    .pv-rail__identity { padding: var(--space-2) var(--space-3) var(--space-5); }
+    .pv-rail__wordmark { display: inline; }
+    .pv-rail { align-items: stretch; padding-inline: var(--space-3); }
+    .pv-rail__brand { margin: 0; width: 36px; height: 36px; }
+    .pv-rail__group { align-items: stretch; }
+    .pv-rail__item { justify-content: flex-start; width: 100%; gap: var(--space-3); padding-inline: var(--space-3); }
+    .pv-rail__label { display: block; font-size: var(--type-body); }
+    .pv-rail__item.is-active::before { left: calc(-1 * var(--space-3)); }
+}
+
+@media (max-width: 1100px) {
+    .pv-app {
+        grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .pv-app .pv-rail { display: none; }
+    .pv-mobile-nav {
+        grid-row: 2;
+        display: flex;
+        position: relative;
+        background: var(--bg-sidebar);
+        border-top: 1px solid var(--border-subtle);
+        padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
+        padding-left: calc(var(--space-2) + env(safe-area-inset-left));
+        padding-right: calc(var(--space-2) + env(safe-area-inset-right));
+    }
+    .pv-mobile-nav > button, .pv-mobile-nav > details { flex: 1 1 0; }
+    .pv-mobile-nav button, .pv-mobile-nav summary, .pv-mobile-menu a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--text-primary);
+        font: inherit;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    /* Barra inferior: ícone (os mesmos da barra lateral do desktop) por cima do rótulo; o rótulo mantém-se visível e acessível. */
+    .pv-mobile-nav > button, .pv-mobile-nav > details > summary { flex-direction: column; gap: 2px; padding: 6px 4px; min-width: 44px; font-size: var(--type-caption); }
+    .pv-mobile-nav > button .pv-icon, .pv-mobile-nav > details > summary .pv-icon { width: 22px; height: 22px; }
+    .pv-mobile-nav [data-pv-icon="more"] .pv-icon { stroke-width: 3; }
+    .pv-mobile-nav__label { line-height: 1.2; }
+    /* Separador ativo: cor de destaque + fundo + barra superior + peso; não depende só da cor. */
+    .pv-mobile-nav [aria-current="page"] { position: relative; color: var(--accent-text); background: var(--accent-subtle); font-weight: 600; }
+    .pv-mobile-nav > [aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent-text); }
+    .pv-mobile-nav summary { list-style: none; }
+    .pv-mobile-nav summary::-webkit-details-marker { display: none; }
+    .pv-mobile-nav :is(button, summary, a) { border-radius: var(--radius-control); transition: background var(--motion-hover), color var(--motion-hover); }
+    .pv-mobile-nav :is(button, summary, a):hover { background: var(--surface-3); }
+    .pv-mobile-nav [aria-current="page"]:hover { background: var(--accent-subtle); }
+    .pv-mobile-menu {
+        position: absolute;
+        right: var(--space-2);
+        bottom: 100%;
+        min-width: 200px;
+        padding: var(--space-2);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-card);
+        background: var(--surface-2);
+    }
+    .pv-mobile-menu :is(button, a) { justify-content: flex-start; gap: var(--space-3); padding: 0 var(--space-3); }
+    .pv-app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .pv-main {
+        grid-row: 1;
+    }
+
+    /* The rail becomes a bar along the bottom, clear of the home indicator. */
+    .pv-rail {
+        grid-row: 2;
+        flex-direction: row;
+        justify-content: stretch;
+        gap: 0;
+        padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border-subtle);
+        border-right: 0;
+    }
+
+    .pv-rail__identity { display: none; }
+    .pv-rail__brand {
+        display: none;
+    }
+
+    .pv-rail__group {
+        flex: 5 1 0;
+        flex-direction: row;
+        justify-content: space-around;
+        min-width: 0;
+        gap: 0;
+    }
+
+    .pv-rail__group--end {
+        flex: 3 1 0;
+        min-width: 0;
+    }
+
+    .pv-rail__item {
+        flex-direction: column;
+        gap: 2px;
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        height: 52px;
+        padding: 0 2px;
+    }
+
+    .pv-rail__item.is-active::before {
+        left: 50%;
+        top: -5px;
+        width: 16px;
+        height: 2px;
+        transform: translateX(-50%);
+    }
+
+    .pv-rail__label {
+        display: block;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+
+    .pv-topbar {
+        flex-wrap: wrap;
+        padding: var(--space-4) var(--space-4) var(--space-2);
+    }
+
+    .pv-topbar__heading {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .pv-search {
+        flex: 1 1 100%;
+        height: 44px;
+    }
+
+    .pv-search kbd {
+        display: none;
+    }
+
+    /* 16px: below it iOS zooms in on focus. */
+    .pv-search input {
+        font-size: 16px;
+    }
+
+    .pv-notice {
+        padding: 0 var(--space-4) var(--space-2);
+    }
+
+    .pv-scroll {
+        padding: var(--space-2) var(--space-4) var(--space-6);
+    }
+}
+
+/* Em 320 px, oito destinos com rótulo não cabem. Mantém os alvos de ícone e os aria-labels; esconde
+   apenas as legendas visuais para que todos os destinos continuem dentro do ecrã. */
+@media (max-width: 480px) {
+    .pv-rail__label {
+        display: none;
+    }
+}
+
+/* Em ecrãs baixos na horizontal, a rail vertical ultrapassa a altura útil. Reutiliza a barra inferior sem
+   aplicar o cabeçalho móvel de pesquisa, que continua legível à largura disponível. */
+@media (max-width: 1100px) and (max-height: 480px) and (orientation: landscape) {
+    .pv-app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .pv-main { grid-row: 1; }
+    .pv-rail {
+        grid-row: 2;
+        flex-direction: row;
+        justify-content: stretch;
+        gap: 0;
+        padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border-subtle);
+        border-right: 0;
+    }
+    .pv-rail__identity { display: none; }
+    .pv-rail__brand { display: none; }
+    .pv-rail__group {
+        flex: 5 1 0;
+        flex-direction: row;
+        justify-content: space-around;
+        min-width: 0;
+        gap: 0;
+    }
+    .pv-rail__group--end { flex: 3 1 0; min-width: 0; }
+    .pv-rail__item {
+        flex-direction: column;
+        gap: 2px;
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        height: 52px;
+        padding: 0 2px;
+    }
+    .pv-rail__item.is-active::before {
+        left: 50%;
+        top: -5px;
+        width: 16px;
+        height: 2px;
+        transform: translateX(-50%);
+    }
+}
+
+/* Os rótulos só cabem na barra horizontal quando cada destino tem largura suficiente. Até 480 px ficam ocultos. */
+@media (min-width: 481px) and (max-width: 1100px) and (max-height: 480px) and (orientation: landscape) {
+    .pv-rail__label { display: block; font-size: 12px; line-height: 1.2; }
+}
+
+@media (max-width: 720px), (max-width: 1100px) and (max-height: 480px) and (orientation: landscape) {
+    .pv-rail {
+        padding-left: calc(var(--space-2) + env(safe-area-inset-left));
+        padding-right: calc(var(--space-2) + env(safe-area-inset-right));
+    }
+}
+
+/* Demonstração isolada: avisar e ocultar operações que dependem do serviço persistente. */
+.pv-demo-banner {
+    position: relative;
+    z-index: 5;
+    margin: 0;
+    padding: .7rem 1rem;
+    color: var(--text-primary);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: center;
+    font-size: .875rem;
+}
+
+[data-vault-demo="True"] [data-vault-nav="documents"],
+[data-vault-demo="True"] [data-vault-mobile-nav="documents"],
+[data-vault-demo="true"] [data-vault-mobile-nav="documents"],
+[data-vault-demo="True"] [data-vault-mobile-nav="notes"],
+[data-vault-demo="true"] [data-vault-mobile-nav="notes"],
+[data-vault-demo="true"] [data-vault-nav="documents"],
+[data-vault-demo="True"] [data-vault-nav="notes"],
+[data-vault-demo="true"] [data-vault-nav="notes"],
+[data-vault-demo="True"] [href^="/account"],
+[data-vault-demo="true"] [href^="/account"],
+[data-vault-demo="True"] [data-vault-signin],
+[data-vault-demo="true"] [data-vault-signin],
+[data-vault-demo="True"] [data-vault-locked-signout],
+[data-vault-demo="true"] [data-vault-locked-signout] {
+    display: none !important;
+}
+
+[data-vault-local="true"] [data-vault-nav="documents"],
+[data-vault-local="true"] [data-vault-mobile-nav="documents"],
+[data-vault-local="true"] [href="/account"],
+[data-vault-local="true"] [data-vault-signin],
+[data-vault-local="true"] [data-vault-locked-signout],
+[data-vault-local="true"] [data-vault-document-upload-input] {
+    display: none !important;
+}

@@ -1,0 +1,60 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+TestResults/
+/artifacts/
+/publish/
+/*.publish/
+*.user
+*.suo
+*_wpftmp.csproj
+*.pfx
+*.p12
+*.snk
+.env
+.env.*
+secrets*.json
+# Uma exportação do Google Password Manager ou do iCloud é um ficheiro de texto com todas
+# as passwords legíveis. A importação de CSV torna realista tê-lo na árvore por engano.
+*.csv
+*.dmp
+*.vault
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+/data/
+/backups/
+/logs/
+/tmp/
+/config/
+
+# Front-end tooling. Dependencies are restored with npm ci from the committed lockfiles, and the
+# Web build output is regenerated from src/PocketVault.Web/Client on every build.
+node_modules/
+/marketing/dist/
+/src/PocketVault.Web/wwwroot/dist/
+/src/PocketVault.Web/wwwroot/design-tokens.css
+/src/PocketVault.Web/wwwroot/service-icons.css
+/src/PocketVault.Web/wwwroot/consent.css
+/src/PocketVault.Web/wwwroot/css/site-footer.css
+/src/PocketVault.Web/wwwroot/images/services/
+/src/PocketVault.Web/Properties/PublishProfiles/
+*.publishsettings
+# Remotion renders are generated media, never source.
+/media/remotion/out/
+
+# Relatório final: exportações reais de feedback/KPIs nunca vão para o git (só o exemplo sintético)
+docs/academic/relatorio/dados/*.csv
+!docs/academic/relatorio/dados/exemplo-sintetico*.csv
+docs/academic/relatorio/dados/saida/
+docs/academic/relatorio/dados/saida-sintetica/
+docs/academic/relatorio/figuras/aval-*.png
+scripts/relatorio/node_modules/
+docs/academic/relatorio/build-relatorio*.json
+
+# Canal Portable experimental (ADR-0104)
+[Bb]in-portable/
+[Oo]bj-portable/

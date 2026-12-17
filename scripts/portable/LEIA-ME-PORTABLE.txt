@@ -1,0 +1,15 @@
+PocketVault Portable (EXPERIMENTAL, não suportado oficialmente)
+
+1. Verificar antes de extrair (PowerShell):
+     (Get-FileHash .\PocketVault-Portable-<versão>-win-x64.zip -Algorithm SHA256).Hash
+   e comparar com o conteúdo do ficheiro .sha256 publicado. O SHA-256 prova integridade face ao valor publicado;
+   não substitui uma assinatura (o pacote não tem Authenticode).
+2. Extrair o ZIP para uma unidade NTFS. FAT32 não é suportado; exFAT ainda não foi validado.
+3. Executar PocketVault.App.exe. Não requer administrador nem .NET instalado.
+4. Os dados ficam em PocketVaultData, ao lado do programa. Guarda o kit de recuperação e as cópias cifradas
+   NOUTRA unidade, nunca só na pen.
+5. Bloqueia e sai do PocketVault antes de retirar a pen.
+6. Atualizar: use Update-PocketVaultPortable.ps1 (verifica o SHA-256 e preserva PocketVaultData).
+
+Aviso: um computador desconhecido ou comprometido pode capturar o que escreves. O Windows pode guardar vestígios
+(caminho do programa, ficheiros recentes, ficheiros de paginação/hibernação, dumps de falha) no computador anfitrião.

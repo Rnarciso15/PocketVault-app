@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- The Windows-SDK-versioned TFM (not plain net10.0-windows) is what gives CsWinRT its
+         automatic projection of Windows.ApplicationModel.DataTransfer.Clipboard's history APIs,
+         with no separate NuGet package needed — see docs/dependencies.md. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+</Project>

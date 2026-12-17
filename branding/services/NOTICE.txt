@@ -1,0 +1,45 @@
+PocketVault — ícones de sites (src/PocketVault.Web/wwwroot/icons/sites)
+
+Os logótipos abaixo são marcas dos respetivos titulares e são mostrados apenas para identificar o serviço a que
+uma credencial pertence; não implicam afiliação nem apoio. Foram obtidos do pacote Simple Icons 16.36.0
+(https://github.com/simple-icons/simple-icons) e a licença de cada um foi confirmada na fonte original. A licença CC0 do
+pacote Simple Icons não implica que cada logótipo seja CC0. Proveniência completa (origem, licença, hash e alterações): catalog.json.
+
+Codeberg — CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Marca de Codeberg e.V.
+SourceHut — CC0 1.0. Versão clara do logótipo original preto.
+Liberapay — CC0 1.0. Marca da Liberapay.
+
+Godot Engine — Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Logótipo do Godot Engine, fonte https://godotengine.org/press. Alterado: rasterizado e redimensionado para 64x64.
+
+Have I Been Pwned — BSD 3-Clause. Marca registada de Superlative Enterprises Pty Ltd. Alterado: recolorido para claro,
+  rasterizado e redimensionado para 64x64. Texto da licença:
+
+  BSD 3-Clause License
+  
+  Copyright (c) 2023, HaveIBeenPwned
+  
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  
+  1. Redistributions of source code must retain the above copyright notice, this
+     list of conditions and the following disclaimer.
+  
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+  
+  3. Neither the name of the copyright holder nor the names of its
+     contributors may be used to endorse or promote products derived from
+     this software without specific prior written permission.
+  
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

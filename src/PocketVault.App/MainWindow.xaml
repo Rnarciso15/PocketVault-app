@@ -1,0 +1,470 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<ui:FluentWindow x:Class="PocketVault.App.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation"
+ xmlns:views="clr-namespace:PocketVault.App.Views"
+ Title="PocketVault" Icon="Assets/PocketVault.MultiSize.ico" Width="1180" Height="720" MinWidth="780" MinHeight="440"
+ ExtendsContentIntoTitleBar="True" WindowBackdropType="None" Background="{StaticResource Pv.Bg}" Foreground="{StaticResource Pv.Text1}"
+ FontFamily="{StaticResource Pv.Font.Ui}">
+ <ui:FluentWindow.Resources>
+  <!-- Os espaçamentos da janela seguem as classes de tamanho do protótipo: normal, compacta (largura abaixo de 1000) e crítica (altura abaixo de 540). -->
+  <Style x:Key="Shell.Sidebar" TargetType="Border">
+   <Setter Property="Background" Value="{StaticResource Pv.Sidebar}"/>
+   <Setter Property="Padding" Value="10,14,10,14"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Padding" Value="10,10,10,9"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Padding" Value="10,8,10,8"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.Brand" TargetType="StackPanel">
+   <Setter Property="Orientation" Value="Horizontal"/>
+   <Setter Property="Height" Value="36"/>
+   <Setter Property="Margin" Value="10,0,0,20"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="10,0,0,12"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Margin" Value="10,0,0,6"/><Setter Property="Height" Value="32"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.NavGroup" TargetType="StackPanel">
+   <Setter Property="Margin" Value="0,0,0,20"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="0,0,0,11"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Margin" Value="0"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.NavGroupLabel" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.SectionLabel}">
+   <Setter Property="Margin" Value="10,0,10,6"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="10,0,10,4"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.NavGroupDivider" TargetType="Border">
+   <Setter Property="Height" Value="1"/>
+   <Setter Property="Background" Value="{StaticResource Pv.BorderSubtle}"/>
+   <Setter Property="Margin" Value="10,6"/>
+   <Setter Property="Visibility" Value="Collapsed"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="Margin" Value="10,0"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.FooterDivider" TargetType="Border">
+   <Setter Property="Height" Value="1"/>
+   <Setter Property="Background" Value="{StaticResource Pv.BorderSubtle}"/>
+   <Setter Property="Margin" Value="4,10"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="4,6"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Margin" Value="4,4"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.LockButton" TargetType="Button" BasedOn="{StaticResource Pv.Button.Ghost}">
+   <Setter Property="HorizontalAlignment" Value="Stretch"/>
+   <Setter Property="HorizontalContentAlignment" Value="Left"/>
+   <Setter Property="Padding" Value="14,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="p:Ui.Size" Value="Sm"/><Setter Property="Padding" Value="12,0"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.PageHeader" TargetType="StackPanel">
+   <Setter Property="Margin" Value="40,12,40,20"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="Margin" Value="28,12,28,20"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="28,4,28,16"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.PageTitle" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Display}">
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="FontSize" Value="24"/><Setter Property="LineHeight" Value="32"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.RestoreNotice" TargetType="HeaderedContentControl" BasedOn="{StaticResource Pv.Notice}">
+   <Setter Property="Margin" Value="40,0,40,16"/>
+   <Setter Property="p:Ui.Kind" Value="Warning"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="Margin" Value="28,0,28,16"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.PageHost" TargetType="Grid">
+   <Setter Property="Margin" Value="40,0,40,24"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="Margin" Value="28,0,28,16"/></Trigger>
+    <!-- Estas vistas gerem as margens laterais; o shell mantém o respiro inferior. -->
+    <DataTrigger Binding="{Binding ShowFavoritesPage}" Value="True"><Setter Property="Margin" Value="0"/></DataTrigger>
+    <DataTrigger Binding="{Binding ShowBackupPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <DataTrigger Binding="{Binding ShowImportPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <DataTrigger Binding="{Binding ShowSettingsPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <DataTrigger Binding="{Binding ShowAccountPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <DataTrigger Binding="{Binding ShowCategoriesPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions><Condition Binding="{Binding ShowCategoriesPage}" Value="True"/><Condition Binding="{Binding Path=(p:WindowLayout.IsCompact), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </MultiDataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions><Condition Binding="{Binding ShowBackupPage}" Value="True"/><Condition Binding="{Binding Path=(p:WindowLayout.IsCompact), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </MultiDataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions><Condition Binding="{Binding ShowImportPage}" Value="True"/><Condition Binding="{Binding Path=(p:WindowLayout.IsCompact), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </MultiDataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions><Condition Binding="{Binding ShowSettingsPage}" Value="True"/><Condition Binding="{Binding Path=(p:WindowLayout.IsCompact), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </MultiDataTrigger>
+    <DataTrigger Binding="{Binding ShowNotesPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions><Condition Binding="{Binding ShowNotesPage}" Value="True"/><Condition Binding="{Binding Path=(p:WindowLayout.IsCompact), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </MultiDataTrigger>
+    <DataTrigger Binding="{Binding ShowDocumentsPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions><Condition Binding="{Binding ShowDocumentsPage}" Value="True"/><Condition Binding="{Binding Path=(p:WindowLayout.IsCompact), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </MultiDataTrigger>
+    <DataTrigger Binding="{Binding ShowGeneratorPage}" Value="True"><Setter Property="Margin" Value="0,0,0,24"/></DataTrigger>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions><Condition Binding="{Binding ShowGeneratorPage}" Value="True"/><Condition Binding="{Binding Path=(p:WindowLayout.IsCompact), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+     <Setter Property="Margin" Value="0,0,0,16"/>
+    </MultiDataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.EditorDialog" TargetType="Border" BasedOn="{StaticResource Pv.DialogSurface}">
+   <Setter Property="Width" Value="560"/>
+   <Setter Property="Margin" Value="24"/>
+   <Setter Property="HorizontalAlignment" Value="Center"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="ClipToBounds" Value="True"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="Width" Value="520"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Margin" Value="12"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Shell.TitleBar" TargetType="ui:TitleBar" BasedOn="{StaticResource {x:Type ui:TitleBar}}">
+   <Setter Property="Height" Value="36"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Height" Value="32"/></Trigger>
+   </Style.Triggers>
+  </Style>
+ </ui:FluentWindow.Resources>
+
+ <Grid x:Name="WindowRoot" Background="{StaticResource Pv.Bg}">
+  <!-- A barra de título deixou de ser uma faixa com nome e ícone: são só os três botões da janela, por cima de tudo. -->
+  <ui:TitleBar x:Name="WindowTitleBar" Panel.ZIndex="20" VerticalAlignment="Top" Style="{StaticResource Shell.TitleBar}"
+               Title="" ShowMinimize="True" ShowMaximize="True" ShowClose="True" ShowHelp="False" CloseWindowByDoubleClickOnIcon="False"
+               ApplicationTheme="Dark" Background="Transparent" Foreground="{StaticResource Pv.Text3}" ButtonsForeground="{StaticResource Pv.Text2}"/>
+
+  <!-- Só aparece quando há uma atualização para aplicar (e nunca numa instalação da Microsoft Store, que se atualiza sozinha). -->
+  <Button x:Name="UpdateAction" Panel.ZIndex="21" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,150,0"
+          Visibility="{Binding Updates.ShowUpdateAction, Converter={StaticResource BooleanToVisibilityConverter}}"
+          Height="30" MinWidth="86" Padding="8,0" Style="{StaticResource Pv.Button.Secondary}"
+          Command="{Binding Updates.TogglePanelCommand}" ToolTip="{Binding Updates.StatusMessage}"
+          AutomationProperties.Name="{Binding Updates.AccessibleName}"
+          AutomationProperties.HelpText="{Binding Updates.StatusMessage}">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <p:PvIcon Data="{StaticResource PvIcon.Refresh}" Size="15" Foreground="{StaticResource Pv.Text2}"/>
+    <TextBlock Text="Atualizar" Style="{StaticResource Pv.Text.BodyStrong}" Margin="7,0,6,0"/>
+    <Border Width="16" Height="16" CornerRadius="8" Background="{StaticResource Pv.Accent}"
+            Visibility="{Binding Updates.HasUpdate, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <TextBlock Text="1" Style="{StaticResource Pv.Text.SectionLabel}" Foreground="{StaticResource Pv.Bg}" HorizontalAlignment="Center"
+                VerticalAlignment="Center" TextAlignment="Center"/>
+    </Border>
+   </StackPanel>
+  </Button>
+
+  <Popup PlacementTarget="{Binding ElementName=UpdateAction}" Placement="Bottom" StaysOpen="False"
+         AllowsTransparency="True" Focusable="False" IsOpen="{Binding Updates.IsPanelOpen, Mode=TwoWay}"
+         DataContext="{Binding PlacementTarget.DataContext.Updates, RelativeSource={RelativeSource Self}}">
+   <views:UpdatePopover DataContext="{Binding}"/>
+  </Popup>
+
+  <Grid x:Name="ContentLayer" Visibility="{Binding IsUnlocked, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+   <Border Style="{StaticResource Shell.Sidebar}">
+    <DockPanel x:Name="Sidebar">
+     <StackPanel DockPanel.Dock="Top" Style="{StaticResource Shell.Brand}">
+      <Image x:Name="BrandLogo" Source="/PocketVault.App;component/Assets/PocketVault-48.png"
+             Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Center" Focusable="False"/>
+      <TextBlock Text="PocketVault" Style="{StaticResource Pv.Text.BodyStrong}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+
+     <StackPanel DockPanel.Dock="Bottom">
+      <Button Style="{StaticResource Pv.NavItem}" Content="Segurança" p:Ui.Icon="{StaticResource PvIcon.Shield}" p:Ui.IsSelected="{Binding SecuritySelected}"
+              Command="{Binding NavigateCommand}" CommandParameter="Segurança" AutomationProperties.Name="Segurança"/>
+      <Button Style="{StaticResource Pv.NavItem}" Content="Definições" p:Ui.Icon="{StaticResource PvIcon.Sliders}" p:Ui.IsSelected="{Binding SettingsSelected}"
+              Command="{Binding NavigateCommand}" CommandParameter="Atalhos" AutomationProperties.Name="Definições"/>
+      <Border Style="{StaticResource Shell.FooterDivider}"/>
+      <Button Style="{StaticResource Shell.LockButton}" Content="Bloquear" p:Ui.Icon="{StaticResource PvIcon.Lock}" Command="{Binding LockCommand}"
+              AutomationProperties.Name="Bloquear o cofre"
+              ToolTip="{Binding Security.Minutes, StringFormat=Bloqueia sozinho após {0} min · Ctrl L}"/>
+     </StackPanel>
+
+     <StackPanel>
+      <StackPanel Style="{StaticResource Shell.NavGroup}">
+       <TextBlock Text="COFRE" Style="{StaticResource Shell.NavGroupLabel}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Palavras-passe" p:Ui.Icon="{StaticResource PvIcon.Key}" p:Ui.IsSelected="{Binding EntriesSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Entradas" AutomationProperties.Name="Palavras-passe"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Favoritos" p:Ui.Icon="{StaticResource PvIcon.Star}" p:Ui.IsSelected="{Binding FavoritesOnlySelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Favoritos" AutomationProperties.Name="Favoritos"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Pastas" p:Ui.Icon="{StaticResource PvIcon.Folder}" p:Ui.IsSelected="{Binding CategoriesSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Categorias" AutomationProperties.Name="Pastas"/>
+      </StackPanel>
+      <Border Style="{StaticResource Shell.NavGroupDivider}"/>
+      <StackPanel Style="{StaticResource Shell.NavGroup}">
+       <TextBlock Text="CONTEÚDO" Style="{StaticResource Shell.NavGroupLabel}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Notas" p:Ui.Icon="{StaticResource PvIcon.Note}" p:Ui.IsSelected="{Binding NotesSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Notas" AutomationProperties.Name="Notas"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Documentos" p:Ui.Icon="{StaticResource PvIcon.Doc}" p:Ui.IsSelected="{Binding DocumentsSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Documentos" AutomationProperties.Name="Documentos"/>
+      </StackPanel>
+      <Border Style="{StaticResource Shell.NavGroupDivider}"/>
+      <StackPanel Style="{StaticResource Shell.NavGroup}">
+       <TextBlock Text="FERRAMENTAS" Style="{StaticResource Shell.NavGroupLabel}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Gerador" p:Ui.Icon="{StaticResource PvIcon.Dice}" p:Ui.IsSelected="{Binding GeneratorSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Gerador" AutomationProperties.Name="Gerador"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Importar" p:Ui.Icon="{StaticResource PvIcon.Import}" p:Ui.IsSelected="{Binding ImportSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Importar" AutomationProperties.Name="Importar"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="Backups" p:Ui.Icon="{StaticResource PvIcon.Archive}" p:Ui.IsSelected="{Binding BackupsSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Backups" AutomationProperties.Name="Backups"/>
+      </StackPanel>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+
+   <Grid Grid.Column="1">
+    <Grid.RowDefinitions>
+     <RowDefinition Height="{Binding ActualHeight, ElementName=WindowTitleBar}"/>
+     <RowDefinition Height="Auto"/>
+     <RowDefinition Height="Auto"/>
+     <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="1" Style="{StaticResource Shell.PageHeader}" Visibility="{Binding ShowShellHeader, Converter={StaticResource BooleanToVisibilityConverter}}">
+     <TextBlock Text="{Binding SectionTitle}" Style="{StaticResource Shell.PageTitle}"/>
+     <TextBlock Text="{Binding SectionSubtitle}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+    </StackPanel>
+
+    <!-- Fica acima da página e abaixo do título, visível em qualquer secção: a incoerência é do cofre e não de uma página. -->
+    <StackPanel Grid.Row="2">
+    <!-- Renovação da ligação à conta (ADR-0062, adenda de 2026-11-18): avisa alguns dias antes e depois de expirar; nunca bloqueia o cofre. -->
+    <HeaderedContentControl x:Name="ConnectionRenewalNotice" Style="{StaticResource Shell.RestoreNotice}"
+                            DataContext="{Binding ConnectionRenewal}"
+                            Header="{Binding Title}"
+                            Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
+                            AutomationProperties.Name="Aviso: ligação à conta"
+                            AutomationProperties.LiveSetting="Polite">
+     <StackPanel>
+      <TextBlock Text="{Binding Message}"/>
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="{Binding ActionLabel}" Command="{Binding RenewCommand}"
+               AutomationProperties.Name="Renovar a ligação à conta PocketVault" Margin="0,0,8,0"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Cancelar" Command="{Binding CancelCommand}"
+               Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
+               AutomationProperties.Name="Cancelar a renovação da ligação"/>
+      </StackPanel>
+     </StackPanel>
+    </HeaderedContentControl>
+    <!-- Primeira utilização: três passos num cofre ainda vazio. Desaparece sozinha quando já não é precisa. -->
+    <HeaderedContentControl x:Name="FirstStepsNotice" Style="{StaticResource Shell.RestoreNotice}"
+                            DataContext="{Binding FirstSteps}"
+                            Header="Primeiros passos"
+                            Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            AutomationProperties.Name="Primeiros passos">
+     <StackPanel>
+      <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate>
+         <StackPanel Orientation="Horizontal" Margin="0,2,0,0" AutomationProperties.Name="{Binding AutomationText}">
+          <TextBlock Text="{Binding Mark}" Width="20" Style="{StaticResource Pv.Text.Body}"/>
+          <TextBlock Text="{Binding Title}" Style="{StaticResource Pv.Text.Body}"/>
+         </StackPanel>
+        </DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Adicionar palavra-passe" Command="{Binding AddEntryCommand}" Margin="0,0,8,0"
+               AutomationProperties.Name="Adicionar a primeira palavra-passe"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Importar" Command="{Binding ImportCommand}" Margin="0,0,8,0"
+               AutomationProperties.Name="Importar palavras-passe de outro gestor"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Guardar o kit" Command="{Binding GoToKitCommand}"
+               Visibility="{Binding KitPending, Converter={StaticResource BooleanToVisibilityConverter}}"
+               AutomationProperties.Name="Abrir Segurança para guardar o kit de recuperação"/>
+      </StackPanel>
+     </StackPanel>
+    </HeaderedContentControl>
+    <!-- Cofre que já existia e ainda não tem kit de recuperação: aviso discreto, nunca bloqueia o desbloqueio nem o uso. -->
+    <HeaderedContentControl x:Name="RecoveryKitReminder" Style="{StaticResource Shell.RestoreNotice}"
+                            DataContext="{Binding RecoveryKit}"
+                            Header="Este cofre ainda não tem kit de recuperação"
+                            Visibility="{Binding ShowReminder, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            AutomationProperties.Name="Aviso: cofre sem kit de recuperação"
+                            AutomationProperties.LiveSetting="Polite">
+     <StackPanel>
+      <TextBlock Text="Se esqueceres a palavra-passe principal, só o kit permite voltar a abrir o cofre. Podes criá-lo agora ou mais tarde, em Segurança."/>
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Criar kit" Margin="0,0,8,0"
+               Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" CommandParameter="Segurança"
+               AutomationProperties.Name="Abrir Segurança para criar o kit de recuperação"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Agora não" Click="RecoveryKitReminderDismiss_Click"
+               AutomationProperties.Name="Esconder o aviso até ao próximo desbloqueio"/>
+      </StackPanel>
+     </StackPanel>
+    </HeaderedContentControl>
+    <HeaderedContentControl Style="{StaticResource Shell.RestoreNotice}"
+                            Header="{Binding RestoreHealth.Headline}"
+                            Visibility="{Binding RestoreHealth.IsIncomplete, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            AutomationProperties.LiveSetting="Polite">
+     <StackPanel>
+      <TextBlock Text="{Binding RestoreHealth.Detail}"/>
+      <Button Style="{StaticResource Pv.Button.Link}" Content="Ver documentos em falta" Foreground="{StaticResource Pv.Accent}" Command="{Binding RestoreHealth.ShowMissingCommand}"
+              AutomationProperties.Name="Ver documentos em falta" Margin="0,2,0,-6"/>
+     </StackPanel>
+    </HeaderedContentControl>
+    </StackPanel>
+
+    <Grid x:Name="PageHost" Grid.Row="3" Style="{StaticResource Shell.PageHost}"><views:FavoritesView x:Name="FavoritesPage" DataContext="{Binding Favorites}" Visibility="{Binding DataContext.ShowFavoritesPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/><views:CategoriesView x:Name="FoldersPage" DataContext="{Binding Workspace}" Visibility="{Binding DataContext.ShowCategoriesPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/><views:GeneratorView DataContext="{Binding Generator}" Visibility="{Binding DataContext.ShowGeneratorPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+<views:BackupsView DataContext="{Binding BackupPage}" Visibility="{Binding DataContext.ShowBackupPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+<views:ImportView DataContext="{Binding ImportPage}" Visibility="{Binding DataContext.ShowImportPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+<views:SettingsView Visibility="{Binding ShowSettingsPage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+<views:AccountProfilePhotoView DataContext="{Binding AccountProfile}" Visibility="{Binding DataContext.ShowAccountPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+<views:SharingView DataContext="{Binding Sharing}" Visibility="{Binding DataContext.ShowAccountPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+<views:NotesView DataContext="{Binding Notes}" Visibility="{Binding DataContext.ShowNotesPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+<views:DocumentsView DataContext="{Binding Documents}" Visibility="{Binding DataContext.ShowDocumentsPage, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+</Grid>
+
+   </Grid>
+  </Grid>
+
+  <!-- A região viva que a barra de estado era. -->
+  <TextBlock x:Name="StatusLiveRegion"
+             Text="{Binding Status, NotifyOnTargetUpdated=True}"
+             TargetUpdated="OnStatusLiveRegionTargetUpdated"
+             Opacity="0" Height="1" VerticalAlignment="Bottom"
+             IsHitTestVisible="False" Focusable="False"
+             AutomationProperties.AutomationId="PocketVault.StatusLiveRegion"
+             AutomationProperties.LiveSetting="Polite"/>
+
+  <views:LockedView x:Name="LockedLayer" Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+  <!-- O convite aparece uma vez por computador e nunca antes de haver resposta: até alguém carregar em «Integrar», o PocketVault não escreve nada nesta máquina. -->
+  <Border Panel.ZIndex="5" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24" MaxWidth="760"
+          Background="{StaticResource Pv.Surface1}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1"
+          CornerRadius="{StaticResource Pv.Radius.Card}" Padding="16,12"
+          Visibility="{Binding Windows.ShowOffer, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <DockPanel>
+    <p:PvIcon DockPanel.Dock="Left" Data="{StaticResource PvIcon.Search}" Size="20" Foreground="{StaticResource Pv.Accent}" VerticalAlignment="Top" Margin="0,2,12,0"/>
+    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+     <Button Content="Integrar" Style="{StaticResource Pv.Button.Primary}" Command="{Binding Windows.IntegrateCommand}"/>
+     <Button Content="Agora não" Style="{StaticResource Pv.Button.Secondary}" Margin="8,0,0,0" Command="{Binding Windows.DismissCommand}"
+             ToolTip="Fecha o convite até à próxima vez que abrires o PocketVault. Não escreve nada."/>
+     <Button Content="Não perguntar aqui" Style="{StaticResource Pv.Button.Ghost}" Margin="8,0,0,0" Command="{Binding Windows.NeverAskCommand}"
+             ToolTip="Guarda a preferência num pequeno ficheiro neste computador, para não voltar a perguntar."/>
+    </WrapPanel>
+    <StackPanel MaxWidth="380" VerticalAlignment="Center">
+     <TextBlock Text="Integrar com o Windows neste computador" Style="{StaticResource Pv.Text.BodyStrong}"/>
+     <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"
+                Text="Cria um atalho no Menu Iniciar para encontrares o PocketVault na pesquisa. Fica só neste computador e podes removê-lo quando quiseres."/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+
+  <!-- O editor deixou de ser uma janela. -->
+  <Grid x:Name="EditorLayer" Panel.ZIndex="10" Background="{StaticResource Pv.Scrim}"
+        KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
+        IsVisibleChanged="EditorLayer_IsVisibleChanged"
+        Visibility="{Binding Workspace.ShowEditor, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <Border x:Name="EditorDialog" Style="{StaticResource Shell.EditorDialog}" DataContext="{Binding Workspace}">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <DockPanel Margin="28,0,16,0">
+      <!-- Sem cruz da janela, tem de haver uma aqui. Fecha pelo mesmo caminho do Esc: um rascunho por guardar pergunta antes. -->
+      <Button x:Name="EditorClose" DockPanel.Dock="Right" Click="EditorClose_Click" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Icon="{StaticResource PvIcon.X}"
+              VerticalAlignment="Center" ToolTip="Fechar (Esc)" AutomationProperties.Name="Fechar editor"/>
+      <TextBlock Text="{Binding EditorHeading}" Style="{StaticResource Pv.Text.Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+     </DockPanel>
+     <views:EntryEditorView x:Name="EditorView" Grid.Row="1"/>
+    </Grid>
+   </Border>
+  </Grid>
+
+  <!-- Passo obrigatório do kit de recuperação num cofre novo (ADR-0057, adenda 2026-12-05): sem botão de fechar nem Esc. -->
+  <views:RecoveryKitSetupView x:Name="RecoveryKitSetupLayer" Panel.ZIndex="12" DataContext="{Binding RecoveryKit}"
+        Visibility="{Binding DataContext.ShowRecoveryKitSetup, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+  <!-- Paleta de comandos (Ctrl+K): pesquisa e ações só com o teclado. Fecha com Esc e ao bloquear. -->
+  <Grid x:Name="PaletteLayer" Panel.ZIndex="20" Background="{StaticResource Pv.Scrim}" DataContext="{Binding Palette}"
+        Visibility="{Binding IsOpen, Converter={StaticResource BooleanToVisibilityConverter}}"
+        MouseLeftButtonDown="PaletteScrim_MouseDown">
+   <Border Background="{StaticResource Pv.Surface1}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"
+           Width="560" MaxHeight="440" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,96,0,0" Padding="12"
+           AutomationProperties.Name="Paleta de comandos" AutomationProperties.AutomationId="PocketVault.CommandPalette"
+           MouseLeftButtonDown="PalettePanel_MouseDown">
+    <DockPanel>
+     <TextBox x:Name="PaletteInput" DockPanel.Dock="Top" Style="{StaticResource Pv.TextBox}" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+              AutomationProperties.Name="Pesquisar palavras-passe ou escrever um comando" KeyDown="PaletteInput_KeyDown"/>
+     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" Style="{StaticResource Pv.Text.Caption}" Margin="4,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+     <ListBox x:Name="PaletteList" ItemsSource="{Binding Results}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" Background="Transparent" BorderThickness="0"
+              Margin="0,8,0,0" Focusable="False" MouseUp="PaletteList_MouseUp" AutomationProperties.Name="Resultados">
+      <ListBox.ItemTemplate>
+       <DataTemplate>
+        <DockPanel Margin="4,4" AutomationProperties.Name="{Binding AutomationText}">
+         <TextBlock DockPanel.Dock="Right" Text="{Binding Hint}" Style="{StaticResource Pv.Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+         <TextBlock Text="{Binding Title}" Style="{StaticResource Pv.Text.Body}" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+       </DataTemplate>
+      </ListBox.ItemTemplate>
+     </ListBox>
+    </DockPanel>
+   </Border>
+  </Grid>
+
+  <!-- Janela de anulação ao eliminar uma palavra-passe: a eliminação só chega ao cofre quando acaba. -->
+  <Border x:Name="UndoHost" Panel.ZIndex="16" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="224,0,24,84" MaxWidth="560"
+          Background="{StaticResource Pv.Surface3}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"
+          DataContext="{Binding Workspace}" Padding="16,10"
+          Visibility="{Binding HasPendingDelete, Converter={StaticResource BooleanToVisibilityConverter}}"
+          AutomationProperties.Name="Eliminação com possibilidade de anular" AutomationProperties.LiveSetting="Polite">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Style="{StaticResource Pv.Button.Link}" Content="Anular" Command="{Binding UndoDeleteCommand}" Margin="16,0,0,0"
+            AutomationProperties.Name="Anular a eliminação"/>
+    <TextBlock Text="{Binding PendingDeleteText}" Style="{StaticResource Pv.Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+   </DockPanel>
+  </Border>
+
+  <!-- Aviso breve: por cima do editor, para que uma validação do editor se leia com ele aberto. -->
+  <Border x:Name="ToastHost" Panel.ZIndex="15" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="224,0,24,24" MaxWidth="560"
+          Background="{StaticResource Pv.Surface3}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"
+          IsHitTestVisible="False" DataContext="{Binding Toasts}"
+          Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel Margin="16,12">
+     <p:PvIcon DockPanel.Dock="Left" Size="18" VerticalAlignment="Top" Margin="0,1,10,0">
+      <p:PvIcon.Style>
+       <Style TargetType="p:PvIcon">
+        <Setter Property="Data" Value="{StaticResource PvIcon.Check}"/>
+        <Setter Property="StrokeThickness" Value="2"/>
+        <Setter Property="Foreground" Value="{StaticResource Pv.Success}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding Current.IsWarning}" Value="True">
+          <Setter Property="Data" Value="{StaticResource PvIcon.Alert}"/><Setter Property="StrokeThickness" Value="1.6"/><Setter Property="Foreground" Value="{StaticResource Pv.Warning}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </p:PvIcon.Style>
+     </p:PvIcon>
+     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap"><Run Text="{Binding Current.Title, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding Current.DetailSuffix, Mode=OneWay}" Foreground="{StaticResource Pv.Text2}"/></TextBlock>
+    </DockPanel>
+    <Border Grid.Row="1" Height="2" Background="{StaticResource Pv.Surface2}"
+            Visibility="{Binding Current.ShowsProgress, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+     <Border Background="{StaticResource Pv.Success}" RenderTransformOrigin="0,0.5">
+      <Border.RenderTransform><ScaleTransform ScaleX="{Binding Progress}"/></Border.RenderTransform>
+     </Border>
+    </Border>
+   </Grid>
+  </Border>
+ </Grid>
+</ui:FluentWindow>

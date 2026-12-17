@@ -1,0 +1,316 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.SettingsView" x:Name="Root"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:p="clr-namespace:PocketVault.App.Presentation"
+ xmlns:views="clr-namespace:PocketVault.App.Views">
+ <UserControl.Resources>
+  <!-- Definições: Geral · Segurança · Sobre. -->
+  <Style x:Key="Settings.Pane" TargetType="Grid">
+   <Setter Property="Margin" Value="40,12,40,0"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="Margin" Value="28,12,28,0"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsShort" Value="True"><Setter Property="Margin" Value="40,4,40,0"/></Trigger>
+    <MultiTrigger>
+     <MultiTrigger.Conditions><Condition Property="p:WindowLayout.IsCompact" Value="True"/><Condition Property="p:WindowLayout.IsShort" Value="True"/></MultiTrigger.Conditions>
+     <Setter Property="Margin" Value="28,4,28,0"/>
+    </MultiTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Settings.Title" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Display}">
+   <Setter Property="Margin" Value="0,0,0,16"/>
+   <Style.Triggers>
+    <Trigger Property="p:WindowLayout.IsCompact" Value="True"><Setter Property="FontSize" Value="24"/><Setter Property="LineHeight" Value="32"/></Trigger>
+    <Trigger Property="p:WindowLayout.IsTiny" Value="True"><Setter Property="Margin" Value="0,0,0,8"/></Trigger>
+   </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Settings.Tab" TargetType="Button">
+   <Setter Property="FontFamily" Value="{StaticResource Pv.Font.Ui}"/>
+   <Setter Property="FontSize" Value="14"/>
+   <Setter Property="FontWeight" Value="Medium"/>
+   <Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+   <Setter Property="Height" Value="40"/>
+   <Setter Property="Margin" Value="0,0,24,0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FocusVisualStyle" Value="{StaticResource Pv.FocusVisual}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Grid Background="Transparent">
+       <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="False"/>
+       <Border x:Name="Underline" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Margin="0,0,0,-1" Background="{StaticResource Pv.Accent}" Visibility="Hidden"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Pv.Text1}"/></Trigger>
+       <Trigger Property="p:Ui.IsSelected" Value="True">
+        <Setter Property="Foreground" Value="{StaticResource Pv.Text1}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter TargetName="Underline" Property="Visibility" Value="Visible"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+  <Style x:Key="Settings.SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.SectionLabel}">
+   <Setter Property="Margin" Value="0,28,0,2"/>
+  </Style>
+  <Style x:Key="Settings.FirstSectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Settings.SectionLabel}">
+   <Setter Property="Margin" Value="0,16,0,2"/>
+  </Style>
+  <Style x:Key="Settings.Row" TargetType="Grid">
+   <Setter Property="Margin" Value="0,14"/>
+   <Setter Property="MinHeight" Value="32"/>
+  </Style>
+  <Style x:Key="Settings.Hairline" TargetType="Border">
+   <Setter Property="Height" Value="1"/>
+   <Setter Property="Background" Value="{StaticResource Pv.BorderSubtle}"/>
+   <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+  <Style x:Key="Settings.RowText" TargetType="StackPanel">
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Margin" Value="0,0,16,0"/>
+  </Style>
+  <Style x:Key="Settings.Bullet" TargetType="TextBlock" BasedOn="{StaticResource Pv.Text}">
+   <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+
+  <DataTemplate x:Key="Settings.KeyTemplate">
+   <StackPanel Orientation="Horizontal">
+    <TextBlock x:Name="Plus" Text="+" Style="{StaticResource Pv.Text.Caption}" VerticalAlignment="Center" Margin="8,0"/>
+    <Border Style="{StaticResource Pv.Kbd}"><TextBlock Text="{Binding}" Style="{StaticResource Pv.Kbd.Text}"/></Border>
+   </StackPanel>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}"><Setter TargetName="Plus" Property="Visibility" Value="Collapsed"/></DataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+ </UserControl.Resources>
+
+ <Grid Style="{StaticResource Settings.Pane}" UseLayoutRounding="True">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+  <TextBlock Text="Definições" Style="{StaticResource Settings.Title}"/>
+
+  <!-- As setas andam entre separadores; Tab entra e sai do grupo. -->
+  <Border Grid.Row="1" BorderBrush="{StaticResource Pv.BorderSubtle}" BorderThickness="0,0,0,1" Margin="0,0,10,4">
+   <StackPanel x:Name="Tabs" Orientation="Horizontal" KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="Separadores das definições">
+    <Button x:Name="GeneralTab" Style="{StaticResource Settings.Tab}" Content="Geral" p:Ui.IsSelected="{Binding ShowShortcutsPage}"
+            Command="{Binding NavigateCommand}" CommandParameter="Atalhos" AutomationProperties.Name="Geral"/>
+    <Button x:Name="SecurityTab" Style="{StaticResource Settings.Tab}" Content="Segurança" p:Ui.IsSelected="{Binding ShowSecurityPage}"
+            Command="{Binding NavigateCommand}" CommandParameter="Segurança" AutomationProperties.Name="Segurança"/>
+    <Button x:Name="AboutTab" Style="{StaticResource Settings.Tab}" Content="Sobre" p:Ui.IsSelected="{Binding ShowAboutPage}"
+            Command="{Binding NavigateCommand}" CommandParameter="Sobre" AutomationProperties.Name="Sobre"/>
+   </StackPanel>
+  </Border>
+
+  <ScrollViewer x:Name="GeneralPanel" Grid.Row="2" Style="{StaticResource Pv.ScrollViewer}" Focusable="False" HorizontalScrollBarVisibility="Disabled"
+                Visibility="{Binding ShowShortcutsPage, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <Grid Margin="0,0,0,24">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="720"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel>
+     <TextBlock Text="PRIMEIROS PASSOS" Style="{StaticResource Settings.FirstSectionLabel}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Style="{StaticResource Settings.RowText}">
+       <TextBlock Text="Assistente de primeiros passos" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Text="Revê o acesso, o bloqueio, a cópia de segurança, a extensão e os logos dos sites." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+      </StackPanel>
+      <Button Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Abrir assistente" Command="{Binding ShowOnboardingCommand}" VerticalAlignment="Center" AutomationProperties.Name="Abrir o assistente de primeiros passos"/>
+     </Grid>
+     <Border Style="{StaticResource Settings.Hairline}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Style="{StaticResource Settings.RowText}">
+       <TextBlock Text="Conta e fotografia de perfil" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Text="Liga este computador à conta PocketVault e escolhe a fotografia de perfil, partilhada com a Web." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+      </StackPanel>
+      <Button Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Abrir conta" Command="{Binding NavigateCommand}" CommandParameter="Conta" VerticalAlignment="Center" AutomationProperties.Name="Abrir a conta e a fotografia de perfil"/>
+     </Grid>
+     <Border Style="{StaticResource Settings.Hairline}"/>
+     <!--
+         A única parte do PocketVault que escreve fora da pen, por isso diz onde escreve e tem o
+         desfazer ao lado do fazer. O estado vive neste computador e não no cofre.
+     -->
+     <StackPanel x:Name="WindowsSection">
+     <TextBlock Text="WINDOWS NESTE COMPUTADOR" Style="{StaticResource Settings.FirstSectionLabel}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Style="{StaticResource Settings.RowText}">
+       <TextBlock Text="Atalho no Menu Iniciar" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Text="Encontra o PocketVault na pesquisa do Windows. Fica só neste computador." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+       <StackPanel x:Name="IntegrationState" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.Name="{Binding Windows.StateBadge}" AutomationProperties.LiveSetting="Polite">
+        <Ellipse x:Name="StateDot" Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,6,0">
+         <Ellipse.Style>
+          <Style TargetType="Ellipse">
+           <Setter Property="Fill" Value="{StaticResource Pv.Text3}"/>
+           <Style.Triggers><DataTrigger Binding="{Binding Windows.IsIntegrated}" Value="True"><Setter Property="Fill" Value="{StaticResource Pv.Success}"/></DataTrigger></Style.Triggers>
+          </Style>
+         </Ellipse.Style>
+        </Ellipse>
+        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
+         <TextBlock.Style>
+          <Style TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Secondary}">
+           <Setter Property="Text" Value="Não integrado"/>
+           <Setter Property="Foreground" Value="{StaticResource Pv.Text2}"/>
+           <Style.Triggers><DataTrigger Binding="{Binding Windows.IsIntegrated}" Value="True"><Setter Property="Text" Value="Integrado"/><Setter Property="Foreground" Value="{StaticResource Pv.Success}"/></DataTrigger></Style.Triggers>
+          </Style>
+         </TextBlock.Style>
+        </TextBlock>
+       </StackPanel>
+       <Button x:Name="RepairButton" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" Content="Reparar" Margin="0,0,4,0" Command="{Binding Windows.IntegrateCommand}"
+               Visibility="{Binding Windows.IsIntegrated, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="Reparar o atalho deste computador"/>
+       <Button x:Name="RemoveButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Remover…" Command="{Binding Windows.RemoveCommand}"
+               Visibility="{Binding Windows.IsIntegrated, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="Remover integração deste computador"/>
+       <Button x:Name="IntegrateButton" Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Integrar" Command="{Binding Windows.IntegrateCommand}"
+               Visibility="{Binding Windows.IsIntegrated, Converter={StaticResource InverseBooleanToVisibilityConverter}}" AutomationProperties.Name="Integrar com o Windows neste computador"/>
+      </StackPanel>
+     </Grid>
+     <TextBlock Text="{Binding Windows.Message}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,-6,0,12"
+                Visibility="{Binding Windows.HasMessage, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Polite"/>
+     <Border Style="{StaticResource Settings.Hairline}"/>
+     </StackPanel>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Style="{StaticResource Settings.RowText}">
+       <TextBlock Text="Esconder em partilhas de ecrã" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Quem vê a partilha (Teams, Discord…) só vê a janela preta."/>
+      </StackPanel>
+      <CheckBox x:Name="ScreenShareSwitch" Grid.Column="1" Style="{StaticResource Pv.Switch}" IsChecked="{Binding ScreenShare.IsHidden}"
+                AutomationProperties.Name="Esconder o PocketVault em partilhas de ecrã"/>
+     </Grid>
+     <Border Style="{StaticResource Settings.Hairline}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Style="{StaticResource Settings.RowText}">
+       <TextBlock Text="Atalho no Ambiente de Trabalho" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Primeiro integra com o Windows."
+                  Visibility="{Binding Windows.IsIntegrated, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+       <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Desligar apaga o atalho."
+                  Visibility="{Binding Windows.IsIntegrated, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+      </StackPanel>
+      <CheckBox x:Name="DesktopSwitch" Grid.Column="1" Style="{StaticResource Pv.Switch}" IsChecked="{Binding Windows.DesktopShortcut}" IsEnabled="{Binding Windows.CanChangeDesktopShortcut}"
+                AutomationProperties.Name="Atalho no Ambiente de Trabalho"/>
+     </Grid>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Style="{StaticResource Settings.RowText}">
+       <TextBlock Text="Iniciar com o Windows" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Abre o PocketVault quando este utilizador iniciar sessão. Fica na pasta de Arranque do utilizador, sem Registry."/>
+      </StackPanel>
+      <CheckBox x:Name="StartupSwitch" Grid.Column="1" Style="{StaticResource Pv.Switch}" IsChecked="{Binding Windows.StartupShortcut}" IsEnabled="{Binding Windows.CanChangeStartupShortcut}"
+                AutomationProperties.Name="Iniciar o PocketVault com o Windows"/>
+     </Grid>
+     <ToggleButton x:Name="IntegrationDetails" Style="{StaticResource Pv.Disclosure}" Content="O que isto cria, e o que não resolve" Margin="0,4,0,0"/>
+     <StackPanel Margin="0,6,0,0" Visibility="{Binding IsChecked, ElementName=IntegrationDetails, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Text="• Um atalho no Menu Iniciar deste utilizador, um ícone e um pequeno ficheiro de estado em %LocalAppData%\PocketVault. Nada mais, e sem privilégios de administrador."/>
+      <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" Text="• Se escolheres iniciar com o Windows, é criado um atalho na pasta de Arranque deste utilizador. Podes desligar esta opção aqui; o Registry não é alterado."/>
+      <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" Text="• Se o PocketVault mudar de pasta, o atalho é reparado sozinho na primeira vez que o abrires a partir da nova localização."/>
+      <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" Text="• Se apagares a pasta do programa, o atalho continua a aparecer na pesquisa, mas abri-lo dá o aviso do Windows de atalho indisponível."/>
+      <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" Text="• «Remover» apaga os atalhos e o ficheiro de estado, incluindo atalhos com o mesmo nome que tenhas criado à mão."/>
+     </StackPanel>
+
+     <TextBlock Text="ATALHOS DE TECLADO" Style="{StaticResource Settings.SectionLabel}"/>
+     <ItemsControl x:Name="ShortcutList" ItemsSource="{Binding Shortcuts}" Focusable="False" Margin="0,8,0,0" AutomationProperties.Name="Atalhos de teclado">
+      <ItemsControl.ItemTemplate>
+       <DataTemplate>
+        <Grid MinHeight="44" Margin="0,0,0,2">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <StackPanel VerticalAlignment="Center" Margin="0,4,16,4">
+          <TextBlock Text="{Binding Action}" Style="{StaticResource Pv.Text}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Availability}" Style="{StaticResource Pv.Text.Caption}" TextWrapping="Wrap" Margin="0,1,0,0"/>
+         </StackPanel>
+         <ItemsControl Grid.Column="1" ItemsSource="{Binding Keys}" ItemTemplate="{StaticResource Settings.KeyTemplate}" Focusable="False" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+         </ItemsControl>
+        </Grid>
+       </DataTemplate>
+      </ItemsControl.ItemTemplate>
+     </ItemsControl>
+     <Border Style="{StaticResource Settings.Hairline}" Margin="0,6,0,0"/>
+     <TextBlock Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" TextWrapping="Wrap" Margin="0,10,0,0"
+                Text="Só funcionam com o PocketVault à frente. Um atalho global deixaria outra aplicação provocar uma cópia sem o cofre à vista."/>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+
+  <views:SecurityView x:Name="SecurityPanel" Grid.Row="2" Visibility="{Binding ShowSecurityPage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+  <ScrollViewer x:Name="AboutPanel" Grid.Row="2" Style="{StaticResource Pv.ScrollViewer}" Focusable="False" HorizontalScrollBarVisibility="Disabled"
+                Visibility="{Binding ShowAboutPage, Converter={StaticResource BooleanToVisibilityConverter}}">
+   <Grid Margin="0,0,0,24">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="720"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel>
+     <Grid Margin="0,16,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Image x:Name="AboutBrandLogo" Source="/PocketVault.App;component/Assets/PocketVault-96.png" Width="44" Height="44" Stretch="Uniform" VerticalAlignment="Center" Focusable="False"/>
+      <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+       <TextBlock x:Name="VersionTitle" Text="{Binding Version.Title}" Style="{StaticResource Pv.Text.Heading}"/>
+       <TextBlock Text="Este cliente Windows guarda o cofre localmente e cifrado." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+       <TextBlock x:Name="VersionBuild" Text="{Binding Version.Build, StringFormat=Compilação {0}}" Style="{StaticResource Pv.Text.Caption}" Margin="0,2,0,0"
+                  Visibility="{Binding Version.HasBuild, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+      </StackPanel>
+     </Grid>
+
+     <TextBlock Text="COMO PROTEGE O COFRE" Style="{StaticResource Settings.SectionLabel}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="Cifragem" Style="{StaticResource Pv.Text.BodyStrong}" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" Text="AES-256-GCM" FontFamily="{StaticResource Pv.Font.Mono}" Style="{StaticResource Pv.Text.Secondary}" VerticalAlignment="Center"/>
+     </Grid>
+     <Border Style="{StaticResource Settings.Hairline}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="Derivação da chave" Style="{StaticResource Pv.Text.BodyStrong}" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" Text="Argon2id" FontFamily="{StaticResource Pv.Font.Mono}" Style="{StaticResource Pv.Text.Secondary}" VerticalAlignment="Center"/>
+     </Grid>
+
+     <TextBlock Text="SOBRE O PROJETO" Style="{StaticResource Settings.SectionLabel}"/>
+     <TextBlock Text="O PocketVault é um gestor de credenciais digitais gratuito, desenvolvido no âmbito de um projeto final de licenciatura, com o objetivo de proporcionar uma experiência segura, organizada e acessível na gestão de palavras-passe, notas e documentos. Está licenciado ao abrigo da AGPL-3.0-only e continua em desenvolvimento; ainda não teve uma auditoria de segurança independente." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,14,0,0" x:Name="AboutProjectText"/>
+
+     <TextBlock Text="AVALIAR E PEDIR AJUDA" Style="{StaticResource Settings.SectionLabel}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock Text="Avaliar o PocketVault" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Text="Conta-nos como correu, sugere funcionalidades ou faz críticas construtivas. Abre o formulário no browser; não envia dados do cofre e não precisas de conta." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,12,0"/>
+      </StackPanel>
+      <Button x:Name="FeedbackButton" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Partilhar a minha opinião" Command="{Binding Feedback.OpenCommand}" VerticalAlignment="Center" AutomationProperties.Name="Abrir no browser o formulário para avaliar o PocketVault e partilhar a tua opinião"/>
+     </Grid>
+     <Border Style="{StaticResource Settings.Hairline}"/>
+     <Grid Style="{StaticResource Settings.Row}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock Text="Comunicar um problema ou contactar o suporte" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Text="Não envies palavras-passe, chaves, kits de recuperação, tokens, códigos de verificação em dois passos nem conteúdos do cofre." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,12,0"/>
+      </StackPanel>
+      <Button x:Name="SupportContactButton" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Abrir suporte" Command="{Binding SupportContact.OpenCommand}" VerticalAlignment="Center" AutomationProperties.Name="Abrir no browser a página de suporte"/>
+     </Grid>
+
+     <StackPanel x:Name="SupportSection" Visibility="{Binding Support.IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <TextBlock Text="APOIO VOLUNTÁRIO" Style="{StaticResource Settings.SectionLabel}"/>
+      <Grid Style="{StaticResource Settings.Row}">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="O PocketVault é gratuito" Style="{StaticResource Pv.Text.BodyStrong}"/>
+        <TextBlock Text="Os donativos são voluntários e podem contribuir para a continuidade, a manutenção, o alojamento e a documentação do projeto. Nenhuma funcionalidade depende deles, não há vantagens nem subscrições e podes ignorar esta opção. A aplicação não processa pagamentos: abre uma página externa (Buy Me a Coffee)." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,12,0"/>
+       </StackPanel>
+       <Button x:Name="SupportButton" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Abrir Buy Me a Coffee" Command="{Binding Support.OpenCommand}" VerticalAlignment="Center" AutomationProperties.Name="Abrir a página externa Buy Me a Coffee no browser"/>
+      </Grid>
+     </StackPanel>
+
+     <TextBlock Text="O QUE O POCKETVAULT NÃO PROTEGE" Style="{StaticResource Settings.SectionLabel}"/>
+     <StackPanel Margin="0,14,0,0">
+      <TextBlock Style="{StaticResource Settings.Bullet}" Text="• Um computador com malware ou alguém a ver o ecrã."/>
+      <TextBlock Style="{StaticResource Settings.Bullet}" Margin="0,8,0,0" Text="• O histórico da área de transferência de outras aplicações."/>
+      <TextBlock Style="{StaticResource Settings.Bullet}" Margin="0,8,0,0" Text="• Alguém que copie os ficheiros do cofre e tenha a palavra-passe principal: a verificação em dois passos não chega para isso."/>
+     </StackPanel>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+ </Grid>
+</UserControl>

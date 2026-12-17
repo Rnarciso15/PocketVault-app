@@ -1,0 +1,17 @@
+{
+  "name": "pocketvault-media",
+  "private": true,
+  "description": "Remotion project for PocketVault's product media. A tool only: nothing here is referenced by the solution or served to the browser.",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.543",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.543"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
+  }
+}

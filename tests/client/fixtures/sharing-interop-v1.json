@@ -1,0 +1,46 @@
+{
+  "description": "Vetor sint\u00E9tico de interoperabilidade JS\u003C-\u003EC# da partilha (ADR-0100, formato 2). Chaves descart\u00E1veis, sem valor real.",
+  "ids": {
+    "shareJs": "5a1c0f3e-7b2d-4c8a-9e61-0d4f2a7b9c11",
+    "shareCs": "c3d4e5f6-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+    "owner": "0f1e2d3c-4b5a-4968-8776-655443322110",
+    "recipient": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+  },
+  "plaintext": "synthetic-credential: user=alice@example.test; secret=NOT-A-REAL-SECRET",
+  "owner": {
+    "signingPrivate": "1582a9d13fd7f272b33b527b03320bd822cda35abf374e7694c78c92b27f21c9",
+    "signingPublic": "04e21943b46938a81c737920541f9a4e418274d000aa4923635b6b0231846b7540b4c2b07c0dff78433ed4bbdefbf9079e0820ec6cf2cb104602c46381fb9ca7d7"
+  },
+  "recipient": {
+    "encapsulationPrivate": "fb28cac138eede496d8e7992590f9c657640b94e0164e0877eec5b97ece08368",
+    "encapsulationPublic": "046e89105491082aa0d5f4973035463ea236b25b753ef8fc5f7cd9e71599d5caa45d7763a131b371253ca7fb0ca022ed0853295373733d10dfc602edf004a1e9ef"
+  },
+  "jsToCs": {
+    "format": 2,
+    "shareId": "5a1c0f3e-7b2d-4c8a-9e61-0d4f2a7b9c11",
+    "itemType": 1,
+    "itemVersion": 7,
+    "ownerKeyVersion": 3,
+    "recipientKeyVersion": 4,
+    "expiresUnix": 4102444800,
+    "enc": "0497b8da7aac12473d252dcf1451bc1ceff8725bc60ce690d6e281a4d1dc03202f7a4bf4f414a67b5f045c02f00a1430cce6e0d8dce1c5ddc1a3ad82d9eb745e82",
+    "wrappedItemKey": "cf72a3cb0d4fdf84412e8858bebd775b13577ec91e5b4f4ce56acea69823ab41d40b77cb7fb59559c5cbf9734027a98b",
+    "nonce": "83f6107d69cb4896dddd09ed",
+    "payload": "8167fbfc35adb88d4e0fbfc5708f23f760efb8bb614e57df20188a6d199739f1414888e25b63624570602fe849ffe2eb38e7bea017307165fd435f93c1211374a14731d3e730b1050d7ffead8fad8bcf0b49131f307bc0",
+    "signature": "873ed076faa2a715b988e3e8495f527972679706bcc9df8e395ed4a1f9da1e99dfb47bef608569806668856703994c84b92ebe55754d829d624d4c568e47f741"
+  },
+  "csToJs": {
+    "format": 2,
+    "shareId": "c3d4e5f6-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+    "itemType": 1,
+    "itemVersion": 9,
+    "ownerKeyVersion": 5,
+    "recipientKeyVersion": 6,
+    "expiresUnix": 4102444800,
+    "enc": "04be22e5f317af21dff1f686cdde33cb842ee2235f457e97b195154592f22f07870a75b42daf35a9afd983fd9ee7ab492c8c5c52019859190b9d6b48ba48f3d239",
+    "wrappedItemKey": "f73f811e957f0d9d36ee87a1731b8bb4e332a1d7e420938943cc84283ac47b1e19ae69f7f36b3b5cc559d911e245a638",
+    "nonce": "14a296746ef62232beae6cad",
+    "payload": "939b6f724e3296f7fd70331b51e246156f7bd2f31f12bc88b4c996b98f3f12130d325a3e870da1567d8bab119b0c60dbb3b36d96e201bbc5c4a148d438afc0c5c5209ce86e02e1ef580420a6f5252bbfcc8604f64c178b",
+    "signature": "1e17d4e571febdbb2b93d0d8987a40625af1b471f082c93030ca2474ca55e8da88e07e72368b915a02a425df1fceb5a3fe1c9402e972ad11e02b83cce89a1ae0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$description": "Pontos de quebra. CSS não aceita variáveis em media queries: estes valores são documentados e validados; o CSS escreve-os literalmente.",
+  "breakpoint": {
+    "xs": { "$value": "360px", "$type": "dimension", "$description": "Telefone pequeno (landing)." },
+    "sm": { "$value": "600px", "$type": "dimension", "$description": "Páginas de apoio da landing." },
+    "md": { "$value": "700px", "$type": "dimension", "$description": "Telefone/tablet: landing e Help Center." },
+    "lg": { "$value": "900px", "$type": "dimension", "$description": "Tablet: landing." },
+    "xl": { "$value": "1100px", "$type": "dimension", "$description": "Portátil: Help Center (barra lateral recolhe)." }
+  }
+}

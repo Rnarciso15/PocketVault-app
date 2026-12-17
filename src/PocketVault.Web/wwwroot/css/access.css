@@ -1,0 +1,79 @@
+/* Entrada e desbloqueio: a mesma composição grafite da landing e do espaço de trabalho. */
+.pv-page:has(> [data-vault-signin]:not([hidden])),
+.pv-page:has(> [data-vault-locked]:not([hidden])) {
+    --bg-app: var(--pv-color-surface-page);
+    --bg-sidebar: var(--pv-color-surface-primary);
+    --surface-1: var(--pv-color-surface-primary);
+    --surface-2: var(--pv-color-surface-raised);
+    --surface-3: var(--pv-color-surface-selected);
+}
+.vault-shell:has(.pv-auth:not([hidden]), .pv-unlock:not([hidden])) { background: var(--pv-color-surface-page); }
+.vault-shell:has(.pv-auth:not([hidden]), .pv-unlock:not([hidden])) .vault-content { padding: 48px 32px; align-items: center; }
+.pv-access-eyebrow { margin: 0; color: var(--text-tertiary); font-size: var(--pv-font-size-micro); font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
+.pv-gate.pv-auth { width: min(100%, 1040px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(32px, 5vw, 72px); border: 0; border-radius: 0; background: transparent; overflow: visible; margin: 0 auto; }
+.pv-auth__brand { border: 0; background: transparent; padding: 26px 0; gap: 28px; justify-content: flex-start; }
+.pv-auth__headline { font-size: clamp(34px, 3.6vw, 48px); line-height: 1.08; max-width: 15ch; }
+.pv-auth__benefits { gap: 24px; }
+.pv-auth__benefits li { grid-template-columns: 40px minmax(0, 1fr); gap: 14px; }
+.pv-auth__benefits svg { width: 22px; height: 22px; margin: 9px; overflow: visible; }
+.pv-auth__benefits strong { font-size: var(--type-body); line-height: 1.5; }
+.pv-auth__benefits p { font-size: var(--type-caption); line-height: 1.65; margin-top: 5px; max-width: 38ch; }
+.pv-auth__main { width: 100%; padding: 38px; border: 1px solid var(--pv-color-border-default); border-radius: var(--radius-card); background: var(--surface-1); }
+.pv-auth__main > .pv-access-eyebrow { margin-bottom: 18px; }
+.pv-auth .pv-gate__title { font-size: 28px; line-height: 1.2; letter-spacing: var(--pv-font-letter-spacing-display); overflow-wrap: anywhere; }
+.pv-auth .pv-gate__lead { font-size: var(--type-body); line-height: 1.65; margin: 14px 0 28px; }
+.pv-auth .pv-form input:not([data-vault-code], [data-vault-enroll-code]), .pv-auth .pv-button, .pv-auth .pv-why, .pv-auth .pv-account-email { border-radius: var(--radius-control); }
+.pv-auth .pv-form input:not([data-vault-code], [data-vault-enroll-code]) { background: var(--bg-app); }
+.pv-auth .pv-form { gap: 12px; }
+.pv-auth .pv-form label { font-size: var(--type-caption); }
+.pv-auth .pv-button { font-weight: 600; }
+.pv-auth .pv-button:not(.pv-button--primary) { border-color: var(--border-control); }
+.pv-auth .pv-textbutton { font-size: var(--type-caption); }
+.pv-auth .pv-account-email { padding: 4px 8px 4px 14px; }
+.pv-auth .otp-code-field > span { border-radius: var(--radius-control); background: var(--bg-app); }
+.pv-auth .pv-auth-note { border-radius: var(--radius-control); }
+.pv-auth .qr { max-width: 220px; }
+.pv-gate.pv-unlock { display: grid; width: min(100%, 1040px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); padding: 0; margin: 0 auto; }
+.pv-unlock__intro { min-width: 0; padding: 16px 0; }
+.pv-unlock__headline { margin: 18px 0; font-size: clamp(34px, 3.6vw, 48px); line-height: 1.1; letter-spacing: var(--pv-font-letter-spacing-display); font-weight: 650; }
+.pv-unlock__headline span { color: var(--accent-text); }
+.pv-unlock__intro > p:not(.pv-access-eyebrow, .pv-unlock__headline) { max-width: 38ch; margin: 0; font-size: var(--type-body); line-height: 1.7; color: var(--text-secondary); }
+.pv-unlock__illustration { display: block; width: min(100%, 300px); height: auto; margin: 20px 0 8px; }
+.pv-unlock__steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 390px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.pv-unlock__steps > span { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--type-caption); }
+.pv-unlock__steps > span:first-child [data-pv-icon] { color: var(--success); }
+.pv-unlock__steps > span:last-child [data-pv-icon] { color: var(--accent-text); }
+.pv-unlock__main { min-width: 0; padding: 38px; border: 1px solid var(--pv-color-border-default); border-radius: var(--radius-card); background: var(--surface-1); }
+.pv-unlock__symbol { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 24px; border: 1px solid var(--accent-border); border-radius: var(--radius-card); color: var(--accent-text); background: var(--accent-subtle); }
+.pv-unlock__symbol .pv-icon { width: 24px; height: 24px; }
+.pv-unlock__main > .pv-access-eyebrow { margin-bottom: 12px; }
+.pv-unlock .pv-gate__title, .pv-unlock .pv-gate__lead, .pv-unlock .pv-gate__status { text-align: left; }
+.pv-unlock .pv-gate__title { font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
+.pv-unlock .pv-gate__lead { margin: 14px 0 28px; font-size: var(--type-body); color: var(--text-secondary); }
+.pv-unlock .pv-form { gap: 12px; }
+.pv-unlock .pv-form input { background: var(--bg-app); }
+.pv-unlock .pv-form > .pv-button { min-height: 48px; }
+.pv-unlock .pv-gate__status { margin: 16px 0 0; min-height: 0; }
+.pv-unlock__hint { display: flex; gap: 10px; align-items: flex-start; margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--border-subtle); color: var(--text-tertiary); font-size: var(--type-caption); line-height: 1.65; }
+.pv-unlock__hint [data-pv-icon] { margin-top: 3px; }
+.pv-unlock__exit { display: flex; justify-content: flex-start; margin-top: 14px; }
+.pv-unlock .pv-textbutton { min-height: 44px; padding-inline: 0; color: var(--accent-text); font-size: var(--type-caption); }
+@media (max-width: 900px) {
+    .pv-gate.pv-auth, .pv-gate.pv-unlock { width: min(100%, 480px); grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .pv-auth__brand, .pv-unlock__intro { display: none; }
+    .pv-auth__main, .pv-unlock__main { padding: 30px; }
+    .pv-auth .pv-gate__logo { display: block; width: 40px; height: 40px; margin-bottom: 24px; }
+}
+@media (max-width: 480px) {
+    .vault-shell:has(.pv-auth:not([hidden]), .pv-unlock:not([hidden])) .vault-content { padding: 28px 16px; }
+    .pv-auth__main, .pv-unlock__main { padding: 24px 20px; }
+    .pv-auth .pv-gate__title, .pv-unlock .pv-gate__title { font-size: 26px; }
+    .pv-auth .pv-gate__lead, .pv-unlock .pv-gate__lead { font-size: 14px; }
+    .pv-auth .pv-form input:not([data-vault-code], [data-vault-enroll-code]) { font-size: 16px; }
+}
+@media (max-height: 650px) {
+    .vault-shell:has(.pv-auth:not([hidden]), .pv-unlock:not([hidden])) .vault-content { align-items: flex-start; padding-top: 28px; padding-bottom: 28px; }
+    .pv-auth__brand { padding-top: 16px; }
+}
+
+[data-vault-local="true"] .pv-unlock__account-state, [data-vault-demo="true"] .pv-unlock__account-state { display: none; }

@@ -1,0 +1,231 @@
+/* Os ecrãs de entrada e desbloqueio mantêm a marca, o título e o formulário no mesmo fluxo visual. */
+
+.pv-page {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+}
+
+.pv-gate {
+    width: min(100%, 460px);
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-5);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.pv-gate[hidden] {
+    display: none;
+}
+
+.pv-gate__title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(26px, 4vw, var(--type-display));
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-align: center;
+}
+
+.pv-gate__lead {
+    margin: var(--space-3) 0 var(--space-7);
+    color: var(--text-tertiary);
+    font-size: var(--type-body);
+    line-height: 1.6;
+    text-align: center;
+}
+
+.pv-gate__status {
+    min-height: 20px;
+    margin: var(--space-5) auto 0;
+    color: var(--text-secondary);
+    font-size: var(--type-caption);
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* --- The form ------------------------------------------------------------------------------------------------ */
+
+.pv-form {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.pv-form label {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 550;
+}
+
+/* 16px on purpose: below that, iOS zooms the page in when a field is focused. */
+.pv-form :is(input:not([type="checkbox"]), select) {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    outline: 0;
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 16px;
+}
+
+.pv-form :is(input, select):focus-visible {
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 3px var(--focus-glow);
+}
+
+.otp-code-field {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    min-height: 48px;
+}
+
+.otp-code-field > span {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    display: grid;
+    min-width: 0;
+    min-height: 48px;
+    place-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 16px;
+}
+
+.otp-code-field > span {
+    transition: border-color var(--motion-hover) ease, box-shadow var(--motion-hover) ease;
+}
+
+.otp-code-field[data-otp-focused="true"] > span[data-otp-active="true"] {
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 1px var(--focus-glow);
+}
+
+/* Código recusado: o estado também é anunciado por aria-invalid, a cor não é o único sinal. */
+.otp-code-field[data-otp-invalid="true"] > span {
+    border-color: var(--danger-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .otp-code-field > span { transition: none; }
+}
+
+@media (max-width: 359px) {
+    .otp-code-field { gap: 4px; }
+    .otp-code-field > span { font-size: 15px; }
+}
+
+/* O campo real do código cobre as seis células e tem de ficar transparente. A regra genérica
+   `.pv-form :is(input:not([type="checkbox"]), select)` (0,2,1) pintava-lhe fundo, borda e padding por cima das células
+   (0,1,1). O prefixo .pv-form e o :not() elevam esta regra a (0,3,1): nenhum estilo genérico de campo a sobrepõe.
+   O campo fica POR BAIXO das células (z-index 0; as células, opacas e sem eventos de rato, ficam em cima): o preenchimento
+   automático do browser pinta fundo com !important; por baixo e com opacity 0 (continua focável, preenchível e a receber
+   a colagem), esse fundo nunca esconde nem mancha as células. */
+.pv-form .otp-code-field > input:not([type="checkbox"]),
+.otp-code-field > input {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 0;
+    color: transparent;
+    caret-color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.pv-page .otp-code-field input:focus-visible {
+    border: 0;
+    outline: 0;
+    outline-offset: 0;
+    box-shadow: none;
+}
+
+.pv-form > .pv-button {
+    margin-top: var(--space-2);
+}
+
+.pv-field-input {
+    position: relative;
+}
+
+.pv-form .pv-field-input input {
+    padding-right: 52px;
+}
+
+.pv-field-input .pv-iconbutton {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+}
+
+/* The entry form's password field carries two buttons (reveal, generate): the second sits further left, and
+   the input keeps clear of both instead of hiding under the last one drawn. Every other .pv-field-input has
+   only one button and stays as it was. */
+.pv-field-input--dual .pv-iconbutton:nth-of-type(2) {
+    right: 44px;
+}
+
+.pv-form .pv-field-input--dual input {
+    padding-right: 90px;
+}
+
+.pv-form textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    outline: 0;
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+}
+
+.pv-form textarea:focus-visible {
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 3px var(--focus-glow);
+}
+
+.pv-form :is(input, textarea)[aria-invalid="true"] {
+    border-color: var(--danger-text);
+}
+
+.pv-checkbox {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: var(--space-2);
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.pv-checkbox input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--control-on);
+}
+
+.pv-gate__logo { display: block; width: 58px; height: 58px; object-fit: contain; margin: 0 auto 20px; }
+.pv-rail img.pv-rail__brand { display: block; width: 32px; height: 32px; object-fit: contain; margin: 10px auto 22px; padding: 0; border-radius: 0; background: transparent; }
+.pv-step { color: var(--accent-text); font-weight: 700; }

@@ -1,0 +1,43 @@
+/* Gerado por design-system/tools/extract-footer-css.mjs a partir de marketing/styles.css (referência canónica). NÃO EDITAR À MÃO.
+   Regras do rodapé na mesma ordem de cascata da landing; nomes de variáveis históricos resolvem-se por aliases-help.css / aliases-landing.css. */
+.footer-support {display: inline-flex; align-self: flex-start;}
+.footer-support img {display: block; max-width: 100%; height: auto;}
+.footer-support {margin-top: 12px;}
+.site-footer a:hover {text-decoration: underline; text-underline-offset: 4px;}
+.site-footer {padding-block: 52px 20px; color: var(--pv-color-text-primary); background: var(--pv-color-surface-page);}
+.footer-main {display: grid; grid-template-columns: 1.2fr .8fr 1fr; gap: 48px; padding-bottom: 42px;}
+.footer-brand .brand {color: var(--pv-color-text-on-accent);}
+.footer-brand > p {margin-top: 15px; color: var(--pv-color-text-footer); font-size: var(--type-caption);}
+.footer-main nav {display: grid; justify-items: start; align-content: start; gap: 12px;}
+.footer-main nav h2 {margin-bottom: 3px; color: var(--pv-color-text-link); font-size: var(--type-caption); font-weight: 650; letter-spacing: .04em; text-transform: uppercase;}
+.footer-main nav a, .footer-main nav .legal-dialog-trigger {min-height: 44px; display: inline-flex; align-items: center; gap: 10px; color: var(--pv-color-text-primary); font-size: var(--type-caption);}
+.footer-main nav a:hover {color: var(--pv-color-text-link); text-decoration: underline; text-underline-offset: 4px;}
+.footer-main nav .legal-dialog-trigger {justify-self: start; padding: 0; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer;}
+.footer-main nav .legal-dialog-trigger:hover {color: var(--pv-color-text-link); text-decoration: underline; text-underline-offset: 4px;}
+.footer-bottom {display: flex; justify-content: space-between; gap: 24px; padding-top: 27px; color: var(--pv-color-text-footer); font-size: var(--type-caption);}
+.footer-bottom p {line-height: 1.5;}
+.footer-linkedin {width: 44px; height: 44px; display: inline-grid; flex: 0 0 44px; place-items: center; transition: background-color var(--pv-motion-duration-fast) var(--pv-motion-easing-standard);}
+.footer-linkedin img {display: block; width: 28px; height: auto; object-fit: contain;}
+.footer-linkedin:hover {background: var(--paper);}
+@media (max-width: 700px) {
+  .site-footer {padding-block: 40px 18px;}
+  .footer-main {grid-template-columns: 1fr 1fr; gap: 34px 24px; padding-bottom: 30px;}
+  .footer-brand {grid-column: 1 / -1;}
+  .footer-bottom {align-items: flex-start; flex-direction: column; gap: 5px;}
+}
+.site-footer {background: var(--pv-color-surface-page);}
+.site-footer {padding-top: 64px; border-top: 1px solid var(--pv-color-border-subtle);}
+.footer-main {grid-template-columns: 1.2fr .8fr 1fr 1fr; gap: 32px; padding-bottom: 48px;}
+.footer-brand > p {max-width: 24ch; font-size: 15px;}
+.footer-main nav h2 {color: var(--ink); font-size: 16px; letter-spacing: 0; text-transform: none; margin-bottom: 8px;}
+.footer-main nav a, .footer-main nav .legal-dialog-trigger {font-size: 15px; color: var(--muted);}
+.footer-main nav {gap: 4px;}
+.footer-bottom {border-top: 1px solid var(--pv-color-border-subtle); font-size: 14px;}
+@media (max-width: 900px) {
+  .footer-main {grid-template-columns: repeat(3, minmax(0, 1fr));}
+  .footer-brand {grid-column: 1 / -1;}
+}
+@media (max-width: 700px) {
+  .footer-main {grid-template-columns: 1fr 1fr; gap: 28px 24px;}
+  .footer-legal {grid-column: 1 / -1;}
+}

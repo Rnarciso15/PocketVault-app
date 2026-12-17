@@ -1,0 +1,806 @@
+/* The drawer: the detail of the selected entry or note. Closed until something is chosen, and then it opens on
+   the right, next to the tiles on a wide screen, over them on a medium one, and over everything on a phone. */
+
+.pv-drawer {
+    display: none;
+    width: var(--drawer-width);
+    min-height: 0;
+    overflow-y: auto;
+    border-left: 1px solid var(--border-subtle);
+    background: var(--bg-sidebar);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.pv-page[data-vault-detail="open"] .pv-drawer {
+    display: block;
+}
+
+.pv-detail {
+    padding: var(--space-6);
+}
+
+.pv-detail[hidden] {
+    display: none;
+}
+
+/* --- The head ------------------------------------------------------------------------------------------------ */
+
+.pv-detail__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.pv-detail__identity {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+    flex: 1;
+    min-width: 0;
+}
+
+.pv-detail__identity h2 {
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--type-subtitle);
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* O nome de um documento é editável e pode ser longo: mostra-se por inteiro (até 3 linhas), sem cortar. */
+.pv-detail__identity h2[data-vault-document-name] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Cabeçalho do documento: a identidade (ícone + nome + tipo) ocupa a primeira linha inteira e as ações passam
+   para uma segunda linha, alinhadas ao fim. Com o botão de fechar (36), o ícone (48) e quatro ações (4x36) lado a
+   lado, sobravam ~20-35 px ao nome em 360-375 px. Linha 1 = ícone (48) + identidade + fechar/voltar + duas folgas
+   de 12 px. Os botões medem 36 px (cursor fino) ou 44 px (≤720 px ou cursor grosseiro, base.css): 108 ou 116 px
+   fixos. Uma só base, 100% - 120px, serve os dois tamanhos (folga de 12 ou 4 px) e a ação seguinte (≥48 px) nunca
+   cabe, por isso as ações (ordem mais alta) quebram sempre para a linha 2. O fechar fica no canto superior direito. */
+[data-vault-document] .pv-detail__head {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+[data-vault-document] .pv-detail__identity {
+    flex: 1 1 calc(100% - 120px);
+    min-width: 0;
+}
+
+[data-vault-document] .pv-detail__close {
+    order: 1;
+    margin-left: auto;
+}
+
+[data-vault-document] .pv-detail__head > .pv-iconbutton:not(.pv-detail__close) {
+    order: 2;
+}
+
+.pv-detail__close {
+    order: 3;
+    margin-left: auto;
+}
+
+.pv-detail__close-narrow {
+    display: none;
+}
+
+/* Com o rato as áreas de clique (44 px) são maiores que o desenho (36 px): 4 px de folga em cada botão ao lado do
+   vizinho dão 16 px entre desenhos e 8 px entre áreas. Fechar nunca fica encostado a Apagar. */
+.pv-drawer .pv-detail__head > .pv-iconbutton + .pv-iconbutton {
+    margin-inline-start: 4px;
+}
+
+.pv-drawer :is([data-vault-entry], [data-vault-note]) .pv-detail__close {
+    margin-inline-start: 4px;
+}
+
+.pv-detail__meta {
+    margin: 0 0 var(--space-4);
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+}
+
+/* --- The fields ---------------------------------------------------------------------------------------------- */
+
+.pv-fields {
+    margin: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-tile);
+    background: var(--surface-1);
+}
+
+.pv-field {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.pv-field:last-child {
+    border-bottom: 0;
+}
+
+.pv-field[hidden] {
+    display: none;
+}
+
+.pv-field dt {
+    margin-bottom: var(--space-1);
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+    font-weight: 600;
+    letter-spacing: var(--pv-font-letter-spacing-label);
+    text-transform: uppercase;
+}
+
+.pv-field dd {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--type-body);
+}
+
+.pv-field__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pv-field--block dd {
+    display: block;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.pv-field--block dd.pv-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* The password: a mask until it is revealed, and then the text itself in the monospace face. */
+.pv-secret {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    overflow-wrap: anywhere;
+}
+
+.pv-secret.is-revealed {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    word-break: break-all;
+}
+
+/* The seconds a revealed password has left. */
+.pv-timer {
+    flex: 0 0 auto;
+    color: var(--accent-text);
+    font-size: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+}
+
+.pv-timer[hidden] {
+    display: none;
+}
+
+.pv-feedback {
+    min-height: 20px;
+    margin: var(--space-3) 0 0;
+    color: var(--danger-text);
+    font-size: var(--type-caption);
+    line-height: 1.5;
+}
+
+.pv-feedback.is-positive {
+    color: var(--success);
+}
+
+/* A 409: the owner picks, so both choices sit side by side, neither one styled as the "default". */
+.pv-conflict {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--danger-text);
+    border-radius: var(--radius-tile);
+}
+
+.pv-conflict p {
+    margin: 0;
+    color: var(--danger-text);
+    font-size: var(--type-caption);
+}
+
+.pv-conflict[hidden] {
+    display: none;
+}
+
+/* A note: its text as written, wrapped, never reformatted. */
+.pv-note {
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-tile);
+    background: var(--surface-1);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--type-body);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.pv-note-editor__toolbar-shell {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-tile);
+    background: var(--surface-1);
+}
+
+.pv-note-editor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    /* 2 px de folga por cima e por baixo: a área de acerto de 44 px dos botões (::after) fica dentro desta caixa com
+       overflow, em vez de cortada; a caixa de ferramentas perde 2 px de enchimento para a altura total não mudar. */
+    padding-block: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+
+.pv-note-editor__toolbar button,
+.pv-note-editor__toolbar select {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pv-note-editor__toolbar select { min-width: 0; max-width: 144px; min-height: 44px; border-color: var(--border-subtle); }
+/* O desenho dos botões fica a 40 px; o alvo de toque sobe a 44 px por ::after (o contorno de 1 px fica fora do bloco de posicionamento: 3 px por lado) (as listas de escolha, que não o têm, medem 44 px). */
+.pv-note-editor__toolbar button { position: relative; }
+.pv-note-editor__toolbar button::after { content: ""; position: absolute; inset: -3px; }
+.pv-note-editor__toolbar-shell :is(button, select):hover:not(:disabled) { background: var(--surface-2); }
+.pv-note-editor__toolbar-shell :is(button, select):is(:disabled, [aria-disabled="true"]) { color: var(--text-disabled); cursor: not-allowed; }
+.pv-note-editor__toolbar-shell :is(button, select)[aria-pressed="true"] { border-color: var(--accent-border); background: var(--accent-subtle); color: var(--text-primary); }
+.pv-note-editor__toolbar-shell :is(button, select):focus-visible { outline: var(--pv-stroke-focus) solid var(--focus-ring); outline-offset: 2px; }
+.pv-note-editor__overflow { margin: 0; padding-inline: var(--space-2); color: var(--text-secondary); font-size: var(--type-caption); }
+.pv-note-editor__tool-group { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; padding-inline-end: 8px; border-inline-end: 1px solid var(--border-subtle); }
+.pv-note-editor__tool-group:last-child { padding-inline-end: 0; border-inline-end: 0; }
+.pv-note-editor__tool-group [data-markdown-command="bold"],
+.pv-note-editor__tool-group [data-markdown-command="italic"],
+.pv-note-editor__tool-group [data-markdown-command="inline-code"],
+.pv-note-editor__tool-group [data-markdown-command="task"],
+.pv-note-editor__tool-group [data-markdown-command="quote"],
+.pv-note-editor__tool-group [data-markdown-command="rule"],
+.pv-note-editor__tool-group [data-markdown-command="undo"],
+.pv-note-editor__tool-group [data-markdown-command="redo"] { width: 40px; padding-inline: 0; }
+.pv-note-editor__tool-group code { font-family: var(--font-mono); }
+
+.pv-note-editor__content textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    resize: none;
+    padding: var(--space-4);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-tile);
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font: 15px/1.7 var(--font-ui);
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    tab-size: 4;
+}
+
+.pv-note-editor__content textarea:focus-visible { outline: var(--pv-stroke-focus) solid var(--focus-ring); outline-offset: 2px; }
+.pv-note-editor__status { margin: 0; color: var(--text-tertiary); font-size: var(--type-caption); }
+/* O estado «Por guardar» não depende só da cor: tem texto próprio e um ponto à frente. */
+.pv-note-editor__status[data-dirty="true"]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: currentColor; }
+.pv-note-editor__status[data-dirty="true"] { color: var(--text-secondary); }
+
+.pv-markdown-preview {
+    white-space: normal;
+}
+
+.pv-markdown-preview > :first-child { margin-top: 0; }
+.pv-markdown-preview > :last-child { margin-bottom: 0; }
+.pv-markdown-preview h1,
+.pv-markdown-preview h2,
+.pv-markdown-preview h3 { color: var(--text-primary); line-height: 1.3; }
+.pv-markdown-preview p,
+.pv-markdown-preview li,
+.pv-markdown-preview blockquote { overflow-wrap: anywhere; }
+.pv-markdown-preview blockquote { margin: var(--space-3) 0; padding: 2px var(--space-4); border-left: 3px solid var(--accent-text); color: var(--text-secondary); }
+.pv-markdown-preview a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.pv-markdown-preview hr { border: 0; border-top: 1px solid var(--border-strong); margin: var(--space-4) 0; }
+.pv-markdown-task { display: flex; align-items: baseline; gap: var(--space-2); margin: 6px 0; }
+.pv-markdown-task input { accent-color: var(--accent-fill); }
+.pv-markdown-code { overflow: hidden; margin: var(--space-3) 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-tile); background: var(--surface-1); }
+.pv-markdown-code figcaption { padding: 7px var(--space-3); border-bottom: 1px solid var(--border-subtle); color: var(--text-tertiary); font-size: var(--type-caption); }
+.pv-markdown-code pre { max-width: 100%; margin: 0; padding: var(--space-3); overflow-x: auto; color: var(--text-primary); font: 13px/1.6 var(--font-mono); white-space: pre; }
+.pv-markdown-code code,
+.pv-markdown-preview :not(pre) > code { font-family: var(--font-mono); }
+.pv-markdown-preview :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: var(--surface-2); }
+.pv-markdown-preview :is(h4, h5, h6) { color: var(--text-primary); line-height: 1.3; }
+.pv-markdown-table { display: block; max-width: 100%; overflow-x: auto; margin: var(--space-3) 0; border-collapse: collapse; }
+.pv-markdown-table :is(th, td) { padding: 6px var(--space-3); border: 1px solid var(--border-subtle); vertical-align: top; overflow-wrap: anywhere; }
+.pv-markdown-table th { background: var(--surface-2); color: var(--text-primary); font-weight: 700; }
+.pv-markdown-al-left { text-align: start; }
+.pv-markdown-al-center { text-align: center; }
+.pv-markdown-al-right { text-align: end; }
+
+@media (max-width: 720px) {
+    .pv-note-editor__toolbar { gap: 3px; }
+    .pv-note-editor__toolbar button { min-height: 40px; }
+    .pv-note-editor__toolbar select { min-height: 44px; }
+    .pv-note-editor__content textarea { font-size: 16px; }
+}
+
+/* --- Sizes --------------------------------------------------------------------------------------------------- */
+
+/* Medium: the drawer floats over the right edge instead of taking room from the tiles. */
+@media (max-width: 1100px) {
+    .pv-drawer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        box-shadow: var(--shadow-drawer);
+    }
+
+    .pv-app {
+        position: relative;
+    }
+}
+
+/* Narrow: a full screen over everything, with a way back where the thumb is. */
+@media (max-width: 720px) {
+    .pv-drawer {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        width: auto;
+        border-left: 0;
+        box-shadow: none;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .pv-detail__close {
+        order: -1;
+        margin-left: 0;
+    }
+
+    .pv-detail__close-wide {
+        display: none;
+    }
+
+    .pv-detail__close-narrow {
+        display: inline-flex;
+    }
+
+    /* Aqui o botão de voltar (44 neste intervalo) e o ícone (48) ficam na primeira linha: 44 + 48 + 2x12 = 116,
+       logo a base 100% - 120px deixa 4 px de folga. */
+    [data-vault-document] .pv-detail__identity { flex-basis: calc(100% - 120px); }
+    [data-vault-document] .pv-detail__close { order: -1; margin-left: 0; }
+    [data-vault-document] .pv-detail__head > .pv-iconbutton:not(.pv-detail__close) { order: 0; }
+}
+
+/* Em orientação horizontal e com pouca altura, o detalhe também ocupa o ecrã todo para manter os controlos acessíveis. */
+@media (max-width: 1100px) and (max-height: 480px) and (orientation: landscape) {
+    .pv-drawer {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        width: auto;
+        border-left: 0;
+        box-shadow: none;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .pv-detail__close { order: -1; margin-left: 0; }
+    .pv-detail__close-wide { display: none; }
+    .pv-detail__close-narrow { display: inline-flex; }
+    [data-vault-document] .pv-detail__identity { flex-basis: calc(100% - 120px); }
+    [data-vault-document] .pv-detail__close { order: -1; margin-left: 0; }
+    [data-vault-document] .pv-detail__head > .pv-iconbutton:not(.pv-detail__close) { order: 0; }
+}
+
+@media (max-width: 720px), (max-width: 1100px) and (max-height: 480px) and (orientation: landscape) {
+    .pv-drawer {
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+}
+
+/* A edição ocupa o app todo; só o texto (ou a pré-visualização) rola. */
+.pv-page[data-vault-note-editor="open"] .pv-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.pv-page[data-vault-note-editor="open"] .pv-rail,
+.pv-page[data-vault-note-editor="open"] .pv-main {
+    display: none;
+}
+
+.pv-page[data-vault-note-editor="open"] .pv-drawer {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+}
+
+.pv-page[data-vault-note-editor="open"] .pv-note-editor-screen {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: calc(var(--space-3) + env(safe-area-inset-top)) calc(clamp(var(--space-3), 3vw, var(--space-8)) + env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) calc(clamp(var(--space-3), 3vw, var(--space-8)) + env(safe-area-inset-left));
+}
+
+.pv-note-editor__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.pv-note-editor__header {
+    display: grid;
+    grid-template-columns: auto minmax(160px, 1fr) auto auto auto;
+    align-items: center;
+    gap: var(--space-3);
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* O erro de gravação fica entre o cabeçalho e a barra, à vista; sem texto não ocupa espaço. */
+.pv-note-editor__error { flex: 0 0 auto; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--danger-text); border-radius: var(--radius-control); }
+.pv-note-editor__error:empty { display: none; }
+
+.pv-note-editor__identity { display: grid; gap: 4px; min-width: 0; }
+.pv-note-editor__identity :is(h1, h2) { margin: 0; color: var(--text-tertiary); font-size: var(--type-caption); font-weight: 600; }
+.pv-note-editor__identity input,
+.pv-note-editor__category input {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font: inherit;
+}
+.pv-note-editor__identity input { width: 100%; font-size: var(--type-title); font-weight: 650; text-overflow: ellipsis; }
+.pv-note-editor__header .pv-note-editor__status { white-space: nowrap; }
+.pv-note-editor__back,
+.pv-note-editor__lock,
+.pv-note-editor__save { min-height: 44px; white-space: nowrap; }
+.pv-note-editor__back,
+.pv-note-editor__lock { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+
+.pv-note-editor__toolbar { flex: 1 1 auto; min-width: 0; }
+.pv-note-editor__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.pv-note-editor__content > :is(.pv-note-editor__category, .pv-note-editor__content-label, .pv-note-editor__surface, .pv-note-editor__stats, .pv-folder-custom) {
+    box-sizing: border-box;
+    width: min(100%, 68rem);
+    align-self: center;
+    flex: 0 0 auto;
+}
+
+.pv-note-editor__category { display: flex; align-items: center; gap: var(--space-3); color: var(--text-secondary); font-size: var(--type-caption); }
+.pv-note-editor__category input { flex: 1; min-width: 0; }
+.pv-note-editor__content-label { color: var(--text-secondary); font-size: var(--type-caption); }
+.pv-note-editor__content > [data-vault-note-form-error]:empty { display: none; }
+
+@media (max-width: 720px) {
+    .pv-page[data-vault-note-editor="open"] .pv-note-editor-screen { padding: calc(var(--space-2) + env(safe-area-inset-top)) calc(var(--space-3) + env(safe-area-inset-right)) calc(var(--space-2) + env(safe-area-inset-bottom)) calc(var(--space-3) + env(safe-area-inset-left)); }
+    .pv-note-editor__form { gap: var(--space-2); }
+    .pv-note-editor__header { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); }
+    .pv-note-editor__header .pv-note-editor__status { grid-column: 2; grid-row: 2; white-space: normal; }
+    .pv-note-editor__lock { grid-column: 3; grid-row: 2; }
+    .pv-note-editor__save { grid-column: 3; grid-row: 1; }
+    .pv-note-editor__identity input { font-size: 16px; }
+    .pv-note-editor__back,
+    .pv-note-editor__lock,
+    .pv-note-editor__save { padding-inline: var(--space-2); }
+    .pv-note-editor__toolbar {
+        flex-wrap: nowrap;
+        max-height: none;
+    }
+    .pv-note-editor__tool-group { flex: 0 0 auto; }
+    .pv-note-editor__content textarea { padding: var(--space-3); }
+}
+
+@media (max-width: 380px) {
+    .pv-note-editor__back,
+    .pv-note-editor__lock,
+    .pv-note-editor__save { font-size: var(--type-caption); }
+    .pv-note-editor__toolbar-shell :is(button, select) { padding-inline: 5px; }
+}
+
+/* Editar nome e descrição de um documento: o formulário ocupa o lugar dos campos de leitura. */
+.pv-document-edit {
+    margin-top: var(--space-3);
+}
+
+.pv-document-edit[hidden] {
+    display: none;
+}
+
+.pv-document-edit__actions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+/* --- Editor de notas ao vivo (um só painel) ---------------------------------------------------------------------------
+   Cada linha de Markdown é uma <div class="pv-md-line">; os marcadores (.pv-md-m) estão no texto mas escondidos, e só se
+   mostram no elemento ativo (.is-active). Tudo por classes: a CSP (style-src 'self') proíbe estilos em linha. Sem
+   transições nem animações: o movimento deste ecrã vem só do motion injetado (tokens --motion-*, 0 ms em movimento reduzido). */
+.pv-note-editor__content > .pv-note-editor__surface { flex: 1 1 0; min-height: 0; display: flex; }
+.pv-note-editor__surface > :is(.pv-md-live, textarea) { flex: 1 1 auto; min-width: 0; }
+.pv-note-editor__stats { margin: 0; color: var(--text-tertiary); font-size: var(--type-caption); }
+.pv-note-editor__stats:empty { display: none; }
+.pv-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.pv-note-editor__tool-group :is([data-markdown-command="strike"], [data-markdown-command="bullet"], [data-markdown-command="ordered"], [data-markdown-command="link"], [data-markdown-command="code"], [data-markdown-command="raw"]) { width: 40px; padding-inline: 0; }
+.pv-note-editor__raw code { font-size: var(--type-caption); font-weight: 700; }
+
+.pv-md-live {
+    box-sizing: border-box;
+    height: 100%;
+    overflow-y: auto;
+    padding: var(--space-4);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-tile);
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font: 15px/1.7 var(--font-ui);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    caret-color: var(--accent-text);
+}
+.pv-md-live:focus-visible { outline: var(--pv-stroke-focus) solid var(--focus-ring); outline-offset: 2px; }
+.pv-md-live[aria-disabled="true"] { color: var(--text-disabled); }
+
+/* Sem content-visibility: medido no Chromium 156 com 10 000 linhas, baixava o custo de substituir um nó (35 -> 17 ms) mas
+   subia o de alterar só texto (0,6 -> 16 ms); o editor já altera só o texto de um nó ao escrever texto simples. */
+.pv-md-line { position: relative; min-height: 1.7em; }
+
+/* Marcadores: escondidos; visíveis a cinzento só no elemento ativo. Os de lista numerada ficam sempre à vista. */
+.pv-md-m { display: none; color: var(--text-tertiary); font-family: var(--font-mono); font-size: 0.9em; font-style: normal; font-weight: 400; text-decoration: none; }
+.pv-md-line.is-active > .pv-md-m,
+.pv-md-i.is-active > .pv-md-m { display: inline; }
+.pv-md-keep { display: inline; color: var(--text-secondary); font-family: inherit; font-size: inherit; }
+
+.pv-md-heading { font-weight: 700; line-height: 1.3; margin-block: 0.5em 0.15em; }
+.pv-md-h1 { font-size: 1.7em; }
+.pv-md-h2 { font-size: 1.4em; }
+.pv-md-h3 { font-size: 1.2em; }
+
+.pv-md-strong { font-weight: 700; }
+.pv-md-em { font-style: italic; }
+.pv-md-del { text-decoration: line-through; }
+.pv-md-icode { padding: 0 0.25em; border-radius: 4px; background: var(--surface-2); font-family: var(--font-mono); font-size: 0.92em; }
+.pv-md-link { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Listas: o recuo vem de classes por nível; o ponto é um ::before que dá lugar ao marcador cru quando a linha está ativa. */
+.pv-md-in0, .pv-md-bullet, .pv-md-ordered, .pv-md-task { --pv-md-depth: 0; }
+.pv-md-in1 { --pv-md-depth: 1; }
+.pv-md-in2 { --pv-md-depth: 2; }
+.pv-md-in3 { --pv-md-depth: 3; }
+.pv-md-in4 { --pv-md-depth: 4; }
+.pv-md-in5 { --pv-md-depth: 5; }
+.pv-md-in6 { --pv-md-depth: 6; }
+.pv-md-bullet, .pv-md-ordered, .pv-md-task { padding-inline-start: calc(1.6em * (var(--pv-md-depth) + 1)); }
+.pv-md-bullet.is-active, .pv-md-ordered.is-active, .pv-md-task.is-active { padding-inline-start: calc(1.6em * var(--pv-md-depth)); }
+.pv-md-bullet:not(.is-active)::before { content: "•"; position: absolute; inset-inline-start: calc(1.6em * var(--pv-md-depth) + 0.45em); color: var(--text-secondary); }
+.pv-md-ordered:not(.is-active) > .pv-md-m:not(.pv-md-keep) { display: none; }
+
+.pv-md-box {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    width: 1.1em;
+    height: 1.1em;
+    margin-inline: -1.45em 0.35em;
+    vertical-align: -0.18em;
+    border: 1.5px solid var(--border-control);
+    border-radius: 4px;
+    background: var(--surface-1);
+    cursor: pointer;
+}
+.pv-md-box::before { content: ""; position: absolute; inset: -6px; } /* área de toque de pelo menos 24 px (WCAG 2.5.8) */
+.pv-md-task.is-active .pv-md-box { display: none; }
+.pv-md-task.is-done .pv-md-box { border-color: var(--accent-fill); background: var(--accent-fill); }
+.pv-md-task.is-done .pv-md-box::after { content: ""; position: absolute; inset-inline-start: 0.3em; top: 0.05em; width: 0.28em; height: 0.58em; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pv-md-task.is-done:not(.is-active) { color: var(--text-secondary); text-decoration: line-through; }
+
+.pv-md-quote { padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--accent-text); color: var(--text-secondary); }
+.pv-md-q2 { padding-inline-start: calc(var(--space-3) * 2); }
+.pv-md-q3, .pv-md-q4 { padding-inline-start: calc(var(--space-3) * 3); }
+
+.pv-md-hr:not(.is-active) { height: 0.8em; min-height: 0; margin-block: 0.4em; line-height: 0.8em; border-bottom: 1px solid var(--border-strong); }
+
+/* Bloco de código: as cercas só aparecem com o cursor no bloco; fechadas, são uma barra fina (a de cima mostra a linguagem). */
+.pv-md-code, .pv-md-fence, .pv-md-fence-close { padding-inline: var(--space-3); background: var(--surface-2); font-family: var(--font-mono); font-size: 13px; }
+.pv-md-fence { margin-top: 0.4em; border-top-left-radius: var(--radius-control); border-top-right-radius: var(--radius-control); }
+.pv-md-fence-close { margin-bottom: 0.4em; border-bottom-left-radius: var(--radius-control); border-bottom-right-radius: var(--radius-control); }
+.pv-md-fence:not(.is-active), .pv-md-fence-close:not(.is-active) { min-height: 0; line-height: 0.6; }
+.pv-md-fence:not(.is-active)::before { content: attr(data-language); display: block; color: var(--text-tertiary); font-size: 12px; line-height: 1.6; }
+
+/* títulos 4 a 6. */
+.pv-md-h4 { font-size: 1.1em; }
+.pv-md-h5 { font-size: 1em; }
+.pv-md-h6 { font-size: 0.95em; color: var(--text-secondary); }
+
+/* tabelas: cada linha é uma grelha com N colunas iguais; as barras (marcadores) ficam sempre escondidas para não
+   partirem a grelha, mesmo na linha ativa. A linha de alinhamento é um traço fino; com o cursor nela mostra o texto cru. */
+.pv-md-trow { display: grid; grid-template-columns: repeat(var(--pv-md-cols), minmax(4.5rem, 1fr)); border-inline: 1px solid var(--border-subtle); border-top: 1px solid var(--border-subtle); }
+.pv-md-trow.pv-md-tlast { border-bottom: 1px solid var(--border-subtle); margin-bottom: 0.4em; }
+.pv-md-line.pv-md-trow.is-active > .pv-md-m { display: none; }
+.pv-md-cell { min-width: 0; padding: 2px var(--space-2); border-inline-start: 1px solid var(--border-subtle); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pv-md-cell:first-of-type { border-inline-start: 0; }
+.pv-md-thead { background: var(--surface-2); font-weight: 700; margin-top: 0.4em; }
+.pv-md-tdelim { display: block; min-height: 0; height: 0; overflow: hidden; border-top: 1px solid var(--border-strong); }
+.pv-md-line.pv-md-tdelim.is-active { height: auto; min-height: 1.7em; }
+.pv-md-line.pv-md-tdelim.is-active > .pv-md-m { display: inline; }
+.pv-md-al-left { text-align: start; }
+.pv-md-al-center { text-align: center; }
+.pv-md-al-right { text-align: end; }
+.pv-md-cols-1 { --pv-md-cols: 1; }
+.pv-md-cols-2 { --pv-md-cols: 2; }
+.pv-md-cols-3 { --pv-md-cols: 3; }
+.pv-md-cols-4 { --pv-md-cols: 4; }
+.pv-md-cols-5 { --pv-md-cols: 5; }
+.pv-md-cols-6 { --pv-md-cols: 6; }
+.pv-md-cols-7 { --pv-md-cols: 7; }
+.pv-md-cols-8 { --pv-md-cols: 8; }
+.pv-md-cols-9 { --pv-md-cols: 9; }
+.pv-md-cols-10 { --pv-md-cols: 10; }
+.pv-md-cols-11 { --pv-md-cols: 11; }
+.pv-md-cols-12 { --pv-md-cols: 12; }
+
+/* procurar e substituir: painel por cima do texto; o realce usa a CSS Custom Highlight API (sem tocar no DOM).
+   As cores são pares de tokens já usados (texto sobre accent-subtle; on-accent sobre accent-fill, o do botão primário). */
+.pv-note-find { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-tile); background: var(--surface-2); }
+.pv-note-find[hidden] { display: none; }
+.pv-note-find__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pv-note-find__row[hidden] { display: none; }
+.pv-note-find__input { flex: 1 1 12rem; min-width: 0; min-height: 32px; }
+.pv-note-find__count { min-width: 5.5rem; margin: 0; color: var(--text-secondary); font-size: var(--type-caption); }
+.pv-note-find__option { color: var(--text-secondary); font-size: var(--type-caption); }
+::highlight(pv-find) { background-color: var(--accent-subtle); color: var(--text-primary); }
+::highlight(pv-find-current) { background-color: var(--accent-fill); color: var(--on-accent); }
+
+/* pega de arrastar: uma só, na linha do cursor, na margem esquerda (fora do fluxo, também nas grelhas de tabela). */
+.pv-md-handle { position: absolute; inset-inline-start: calc(-1 * var(--space-4) + 2px); top: 0; width: 12px; height: 1.7em; cursor: grab; color: var(--text-tertiary); user-select: none; }
+.pv-md-handle::before { content: "⋮⋮"; font-size: 12px; letter-spacing: -3px; line-height: 1.7em; }
+.pv-md-handle:hover { color: var(--accent-text); }
+.pv-md-drop { box-shadow: inset 0 2px 0 var(--accent-text); }
+
+/* zoom do texto (preferência local), modo de foco e diálogos (atalhos, ligação). */
+:is(.pv-md-live, textarea).pv-md-zoom-80 { font-size: calc(15px * 0.8); }
+:is(.pv-md-live, textarea).pv-md-zoom-90 { font-size: calc(15px * 0.9); }
+:is(.pv-md-live, textarea).pv-md-zoom-110 { font-size: calc(15px * 1.1); }
+:is(.pv-md-live, textarea).pv-md-zoom-120 { font-size: calc(15px * 1.2); }
+:is(.pv-md-live, textarea).pv-md-zoom-130 { font-size: calc(15px * 1.3); }
+:is(.pv-md-live, textarea).pv-md-zoom-140 { font-size: calc(15px * 1.4); }
+:is(.pv-md-live, textarea).pv-md-zoom-150 { font-size: calc(15px * 1.5); }
+:is(.pv-md-live, textarea).pv-md-zoom-160 { font-size: calc(15px * 1.6); }
+.pv-note-editor__text-tool span { font-size: var(--type-caption); font-weight: 700; }
+.pv-note-editor-screen[data-focus-mode="on"] :is(.pv-note-editor__back, .pv-note-editor__identity, .pv-note-editor__lock, .pv-note-editor__category, .pv-note-editor__stats) { display: none; }
+.pv-note-editor-screen[data-focus-mode="on"] .pv-note-editor__surface > :is(.pv-md-live, textarea) { max-width: 52rem; margin-inline: auto; }
+.pv-md-shortcuts { width: min(640px, calc(100% - 32px)); }
+.pv-md-shortcuts__table { width: 100%; margin-block: var(--space-3); border-collapse: collapse; font-size: var(--type-caption); }
+.pv-md-shortcuts__table :is(th, td) { padding: 6px var(--space-2); border-bottom: 1px solid var(--border-subtle); text-align: start; vertical-align: top; }
+.pv-md-shortcuts__table kbd { font-family: var(--font-mono); white-space: nowrap; }
+.pv-md-link-dialog input + label { margin-top: var(--space-3); }
+.pv-md-confirm__option { display: flex; gap: var(--space-2); align-items: center; font-size: var(--type-body, inherit); }
+.pv-markdown-image { margin: var(--space-3) 0; padding: var(--space-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-tile); color: var(--text-secondary); }
+.pv-markdown-image canvas { display: block; max-width: 100%; height: auto; margin-bottom: var(--space-2); }
+/* imagem decifrada localmente e desenhada num canvas (sem <img> nem URLs blob:; a CSP img-src mantém-se). */
+.pv-md-image { display: block; max-width: 100%; height: auto; margin-block: 0.3em; border-radius: var(--radius-control); }
+.pv-md-imageline.is-missing .pv-md-image { display: none; }
+.pv-md-imageline.is-missing:not(.is-active)::after { content: "Imagem indisponível (bloqueada, apagada ou sem acesso aos documentos)"; color: var(--text-tertiary); font-size: var(--type-caption); }
+
+@media (max-width: 720px) {
+    .pv-md-live { padding: var(--space-3); font-size: 16px; }
+}
+
+/* Com ponteiro grosso o botão já mede 44 px e a área não é ampliada: as folgas voltam ao compacto. */
+@media (max-width: 720px), (pointer: coarse) {
+    .pv-field dd {
+        gap: var(--space-2);
+    }
+
+    .pv-drawer .pv-detail__head > .pv-iconbutton + .pv-iconbutton,
+    .pv-drawer :is([data-vault-entry], [data-vault-note]) .pv-detail__close {
+        margin-inline-start: 0;
+    }
+}
+
+@media (forced-colors: active) {
+    .pv-md-box { border-color: CanvasText; forced-color-adjust: none; background: Canvas; }
+    .pv-md-task.is-done .pv-md-box { background: Highlight; border-color: Highlight; }
+    .pv-md-hr:not(.is-active) { border-bottom-color: CanvasText; }
+    .pv-md-quote { border-inline-start-color: CanvasText; }
+    .pv-md-icode, .pv-md-code, .pv-md-fence, .pv-md-fence-close { border: 1px solid transparent; }
+    .pv-md-link { color: LinkText; }
+}
+
+/* Formulário de password (2026-12-08): fechar na mesma linha do título, cabeçalho mais baixo e «Guardar» sempre visível
+   (rodapé colado ao fundo do painel que faz scroll; o resto do formulário passa por baixo). */
+[data-vault-entry-form] .pv-form > .pv-button[data-vault-entry-form-save] {
+    position: sticky;
+    bottom: var(--space-3);
+    z-index: 1;
+    margin-top: var(--space-4);
+    box-shadow: 0 0 0 var(--space-3) var(--surface-1);
+}
+
+/* Campo da password + «Gerar» com texto, como no Desktop (2026-12-08). */
+.pv-password-row { display: flex; align-items: stretch; gap: var(--space-2); }
+.pv-password-row > .pv-field-input { flex: 1 1 auto; min-width: 0; }
+.pv-password-row > .pv-generate { flex: 0 0 auto; padding-inline: var(--space-4); }

@@ -1,0 +1,128 @@
+.vault-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* Installed on a phone the page reaches the screen's edges; keep it clear of the notch in landscape
+       and of the home indicator. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    color: var(--text-primary);
+
+    background: var(--bg-app);
+}
+
+.vault-header {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 34px;
+
+    border-bottom: 1px solid var(--border-subtle);
+
+    background: var(--bg-app);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+
+    color: var(--text-primary);
+    text-decoration: none;
+
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    display: block;
+    border-radius: 9px;
+    object-fit: contain;
+}
+
+.vault-content {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 56px 24px;
+}
+
+#blazor-error-ui {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .brand {
+        min-height: 44px;
+    }
+
+    .vault-header {
+        height: 64px;
+        padding: 0 18px;
+    }
+
+    .brand {
+        font-size: 16px;
+    }
+
+    .brand-mark {
+        width: 32px;
+        height: 32px;
+    }
+
+    .vault-content {
+        padding: 36px 20px;
+    }
+
+}
+
+/* Once the vault is open it is the whole screen: no header, no footer, no frame. The screens before it keep them. */
+.vault-shell:has([data-vault-content]:not([hidden])) .vault-header,
+.vault-shell:has([data-vault-content]:not([hidden])) .vault-footer-slot {
+    display: none;
+}
+
+.vault-content:has([data-vault-content]:not([hidden])) {
+    padding: 0;
+    align-items: stretch;
+}
+
+/* Acesso ao produto: marca e estrutura da landing, com navegação reduzida. */
+.vault-content:has(.account-page) { padding: 0; }
+.vault-shell:has(.account-page) { background: var(--pv-color-surface-page); }
+.vault-header { height: auto; min-height: 80px; padding: 12px max(24px, calc((100% - 1280px) / 2)); gap: 20px; background: var(--pv-color-surface-primary); }
+.brand { font-size: 24px; font-weight: 700; letter-spacing: -.04em; white-space: nowrap; }
+.brand-vault { font-weight: 400; }
+.brand-mark { width: 40px; height: 40px; border-radius: 8px; }
+.vault-header-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px 20px; font-size: 14px; }
+.vault-header-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); text-decoration: none; }
+.vault-header-links a:hover { color: var(--accent-text); text-decoration: none; }
+.vault-header-links .vault-header-login { display: none; }
+.vault-shell:has([data-vault-register]:not([hidden])) .vault-header-login { display: inline-flex; }
+.vault-source { margin: 0; padding: 12px max(24px, calc((100% - 1280px) / 2)) 20px; background: var(--pv-color-surface-page); color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.vault-source a { color: var(--accent-text); text-underline-offset: 3px; }
+@media (max-width: 700px) {
+    .vault-header { min-height: 72px; padding: 12px 20px; gap: 12px; }
+    .brand { font-size: 22px; gap: 8px; }
+    .brand-mark { width: 36px; height: 36px; }
+    .vault-header-links { font-size: 13px; gap: 0 12px; }
+    .vault-source { padding-inline: 20px; }
+}
+@media (max-width: 480px) {
+    .vault-header { flex-wrap: wrap; }
+    .vault-header-links { margin-left: auto; }
+    .vault-shell:has([data-vault-register]:not([hidden])) .vault-header-links { width: 100%; justify-content: space-between; }
+}

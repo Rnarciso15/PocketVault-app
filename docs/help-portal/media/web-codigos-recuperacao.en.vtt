@@ -1,0 +1,13 @@
+WEBVTT
+
+1
+00:00:01.214 --> 00:00:05.414
+Under “Account”, in the “Security” section, you can generate account recovery codes.
+
+2
+00:00:05.415 --> 00:00:10.415
+Tick that you understand the previous codes stop working and type the Authenticator code.
+
+3
+00:00:10.422 --> 00:00:15.422
+Press “Generate codes”. Keep the eight codes off the computer: they do not recover the vault.

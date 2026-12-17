@@ -1,0 +1,671 @@
+{
+  "extDescription": {
+    "message": "Preenche no browser as passwords do teu cofre PocketVault. O cofre fica cifrado e só é aberto neste dispositivo."
+  },
+  "documentLang": {
+    "message": "pt-PT"
+  },
+  "actionTitle": {
+    "message": "PocketVault"
+  },
+  "settings": {
+    "message": "Definições"
+  },
+  "statusGroupLabel": {
+    "message": "Estado da conta e do cofre"
+  },
+  "accountSignedOut": {
+    "message": "Sem sessão"
+  },
+  "accountAuthenticated": {
+    "message": "Com sessão"
+  },
+  "accountUnknown": {
+    "message": "Estado de sessão desconhecido"
+  },
+  "vaultLocked": {
+    "message": "Bloqueado"
+  },
+  "vaultUnlocking": {
+    "message": "A desbloquear"
+  },
+  "vaultUnlocked": {
+    "message": "Desbloqueado"
+  },
+  "vaultUnknown": {
+    "message": "Estado do cofre desconhecido"
+  },
+  "passwords": {
+    "message": "Passwords"
+  },
+  "signedOutHeading": {
+    "message": "Entra no PocketVault Web"
+  },
+  "signedOutBody": {
+    "message": "Acede às passwords do teu cofre cifrado."
+  },
+  "signIn": {
+    "message": "Entrar"
+  },
+  "webVaultEyebrow": {
+    "message": "COFRE WEB"
+  },
+  "unlockHeading": {
+    "message": "Desbloqueia para continuar"
+  },
+  "unlockExplanation": {
+    "message": "A password principal é usada localmente para abrir as chaves do cofre."
+  },
+  "selectVault": {
+    "message": "Selecionar cofre"
+  },
+  "vaultsLoading": {
+    "message": "A carregar cofres…"
+  },
+  "unlockSelectionHelp": {
+    "message": "A extensão usa a password principal temporariamente para desbloquear o cofre neste dispositivo. Não a guarda nem a envia ao servidor."
+  },
+  "prepareUnlock": {
+    "message": "Preparar desbloqueio"
+  },
+  "masterPassword": {
+    "message": "Password principal"
+  },
+  "showMasterPassword": {
+    "message": "Mostrar a password principal"
+  },
+  "unlock": {
+    "message": "Desbloquear"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "unlockProgress": {
+    "message": "A verificar a password e a desbloquear o cofre…"
+  },
+  "thisWebsite": {
+    "message": "Neste website"
+  },
+  "currentHttpsPage": {
+    "message": "Página HTTPS atual"
+  },
+  "refresh": {
+    "message": "Atualizar"
+  },
+  "searchingMatches": {
+    "message": "A procurar correspondências…"
+  },
+  "matchingPasswords": {
+    "message": "Passwords correspondentes"
+  },
+  "matchingOptions": {
+    "message": "Correspondência"
+  },
+  "includeSubdomains": {
+    "message": "Incluir subdomínios relacionados"
+  },
+  "subdomainWarning": {
+    "message": "Cada preenchimento noutro subdomínio exige confirmação. O website pode ler os campos preenchidos."
+  },
+  "lockVault": {
+    "message": "Bloquear cofre"
+  },
+  "generatePasswordHeading": {
+    "message": "Gerar password"
+  },
+  "generatedPassword": {
+    "message": "Password gerada"
+  },
+  "copyGeneratedPassword": {
+    "message": "Copiar password gerada"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "length": {
+    "message": "Comprimento"
+  },
+  "excludeAmbiguous": {
+    "message": "Excluir caracteres ambíguos"
+  },
+  "generator": {
+    "message": "Gerador"
+  },
+  "vaultSourceHeading": {
+    "message": "Origem do cofre"
+  },
+  "mode": {
+    "message": "Modo"
+  },
+  "modeDesktopUnavailable": {
+    "message": "Aplicação Desktop (indisponível)"
+  },
+  "modeDesktopNote": {
+    "message": "A ligação ao cofre Desktop ainda não está disponível."
+  },
+  "modeUnavailable": {
+    "message": "O modo selecionado não está disponível neste browser."
+  },
+  "accountHeading": {
+    "message": "Conta"
+  },
+  "signOut": {
+    "message": "Sair"
+  },
+  "savePromptHeading": {
+    "message": "Guardar passwords"
+  },
+  "savePromptToggle": {
+    "message": "Oferecer guardar passwords ao entrar em sites"
+  },
+  "savePromptNeverList": {
+    "message": "Sites sem pedido para guardar"
+  },
+  "mainNavigation": {
+    "message": "Navegação principal"
+  },
+  "unlockToSearch": {
+    "message": "Desbloqueia o cofre para procurar passwords."
+  },
+  "signInAndUnlockToSearch": {
+    "message": "Entra e desbloqueia um cofre para procurar passwords."
+  },
+  "httpsOnly": {
+    "message": "O autofill só funciona em páginas HTTPS."
+  },
+  "pageCheckFailed": {
+    "message": "Não foi possível verificar esta página."
+  },
+  "noMatches": {
+    "message": "Não há passwords correspondentes a este website."
+  },
+  "noUsername": {
+    "message": "Sem utilizador"
+  },
+  "savedForSubdomain": {
+    "message": "Password guardada para $HOST$; confirma o subdomínio atual.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmFillAria": {
+    "message": "Confirmo o preenchimento em $PAGE$: $NAME$, guardada para $HOST$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      },
+      "host": {
+        "content": "$3"
+      }
+    }
+  },
+  "confirmFill": {
+    "message": "Confirmo o preenchimento em $PAGE$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "fill": {
+    "message": "Preencher"
+  },
+  "filled": {
+    "message": "Preenchido. O formulário não foi enviado."
+  },
+  "noLoginForm": {
+    "message": "Não foi encontrado nenhum formulário de entrada compatível."
+  },
+  "vaultLockedUnlockAgain": {
+    "message": "O cofre está bloqueado. Desbloqueia-o para continuar."
+  },
+  "fillFailed": {
+    "message": "Não foi possível preencher esta página."
+  },
+  "copyUsername": {
+    "message": "Copiar utilizador"
+  },
+  "usernameCopied": {
+    "message": "Utilizador copiado."
+  },
+  "usernameCopyFailed": {
+    "message": "Não foi possível copiar o utilizador."
+  },
+  "copyPassword": {
+    "message": "Copiar password"
+  },
+  "authorisingCopy": {
+    "message": "A autorizar a cópia…"
+  },
+  "passwordCopied": {
+    "message": "Password copiada. O clipboard pode ficar acessível a outras aplicações."
+  },
+  "passwordCopyFailed": {
+    "message": "Não foi possível copiar a password."
+  },
+  "lengthRange": {
+    "message": "Indica um comprimento entre 12 e 64 caracteres."
+  },
+  "sessionExpired": {
+    "message": "A sessão expirou ou foi revogada. Entra novamente."
+  },
+  "personalVault": {
+    "message": "Cofre pessoal"
+  },
+  "vaultNumber": {
+    "message": "Cofre $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "noVaults": {
+    "message": "Não há cofres disponíveis nesta conta."
+  },
+  "vaultsLoadFailed": {
+    "message": "Não foi possível carregar os cofres."
+  },
+  "serverUnavailable": {
+    "message": "O servidor está indisponível."
+  },
+  "authorisedPressAgain": {
+    "message": "Acesso autorizado. Prime novamente para entrar."
+  },
+  "signInFailed": {
+    "message": "Não foi possível entrar."
+  },
+  "signedOutLocally": {
+    "message": "A sessão foi terminada localmente."
+  },
+  "preparingUnlock": {
+    "message": "A preparar o desbloqueio…"
+  },
+  "prepareFailed": {
+    "message": "O servidor está indisponível ou não foi possível preparar o desbloqueio."
+  },
+  "prepareExpired": {
+    "message": "A preparação do desbloqueio expirou. Prepara novamente para continuar."
+  },
+  "unlockFailed": {
+    "message": "Não foi possível desbloquear o cofre. Verifica a password principal e tenta novamente."
+  },
+  "cancelUnconfirmed": {
+    "message": "Não foi possível confirmar o cancelamento. Prepara novamente o desbloqueio."
+  },
+  "clipboardPermissionDenied": {
+    "message": "Permite o acesso à área de transferência para copiar a password."
+  },
+  "generatedCopied": {
+    "message": "Password copiada. O clipboard pode permanecer acessível a outras aplicações."
+  },
+  "copyManually": {
+    "message": "Não foi possível copiar. Seleciona e copia a password manualmente."
+  },
+  "saveSettingsLoading": {
+    "message": "A carregar…"
+  },
+  "saveSettingsUnavailable": {
+    "message": "Indisponível nesta versão: o servidor ainda não permite que a extensão escreva no cofre."
+  },
+  "saveSettingsOff": {
+    "message": "Desativado. Depois de ativares, a extensão pede permissão para ver o envio dos formulários em sites HTTPS."
+  },
+  "saveSettingsOn": {
+    "message": "Ativo. Quando entrares num site, perguntamos se queres guardar a password."
+  },
+  "saveSettingsDenied": {
+    "message": "Sem a permissão de acesso aos sites a funcionalidade fica desativada."
+  },
+  "saveSettingsFailed": {
+    "message": "Não foi possível alterar esta definição."
+  },
+  "askAgain": {
+    "message": "Voltar a perguntar"
+  },
+  "askAgainFor": {
+    "message": "Voltar a perguntar em $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barDocTitle": {
+    "message": "PocketVault: guardar password"
+  },
+  "barActions": {
+    "message": "Ações do pedido"
+  },
+  "barUpdate": {
+    "message": "Atualizar password"
+  },
+  "barSave": {
+    "message": "Guardar"
+  },
+  "barNotNow": {
+    "message": "Agora não"
+  },
+  "barNever": {
+    "message": "Nunca para este site"
+  },
+  "barEdit": {
+    "message": "Editar"
+  },
+  "barClose": {
+    "message": "Fechar"
+  },
+  "barName": {
+    "message": "Nome"
+  },
+  "barUsername": {
+    "message": "Utilizador"
+  },
+  "barFolder": {
+    "message": "Pasta"
+  },
+  "barSaveWithChanges": {
+    "message": "Guardar com estas alterações"
+  },
+  "barSaveAsNew": {
+    "message": "Guardar como nova password"
+  },
+  "barConfirmUpdate": {
+    "message": "Confirmar atualização"
+  },
+  "barConfirmNotice": {
+    "message": "Isto substitui a password guardada. Clica outra vez para confirmar."
+  },
+  "barLockedTitle": {
+    "message": "Desbloqueia o PocketVault para guardar"
+  },
+  "barLockedBody": {
+    "message": "O cofre está bloqueado. A password de $HOST$ não foi guardada nem retida.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barUpdateTitle": {
+    "message": "Atualizar password?"
+  },
+  "barUpdateBody": {
+    "message": "Já guardaste $HOST$, mas com outra password.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barUpdateBodyUser": {
+    "message": "Já guardaste $HOST$ para $USERNAME$, mas com outra password.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "barSaveTitle": {
+    "message": "Guardar password?"
+  },
+  "barSaveBody": {
+    "message": "Guardar a password de $HOST$ no cofre PocketVault.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "barSaveBodyUser": {
+    "message": "Guardar a password de $HOST$ para $USERNAME$ no cofre PocketVault.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "barResultSaved": {
+    "message": "Password guardada no cofre."
+  },
+  "barResultUpdated": {
+    "message": "Password atualizada no cofre."
+  },
+  "barResultWriteUnavailable": {
+    "message": "Não foi guardada: esta versão da extensão só tem acesso de leitura ao cofre Cloud."
+  },
+  "barResultNeverSaved": {
+    "message": "Não voltamos a perguntar neste site. Podes mudar isto nas Definições da extensão."
+  },
+  "barResultDismissed": {
+    "message": "Pedido fechado. A password não foi guardada."
+  },
+  "barResultExpired": {
+    "message": "O pedido expirou. A password não foi guardada."
+  },
+  "barResultFailed": {
+    "message": "Não foi possível guardar. A password não foi guardada."
+  },
+  "moreActions": {
+    "message": "Mais ações para $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "fillDone": {
+    "message": "Preenchido"
+  },
+  "inlineIconLabel": {
+    "message": "Preencher com o PocketVault"
+  },
+  "inlineMenuDocTitle": {
+    "message": "Menu do PocketVault"
+  },
+  "inlineMenuTitle": {
+    "message": "PocketVault"
+  },
+  "inlineLoading": {
+    "message": "A procurar dados de acesso…"
+  },
+  "inlineSignedOutTitle": {
+    "message": "Entra no PocketVault"
+  },
+  "inlineSignedOutBody": {
+    "message": "Abre o PocketVault na barra do browser para entrares na tua conta."
+  },
+  "inlineLockedTitle": {
+    "message": "Desbloqueia o PocketVault"
+  },
+  "inlineLockedBody": {
+    "message": "Abre o PocketVault na barra do browser e desbloqueia o cofre. A password mestra nunca é pedida nesta página."
+  },
+  "inlineNoneTitle": {
+    "message": "Sem dados de acesso para este site"
+  },
+  "inlineNoneBody": {
+    "message": "Não há dados de acesso guardados para $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "inlineNoneBodyNoHost": {
+    "message": "Não há dados de acesso guardados para este site."
+  },
+  "inlineListTitle": {
+    "message": "Dados de acesso para $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "inlineEntryLabel": {
+    "message": "Preencher com $NAME$ ($USER$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "inlineFilled": {
+    "message": "Dados de acesso preenchidos."
+  },
+  "inlineFillFailed": {
+    "message": "Não foi possível preencher. Tenta pelo PocketVault na barra do browser."
+  },
+  "inlineErrorBody": {
+    "message": "Não foi possível obter os dados de acesso. Tenta pelo PocketVault na barra do browser."
+  },
+  "inlineClose": {
+    "message": "Fechar"
+  },
+  "inlineGenerateTitle": {
+    "message": "Password forte sugerida"
+  },
+  "inlineGenerateNotice": {
+    "message": "Gerada neste computador. Não fica guardada no PocketVault: copia-a ou guarda-a antes de continuar."
+  },
+  "inlineGeneratedLabel": {
+    "message": "Password sugerida"
+  },
+  "inlineUsePassword": {
+    "message": "Usar esta password"
+  },
+  "inlineAnotherPassword": {
+    "message": "Gerar outra"
+  },
+  "inlineSettingsHeading": {
+    "message": "Ícone nos campos de login"
+  },
+  "inlineSettingsToggle": {
+    "message": "Mostrar o ícone nos campos de login"
+  },
+  "inlineSettingsUnavailable": {
+    "message": "Indisponível nesta versão."
+  },
+  "inlineSettingsOff": {
+    "message": "Desativado. Ao ativares, a extensão pede acesso aos sites HTTPS para mostrar o ícone nos campos de login. Não lê o que escreves."
+  },
+  "inlineSettingsOn": {
+    "message": "Ativo. O ícone aparece nos campos de login e de criação de conta; só preenche o que escolheres."
+  },
+  "inlineSettingsDenied": {
+    "message": "Sem a permissão de acesso aos sites o ícone fica desativado."
+  },
+  "inlineSettingsFailed": {
+    "message": "Não foi possível alterar esta definição."
+  },
+  "barMoreActions": {
+    "message": "Mais ações"
+  },
+  "barSaving": {
+    "message": "A guardar…"
+  },
+  "barRetry": {
+    "message": "Tentar novamente"
+  },
+  "barResultFailedRetry": {
+    "message": "Não foi possível guardar ainda. A password continua só em memória; tenta outra vez."
+  },
+  "searchLabel": {
+    "message": "Pesquisar em todas as passwords"
+  },
+  "searchPlaceholder": {
+    "message": "Pesquisar em todas as passwords"
+  },
+  "searchButton": {
+    "message": "Pesquisar"
+  },
+  "searchResultsHeading": {
+    "message": "Resultados da pesquisa"
+  },
+  "searchClear": {
+    "message": "Limpar"
+  },
+  "searchRunning": {
+    "message": "A pesquisar…"
+  },
+  "searchNoResults": {
+    "message": "Sem resultados."
+  },
+  "searchFailed": {
+    "message": "Não foi possível pesquisar. Tenta outra vez."
+  },
+  "searchTruncated": {
+    "message": "Mostrados os primeiros $COUNT$ resultados. Refina a pesquisa.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "generateAnother": {
+    "message": "Gerar outra"
+  },
+  "inlineFilledUsername": {
+    "message": "Utilizador preenchido. Na etapa seguinte, volta a escolher esta conta para a password."
+  },
+  "inlineFilledPassword": {
+    "message": "Password preenchida."
+  },
+  "filledUsername": {
+    "message": "Utilizador preenchido. Quando a página pedir a password, volta a preencher."
+  },
+  "filledPassword": {
+    "message": "Password preenchida. O formulário não foi enviado."
+  },
+  "commandFillLogin": {
+    "message": "Preencher os dados de acesso neste site"
+  },
+  "shortcutFilled": {
+    "message": "PocketVault: dados de acesso preenchidos."
+  },
+  "shortcutNoMatch": {
+    "message": "PocketVault: sem dados de acesso guardados para $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "shortcutNoMatchNoHost": {
+    "message": "PocketVault: sem dados de acesso guardados para este site."
+  },
+  "shortcutMultiple": {
+    "message": "PocketVault: há várias contas para este site. Escolhe uma no PocketVault."
+  },
+  "shortcutLocked": {
+    "message": "PocketVault: desbloqueia o cofre no botão da extensão."
+  },
+  "shortcutSignedOut": {
+    "message": "PocketVault: entra primeiro no botão da extensão."
+  },
+  "shortcutNoForm": {
+    "message": "PocketVault: não encontrei um formulário de entrada nesta página."
+  },
+  "shortcutUnsupported": {
+    "message": "PocketVault: esta página não permite preencher (só HTTPS)."
+  },
+  "shortcutFailed": {
+    "message": "PocketVault: não foi possível preencher."
+  }
+}

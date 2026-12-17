@@ -1,0 +1,15 @@
+# ADR-0081 — Publicação em repositório novo com histórico limpo (2026-11-11)
+
+Estado: **aceite** pelo proprietário em 2026-11-11, após a auditoria de prontidão (`docs/github/public-readiness-audit-2026-11-11.md`). **Substitui o ponto 5 («só `main`» no repositório atual) e o ponto 6 («PR único para o remoto existente») do [ADR-0077](ADR-0077-demonstracao-academica-sandbox-e-github-2026-11-11.md)**. Nada é publicado nem enviado por esta decisão: criar o repositório e fazer push são os gates G1 e G3.
+
+| # | Decisão | Consequência |
+|---|---|---|
+| 1 | **O repositório público é novo**, com histórico limpo por tema e autor neutro. O repositório atual (`Rnarciso15/PocketVault`) **fica privado como arquivo de evidência** (histórico completo, PRs e issues antigas). | Nenhum dos 718 commits antigos, o email pessoal, as menções antigas ao empregador, a tailnet e os caminhos locais ficam públicos. As PRs/issues antigas não passam a públicas. |
+| 2 | **Curadoria aprovada:** mover para um arquivo privado `docs/archive`, `docs/history`, o inventário de ramos, `pastas de fluxos internos`, os relatórios de segurança com achados abertos e os rascunhos legais (até estarem corrigidos e validados); **anonimizar** o resto (protótipos, tailnet real, IDs de conta de alojamento, caminhos locais). | O repositório público tem README, arquitetura, guias e Help curtos. Os textos legais públicos só entram depois de validados. |
+| 3 | **Neutralizar todas as menções ao empregador** (documentação académica, exemplos de dados, `AGENTS.md`). | Substituir por «contexto profissional» e remover exemplos de dados com o nome, mantendo a regra de que é testemunho do proprietário e não confirmação institucional. |
+| 4 | **Exportação reprodutível:** um processo local (`scripts/`) cria a árvore pública a partir da branch final, aplica a lista de exclusão e as anonimizações, corre gitleaks e o varrimento de dados pessoais sobre o resultado e produz commits temáticos curtos com autor neutro, **sem push**. | Tarefa **T36**; corre-se por último (depois da limpeza T32–T35) e é revisto localmente pelo proprietário antes de qualquer push. |
+| 5 | **«Só `main`»** passa a aplicar-se ao repositório novo desde o primeiro dia (trivial). No repositório antigo os ramos podem ficar como arquivo; remover ramos/worktrees locais passa a ser arrumação opcional (gate G2). | A pasta de trabalho local mantém-se como está até o proprietário decidir. |
+
+**Pendente do proprietário:** nome e email públicos do autor dos commits (sugestão: o endereço `noreply` do GitHub), nome do repositório novo, licença source-available (T27) e validação jurídica, email de contacto do `SECURITY.md`.
+
+**Custo se estiver errado:** perde-se a ligação do histórico público ao privado (aceite, o arquivo mantém a evidência académica); o repositório novo começa sem estrelas/PRs; qualquer segredo ou dado pessoal esquecido na árvore exportada fica público desde o primeiro commit (mitigação: varrimentos automáticos e revisão local).

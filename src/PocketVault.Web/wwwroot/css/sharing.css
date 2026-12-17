@@ -1,0 +1,33 @@
+/* Partilha direta entre contas (ADR-0100). Só tokens do design system; sem valores fixos de cor, para claro e escuro. */
+.pv-share { width: min(560px, calc(100% - 32px)); }
+.pv-share__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.pv-share__head h2 { margin: 0; }
+.pv-share__body { display: grid; gap: var(--space-3); }
+.pv-share h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-body, 1rem); }
+.pv-share h4 { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-caption); color: var(--text-secondary); text-transform: none; }
+.pv-share p { margin: 0; }
+.pv-share__help { color: var(--text-secondary); font-size: var(--type-caption); overflow-wrap: anywhere; }
+.pv-share__input, .pv-share select { box-sizing: border-box; width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-control, 8px); background: var(--surface-1); color: var(--text-primary); font: inherit; }
+.pv-share__input:focus-visible, .pv-share select:focus-visible, .pv-share button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pv-share__digits { padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-2); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 1.05rem; letter-spacing: 0.04em; line-height: 1.8; word-spacing: 0.4em; overflow-wrap: anywhere; user-select: all; }
+.pv-share__code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pv-share__code code { overflow-wrap: anywhere; user-select: all; }
+.pv-share__check { display: flex; align-items: flex-start; gap: var(--space-2); }
+.pv-share__alert { padding: var(--space-3); border: 1px solid var(--danger-border); border-radius: var(--radius-card); background: var(--danger-subtle); color: var(--danger-text); }
+.pv-share__status.is-error { color: var(--danger-text); }
+.pv-share__status.is-ok { color: var(--success); }
+.pv-share__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.pv-share__list > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); }
+.pv-share__meta { color: var(--text-secondary); font-size: var(--type-caption); }
+.pv-share__detail { flex-basis: 100%; }
+.pv-share__fields { display: grid; gap: var(--space-2); margin: 0; }
+.pv-share__row { display: grid; gap: var(--space-1, 4px); }
+.pv-share__row dt { color: var(--text-secondary); font-size: var(--type-caption); }
+.pv-share__row dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; overflow-wrap: anywhere; }
+.pv-chip.is-verified, .pv-chip.is-accepted { border-color: var(--success); color: var(--success); }
+.pv-chip.is-changed, .pv-chip.is-revoked { border-color: var(--danger-border); color: var(--danger-text); }
+.pv-chip.is-pending, .pv-chip.is-unverified, .pv-chip.is-expired { border-color: var(--warning); color: var(--warning); }
+@media (max-width: 600px) { .pv-share { width: calc(100% - 16px); padding: var(--space-4); } .pv-share__list > li > button { flex: 1 1 100%; } }
+.pv-share input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 2px 0 0; accent-color: var(--accent-fill); }
+.pv-share input, .pv-share select { max-width: 100%; }
+.pv-share__body > .pv-button, .pv-share__area > .pv-button, .pv-share__verify > .pv-button { justify-self: start; }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#141518" />
+    @if (!Administrative)
+    {
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="PocketVault" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180.png" />
+    }
+    <base href="/" />
+    @if (!Administrative)
+    {
+        <ResourcePreloader />
+    }
+    <link rel="stylesheet" href="@Assets["design-tokens.css"]" />
+    <link rel="stylesheet" href="@Assets["tokens.css"]" />
+    @if (Administrative)
+    {
+        <link rel="stylesheet" href="@Assets["css/admin.css"]" />
+    }
+    else
+    {
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["css/base.css"]" />
+    <link rel="stylesheet" href="@Assets["css/signin.css"]" />
+    <link rel="stylesheet" href="@Assets["css/auth.css"]" />
+    <link rel="stylesheet" href="@Assets["css/shell.css"]" />
+    <link rel="stylesheet" href="@Assets["css/tiles.css"]" />
+    <link rel="stylesheet" href="@Assets["css/drawer.css"]" />
+    <link rel="stylesheet" href="@Assets["css/sharing.css"]" />
+    <link rel="stylesheet" href="@Assets["css/account.css"]" />
+    <link rel="stylesheet" href="@Assets["css/image-drop-zone.css"]" />
+    <link rel="stylesheet" href="@Assets["css/workspace.css"]" />
+    <link rel="stylesheet" href="@Assets["css/access.css"]" />
+    <link rel="stylesheet" href="@Assets["consent.css"]" />
+    <link rel="stylesheet" href="@Assets["css/site-footer.css"]" />
+    }
+    <link rel="stylesheet" href="@Assets["PocketVault.Web.styles.css"]" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="stylesheet" href="@Assets["service-icons.css"]" />
+    <HeadOutlet />
+</head>
+
+<body>
+    <div id="pv-consent-root" data-permanent></div>
+    <Routes />
+    <ClientScripts Administrative="Administrative" />
+    @if (!Administrative)
+    {
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    }
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private bool Administrative => HttpContext?.Request.Path.StartsWithSegments("/admin") == true;
+}

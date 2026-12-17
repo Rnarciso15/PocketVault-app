@@ -1,0 +1,38 @@
+/* Gerado por design-system/tools/build.mjs a partir de design-system/tokens/*.json. NÃO EDITAR À MÃO. */
+/* Nomes históricos da landing (só para prova de equivalência e adoção futura). */
+:root {
+  --ink: var(--pv-color-text-primary);
+  --muted: var(--pv-color-text-secondary);
+  --blue: var(--pv-color-text-emphasis);
+  --link-blue: var(--pv-color-text-link);
+  --button-blue: var(--pv-color-accent-fill);
+  --button-hover: var(--pv-color-accent-fill-hover);
+  --paper: var(--pv-color-surface-primary);
+  --field: var(--pv-color-surface-field);
+  --line: var(--pv-color-border-default);
+  --focus: var(--pv-color-focus-ring);
+  --type-caption: var(--pv-font-size-caption);
+  --type-ui: var(--pv-font-size-ui);
+  --type-body: var(--pv-font-size-body);
+  --type-lead: var(--pv-font-size-lead);
+  --type-heading: var(--pv-font-size-heading);
+  --type-display: var(--pv-font-size-display);
+  --radius-surface: var(--pv-radius-surface);
+  --radius-card: var(--pv-radius-card);
+  --radius-control: var(--pv-radius-control);
+  --radius-compact: var(--pv-radius-compact);
+  --space: var(--pv-space-gutter);
+  --hero-text: var(--pv-color-text-hero);
+  --hero-lead: var(--pv-color-text-hero-lead);
+  --hero-note: var(--pv-color-text-hero-note);
+  --panel-text: var(--pv-color-text-panel);
+  --panel-muted: var(--pv-color-text-panel-muted);
+  --nav-text: var(--pv-color-text-nav);
+  --nav-hover: var(--pv-color-text-nav-hover);
+  --followup-link: var(--pv-color-text-followup);
+  --highlight: var(--pv-color-accent-highlight);
+  --glow: var(--pv-color-surface-glow);
+  --selected: var(--pv-color-surface-selected);
+  --menu-border: var(--pv-color-border-menu-toggle);
+  --danger-form: var(--pv-color-status-danger-form);
+}

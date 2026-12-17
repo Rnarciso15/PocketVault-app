@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PocketVault.Core\PocketVault.Core.csproj" />
+  </ItemGroup>
+
+  <!-- ILogger for the account service's structured events. It ships with the ASP.NET Core shared
+       framework the host already runs on, so this adds no package. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\design-system\generated\email-tokens.json" LogicalName="PocketVault.Web.Application.Email.email-tokens.json" />
+  </ItemGroup>
+
+</Project>

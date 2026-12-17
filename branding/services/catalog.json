@@ -1,0 +1,1442 @@
+{
+  "$description": "Catálogo local partilhado. Um domínio desconhecido usa monograma; nunca há pedidos de favicon. Cores de monograma não constituem logótipos oficiais.",
+  "monogramPalette": [
+    "#4F5D9E",
+    "#3E7F7B",
+    "#7A4E8C",
+    "#8A5A3C",
+    "#3D6E9C",
+    "#6B5BA8",
+    "#2F7361",
+    "#8C5470",
+    "#55668F",
+    "#7C6A3E",
+    "#4A7A55",
+    "#87495B"
+  ],
+  "foreground": "#F5F3FF",
+  "brands": [
+    {
+      "host": "microsoft.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "live.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "outlook.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "office.com",
+      "colour": "#C4462F",
+      "image": null
+    },
+    {
+      "host": "azure.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "xbox.com",
+      "colour": "#3F8A2F",
+      "image": null
+    },
+    {
+      "host": "x.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "twitter.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "google.com",
+      "colour": "#3B72D9",
+      "image": null
+    },
+    {
+      "host": "gmail.com",
+      "colour": "#C4402F",
+      "image": null
+    },
+    {
+      "host": "youtube.com",
+      "colour": "#C4302F",
+      "image": null
+    },
+    {
+      "host": "android.com",
+      "colour": "#4C8C40",
+      "image": null
+    },
+    {
+      "host": "github.com",
+      "colour": "#3A3F46",
+      "image": null
+    },
+    {
+      "host": "gitlab.com",
+      "colour": "#C4552F",
+      "image": null
+    },
+    {
+      "host": "apple.com",
+      "colour": "#5A5F66",
+      "image": null
+    },
+    {
+      "host": "icloud.com",
+      "colour": "#3B84C4",
+      "image": null
+    },
+    {
+      "host": "amazon.com",
+      "colour": "#C4862F",
+      "image": null
+    },
+    {
+      "host": "amazon.es",
+      "colour": "#C4862F",
+      "image": null
+    },
+    {
+      "host": "facebook.com",
+      "colour": "#3B5A9B",
+      "image": null
+    },
+    {
+      "host": "instagram.com",
+      "colour": "#B03A72",
+      "image": null
+    },
+    {
+      "host": "whatsapp.com",
+      "colour": "#3F8A5C",
+      "image": null
+    },
+    {
+      "host": "linkedin.com",
+      "colour": "#2F6C9B",
+      "image": null
+    },
+    {
+      "host": "reddit.com",
+      "colour": "#C4552F",
+      "image": null
+    },
+    {
+      "host": "discord.com",
+      "colour": "#5560B0",
+      "image": null
+    },
+    {
+      "host": "slack.com",
+      "colour": "#5A3A5F",
+      "image": null
+    },
+    {
+      "host": "netflix.com",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "spotify.com",
+      "colour": "#3F8A4C",
+      "image": null
+    },
+    {
+      "host": "twitch.tv",
+      "colour": "#6B4BA8",
+      "image": null
+    },
+    {
+      "host": "steampowered.com",
+      "colour": "#3A4A6B",
+      "image": null
+    },
+    {
+      "host": "epicgames.com",
+      "colour": "#3A3F46",
+      "image": null
+    },
+    {
+      "host": "paypal.com",
+      "colour": "#2F5A8C",
+      "image": null
+    },
+    {
+      "host": "dropbox.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "openai.com",
+      "colour": "#2F7361",
+      "image": null
+    },
+    {
+      "host": "anthropic.com",
+      "colour": "#8A5A3C",
+      "image": null
+    },
+    {
+      "host": "adobe.com",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "ebay.com",
+      "colour": "#3B72D9",
+      "image": null
+    },
+    {
+      "host": "booking.com",
+      "colour": "#2F5A9B",
+      "image": null
+    },
+    {
+      "host": "airbnb.com",
+      "colour": "#B03A5A",
+      "image": null
+    },
+    {
+      "host": "uber.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "cloudflare.com",
+      "colour": "#C4862F",
+      "image": null
+    },
+    {
+      "host": "nvidia.com",
+      "colour": "#4C8C40",
+      "image": null
+    },
+    {
+      "host": "wikipedia.org",
+      "colour": "#4A4F58",
+      "image": null
+    },
+    {
+      "host": "cgd.pt",
+      "colour": "#2F6FA8",
+      "image": null
+    },
+    {
+      "host": "millenniumbcp.pt",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "santander.pt",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "novobanco.pt",
+      "colour": "#3F8A5C",
+      "image": null
+    },
+    {
+      "host": "bancomontepio.pt",
+      "colour": "#2F7361",
+      "image": null
+    },
+    {
+      "host": "activobank.pt",
+      "colour": "#C4552F",
+      "image": null
+    },
+    {
+      "host": "revolut.com",
+      "colour": "#3A4A6B",
+      "image": null
+    },
+    {
+      "host": "mbway.pt",
+      "colour": "#B02A5A",
+      "image": null
+    },
+    {
+      "host": "continente.pt",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "worten.pt",
+      "colour": "#C4552F",
+      "image": null
+    },
+    {
+      "host": "meo.pt",
+      "colour": "#3B72D9",
+      "image": null
+    },
+    {
+      "host": "nos.pt",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "vodafone.pt",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "edp.pt",
+      "colour": "#C4862F",
+      "image": null
+    },
+    {
+      "host": "galp.pt",
+      "colour": "#C4552F",
+      "image": null
+    },
+    {
+      "host": "cttexpresso.pt",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "ctt.pt",
+      "colour": "#B02A2F",
+      "image": null
+    },
+    {
+      "host": "portaldasfinancas.gov.pt",
+      "colour": "#2F5A8C",
+      "image": null
+    },
+    {
+      "host": "seg-social.pt",
+      "colour": "#2F6C6B",
+      "image": null
+    },
+    {
+      "host": "autoridadetributaria.pt",
+      "colour": "#2F5A8C",
+      "image": null
+    },
+    {
+      "host": "sns.gov.pt",
+      "colour": "#2F7361",
+      "image": null
+    },
+    {
+      "host": "gov.pt",
+      "colour": "#2F5A8C",
+      "image": null
+    },
+    {
+      "host": "cp.pt",
+      "colour": "#3F8A5C",
+      "image": null
+    },
+    {
+      "host": "olx.pt",
+      "colour": "#5A6BA8",
+      "image": null
+    },
+    {
+      "host": "codeberg.org",
+      "colour": "#2D3036",
+      "image": "codeberg.org.png",
+      "subdomains": []
+    },
+    {
+      "host": "sourcehut.org",
+      "colour": "#2D3036",
+      "image": "sourcehut.org.png",
+      "subdomains": []
+    },
+    {
+      "host": "sr.ht",
+      "colour": "#2D3036",
+      "image": "sr.ht.png",
+      "subdomains": [
+        "git.sr.ht",
+        "hg.sr.ht",
+        "meta.sr.ht",
+        "builds.sr.ht",
+        "lists.sr.ht",
+        "todo.sr.ht"
+      ]
+    },
+    {
+      "host": "liberapay.com",
+      "colour": "#2D3036",
+      "image": "liberapay.com.png",
+      "subdomains": []
+    },
+    {
+      "host": "godotengine.org",
+      "colour": "#2D3036",
+      "image": "godotengine.org.png",
+      "subdomains": [
+        "forum.godotengine.org"
+      ]
+    },
+    {
+      "host": "haveibeenpwned.com",
+      "colour": "#2D3036",
+      "image": "haveibeenpwned.com.png",
+      "subdomains": []
+    },
+    {
+      "host": "tiktok.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "pinterest.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "snapchat.com",
+      "colour": "#8A7A12",
+      "image": null
+    },
+    {
+      "host": "telegram.org",
+      "colour": "#2F7DB5",
+      "image": null
+    },
+    {
+      "host": "signal.org",
+      "colour": "#3A5BD0",
+      "image": null
+    },
+    {
+      "host": "messenger.com",
+      "colour": "#3B72D9",
+      "image": null
+    },
+    {
+      "host": "tumblr.com",
+      "colour": "#35465C",
+      "image": null
+    },
+    {
+      "host": "quora.com",
+      "colour": "#A82B21",
+      "image": null
+    },
+    {
+      "host": "medium.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "substack.com",
+      "colour": "#C2501F",
+      "image": null
+    },
+    {
+      "host": "stackoverflow.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "stackexchange.com",
+      "colour": "#3B6EA5",
+      "image": null
+    },
+    {
+      "host": "npmjs.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "docker.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "bitbucket.org",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "atlassian.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "jira.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "trello.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "notion.so",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "figma.com",
+      "colour": "#7A4EC9",
+      "image": null
+    },
+    {
+      "host": "canva.com",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "asana.com",
+      "colour": "#C2455E",
+      "image": null
+    },
+    {
+      "host": "monday.com",
+      "colour": "#C2402F",
+      "image": null
+    },
+    {
+      "host": "clickup.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "zoom.us",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "webex.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "skype.com",
+      "colour": "#2F7DB5",
+      "image": null
+    },
+    {
+      "host": "teams.microsoft.com",
+      "colour": "#5A5FC2",
+      "image": null
+    },
+    {
+      "host": "onedrive.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "sharepoint.com",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "box.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "mega.nz",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "wetransfer.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "protonmail.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "proton.me",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "tutanota.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "tuta.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "yahoo.com",
+      "colour": "#6B3EC2",
+      "image": null
+    },
+    {
+      "host": "aol.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "zoho.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "mail.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "gmx.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "aws.amazon.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "digitalocean.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "heroku.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "vercel.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "netlify.com",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "namecheap.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "godaddy.com",
+      "colour": "#2F7F6B",
+      "image": null
+    },
+    {
+      "host": "ovh.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "hetzner.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "cloudflare.net",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "oracle.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "ibm.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "intel.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "amd.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "dell.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "hp.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "lenovo.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "samsung.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "sony.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "playstation.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "nintendo.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "ea.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "ubisoft.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "battle.net",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "blizzard.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "riotgames.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "roblox.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "minecraft.net",
+      "colour": "#3F7F2F",
+      "image": null
+    },
+    {
+      "host": "gog.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "itch.io",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "humblebundle.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "hulu.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "disneyplus.com",
+      "colour": "#2F4FBF",
+      "image": null
+    },
+    {
+      "host": "primevideo.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "crunchyroll.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "tidal.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "vimeo.com",
+      "colour": "#2F7DB5",
+      "image": null
+    },
+    {
+      "host": "dailymotion.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "flickr.com",
+      "colour": "#B3267A",
+      "image": null
+    },
+    {
+      "host": "imgur.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "unsplash.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "behance.net",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "dribbble.com",
+      "colour": "#B3265E",
+      "image": null
+    },
+    {
+      "host": "etsy.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "aliexpress.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "alibaba.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "temu.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "shein.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "walmart.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "target.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "bestbuy.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "ikea.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "zara.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "hm.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "decathlon.pt",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "fnac.pt",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "elcorteingles.pt",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "pcdiga.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "globaldata.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "kuantokusta.pt",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "vinted.com",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "vinted.pt",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "idealista.pt",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "imovirtual.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "custojusto.pt",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "pingodoce.pt",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "lidl.pt",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "auchan.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "mercadona.pt",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "glovoapp.com",
+      "colour": "#B58A12",
+      "image": null
+    },
+    {
+      "host": "ubereats.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "boltfood.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "bolt.eu",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "cabify.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "flixbus.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "ryanair.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "easyjet.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "tap.pt",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "flytap.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "expedia.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "tripadvisor.com",
+      "colour": "#2F7F6B",
+      "image": null
+    },
+    {
+      "host": "skyscanner.net",
+      "colour": "#2F7DB5",
+      "image": null
+    },
+    {
+      "host": "kayak.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "trivago.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "visa.com",
+      "colour": "#2F4FBF",
+      "image": null
+    },
+    {
+      "host": "mastercard.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "americanexpress.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "wise.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "n26.com",
+      "colour": "#2F7F6B",
+      "image": null
+    },
+    {
+      "host": "monzo.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "stripe.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "coinbase.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "binance.com",
+      "colour": "#B58A12",
+      "image": null
+    },
+    {
+      "host": "kraken.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "crypto.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "bancobpi.pt",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "bpi.pt",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "credito-agricola.pt",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "creditoagricola.pt",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "bankinter.pt",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "eurobic.pt",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "openbank.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "trade-republic.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "degiro.pt",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "xtb.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "etoro.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "lastpass.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "bitwarden.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "1password.com",
+      "colour": "#2F6FBF",
+      "image": null
+    },
+    {
+      "host": "dashlane.com",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "nordvpn.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "expressvpn.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "protonvpn.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "mozilla.org",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "firefox.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "brave.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "opera.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "duckduckgo.com",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "bing.com",
+      "colour": "#2F7F8C",
+      "image": null
+    },
+    {
+      "host": "ecosia.org",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "coursera.org",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "udemy.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "khanacademy.org",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "duolingo.com",
+      "colour": "#3F7F2F",
+      "image": null
+    },
+    {
+      "host": "edx.org",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "classroom.google.com",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "moodle.org",
+      "colour": "#B5541B",
+      "image": null
+    },
+    {
+      "host": "ulisboa.pt",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "up.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "uc.pt",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "fenix.tecnico.ulisboa.pt",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "unl.pt",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "ipp.pt",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "ua.pt",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "uminho.pt",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "sapo.pt",
+      "colour": "#2F7F4A",
+      "image": null
+    },
+    {
+      "host": "iol.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "publico.pt",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "expresso.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "cmjornal.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "record.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "abola.pt",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "nytimes.com",
+      "colour": "#2A2A2E",
+      "image": null
+    },
+    {
+      "host": "bbc.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "bbc.co.uk",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "cnn.com",
+      "colour": "#B3262E",
+      "image": null
+    },
+    {
+      "host": "theguardian.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "hbomax.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "max.com",
+      "colour": "#2F5FBF",
+      "image": null
+    },
+    {
+      "host": "deezer.com",
+      "colour": "#6B4EC2",
+      "image": null
+    },
+    {
+      "host": "soundcloud.com",
+      "colour": "#B5541B",
+      "image": null
+    }
+  ],
+  "provenance": {
+    "codeberg.org.png": {
+      "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/codeberg.svg",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrievedOn": "2026-11-04",
+      "sha256": "c0102815dfaa01b60ddb5024e498e15aeeaa5e5f0ae169a4d372a84c80cf3413",
+      "terms": "Marca de Codeberg e.V. Diretrizes oficiais: usar para ligar/identificar o serviço, não esticar, não aplicar cor personalizada, não acrescentar elementos. Renderizado na cor oficial #2185D0, sem alteração de forma. Não implica afiliação.",
+      "brand": "Codeberg",
+      "collection": "Simple Icons 16.36.0 (https://github.com/simple-icons/simple-icons)",
+      "sourceSvgSha256": "eaf747a2f672831a4ede8f01435500340c6ee92705c80d148ec3ddcb233bce08",
+      "upstreamEvidence": "https://codeberg.org/Codeberg/Design (README: logótipo CC0; sem atribuição obrigatória)",
+      "rendering": "cor oficial #2185D0 (do Simple Icons), 48x48 centrado em 64x64"
+    },
+    "sourcehut.org.png": {
+      "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/sourcehut.svg",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrievedOn": "2026-11-04",
+      "sha256": "0e1f62b596e52bc18700d6705a9dd92e81e59f68fe8e617b73be13f28734a0b6",
+      "terms": "CC0 não renuncia a direitos de marca; usado só para identificar o serviço, sem implicar afiliação. O original é preto: renderizado na versão clara #ECEDEF para o fundo grafite (alteração permitida pela CC0).",
+      "brand": "SourceHut",
+      "collection": "Simple Icons 16.36.0 (https://github.com/simple-icons/simple-icons)",
+      "sourceSvgSha256": "81c7dff253d3d18d9d53d2d411f185fc2d74696f0235360383edb9020071314a",
+      "upstreamEvidence": "https://sourcehut.org/logo/ (página oferece o logótipo em CC0 1.0 e inclui o texto legal)",
+      "rendering": "monocromático claro #ECEDEF (original preto), 48x48 centrado em 64x64"
+    },
+    "sr.ht.png": {
+      "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/sourcehut.svg",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrievedOn": "2026-11-04",
+      "sha256": "0e1f62b596e52bc18700d6705a9dd92e81e59f68fe8e617b73be13f28734a0b6",
+      "terms": "CC0 não renuncia a direitos de marca; usado só para identificar o serviço, sem implicar afiliação. O original é preto: renderizado na versão clara #ECEDEF para o fundo grafite (alteração permitida pela CC0).",
+      "brand": "SourceHut",
+      "collection": "Simple Icons 16.36.0 (https://github.com/simple-icons/simple-icons)",
+      "sourceSvgSha256": "81c7dff253d3d18d9d53d2d411f185fc2d74696f0235360383edb9020071314a",
+      "upstreamEvidence": "https://sourcehut.org/logo/ (página oferece o logótipo em CC0 1.0 e inclui o texto legal)",
+      "rendering": "monocromático claro #ECEDEF (original preto), 48x48 centrado em 64x64"
+    },
+    "liberapay.com.png": {
+      "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/liberapay.svg",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrievedOn": "2026-11-04",
+      "sha256": "f9f74d00224038800f8022120836614a350b27ce18f55c8b64575921d0868d07",
+      "terms": "A página indica que o logótipo é CC0 mas parte da marca da Liberapay: não usar para representar produtos próprios. Usado apenas para identificar o serviço. Cor oficial #F6C915.",
+      "brand": "Liberapay",
+      "collection": "Simple Icons 16.36.0 (https://github.com/simple-icons/simple-icons)",
+      "sourceSvgSha256": "f0b5f01de32255826cbf050f6c5792f54a54db266dd75d1c0c26e25a6942d601",
+      "upstreamEvidence": "https://en.liberapay.com/about/logos (logótipos em CC0; marca da Liberapay)",
+      "rendering": "cor oficial #F6C915, 48x48 centrado em 64x64"
+    },
+    "godotengine.org.png": {
+      "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/godotengine.svg",
+      "licence": "CC-BY-4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "retrievedOn": "2026-11-04",
+      "sha256": "343dc0b0099ca1e838c88365ba85438d2385314185c9460bb149105ca5c578f2",
+      "terms": "CC BY 4.0: atribuição obrigatória (ver NOTICE.txt) e indicação de alterações (rasterizado e redimensionado a 64x64). Usado só para representar o Godot Engine, sem implicar apoio. Cor oficial #478CBF.",
+      "brand": "Godot Engine",
+      "collection": "Simple Icons 16.36.0 (https://github.com/simple-icons/simple-icons)",
+      "sourceSvgSha256": "95757647fedf1440fd24cc32a00f592ead4b050f8a63fdfcc46fbcd3a2952ffb",
+      "upstreamEvidence": "https://godotengine.org/press (logótipos licenciados em CC BY 4.0; usar o logótipo apenas para representar o Godot, sem sugerir apoio dos programadores)",
+      "rendering": "cor oficial #478CBF, 48x48 centrado em 64x64",
+      "attribution": "Logótipo do Godot Engine, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), fonte https://godotengine.org/press, via Simple Icons 16.36.0; alterado: rasterizado e redimensionado para 64x64."
+    },
+    "haveibeenpwned.com.png": {
+      "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.36.0/icons/haveibeenpwned.svg",
+      "licence": "BSD-3-Clause",
+      "licenceUrl": "https://opensource.org/license/bsd-3-clause",
+      "retrievedOn": "2026-11-04",
+      "sha256": "61a1bdfb17690a1ca83a840e575d211d6f10e495ab0b20cb04cb67bc4833f539",
+      "terms": "Marca registada de Superlative Enterprises Pty Ltd (indicado no README). BSD-3-Clause exige reproduzir o aviso de copyright e a licença (NOTICE.txt) e proíbe usar o nome dos titulares para endossar. O original é quase preto: renderizado na versão clara #ECEDEF.",
+      "brand": "Have I Been Pwned",
+      "collection": "Simple Icons 16.36.0 (https://github.com/simple-icons/simple-icons)",
+      "sourceSvgSha256": "2340e6b04d1354e0fc28dd465202763f86813f305b6f4a9afc5f2923ff799ebe",
+      "upstreamEvidence": "https://github.com/HaveIBeenPwned/Branding (BSD-3-Clause; README: «assets to be used freely by anyone who needs them»; texto da licença em NOTICE.txt)",
+      "rendering": "monocromático claro #ECEDEF (original #030304), 48x48 centrado em 64x64",
+      "attribution": "Copyright (c) 2023, HaveIBeenPwned. BSD 3-Clause (texto completo em NOTICE.txt). Alterado: recolorido para claro, rasterizado e redimensionado para 64x64."
+    }
+  }
+}
