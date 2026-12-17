@@ -8,6 +8,6 @@
     <ProjectReference Include="..\PocketVault.Core\PocketVault.Core.csproj" />
     <ProjectReference Include="..\PocketVault.Application\PocketVault.Application.csproj" />
     <ProjectReference Include="..\PocketVault.Infrastructure\PocketVault.Infrastructure.csproj" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 </Project>
