@@ -1,8 +1,0 @@
-# SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (c) 2026 Rodrigo Narciso
-# Só para o cenário «rajada de logins» com origens simuladas: o Web confia em X-Forwarded-For apenas vindo do loopback
-# (o k6 partilha o espaço de rede do contentor Web). Não altera nada do produto; é a configuração de proxies suportada.
-services:
-  web:
-    environment:
-      PocketVault__ForwardedHeaders__KnownProxies__0: "127.0.0.1"

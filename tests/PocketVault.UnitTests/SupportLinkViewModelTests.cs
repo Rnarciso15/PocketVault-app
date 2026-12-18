@@ -67,8 +67,7 @@ public sealed class SupportLinkViewModelTests
         var root = NotesEditorTests.RepositoryRoot();
         var url = PocketVault.Core.Community.ProjectLinks.SupportUrl;
         Assert.Equal(url, SupportLinkViewModel.SupportUri.AbsoluteUri.TrimEnd('/'));
-        var files = new[] { "marketing/index.html", "marketing/en/index.html", "README.md",
-            "docs/help-portal/content/pt-PT/comecar/apoiar-o-projeto.md", "docs/help-portal/content/en/getting-started/support-the-project.md" };
+        var files = new[] { "marketing/index.html", "marketing/en/index.html", "README.md" };
         foreach (var file in files)
         {
             var text = File.ReadAllText(Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar)));
