@@ -1,15 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://pocketvault.pt/</loc><xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/"/><xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/"/></url>
-  <url><loc>https://pocketvault.pt/en/</loc><xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/"/><xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/"/></url>
-<url><loc>https://pocketvault.pt/feedback/</loc></url>
-<url><loc>https://pocketvault.pt/support/</loc></url>
-<url><loc>https://pocketvault.pt/en/feedback/</loc></url>
-<url><loc>https://pocketvault.pt/en/support/</loc></url>
-<url><loc>https://pocketvault.pt/privacidade/</loc></url>
-<url><loc>https://pocketvault.pt/privacy/</loc></url>
-<url><loc>https://pocketvault.pt/termos/</loc></url>
-<url><loc>https://pocketvault.pt/terms/</loc></url>
-<url><loc>https://pocketvault.pt/cookies/</loc></url>
-<url><loc>https://pocketvault.pt/en/cookies/</loc></url>
+  <url>
+    <loc>https://pocketvault.pt/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/en/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/feedback/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/feedback/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/support/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/support/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/en/feedback/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/feedback/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/en/support/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/support/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/privacidade/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/privacidade/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/privacidade/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/privacidade/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/privacy/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/termos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/termos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/termos/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/terms/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/termos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/terms/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/cookies/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/cookies/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/cookies/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/cookies/"/>
+  </url>
+  <url>
+    <loc>https://pocketvault.pt/en/cookies/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/cookies/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/cookies/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pocketvault.pt/cookies/"/>
+  </url>
 </urlset>
