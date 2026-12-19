@@ -69,7 +69,7 @@ test('robots.txt permite o site e aponta para o sitemap', () => {
   const robots = read('robots.txt');
   assert.match(robots, /^User-agent: \*$/m);
   assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/m);
-  assert.match(robots, new RegExp(`^Sitemap: ${origin}/sitemap\\.xml$`, 'm'));
+  assert.match(robots, new RegExp(`^Sitemap: ${origin}/sitemap\.xml$`, 'm'));
 });
 
 test('as páginas iniciais têm Open Graph/Twitter completos e dados estruturados válidos sem alegações a mais', () => {
@@ -113,7 +113,7 @@ test('security.txt (RFC 9116) tem Contact, Expires futuro dentro de um ano e Can
 test('entidade da marca partilha identificadores entre os idiomas, sem falsas avaliações', () => {
   const graphs = ['index.html', 'en/index.html'].map(file => {
     const html = read(file);
-    const json = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(json, file);
     const graph = JSON.parse(json[1])['@graph'];
     assert.equal(graph.filter(node => node['@type'] === 'SoftwareApplication').length, 1);
@@ -148,7 +148,7 @@ test('landing pages provide distinct official answers without duplicate FAQ sche
 test('robots.txt separates search access from training and protects private routes', () => {
   const robots = read('robots.txt');
   const groups = [...robots.split(/(?=^User-agent: )/m)].filter(group => group.startsWith('User-agent: '));
-  const get = name => groups.find(group => group.startsWith('User-agent: ' + name + '\\n'));
+  const get = name => groups.find(group => group.startsWith('User-agent: ' + name + '\n'));
   for (const agent of ['OAI-SearchBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'])
     assert.match(get(agent), /^Allow: \/$/m, agent);
   for (const agent of ['GPTBot', 'ClaudeBot', 'Google-Extended'])
@@ -156,12 +156,12 @@ test('robots.txt separates search access from training and protects private rout
   for (const group of groups.filter(group => !/^(?:User-agent: GPTBot|User-agent: ClaudeBot|User-agent: Google-Extended)/.test(group)))
     for (const route of ['/api/', '/entrar', '/admin/', '/vault/', '/recovery'])
       assert.ok(group.includes('Disallow: ' + route), route);
-  assert.match(read('vite.config.mjs'), /'llms\\.txt'/);
+  assert.match(read('vite.config.mjs'), /'llms\.txt'/);
   assert.match(read('llms.txt'), /https:\/\/github\.com\/Rnarciso15\/PocketVault-app/);
 });
 
 test('sitemap supplies reciprocal language alternatives and default locale', () => {
-  for (const match of sitemap.matchAll(/<url>([\\s\\S]*?)<\\/url>/g)) {
+  for (const match of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
     const entry = match[1];
     for (const locale of ['pt-PT','en','x-default'])
       assert.match(entry, new RegExp('hreflang="' + locale + '"'), locale);
