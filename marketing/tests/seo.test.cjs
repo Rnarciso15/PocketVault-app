@@ -84,7 +84,7 @@ test('as páginas iniciais têm Open Graph/Twitter completos e dados estruturado
     const site = graph.find(node => node['@type'] === 'WebSite');
     const app = graph.find(node => node['@type'] === 'SoftwareApplication');
     assert.equal(blocks[0]['@context'], 'https://schema.org');
-    assert.equal(site.url, canonical);
+    assert.equal(site.url, origin + '/');
     assert.equal(app.name, 'PocketVault');
     assert.equal(app.description, description);
     assert.equal(app.isAccessibleForFree, true);
