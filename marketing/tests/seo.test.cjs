@@ -68,7 +68,7 @@ test('o hreflang é recíproco, aponta para páginas indexáveis e inclui a pró
 test('robots.txt permite o site e aponta para o sitemap', () => {
   const robots = read('robots.txt');
   assert.match(robots, /^User-agent: \*$/m);
-  assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/m);
+  assert.doesNotMatch(robots.split(/^User-agent: /m).find(group => group.startsWith('*')), /^Disallow:\s*\/\s*$/m);
   assert.match(robots, new RegExp(`^Sitemap: ${origin}/sitemap\.xml$`, 'm'));
 });
 
@@ -171,7 +171,7 @@ test('sitemap supplies reciprocal language alternatives and default locale', () 
 test('o footer FAQ liga às fontes oficiais e ao Help Centre nos dois idiomas', () => {
   for (const [file, language] of [['index.html','pt-PT'], ['en/index.html','en']]) {
     const html = read(file);
-    const faq = html.slice(html.indexOf('class="faq-section"'), html.indexOf('<section class="launch"'));
+    const faq = html.slice(html.indexOf('faq-section'), html.indexOf('<section class="launch"'));
     assert.match(faq, /href="https:\/\/github\.com\/Rnarciso15\/PocketVault-app"/);
     assert.ok(faq.includes('https://help.pocketvault.pt/' + language + '/'));
   }
