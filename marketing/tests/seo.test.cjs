@@ -163,6 +163,11 @@ test('robots.txt separates search access from training and protects private rout
 test('sitemap supplies reciprocal language alternatives and default locale', () => {
   for (const match of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
     const entry = match[1];
+    const loc = entry.match(/<loc>([^<]+)<\/loc>/)[1];
+    const page = indexable.find(item => item.canonical === loc);
+    assert.ok(page, loc);
+    for (const [locale, href] of page.alternates)
+      assert.ok(entry.includes(`hreflang="${locale}" href="${href}"`), `${loc}: ${locale} differs from HTML`);
     for (const locale of ['pt-PT','en','x-default'])
       assert.match(entry, new RegExp('hreflang="' + locale + '"'), locale);
   }
