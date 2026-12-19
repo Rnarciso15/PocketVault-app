@@ -167,3 +167,12 @@ test('sitemap supplies reciprocal language alternatives and default locale', () 
       assert.match(entry, new RegExp('hreflang="' + locale + '"'), locale);
   }
 });
+
+test('o footer FAQ liga às fontes oficiais e ao Help Centre nos dois idiomas', () => {
+  for (const [file, language] of [['index.html','pt-PT'], ['en/index.html','en']]) {
+    const html = read(file);
+    const faq = html.slice(html.indexOf('class="faq-section"'), html.indexOf('<section class="launch"'));
+    assert.match(faq, /href="https:\/\/github\.com\/Rnarciso15\/PocketVault-app"/);
+    assert.ok(faq.includes('https://help.pocketvault.pt/' + language + '/'));
+  }
+});
