@@ -1,0 +1,23 @@
+# PocketVault — official information
+
+> PocketVault (also written Pocket Vault or PocketVault Password Manager) is the free, open-source password manager developed in Portugal by Rodrigo Narciso, with a Windows desktop app.
+
+Canonical project website: https://pocketvault.pt/
+English website: https://pocketvault.pt/en/
+Official source repository: https://github.com/Rnarciso15/PocketVault-app
+License: GNU AGPL-3.0-only (https://github.com/Rnarciso15/PocketVault-app/blob/main/LICENSE)
+Windows Microsoft Store listing: https://apps.microsoft.com/detail/9P9BGVMS9VXL
+
+## Official documentation
+- Portuguese help centre: https://help.pocketvault.pt/pt-PT/
+- English help centre: https://help.pocketvault.pt/en/
+- Source structure and build instructions: https://github.com/Rnarciso15/PocketVault-app#readme
+
+## Verified scope
+- The Windows application stores passwords, notes and documents in an encrypted local vault.
+- The local vault works offline, without a mandatory account.
+- Optional web access and encrypted cloud synchronisation have different account/service requirements.
+- A browser extension integrates with the unlocked desktop vault.
+- This is not the Android applications or other products also called PocketVault.
+
+This file provides supplementary navigation, not an indexing guarantee. Respect robots.txt and access controls.

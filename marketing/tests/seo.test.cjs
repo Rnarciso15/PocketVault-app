@@ -68,8 +68,8 @@ test('o hreflang é recíproco, aponta para páginas indexáveis e inclui a pró
 test('robots.txt permite o site e aponta para o sitemap', () => {
   const robots = read('robots.txt');
   assert.match(robots, /^User-agent: \*$/m);
-  assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/m);
-  assert.match(robots, new RegExp(`^Sitemap: ${origin}/sitemap\\.xml$`, 'm'));
+  assert.doesNotMatch(robots.split(/^User-agent: /m).find(group => group.startsWith('*')), /^Disallow:\s*\/\s*$/m);
+  assert.match(robots, new RegExp(`^Sitemap: ${origin}/sitemap\.xml$`, 'm'));
 });
 
 test('as páginas iniciais têm Open Graph/Twitter completos e dados estruturados válidos sem alegações a mais', () => {
@@ -84,13 +84,13 @@ test('as páginas iniciais têm Open Graph/Twitter completos e dados estruturado
     const site = graph.find(node => node['@type'] === 'WebSite');
     const app = graph.find(node => node['@type'] === 'SoftwareApplication');
     assert.equal(blocks[0]['@context'], 'https://schema.org');
-    assert.equal(site.url, canonical);
+    assert.equal(site.url, origin + '/');
     assert.equal(app.name, 'PocketVault');
     assert.equal(app.description, description);
     assert.equal(app.isAccessibleForFree, true);
     assert.equal(app.offers.price, '0');
     // Sem alegações que o produto ainda não prova: nada de avaliações, classificações, downloads nem licença em avaliação.
-    for (const forbidden of ['aggregateRating', 'review', 'ratingValue', 'downloadUrl', 'license', 'installUrl'])
+    for (const forbidden of ['aggregateRating', 'review', 'ratingValue', 'downloadUrl', 'installUrl'])
       assert.ok(!(forbidden in app), `${file}: o JSON-LD não pode declarar ${forbidden}`);
   }
 });
@@ -108,4 +108,76 @@ test('security.txt (RFC 9116) tem Contact, Expires futuro dentro de um ano e Can
   assert.ok(expires < new Date(Date.now() + 366 * 24 * 3600 * 1000), 'Expires a mais de um ano (RFC 9116 recomenda menos de um ano)');
   assert.match(text, /^Canonical: https:\/\/pocketvault\.pt\/\.well-known\/security\.txt$/m);
   assert.match(read('vite.config.mjs'), /'\.well-known\/security\.txt'/);
+});
+
+test('entidade da marca partilha identificadores entre os idiomas, sem falsas avaliações', () => {
+  const graphs = ['index.html', 'en/index.html'].map(file => {
+    const html = read(file);
+    const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(json, file);
+    const graph = JSON.parse(json[1])['@graph'];
+    assert.equal(graph.filter(node => node['@type'] === 'SoftwareApplication').length, 1);
+    assert.equal(graph.filter(node => node['@type'] === 'WebSite').length, 1);
+    assert.equal(graph.filter(node => node['@type'] === 'WebPage').length, 2);
+    return graph;
+  });
+  const entity = graph => graph.find(node => node['@type'] === 'SoftwareApplication');
+  assert.equal(entity(graphs[0])['@id'], entity(graphs[1])['@id']);
+  assert.equal(entity(graphs[0]).codeRepository, 'https://github.com/Rnarciso15/PocketVault-app');
+  assert.equal(entity(graphs[0]).license, 'https://github.com/Rnarciso15/PocketVault-app/blob/main/LICENSE');
+  assert.deepEqual(entity(graphs[0]).alternateName, ['Pocket Vault', 'PocketVault Password Manager']);
+  for (const graph of graphs) {
+    const publisher = graph.find(node => node['@type'] === 'Person');
+    assert.equal(publisher.name, 'Rodrigo Narciso');
+    assert.equal(entity(graph).creator['@id'], publisher['@id']);
+    assert.ok(publisher.sameAs.includes('https://github.com/Rnarciso15'));
+    assert.equal(Object.hasOwn(entity(graph), 'aggregateRating'), false);
+  }
+});
+
+test('landing pages provide distinct official answers without duplicate FAQ schema', () => {
+  for (const file of ['index.html', 'en/index.html']) {
+    const html = read(file);
+    assert.equal((html.match(/data-faq="identity-/g) || []).length, 5);
+    assert.match(html, /https:\/\/github\.com\/Rnarciso15\/PocketVault-app/);
+    assert.match(html, /Rodrigo Narciso/);
+    assert.doesNotMatch(html, /"@type":"FAQPage"/);
+  }
+});
+
+test('robots.txt separates search access from training and protects private routes', () => {
+  const robots = read('robots.txt');
+  const groups = [...robots.split(/(?=^User-agent: )/m)].filter(group => group.startsWith('User-agent: '));
+  const get = name => groups.find(group => group.startsWith('User-agent: ' + name + '\n'));
+  for (const agent of ['OAI-SearchBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'])
+    assert.match(get(agent), /^Allow: \/$/m, agent);
+  for (const agent of ['GPTBot', 'ClaudeBot', 'Google-Extended'])
+    assert.match(get(agent), /^Disallow: \/$/m, agent);
+  for (const group of groups.filter(group => !/^(?:User-agent: GPTBot|User-agent: ClaudeBot|User-agent: Google-Extended)/.test(group)))
+    for (const route of ['/api/', '/entrar', '/admin/', '/vault/', '/recovery'])
+      assert.ok(group.includes('Disallow: ' + route), route);
+  assert.match(read('vite.config.mjs'), /'llms\.txt'/);
+  assert.match(read('llms.txt'), /https:\/\/github\.com\/Rnarciso15\/PocketVault-app/);
+});
+
+test('sitemap supplies reciprocal language alternatives and default locale', () => {
+  for (const match of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const entry = match[1];
+    const loc = entry.match(/<loc>([^<]+)<\/loc>/)[1];
+    const page = indexable.find(item => item.canonical === loc);
+    assert.ok(page, loc);
+    for (const [locale, href] of page.alternates)
+      assert.ok(entry.includes(`hreflang="${locale}" href="${href}"`), `${loc}: ${locale} differs from HTML`);
+    for (const locale of ['pt-PT','en','x-default'])
+      assert.match(entry, new RegExp('hreflang="' + locale + '"'), locale);
+  }
+});
+
+test('o footer FAQ liga às fontes oficiais e ao Help Centre nos dois idiomas', () => {
+  for (const [file, language] of [['index.html','pt-PT'], ['en/index.html','en']]) {
+    const html = read(file);
+    const faq = html.slice(html.indexOf('faq-section'), html.indexOf('<section class="launch"'));
+    assert.match(faq, /href="https:\/\/github\.com\/Rnarciso15\/PocketVault-app"/);
+    assert.ok(faq.includes('https://help.pocketvault.pt/' + language + '/'));
+  }
 });

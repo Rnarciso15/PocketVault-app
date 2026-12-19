@@ -25,7 +25,7 @@ export default defineConfig({
       const dist = resolve(root, 'dist');
       mkdirSync(resolve(dist, 'assets/showcase'), { recursive: true });
       mkdirSync(resolve(dist, '.well-known'), { recursive: true });
-      for (const file of ['robots.txt', 'sitemap.xml', '.well-known/security.txt', 'assets/favicon.png', 'assets/logo-social.png',
+      for (const file of ['robots.txt', 'sitemap.xml', 'llms.txt', '.well-known/security.txt', 'assets/favicon.png', 'assets/logo-social.png',
         'assets/showcase/desktop-create-vault.png', 'assets/showcase/desktop-entries-1440.webp', 'assets/showcase/desktop-folders-1440.webp', 'assets/showcase/desktop-entries.png', 'assets/showcase/desktop-folders.png', 'assets/showcase/desktop-notes.png']) {
         cpSync(resolve(root, file), resolve(dist, file));
       }
