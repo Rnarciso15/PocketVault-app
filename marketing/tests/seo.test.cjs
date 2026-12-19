@@ -148,7 +148,7 @@ test('landing pages provide distinct official answers without duplicate FAQ sche
 test('robots.txt separates search access from training and protects private routes', () => {
   const robots = read('robots.txt');
   const groups = [...robots.split(/(?=^User-agent: )/m)].filter(group => group.startsWith('User-agent: '));
-  const get = name => groups.find(group => group.startsWith('User-agent: ' + name + '\\n'));
+  const get = name => groups.find(group => group.startsWith('User-agent: ' + name + '\n'));
   for (const agent of ['OAI-SearchBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'])
     assert.match(get(agent), /^Allow: \/$/m, agent);
   for (const agent of ['GPTBot', 'ClaudeBot', 'Google-Extended'])
