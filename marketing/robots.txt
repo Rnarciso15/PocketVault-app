@@ -1,3 +1,99 @@
+# PocketVault public website. robots.txt is not an authentication mechanism.
+# Private routes MUST be protected by application authorization and X-Robots-Tag: noindex.
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /entrar
+Disallow: /login
+Disallow: /logout
+Disallow: /registar
+Disallow: /register
+Disallow: /recuperar
+Disallow: /recovery
+Disallow: /account/
+Disallow: /conta/
+Disallow: /admin/
+Disallow: /vault/
+Disallow: /cofre/
+Disallow: /downloads/
+
+# Search and answer retrieval are distinct from training.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /entrar
+Disallow: /login
+Disallow: /logout
+Disallow: /registar
+Disallow: /register
+Disallow: /recuperar
+Disallow: /recovery
+Disallow: /account/
+Disallow: /conta/
+Disallow: /admin/
+Disallow: /vault/
+Disallow: /cofre/
+Disallow: /downloads/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /entrar
+Disallow: /login
+Disallow: /logout
+Disallow: /registar
+Disallow: /register
+Disallow: /recuperar
+Disallow: /recovery
+Disallow: /account/
+Disallow: /conta/
+Disallow: /admin/
+Disallow: /vault/
+Disallow: /cofre/
+Disallow: /downloads/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /entrar
+Disallow: /login
+Disallow: /logout
+Disallow: /registar
+Disallow: /register
+Disallow: /recuperar
+Disallow: /recovery
+Disallow: /account/
+Disallow: /conta/
+Disallow: /admin/
+Disallow: /vault/
+Disallow: /cofre/
+Disallow: /downloads/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /entrar
+Disallow: /login
+Disallow: /logout
+Disallow: /registar
+Disallow: /register
+Disallow: /recuperar
+Disallow: /recovery
+Disallow: /account/
+Disallow: /conta/
+Disallow: /admin/
+Disallow: /vault/
+Disallow: /cofre/
+Disallow: /downloads/
+
+# Do not authorise crawling for model training.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
 Sitemap: https://pocketvault.pt/sitemap.xml
