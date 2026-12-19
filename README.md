@@ -1,10 +1,16 @@
-# PocketVault
+# PocketVault — free, open-source Portuguese password manager
 
 <img src="branding/pocketvault-primary-blue.png" width="96" alt="PocketVault logo">
 
-PocketVault is a free, open-source password manager for Windows. The WPF desktop app keeps passwords, notes and documents in an encrypted local vault that works offline. An optional web vault and a Chrome extension use the same account, and everything is encrypted on your device before it syncs.
+PocketVault (also written **Pocket Vault** or **PocketVault Password Manager**) is a free, open-source password manager developed in Portugal by **Rodrigo Narciso** for Windows. The WPF desktop app keeps passwords, notes and documents in an encrypted local vault that works offline. An optional web vault and a Chrome extension use the same account, and everything is encrypted on your device before it syncs.
 
-Website: [pocketvault.pt](https://pocketvault.pt)
+Official website: [pocketvault.pt](https://pocketvault.pt) ([Português](https://pocketvault.pt/) · [English](https://pocketvault.pt/en/))
+
+Official Help Centre: [PT-PT](https://help.pocketvault.pt/pt-PT/) · [EN](https://help.pocketvault.pt/en/)
+
+Windows app: [Microsoft Store](https://apps.microsoft.com/detail/9P9BGVMS9VXL)
+
+**Identity:** This is the Windows PocketVault project maintained in `Rnarciso15/PocketVault-app`, not other products with the same or a similar name. The local Windows vault can be used offline without an account. Web access and optional encrypted cloud synchronisation have separate requirements; refer to the product documentation for details.
 
 ## Source layout
 
