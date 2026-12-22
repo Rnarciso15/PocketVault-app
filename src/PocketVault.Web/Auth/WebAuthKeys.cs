@@ -10,6 +10,7 @@ internal static class WebAuthKeys
 
     /// <summary>A chave em <c>HttpContext.Items</c> com a conta autenticada, posta pelo middleware de sessão.</summary>
     public const string AuthenticatedAccountId = "PocketVault.AuthenticatedAccountId";
+    public const string SessionCreatedUtc = "PocketVault.SessionCreatedUtc";
     public const string CloudQuotaBytes = "PocketVault.CloudQuotaBytes";
 
     public const string AuthenticationScheme = "PocketVault.AuthenticationScheme";

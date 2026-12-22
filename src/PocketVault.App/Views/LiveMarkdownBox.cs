@@ -18,6 +18,7 @@ using DataObject = System.Windows.DataObject;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using RichTextBox = System.Windows.Controls.RichTextBox;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Views;
 
@@ -101,14 +102,14 @@ public sealed class LiveMarkdownBox : RichTextBox
             item.SetResourceReference(StyleProperty, "Pv.MenuItem");
             return item;
         }
-        menu.Items.Add(Item("Cortar", ApplicationCommands.Cut));
-        menu.Items.Add(Item("Copiar", ApplicationCommands.Copy));
-        menu.Items.Add(Item("Colar", ApplicationCommands.Paste));
-        var plain = new MenuItem { Header = "Colar como texto simples", InputGestureText = "Ctrl+Shift+V" };
+        menu.Items.Add(Item(Loc.Get("LiveMarkdownBox_Cortar"), ApplicationCommands.Cut));
+        menu.Items.Add(Item(Loc.Get("Generator_Copiar"), ApplicationCommands.Copy));
+        menu.Items.Add(Item(Loc.Get("LiveMarkdownBox_Colar"), ApplicationCommands.Paste));
+        var plain = new MenuItem { Header = Loc.Get("NoteShortcuts_ColarComoTextoSimples"), InputGestureText = "Ctrl+Shift+V" };
         plain.SetResourceReference(StyleProperty, "Pv.MenuItem");
         plain.Click += (_, _) => Paste(plain: true);
         menu.Items.Add(plain);
-        menu.Items.Add(Item("Selecionar tudo", ApplicationCommands.SelectAll));
+        menu.Items.Add(Item(Loc.Get("LiveMarkdownBox_SelecionarTudo"), ApplicationCommands.SelectAll));
         return menu;
     }
 

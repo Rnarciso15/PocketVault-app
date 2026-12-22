@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+import { expandAccountPanels } from "./account-markup.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -80,7 +81,7 @@ test("nothing is sent until the password, exactly one factor and the typed phras
 
     fill(parts, { password: "" });
     await panel.submit();
-    assert.match(parts["[data-account-delete-status]"].textContent, /palavra-passe/);
+    assert.match(parts["[data-account-delete-status]"].textContent, /password/);
 
     fill(parts, { totp: "", recovery: "" });
     await panel.submit();
@@ -146,7 +147,7 @@ test("a recovery code can replace the authenticator code", async () => {
 });
 
 test("failures keep the account, explain what happened without echoing the server and return focus to the password", async () => {
-    const cases = [[400, /Não foi possível confirmar/], [429, /Demasiadas tentativas/], [503, /nada foi apagado/], [500, /Nada foi apagado/], [undefined, /Nada foi apagado/]];
+    const cases = [[400, /Não foi possível confirmar/], [429, /Tentativas a mais/], [503, /Nada foi apagado/], [500, /Nada foi apagado/], [undefined, /Nada foi apagado/]];
     for (const [status, pattern] of cases) {
         const parts = build();
         let deleted = 0;
@@ -199,7 +200,7 @@ test("the session client posts to the delete route with antiforgery and exposes 
 });
 
 test("markup: labelled fields, group semantics, expanded state, autofill hints and no HTML sinks", async () => {
-    const page = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8");
+    const page = expandAccountPanels(await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8"));
     const section = page.slice(page.indexOf("data-account-delete data-delete-state"), page.indexOf("data-account-status"));
     for (const id of ["account-delete-password", "account-delete-totp", "account-delete-recovery", "account-delete-phrase"])
         assert.match(section, new RegExp(`<label for="${id}"`));

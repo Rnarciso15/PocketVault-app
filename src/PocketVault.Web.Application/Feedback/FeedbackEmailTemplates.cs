@@ -35,6 +35,9 @@ public static class FeedbackEmailTemplates
             Line(en ? "Ease of use" : "Facilidade de utilização", entry.Ratings.Usability?.ToString(CultureInfo.InvariantCulture)),
             Line(en ? "Help needed" : "Onde precisou de ajuda", entry.GuidanceNeeded),
             Line(en ? "Improvement priority" : "Prioridade de melhoria", entry.ImprovementPriority),
+            Line(en ? "Ease by area" : "Facilidade por área", entry.AreaEase),
+            Line(en ? "What is missing or bothers" : "O que falta ou incomoda", entry.PainPoints),
+            Line(en ? "Time using it" : "Há quanto tempo usa", entry.UsageDuration),
             Line(en ? "Was there a moment when you felt unsure?" : "Houve algum momento em que te sentiste inseguro?", entry.Insecure),
             Line(en ? "Do you find two-factor authentication useful?" : "Consideras útil a autenticação de dois fatores?", AnswerLabel(entry.TwoFactor, en)) + "\n" +
             Line(en ? "Why?" : "Porquê?", entry.TwoFactorWhy),

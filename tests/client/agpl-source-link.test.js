@@ -12,7 +12,7 @@ const layout = read("src/PocketVault.Web/Components/Layout/MainLayout.razor");
 const footer = /<div class="vault-footer-slot">[\s\S]*?\n    <\/div>/.exec(layout)[0];
 
 test("o rodapé do cofre liga ao repositório público do código-fonte", () => {
-    const link = /<a href="(https:\/\/github\.com\/Rnarciso15\/PocketVault)" rel="noopener noreferrer" target="_blank" data-source-code-link>Código-fonte \(AGPL-3\.0\)<\/a>/.exec(footer);
+    const link = /<a href="(https:\/\/github\.com\/Rnarciso15\/PocketVault-app)" rel="noopener noreferrer" target="_blank" data-source-code-link>Código-fonte \(AGPL-3\.0\)<\/a>/.exec(footer);
     assert.ok(link, "falta a ligação data-source-code-link no rodapé");
     assert.match(footer, /AGPL-3\.0-only/);
     assert.match(footer, /<SiteFooter External=/);

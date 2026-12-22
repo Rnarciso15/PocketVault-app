@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using PocketVault.Application.Windows;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -16,7 +17,7 @@ namespace PocketVault.App.Presentation;
 /// </remarks>
 public sealed class DisabledWindowsIntegration : IWindowsIntegration
 {
- private static readonly IntegrationOutcome Unavailable = new(false, "A integração com o Windows não está disponível.");
+ private static IntegrationOutcome Unavailable => new(false, Loc.Get("DisabledsIntegration_AIntegracaoComOWindows"));
 
  public IntegrationStatus Inspect() => new(IntegrationDecision.Declined);
  public IntegrationState? ReadState() => null;

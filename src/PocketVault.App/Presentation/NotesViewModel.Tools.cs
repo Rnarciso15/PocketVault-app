@@ -3,6 +3,7 @@
 using System.IO;
 using PocketVault.Application.Notes;
 using PocketVault.Core.Notes;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -23,7 +24,7 @@ public sealed partial class NotesViewModel
 
     public bool IsFindOpen { get => _isFindOpen; private set { if (Set(ref _isFindOpen, value)) Changed(nameof(FindPanelTitle)); } }
     public bool IsReplaceOpen { get => _isReplaceOpen; set { if (Set(ref _isReplaceOpen, value)) Changed(nameof(FindPanelTitle)); } }
-    public string FindPanelTitle => IsReplaceOpen ? "Procurar e substituir" : "Procurar";
+    public string FindPanelTitle => IsReplaceOpen ? Loc.Get("Notes_ProcurarESubstituir") : Loc.Get("Sharing_Procurar");
 
     public string FindQuery { get => _findQuery; set { if (Set(ref _findQuery, value ?? "")) RefreshFind(); } }
     public string ReplaceWith { get => _replaceWith; set => Set(ref _replaceWith, value ?? ""); }
@@ -34,8 +35,8 @@ public sealed partial class NotesViewModel
     public int CurrentMatchIndex => _currentMatch;
 
     /// <summary>«3 de 12», «Sem resultados» ou vazio sem procura.</summary>
-    public string FindStatus => _findQuery.Length == 0 ? "" : _matches.Count == 0 ? "Sem resultados"
-        : $"{Math.Max(_currentMatch, 0) + 1} de {_matches.Count}{(_matches.Count >= NoteFind.MaximumMatches ? "+" : "")}";
+    public string FindStatus => _findQuery.Length == 0 ? "" : _matches.Count == 0 ? Loc.Get("NotesTools_SemResultados")
+        : Loc.Get("NotesTools_FindStatus", Math.Max(_currentMatch, 0) + 1, _matches.Count) + (_matches.Count >= NoteFind.MaximumMatches ? "+" : "");
 
     /// <summary>Ctrl+F (e Ctrl+H com <paramref name="replace"/>): abre o painel, com a seleção de uma linha como procura.</summary>
     public void OpenFind(bool replace)
@@ -91,7 +92,7 @@ public sealed partial class NotesViewModel
         _currentMatch = _matches.Count == 0 ? -1 : NextMatchAfter(resume);
         NotifyFind();
         if (_currentMatch >= 0) FindRevealRequested?.Invoke(_matches[_currentMatch].Start, _matches[_currentMatch].Length);
-        Say(_matches.Count == 0 ? "Substituída. Não há mais ocorrências." : $"Substituída. {FindStatus}.");
+        Say(_matches.Count == 0 ? Loc.Get("NotesTools_SubstituidaNaoHaMaisOcorrencias") : Loc.Get("NotesTools_Substituida0", FindStatus));
         return true;
     }
 
@@ -108,7 +109,7 @@ public sealed partial class NotesViewModel
         var (text, count) = NoteFind.ReplaceAll(_content, _findQuery, _replaceWith, new NoteFindOptions(_findMatchCase, _findWholeWord));
         if (count == 0 || !ApplyEdit(new MarkdownEdit(text, Math.Min(_selectionStart, text.Length), 0))) return 0;
         _history.Break();
-        Say(count == 1 ? "Substituída 1 ocorrência." : $"Substituídas {count} ocorrências.");
+        Say(count == 1 ? Loc.Get("NotesTools_Substituida1Ocorrencia") : Loc.Get("NotesTools_Substituidas0Ocorrencias", count));
         return count;
     }
 
@@ -179,7 +180,7 @@ public sealed partial class NotesViewModel
         var candidate = _linkUrl.Trim();
         if (candidate.Length > 0 && !candidate.Contains(':') && candidate.Contains('.') && !candidate.Contains(' ')) candidate = "https://" + candidate;
         var url = MarkdownEditing.CleanLinkTarget(candidate);
-        if (url is null) { LinkError = "Endereço inválido: usa http, https ou mailto."; return false; }
+        if (url is null) { LinkError = Loc.Get("NotesTools_EnderecoInvalidoUsaHttpHttps"); return false; }
         var label = _linkText.Replace('\n', ' ').Replace('\r', ' ').Replace("[", "", StringComparison.Ordinal).Replace("]", "", StringComparison.Ordinal).Trim();
         if (label.Length == 0) label = candidate;
         var markdown = $"[{label}]({url})";
@@ -268,7 +269,7 @@ public sealed partial class NotesViewModel
             if (_preferences.SmartTypography == value) return;
             SavePreferences(_preferences with { SmartTypography = value });
             Changed(nameof(UseSmartTypography));
-            Say(value ? "Aspas e travessões tipográficos ligados." : "Aspas e travessões tipográficos desligados.");
+            Say(value ? Loc.Get("NotesTools_AspasETravessoesTipograficosLigados") : Loc.Get("NotesTools_AspasETravessoesTipograficosDesligad"));
         }
     }
 
@@ -296,13 +297,13 @@ public sealed partial class NotesViewModel
     public RelayCommand ZoomCommand => _zoomCommand ??= new RelayCommand(parameter =>
     {
         switch (parameter as string) { case "in": ZoomIn(); break; case "out": ZoomOut(); break; default: ZoomReset(); break; }
-        Say($"Texto a {ZoomText}.");
+        Say(Loc.Get("NotesTools_TextoA0", ZoomText));
     });
 
     public bool IsFocusMode
     {
         get => _isFocusMode;
-        set { if (Set(ref _isFocusMode, value)) Say(value ? "Modo de foco ligado" : "Modo de foco desligado"); }
+        set { if (Set(ref _isFocusMode, value)) Say(value ? Loc.Get("NotesTools_ModoDeFocoLigado") : Loc.Get("NotesTools_ModoDeFocoDesligado")); }
     }
 
     public bool IsShortcutMapOpen { get => _isShortcutMapOpen; set => Set(ref _isShortcutMapOpen, value); }
@@ -324,14 +325,14 @@ public sealed partial class NotesViewModel
         if (_shell.Session is not { IsUnlocked: true } session || !IsOpen || _exports is null || _picker is null) return;
         var sessionGeneration = _sessionGeneration;
         var editorGeneration = _editorGeneration;
-        if (!await _dialogs.ConfirmAsync("A exportação grava a nota em HTML, em claro, fora do cofre. Essa cópia deixa de estar protegida pelo PocketVault. O ficheiro não tem scripts nem faz pedidos à Internet.",
-            title: "Exportar nota em HTML?", confirmLabel: "Escolher destino")) return;
+        if (!await _dialogs.ConfirmAsync(Loc.Get("NotesTools_AExportacaoGravaANota"),
+            title: Loc.Get("NotesTools_ExportarNotaEmHTML"), confirmLabel: Loc.Get("Documents_EscolherDestino"))) return;
         if (cancellationToken.IsCancellationRequested || !IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration || IsBusy) return;
 
         Func<string, NoteHtmlImage?>? images = null;
         if (HtmlImageResolver is { } resolver && NoteHtmlExport.ImageReferences(Content).Count > 0
-            && await _dialogs.ConfirmAsync("A nota tem imagens. Incluí-las no ficheiro HTML, também em claro? Sem elas fica o texto alternativo.",
-                title: "Incluir imagens?", confirmLabel: "Incluir imagens"))
+            && await _dialogs.ConfirmAsync(Loc.Get("NotesTools_ANotaTemImagensInclui"),
+                title: Loc.Get("NotesTools_IncluirImagens"), confirmLabel: Loc.Get("NotesTools_IncluirImagens2")))
             images = resolver;
         if (cancellationToken.IsCancellationRequested || !IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration || IsBusy) return;
 
@@ -346,16 +347,16 @@ public sealed partial class NotesViewModel
             try { await session.RunAsync(token => _exports.ExportHtmlAsync(note, destination, false, images, token), cancellationToken); }
             catch (PocketVault.Core.Documents.DocumentExportConflictException)
             {
-                if (!await _dialogs.ConfirmAsync("Já existe um ficheiro nesse destino. Substituí-lo pela exportação em claro?", confirmLabel: "Substituir")) return;
+                if (!await _dialogs.ConfirmAsync(Loc.Get("NotesTools_JaExisteUmFicheiroNesse"), confirmLabel: Loc.Get("Notes_Substituir"))) return;
                 if (cancellationToken.IsCancellationRequested || !IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration) return;
                 await session.RunAsync(token => _exports.ExportHtmlAsync(note, destination, true, images, token), cancellationToken);
             }
             if (IsCurrentSession(session, sessionGeneration) && editorGeneration == _editorGeneration)
-                _shell.SetStatus("✓ HTML exportado em claro. O rascunho continua no editor.");
+                _shell.SetStatus(Loc.Get("NotesTools_HTMLExportadoEmClaroO"));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception exception) when (IsExpected(exception) && IsCurrentSession(session, sessionGeneration) && editorGeneration == _editorGeneration)
-        { Error = "Não foi possível exportar a nota. O texto foi mantido."; }
+        { Error = Loc.Get("NotesTools_NaoFoiPossivelExportarA"); }
         finally { if (sessionGeneration == _sessionGeneration && editorGeneration == _editorGeneration) { _editorBusy = false; UpdateBusyState(); } }
     }
 }

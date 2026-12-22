@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using PocketVault.Core.Notes;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -103,8 +104,8 @@ public sealed partial class NotesViewModel
             if (!value) RecomputeFallback();
             NotifyRawModeChanged();
             if (!value) RaiseEditorChanged();
-            Say(value ? "Markdown cru ativado: estás a editar o texto simples da nota."
-                : _fallbackActive ? RawFallbackNotice : "Modo ao vivo ativado: o Markdown é aplicado enquanto escreves.");
+            Say(value ? Loc.Get("NotesEditor_MarkdownCruAtivadoEstasA")
+                : _fallbackActive ? RawFallbackNotice : Loc.Get("NotesEditor_ModoAoVivoAtivadoO"));
         }
     }
 
@@ -126,7 +127,7 @@ public sealed partial class NotesViewModel
 
     public bool HasRawFallbackNotice => _fallbackActive;
 
-    public string RawFallbackNotice => "A nota é demasiado longa para o modo ao vivo; fica em Markdown cru.";
+    public string RawFallbackNotice => Loc.Get("NotesEditor_ANotaEDemasiadoLonga");
 
     private void RecomputeFallback()
     {
@@ -303,7 +304,7 @@ public sealed partial class NotesViewModel
         }
         if (edit.Text.Length > Note.MaximumContentLength && edit.Text.Length > _content.Length)
         {
-            Announce("Limite de 256 KiB atingido: a alteração não foi aplicada.");
+            Announce(Loc.Get("NotesEditor_LimiteDe256KiBAtingido"));
             return false;
         }
         _history.Record(Capture(), coalesceKey);
@@ -360,7 +361,7 @@ public sealed partial class NotesViewModel
         var eol = NoteDocument.DominantTerminator(_content);
         var text = markdown.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim('\n').Replace("\n", eol, StringComparison.Ordinal);
         var applied = ApplyEdit(NoteEditorEngine.Type(_content, _selectionStart, _selectionLength, text));
-        if (applied) Say("Colado com formatação. Ctrl+Shift+V cola só o texto.");
+        if (applied) Say(Loc.Get("NotesEditor_ColadoComFormatacaoCtrlShift"));
         return applied;
     }
 
@@ -379,11 +380,11 @@ public sealed partial class NotesViewModel
         var edit = NoteEditorEngine.MoveBlock(_content, _selectionStart, _selectionLength, up);
         if (edit is null)
         {
-            Announce(up ? "Já está no topo: não há para onde subir." : "Já está no fundo: não há para onde descer.");
+            Announce(up ? Loc.Get("NotesEditor_JaEstaNoTopoNao") : Loc.Get("NotesEditor_JaEstaNoFundoNao"));
             return false;
         }
         var applied = ApplyEdit(edit);
-        if (applied) Say(up ? "Movido para cima." : "Movido para baixo.");
+        if (applied) Say(up ? Loc.Get("NotesEditor_MovidoParaCima") : Loc.Get("NotesEditor_MovidoParaBaixo"));
         return applied;
     }
 
@@ -412,7 +413,7 @@ public sealed partial class NotesViewModel
         var edit = NoteEditorEngine.Table(_content, _selectionStart, _selectionLength, what);
         if (edit is null)
         {
-            Announce(what == "delete-row" ? "O cabeçalho da tabela não se pode remover." : what == "delete-col" ? "A tabela precisa de pelo menos uma coluna." : null);
+            Announce(what == "delete-row" ? Loc.Get("NotesEditor_OCabecalhoDaTabelaNao") : what == "delete-col" ? Loc.Get("NotesEditor_ATabelaPrecisaDePelo") : null);
             return false;
         }
         return ApplyEdit(edit);
@@ -457,14 +458,14 @@ public sealed partial class NotesViewModel
     {
         var edit = MarkdownEditing.ToggleInline(_content, _selectionStart, _selectionLength, format);
         var applied = !string.Equals(edit.Text, _content, StringComparison.Ordinal);
-        Announce(applied ? null : "A seleção contém marcadores incompatíveis. Seleciona apenas texto simples para formatar.");
+        Announce(applied ? null : Loc.Get("NotesEditor_ASelecaoContemMarcadoresIncompativei"));
         if (applied) ApplyEdit(edit);
         else { RaiseEditorChanged(); }
     }
 
     /// <summary>Uma mensagem para o leitor de ecrã quando a vista recusa um gesto.</summary>
     public void ReportInlineFormattingResult(bool applied) =>
-        Announce(applied ? null : "A seleção contém marcadores incompatíveis. Seleciona apenas texto simples para formatar.");
+        Announce(applied ? null : Loc.Get("NotesEditor_ASelecaoContemMarcadoresIncompativei"));
 
     private string? _statsFor;
     private string _statsText = "";
@@ -477,7 +478,7 @@ public sealed partial class NotesViewModel
             if (!ReferenceEquals(_statsFor, _content))
             {
                 var stats = MarkdownEditing.Count(_content);
-                _statsText = $"{stats.Words:N0} {(stats.Words == 1 ? "palavra" : "palavras")} · {stats.Characters:N0} {(stats.Characters == 1 ? "caractere" : "caracteres")}";
+                _statsText = Loc.Plural(stats.Words, "NotesEditor_WordOne", "NotesEditor_WordMany") + " · " + Loc.Plural(stats.Characters, "NotesEditor_CharOne", "NotesEditor_CharMany");
                 _statsFor = _content;
             }
             return _statsText;

@@ -1,0 +1,250 @@
+/* Pacote de animações discretas do cofre Web (150 a 250 ms). Só tokens --motion-*; tudo o que desliza, abana ou pulsa vive
+   em prefers-reduced-motion: no-preference. Com movimento reduzido nada se desloca: o estado final aparece logo (só cor/estado).
+   Nada aqui muda o foco, o aria-live ou o atributo hidden: os passos escondidos continuam hidden. */
+
+/* O visto e o envelope são decorativos (aria-hidden); o estado vai sempre no texto ao lado. */
+.pv-check {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pv-check path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0; /* sem movimento (ou sem CSS de animação) o visto aparece já desenhado */
+}
+
+.pv-feedback .pv-check {
+    margin-inline-end: var(--space-2);
+    vertical-align: -3px;
+}
+
+.pv-envelope {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-inline: auto;
+    color: var(--accent-text);
+}
+
+.pv-envelope svg {
+    grid-area: 1 / 1;
+    width: 40px;
+    height: 40px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pv-envelope__check {
+    display: none;
+    stroke-width: 2.5;
+    color: var(--success);
+}
+
+[data-vault-register-verify][data-confirmed] .pv-envelope__icon {
+    display: none;
+}
+
+[data-vault-register-verify][data-confirmed] .pv-envelope__check {
+    display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* A) Assistente de criar conta: o passo entra por deslize lateral (da direita ao avançar, da esquerda ao recuar). */
+    [data-vault-step-direction="forward"] [data-vault-register] > :not(.pv-steps):not([hidden]) {
+        animation: pv-step-in-forward var(--motion-step) var(--motion-ease-slide) backwards;
+    }
+
+    [data-vault-step-direction="back"] [data-vault-register] > :not(.pv-steps):not([hidden]) {
+        animation: pv-step-in-back var(--motion-step) var(--motion-ease-slide) backwards;
+    }
+
+    /* Indicador de passos: o segmento atual cresce com mola, como o indicador do seletor PT | EN. */
+    .pv-steps li[aria-current="step"]::before {
+        transform-origin: left center;
+        animation: pv-step-spring var(--motion-step-indicator) var(--motion-ease-spring) backwards;
+    }
+
+    /* G) Barra lateral: o marcador da vista ativa entra com mola. */
+    .pv-rail__item.is-active::before {
+        animation: pv-rail-spring var(--motion-step-indicator) var(--motion-ease-spring) backwards;
+    }
+
+    /* C) Pulso discreto ao copiar/guardar (o estado visual «is-positive» já existente) e visto desenhado. */
+    .pv-feedback.is-positive {
+        animation: pv-feedback-pulse var(--motion-step) var(--motion-ease-slide) backwards, pv-feedback-glow var(--motion-step-indicator) var(--motion-ease-slide) backwards;
+    }
+
+    /* Aviso «Anular» e barra de progresso do envio: entram com fade e uma subida curta. */
+    .pv-undo:not([hidden]) {
+        animation: pv-undo-in var(--motion-layer-in) var(--motion-ease-slide) backwards;
+    }
+
+    .pv-upload:not([hidden]) {
+        animation: pv-fade-in var(--motion-step) var(--motion-ease-slide) backwards;
+    }
+
+    .pv-upload__bar {
+        transition: none;
+    }
+
+    .pv-check path {
+        animation: pv-check-draw var(--motion-check) var(--motion-ease-slide) backwards;
+    }
+
+    /* H) Email à espera: envelope com pulso lento e suave. */
+    .pv-envelope__icon {
+        animation: pv-envelope-pulse var(--motion-pulse) ease-in-out infinite;
+    }
+
+    /* J) Erro: o campo abana uma só vez (~6 px) e a mensagem aparece com fade. O foco não muda. */
+    .pv-form :is(input, select, textarea)[aria-invalid="true"],
+    .pv-form .otp-code-field:has(input[aria-invalid="true"]) {
+        animation: pv-shake var(--motion-shake) var(--motion-ease-slide) 1;
+    }
+
+    .pv-gate__error:not([hidden]),
+    .pv-auth-note[role="alert"]:not([hidden]) {
+        animation: pv-fade-in var(--motion-step) var(--motion-ease-slide) backwards;
+    }
+
+    /* B) Diálogos nativos (exportar, markdown, kit): sobem de baixo e descem ao fechar, só com transições CSS (o foco
+       e o <dialog> continuam a ser os nativos). O diálogo de confirmação, com saída em JavaScript, fica de fora. */
+    .pv-vault-dialog:not([data-vault-motion]) {
+        opacity: 0;
+        translate: 0 24px;
+        transition: opacity var(--motion-sheet-out) var(--motion-ease-exit), translate var(--motion-sheet-out) var(--motion-ease-exit),
+            overlay var(--motion-sheet-out) allow-discrete, display var(--motion-sheet-out) allow-discrete;
+    }
+
+    .pv-vault-dialog:not([data-vault-motion])[open] {
+        opacity: 1;
+        translate: 0 0;
+        transition-duration: var(--motion-layer-in);
+        transition-timing-function: var(--motion-ease-slide);
+    }
+
+    .pv-vault-dialog:not([data-vault-motion])::backdrop {
+        opacity: 0;
+        transition: opacity var(--motion-sheet-out) var(--motion-ease-exit), overlay var(--motion-sheet-out) allow-discrete, display var(--motion-sheet-out) allow-discrete;
+    }
+
+    .pv-vault-dialog:not([data-vault-motion])[open]::backdrop {
+        opacity: 1;
+        transition-duration: var(--motion-layer-in);
+    }
+
+    @starting-style {
+        .pv-vault-dialog:not([data-vault-motion])[open] {
+            opacity: 0;
+            translate: 0 24px;
+        }
+
+        .pv-vault-dialog:not([data-vault-motion])[open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    /* Bloquear: os dados já foram apagados; anima só a moldura do ecrã de desbloqueio. A ilustração entra uma vez. */
+    .pv-unlock:not([hidden]) {
+        animation: pv-fade-in var(--motion-step) var(--motion-ease-slide) backwards;
+    }
+
+    .pv-unlock__illustration {
+        animation: pv-undo-in var(--motion-step-indicator) var(--motion-ease-slide) backwards;
+    }
+
+    [data-account-recovery-list] li {
+        animation: pv-undo-in var(--motion-step) var(--motion-ease-slide) backwards;
+    }
+
+    [data-account-recovery-list] li:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 2); }
+    [data-account-recovery-list] li:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 4); }
+    [data-account-recovery-list] li:nth-child(4) { animation-delay: calc(var(--motion-stagger) * 6); }
+    [data-account-recovery-list] li:nth-child(5) { animation-delay: calc(var(--motion-stagger) * 8); }
+    [data-account-recovery-list] li:nth-child(n + 6) { animation-delay: calc(var(--motion-stagger) * 10); }
+
+    .pv-page, .pv-page :is(.pv-rail, .pv-main, .pv-tile, .pv-drawer) {
+        transition: background-color var(--motion-enter), color var(--motion-enter);
+    }
+
+    @keyframes pv-step-in-forward {
+        from { opacity: 0; translate: 24px 0; }
+        to { opacity: 1; translate: 0 0; }
+    }
+
+    @keyframes pv-step-in-back {
+        from { opacity: 0; translate: -24px 0; }
+        to { opacity: 1; translate: 0 0; }
+    }
+
+    @keyframes pv-step-spring {
+        from { transform: scaleX(0.3); }
+        to { transform: scaleX(1); }
+    }
+
+    @keyframes pv-rail-spring {
+        from { transform: scaleY(0.2); }
+        to { transform: scaleY(1); }
+    }
+
+    @keyframes pv-feedback-pulse {
+        from { opacity: 0; scale: 0.97; }
+        to { opacity: 1; scale: 1; }
+    }
+
+    @keyframes pv-feedback-glow {
+        from { background-color: color-mix(in srgb, var(--success) 30%, transparent); }
+        to { background-color: transparent; }
+    }
+
+    @keyframes pv-undo-in {
+        from { opacity: 0; translate: 0 8px; }
+        to { opacity: 1; translate: 0 0; }
+    }
+
+    @keyframes pv-check-draw {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes pv-envelope-pulse {
+        0%, 100% { opacity: 0.65; scale: 0.96; }
+        50% { opacity: 1; scale: 1.04; }
+    }
+
+    @keyframes pv-shake {
+        0%, 100% { translate: 0 0; }
+        25% { translate: -6px 0; }
+        50% { translate: 6px 0; }
+        75% { translate: -3px 0; }
+    }
+
+    @keyframes pv-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+}
+
+/* Movimento reduzido: o envelope fica estático e nada mais se mexe. */
+@media (prefers-reduced-motion: reduce) {
+    .pv-envelope__icon,
+    .pv-feedback.is-positive,
+    .pv-undo,
+    .pv-upload,
+    .pv-check path {
+        animation: none;
+    }
+}
+
+/* Animações decididas em 2026-12-22: ecrã de desbloqueio, cofre a abrir, códigos em cascata e tema. */
+.pv-lockwarning { bottom: calc(var(--space-6) + 56px); }
+[data-vault-verify-resend][data-count]::after { content: " (" attr(data-count) " s)"; }

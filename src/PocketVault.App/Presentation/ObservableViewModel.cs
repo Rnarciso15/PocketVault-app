@@ -22,6 +22,8 @@ namespace PocketVault.App.Presentation;
 public abstract class ObservableViewModel : INotifyPropertyChanged
 {
  public event PropertyChangedEventHandler? PropertyChanged;
+ /// <summary>Avisa todas as ligações de que os textos mudaram (troca de idioma, ADR-0107).</summary>
+ public void RefreshAll() => Changed(string.Empty);
  protected void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
  protected bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
  {

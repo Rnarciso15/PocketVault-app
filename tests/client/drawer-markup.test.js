@@ -108,8 +108,8 @@ test("note save control exposes clean, pending, busy, and error states accessibl
     assert.match(busy, /updateNoteSaveState\(\)/);
     assert.match(busy, /A guardar…/);
     assert.match(client, /e\.noteFormError\.textContent\s*=\s*localMessage/);
-    assert.match(client, /async function submitNote\(\)\s*\{\s*const editing = mode === "edit-note";\s*if \(state !== "unlocked" \|\| savingNote \|\| !dirty/);
-    assert.match(client, /async function submitNote\(\)[\s\S]*?finally\s*\{\s*if \(g === generation\) busyNoteSave\(false\)/);
+    assert.match(client, /async function submitNote\(\{ auto = false \} = \{\}\)\s*\{\s*const editing = mode === "edit-note";\s*if \(state !== "unlocked" \|\| savingNote/);
+    assert.match(client, /async function submitNote\(\{ auto = false \} = \{\}\)[\s\S]*?finally\s*\{\s*if \(g === generation\) busyNoteSave\(false\)/);
     assert.match(razor, /data-vault-note-editor-status[^>]*aria-live="polite"/);
 });
 

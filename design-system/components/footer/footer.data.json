@@ -7,8 +7,8 @@
   },
   "sourceCode": {
     "$description": "Ligação ao repositório público (AGPL-3.0). Só passa a aparecer quando published=true: o repositório é privado até o proprietário o tornar público; mudar para true e republicar o site, a ajuda e o Web.",
-    "published": false,
-    "href": "https://github.com/Rnarciso15/PocketVault"
+    "published": true,
+    "href": "https://github.com/Rnarciso15/PocketVault-app"
   },
   "linkedin": {
     "href": "https://www.linkedin.com/in/rodrigo-narciso-21886a304/"

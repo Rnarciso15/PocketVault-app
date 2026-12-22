@@ -58,21 +58,21 @@ test("os botões de copiar e de nova password anunciam o atalho em aria-keyshort
     const button = attribute => razor.split("\n").find(line => line.includes("<button") && line.includes(attribute));
     const password = button("data-vault-copy-password");
     assert.match(password, /aria-keyshortcuts="C"/);
-    assert.match(password, /aria-label="Copiar a palavra-passe"/);
-    assert.match(password, /title="Copiar a palavra-passe \(C\)"/);
+    assert.match(password, /aria-label="Copiar a password"/);
+    assert.match(password, /title="Copiar a password \(C\)"/);
     const user = button("data-vault-copy-username");
     assert.match(user, /aria-keyshortcuts="U"/);
     assert.match(user, /aria-label="Copiar o utilizador"/);
     assert.match(user, /title="Copiar o utilizador \(U\)"/);
     const create = button("data-vault-new");
     assert.match(create, /aria-keyshortcuts="N Alt\+Shift\+P"/);
-    assert.match(create, /title="Nova palavra-passe \(N na lista; Alt \+ Shift \+ P\)"/);
+    assert.match(create, /title="Nova password \(N na lista; Alt \+ Shift \+ P\)"/);
 });
 
 test("aria-keyshortcuts só contém teclas literais, nunca valores do cofre", () => {
     const declared = [...razor.matchAll(/aria-keyshortcuts="([^"]*)"/g)].map(match => match[1]);
     assert.ok(declared.length >= 4);
-    for (const value of declared) assert.match(value, /^(Control\+S|Control\+K|Alt\+Shift\+L|N Alt\+Shift\+P|C|U|N)$/, value);
+    for (const value of declared) assert.match(value, /^(Control\+S|Control\+K|Alt\+Shift\+L|N Alt\+Shift\+P|Alt\+N|C|U|N)$/, value);
     // No código só se escrevem com literais, e nunca perto de dados de entradas.
     for (const line of page.split("\n").filter(text => text.includes("aria-keyshortcuts") || /\.title\s*=|setAttribute\("title"/.test(text))) {
         assert.doesNotMatch(line, /\b(selectedEntry|entry|item)\b\s*[.?]/, line.trim());

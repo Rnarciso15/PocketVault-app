@@ -284,7 +284,7 @@ public sealed class DocumentsPresentationTests
         await page.DeleteCommand.ExecuteAsync(null);
 
         Assert.Contains("3 palavra(s)-passe", dialogs.LastConfirmMessage!, StringComparison.Ordinal);
-        Assert.Contains("As palavras-passe ficam", dialogs.LastConfirmMessage!, StringComparison.Ordinal);
+        Assert.Contains("As passwords ficam", dialogs.LastConfirmMessage!, StringComparison.Ordinal);
         Assert.Equal(0, gateway.Deletes);
     }
 
@@ -476,7 +476,7 @@ public sealed class DocumentsPresentationTests
         await page.ImportCommand.ExecuteAsync(null);
 
         Assert.Equal(1, dialogs.Informations);
-        Assert.Contains("palavra-passe principal não está certa", dialogs.LastInformMessage!, StringComparison.Ordinal);
+        Assert.Contains("password principal não está certa", dialogs.LastInformMessage!, StringComparison.Ordinal);
         Assert.Contains("não foi guardado", dialogs.LastInformMessage!, StringComparison.Ordinal);
         Assert.Equal(0, gateway.Imports);
         Assert.False(page.IsActivated);

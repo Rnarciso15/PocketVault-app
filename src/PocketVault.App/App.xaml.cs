@@ -20,6 +20,7 @@ using PocketVault.Application.Lifecycle;
 using PocketVault.Application.Vaults;
 using Wpf.Ui.Appearance;
 using PocketVault.Infrastructure.Updates;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App;
 
@@ -43,12 +44,22 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Os diálogos abrem como uma folha que sobe de baixo (só o conteúdo; respeita «reduzir movimento» via MotionPolicy).
+        PocketVault.App.Presentation.DialogSheetMotion.Register();
+        // Idioma antes de qualquer texto visível (também as mensagens do arranque e da atualização): ADR-0107.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 #if POCKETVAULT_PORTABLE
-        // Canal Portable (ADR-0104): valida a raiz antes de qualquer outra coisa e não tem atualizador automático.
+        // Canal Portable (ADR-0104): valida a raiz antes de qualquer outra coisa, inclusive de ler a preferência de idioma (que
+        // vive sob essa raiz), e não tem atualizador automático. Sem raiz válida só se mostra o aviso, no idioma do sistema.
+        PocketVault.App.Localization.Loc.Initialize(null);
         if (!PortableStartup.Validate()) { Shutdown(); return; }
+        PocketVault.App.Localization.Loc.Initialize(CompositionRoot.LanguagePreference());
         if (e.Args.Length > 0 && e.Args[0] == "--apply-update") { Shutdown(); return; }
+#else
+        PocketVault.App.Localization.Loc.Initialize(CompositionRoot.LanguagePreference());
 #endif
+        // «Reduzir animações» (opção própria, independente do Windows): lida antes de qualquer janela animar.
+        PocketVault.App.Presentation.MotionPolicy.Initialize(CompositionRoot.MotionPreference());
         if (e.Args.Length > 0 && e.Args[0] == "--apply-update")
         {
             var result = await new UpdateInstallerHelper(CompositionRoot.CreateUpdateSigningKeyRing(), new WindowsUpdateProcessHost())
@@ -56,8 +67,8 @@ public partial class App : System.Windows.Application
             if (!result.Installed)
             {
                 var message = result.FailureReason == UpdateInstallFailureReason.ParentDidNotExit
-                    ? "O PocketVault demorou demasiado a terminar o encerramento seguro. A instalação não foi iniciada e os ficheiros instalados não foram alterados. A aplicação poderá continuar aberta ou fechar quando as operações críticas terminarem. Quando estiver disponível, tenta a atualização novamente."
-                    : "Não foi possível concluir a atualização. A instalação atual continua disponível; tenta novamente mais tarde.";
+                    ? Loc.Get("App_OPocketVaultDemorouDemasiadoA")
+                    : Loc.Get("App_NaoFoiPossivelConcluirA");
                 System.Windows.MessageBox.Show(message, "PocketVault", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             Shutdown();
@@ -119,7 +130,7 @@ public partial class App : System.Windows.Application
         _window = new MainWindow { DataContext = _shell };
 #if POCKETVAULT_PORTABLE
         // Canal não oficial até validação (ADR-0104): sinalização clara na janela.
-        _window.Title = "PocketVault Portable (experimental, não oficial)";
+        _window.Title = Loc.Get("App_PocketVaultPortableExperimentalNaoOf");
 #endif
         _window.StateChanged += async (_, _) => { if (_window.WindowState == WindowState.Minimized) await _shell.OnMinimizedAsync(); };
         _window.Closing += WindowClosing;
@@ -154,7 +165,7 @@ public partial class App : System.Windows.Application
             if (available) return;
             _volumeLost = true;
             await _shell.LockAsync();
-            System.Windows.MessageBox.Show("A unidade do cofre ficou indisponível. O cofre foi bloqueado. Volta a ligá-la e reinicia o PocketVault Portable.",
+            System.Windows.MessageBox.Show(Loc.Get("App_AUnidadeDoCofreFicou"),
                 "PocketVault Portable", MessageBoxButton.OK, MessageBoxImage.Warning);
             ExitApplication();
         };
@@ -174,10 +185,7 @@ public partial class App : System.Windows.Application
             AppDataVaultPaths.LegacyRoot, AppDataVaultPaths.Root, () =>
             {
                 var answer = System.Windows.MessageBox.Show(
-                    "Encontrámos um cofre de uma instalação anterior do PocketVault neste computador.\n\n" +
-                    "Sim: copiar o cofre para a nova localização (a cópia anterior fica intacta; fecha antes a aplicação antiga).\n" +
-                    "Não: começar um cofre novo, vazio (o cofre anterior não é apagado).\n" +
-                    "Cancelar: fechar agora, sem alterar nada.",
+                    Loc.Get("App_EncontramosUmCofreDeUma"),
                     "PocketVault", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
                 return answer switch
                 {
@@ -188,7 +196,7 @@ public partial class App : System.Windows.Application
             }).ConfigureAwait(true);
         if (result.Outcome == PocketVault.Infrastructure.Storage.LegacyMigrationOutcome.Failed)
             System.Windows.MessageBox.Show(
-                "Não foi possível copiar o cofre anterior; nada foi alterado e o cofre anterior continua intacto. Fecha a aplicação antiga e tenta novamente.",
+                Loc.Get("App_NaoFoiPossivelCopiarO"),
                 "PocketVault", MessageBoxButton.OK, MessageBoxImage.Warning);
         return result.Outcome is not (PocketVault.Infrastructure.Storage.LegacyMigrationOutcome.Failed or PocketVault.Infrastructure.Storage.LegacyMigrationOutcome.ExitRequested);
     }
@@ -196,10 +204,10 @@ public partial class App : System.Windows.Application
     private void CreateTrayIcon()
     {
         var menu = new Forms.ContextMenuStrip();
-        var open = menu.Items.Add("Abrir PocketVault");
-        var lockVault = menu.Items.Add("Bloquear cofre");
+        var open = menu.Items.Add(Loc.Get("App_AbrirPocketVault"));
+        var lockVault = menu.Items.Add(Loc.Get("App_BloquearCofre"));
         menu.Items.Add(new Forms.ToolStripSeparator());
-        var exit = menu.Items.Add("Sair");
+        var exit = menu.Items.Add(Loc.Get("Activation_Sair"));
         open.Click += (_, _) => Dispatcher.Invoke(ShowWindow);
         lockVault.Click += async (_, _) => { if (_shell is not null) await _shell.LockAsync(); };
         exit.Click += (_, _) => Dispatcher.Invoke(ExitApplication);

@@ -145,3 +145,27 @@
 [data-vault-entry-form] .pv-detail__head { flex-wrap: nowrap; min-height: 0; padding-block: var(--space-3); margin-bottom: var(--space-4); }
 [data-vault-entry-form] .pv-detail__head > h2 { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: var(--type-subtitle); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 [data-vault-entry-form] .pv-detail__head > .pv-detail__close { order: 3; margin-left: auto; margin-inline-start: auto; }
+
+/* Envio de um documento: barra de progresso real (o valor vem dos blocos enviados) e, ao fim, o visto com o texto de estado. */
+.pv-upload { display: grid; gap: var(--space-2); margin: 0 var(--space-8) var(--space-3); max-width: 480px; }
+.pv-upload[hidden], .pv-undo[hidden] { display: none; }
+.pv-upload__bar { width: 100%; height: 6px; border: 0; border-radius: var(--radius-control); background: var(--surface-3); accent-color: var(--accent-fill); overflow: hidden; }
+.pv-upload__bar::-webkit-progress-bar { background: var(--surface-3); }
+.pv-upload__bar::-webkit-progress-value { background: var(--accent-fill); border-radius: var(--radius-control); }
+.pv-upload__bar::-moz-progress-bar { background: var(--accent-fill); border-radius: var(--radius-control); }
+.pv-upload[data-done] .pv-upload__bar::-webkit-progress-value { background: var(--success); }
+.pv-upload[data-done] .pv-upload__bar::-moz-progress-bar { background: var(--success); }
+.pv-upload__text { margin: 0; color: var(--text-secondary); font-size: var(--type-caption); line-height: 1.4; }
+.pv-upload[data-done] .pv-upload__text { color: var(--success); }
+.pv-upload__text .pv-check { margin-inline-end: var(--space-2); vertical-align: -3px; }
+
+/* Aviso «Anular» depois de apagar uma password (5 s): fixo em baixo, acima da barra inferior do ecrã estreito. */
+.pv-undo { position: fixed; z-index: 30; inset-inline: 0; bottom: calc(var(--space-6) + env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; max-width: calc(100% - var(--space-6)); display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface-3); color: var(--text-primary); box-shadow: var(--shadow-drawer); }
+.pv-undo__text { margin: 0; font-size: var(--type-body); }
+.pv-undo__action { min-height: 44px; min-width: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--accent-text); font: inherit; font-weight: 700; cursor: pointer; }
+.pv-undo__action:hover { background: var(--surface-2); }
+.pv-undo__action:focus-visible { outline: var(--pv-stroke-focus) solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 720px) {
+    .pv-upload { margin-inline: var(--space-4); }
+    .pv-undo { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}

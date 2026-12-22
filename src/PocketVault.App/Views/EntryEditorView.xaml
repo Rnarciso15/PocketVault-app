@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (c) 2026 Rodrigo Narciso -->
-<UserControl x:Class="PocketVault.App.Views.EntryEditorView"
+<UserControl xmlns:loc="clr-namespace:PocketVault.App.Localization" x:Class="PocketVault.App.Views.EntryEditorView"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:p="clr-namespace:PocketVault.App.Presentation"
@@ -42,69 +42,69 @@
   <ScrollViewer x:Name="EditorScroller" Style="{StaticResource Pv.ScrollViewer}" Focusable="False">
    <StackPanel Margin="28,4,28,2">
     <StackPanel Style="{StaticResource Editor.Field}">
-     <TextBlock Text="Nome" Style="{StaticResource Editor.Label}"/>
+     <TextBlock Text="{loc:T Documents_Nome}" Style="{StaticResource Editor.Label}"/>
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <views:ServiceIconView EntryName="{Binding Draft.Name}" Website="{Binding Draft.Url}" ChipSize="36" Margin="0,0,12,0" VerticalAlignment="Center"/>
-      <TextBox x:Name="NameBox" Grid.Column="1" Style="{StaticResource Editor.TextBox}" p:Ui.Placeholder="Ex.: GitHub"
-              Text="{Binding Draft.Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nome"/>
+      <TextBox x:Name="NameBox" Grid.Column="1" Style="{StaticResource Editor.TextBox}" p:Ui.Placeholder="{loc:T EntryEditor_ExGitHub}"
+              Text="{Binding Draft.Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T Documents_Nome}"/>
      </Grid>
     </StackPanel>
 
     <StackPanel Style="{StaticResource Editor.Field}">
-     <TextBlock Text="Utilizador ou e-mail" Style="{StaticResource Editor.Label}"/>
-     <TextBox Style="{StaticResource Editor.TextBox}" Text="{Binding Draft.Username, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Utilizador ou e-mail"/>
+     <TextBlock Text="{loc:T EntryEditor_UtilizadorOuEMail}" Style="{StaticResource Editor.Label}"/>
+     <TextBox Style="{StaticResource Editor.TextBox}" Text="{Binding Draft.Username, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T EntryEditor_UtilizadorOuEMail}"/>
     </StackPanel>
 
     <StackPanel Style="{StaticResource Editor.Field}">
-     <TextBlock Text="Palavra-passe" Style="{StaticResource Editor.Label}"/>
+     <TextBlock Text="{loc:T EntryEditor_PalavraPasse}" Style="{StaticResource Editor.Label}"/>
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <views:RevealablePasswordBox x:Name="EntryPasswordBox" Style="{StaticResource Editor.Password}" FieldBackground="{StaticResource Pv.Field}"
-                                   PasswordChanged="Password_Changed" AutomationProperties.Name="Palavra-passe"/>
-      <Button Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Icon="{StaticResource PvIcon.Sparkle}" Content="Gerar" Margin="8,0,0,0"
-              Command="{Binding QuickGeneratePasswordCommand}" ToolTip="Criar uma palavra-passe de 20 caracteres neste dispositivo" AutomationProperties.Name="Gerar palavra-passe"/>
-      <Button Grid.Column="2" Style="{StaticResource Pv.Button.Secondary}" Content="Verificar" Margin="8,0,0,0" Command="{Binding CheckPwnedCommand}"
+                                   PasswordChanged="Password_Changed" AutomationProperties.Name="{loc:T EntryEditor_PalavraPasse}"/>
+      <Button Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Icon="{StaticResource PvIcon.Sparkle}" Content="{loc:T EntryEditor_Gerar}" Margin="8,0,0,0"
+              Command="{Binding QuickGeneratePasswordCommand}" ToolTip="{loc:T EntryEditor_CriarUmaPalavraPasseDe}" AutomationProperties.Name="{loc:T EntryEditor_GerarPalavraPasse}"/>
+      <Button Grid.Column="2" Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T UpdatePopover_Verificar}" Margin="8,0,0,0" Command="{Binding CheckPwnedCommand}"
               Visibility="{Binding CanCheckPwned, Converter={StaticResource BooleanToVisibilityConverter}}"
-              ToolTip="Pergunta a um serviço público se esta palavra-passe já apareceu em fugas de dados. Só saem 5 caracteres de uma impressão digital." AutomationProperties.Name="Verificar se a palavra-passe está exposta"/>
+              ToolTip="{loc:T EntryEditor_PerguntaAUmServicoPublico}" AutomationProperties.Name="{loc:T EntryEditor_VerificarSeAPalavraPasse}"/>
      </Grid>
     </StackPanel>
 
     <StackPanel Style="{StaticResource Editor.Field}">
-     <TextBlock Text="Website" Style="{StaticResource Editor.Label}"/>
-     <TextBox Style="{StaticResource Editor.TextBox}" p:Ui.Placeholder="https://" Text="{Binding Draft.Url, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Website"/>
+     <TextBlock Text="{loc:T EntryEditor_Website}" Style="{StaticResource Editor.Label}"/>
+     <TextBox Style="{StaticResource Editor.TextBox}" p:Ui.Placeholder="{loc:T EntryEditor_Https}" Text="{Binding Draft.Url, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T EntryEditor_Website}"/>
     </StackPanel>
 
     <Grid Margin="0,0,0,14">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
      <StackPanel>
-      <TextBlock Text="Pasta" Style="{StaticResource Editor.Label}"/>
+      <TextBlock Text="{loc:T EntryEditor_Pasta}" Style="{StaticResource Editor.Label}"/>
       <ComboBox Style="{StaticResource Pv.ComboBox}" Background="{StaticResource Pv.Field}" IsEditable="True" ItemsSource="{Binding EntryCategories}"
-                Text="{Binding Draft.Category, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Pasta"/>
+                Text="{Binding Draft.Category, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T EntryEditor_Pasta}"/>
      </StackPanel>
      <StackPanel Grid.Column="2">
-      <TextBlock Text="Etiquetas" Style="{StaticResource Editor.Label}"/>
-      <TextBox Style="{StaticResource Editor.TextBox}" p:Ui.Placeholder="Ex.: trabalho, git" Text="{Binding Draft.Tags, UpdateSourceTrigger=PropertyChanged}"
-               ToolTip="Separa as etiquetas por vírgulas" AutomationProperties.Name="Etiquetas"/>
+      <TextBlock Text="{loc:T EntryEditor_Etiquetas}" Style="{StaticResource Editor.Label}"/>
+      <TextBox Style="{StaticResource Editor.TextBox}" p:Ui.Placeholder="{loc:T EntryEditor_ExTrabalhoGit}" Text="{Binding Draft.Tags, UpdateSourceTrigger=PropertyChanged}"
+               ToolTip="{loc:T EntryEditor_SeparaAsEtiquetasPorVirgulas}" AutomationProperties.Name="{loc:T EntryEditor_Etiquetas}"/>
      </StackPanel>
     </Grid>
 
     <StackPanel Style="{StaticResource Editor.Field}">
-     <TextBlock Text="Notas" Style="{StaticResource Editor.Label}"/>
+     <TextBlock Text="{loc:T Nav_Notes}" Style="{StaticResource Editor.Label}"/>
      <TextBox Style="{StaticResource Editor.TextBox}" AcceptsReturn="True" MinHeight="56" MaxHeight="160" VerticalScrollBarVisibility="Auto"
-              Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Notas"/>
+              Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T Nav_Notes}"/>
     </StackPanel>
 
-    <StackPanel Style="{StaticResource Editor.Field}" AutomationProperties.Name="Anexos da palavra-passe">
-     <TextBlock Text="Anexos" Style="{StaticResource Editor.Label}"/>
+    <StackPanel Style="{StaticResource Editor.Field}" AutomationProperties.Name="{loc:T EntryEditor_AnexosDaPalavraPasse}">
+     <TextBlock Text="{loc:T EntryEditor_Anexos}" Style="{StaticResource Editor.Label}"/>
      <TextBlock Text="{Binding AttachmentGuidance}" TextWrapping="Wrap" Margin="0,0,0,8"/>
      <WrapPanel Margin="0,0,0,8">
-      <Button Style="{StaticResource Pv.Button.Secondary}" Content="Adicionar ficheiro" Command="{Binding ImportAttachmentCommand}" AutomationProperties.Name="Adicionar ficheiro à palavra-passe" Margin="0,0,8,4"/>
-      <Button Style="{StaticResource Pv.Button.Secondary}" Content="Escolher documento do cofre" Command="{Binding ChooseExistingAttachmentCommand}" AutomationProperties.Name="Escolher documento existente para associar" Margin="0,0,0,4"/>
+      <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T EntryEditor_AdicionarFicheiro}" Command="{Binding ImportAttachmentCommand}" AutomationProperties.Name="{loc:T EntryEditor_AdicionarFicheiroAPalavraPasse}" Margin="0,0,8,4"/>
+      <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T EntryEditor_EscolherDocumentoDoCofre}" Command="{Binding ChooseExistingAttachmentCommand}" AutomationProperties.Name="{loc:T EntryEditor_EscolherDocumentoExistenteParaAssoci}" Margin="0,0,0,4"/>
      </WrapPanel>
      <StackPanel Visibility="{Binding HasAvailableAttachments, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,8">
-      <ComboBox Style="{StaticResource Pv.ComboBox}" ItemsSource="{Binding AvailableAttachments}" DisplayMemberPath="FileName" SelectedItem="{Binding ExistingAttachment}" IsEnabled="{Binding CanManageAttachments}" AutomationProperties.Name="Documento para associar à palavra-passe"/>
-      <Button Style="{StaticResource Pv.Button.Secondary}" Content="Associar documento" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding LinkAttachmentCommand}" AutomationProperties.Name="Associar o documento escolhido à palavra-passe"/>
+      <ComboBox Style="{StaticResource Pv.ComboBox}" ItemsSource="{Binding AvailableAttachments}" DisplayMemberPath="FileName" SelectedItem="{Binding ExistingAttachment}" IsEnabled="{Binding CanManageAttachments}" AutomationProperties.Name="{loc:T EntryEditor_DocumentoParaAssociarAPalavra}"/>
+      <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T EntryEditor_AssociarDocumento}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding LinkAttachmentCommand}" AutomationProperties.Name="{loc:T EntryEditor_AssociarODocumentoEscolhidoA}"/>
      </StackPanel>
      <ItemsControl ItemsSource="{Binding Attachments}">
       <ItemsControl.ItemTemplate>
@@ -113,23 +113,23 @@
          <StackPanel>
           <TextBlock Text="{Binding FileName}" TextWrapping="Wrap" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding MediaType}"/>
-          <TextBlock Text="{Binding SizeBytes, StringFormat={}{0:N0} bytes}"/>
+          <TextBlock Text="{loc:F EntryEditor_0N0Bytes, SizeBytes}"/>
           <TextBlock>
            <TextBlock.Style>
             <Style TargetType="TextBlock">
-             <Setter Property="Text" Value="Disponível"/>
+             <Setter Property="Text" Value="{loc:T EntryEditor_Disponivel}"/>
              <Style.Triggers>
-              <DataTrigger Binding="{Binding Availability}" Value="Missing"><Setter Property="Text" Value="Ficheiro em falta"/></DataTrigger>
-              <DataTrigger Binding="{Binding Availability}" Value="Truncated"><Setter Property="Text" Value="Ficheiro incompleto"/></DataTrigger>
-              <DataTrigger Binding="{Binding Availability}" Value="Unreadable"><Setter Property="Text" Value="Não foi possível ler o ficheiro"/></DataTrigger>
+              <DataTrigger Binding="{Binding Availability}" Value="Missing"><Setter Property="Text" Value="{loc:T EntryEditor_FicheiroEmFalta}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Availability}" Value="Truncated"><Setter Property="Text" Value="{loc:T EntryEditor_FicheiroIncompleto}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Availability}" Value="Unreadable"><Setter Property="Text" Value="{loc:T EntryEditor_NaoFoiPossivelLerO}"/></DataTrigger>
              </Style.Triggers>
             </Style>
            </TextBlock.Style>
           </TextBlock>
           <WrapPanel Margin="0,8,0,0">
-           <Button Style="{StaticResource Pv.Button.Secondary}" Content="Abrir" Margin="0,0,8,4" Command="{Binding DataContext.OpenAttachmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding FileName, StringFormat=Abrir {0}}"/>
-           <Button Style="{StaticResource Pv.Button.Secondary}" Content="Guardar uma cópia" Margin="0,0,8,4" Command="{Binding DataContext.ExportAttachmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding FileName, StringFormat=Guardar uma cópia de {0}}"/>
-           <Button Style="{StaticResource Pv.Button.Secondary}" Content="Remover associação" Margin="0,0,0,4" Command="{Binding DataContext.UnlinkAttachmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding FileName, StringFormat=Remover associação de {0}}"/>
+           <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T Categories_Abrir}" Margin="0,0,8,4" Command="{Binding DataContext.OpenAttachmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{loc:F EntryEditor_Abrir0, FileName}"/>
+           <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T EntryEditor_GuardarUmaCopia}" Margin="0,0,8,4" Command="{Binding DataContext.ExportAttachmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{loc:F EntryEditor_GuardarUmaCopiaDe0, FileName}"/>
+           <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T EntryEditor_RemoverAssociacao}" Margin="0,0,0,4" Command="{Binding DataContext.UnlinkAttachmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{loc:F EntryEditor_RemoverAssociacaoDe0, FileName}"/>
           </WrapPanel>
          </StackPanel>
         </Border>
@@ -138,28 +138,28 @@
      </ItemsControl>
      <p:SkeletonRows Count="2" Margin="0,4,0,4" Visibility="{Binding ShowAttachmentSkeleton, Converter={StaticResource BooleanToVisibilityConverter}}"/>
      <TextBlock Text="{Binding AttachmentStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-     <Button Style="{StaticResource Pv.Button.Secondary}" Content="Cancelar operação de anexo" HorizontalAlignment="Left" Command="{Binding CancelAttachmentCommand}" Visibility="{Binding IsAttachmentBusy, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="Cancelar operação de anexo"/>
+     <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T EntryEditor_CancelarOperacaoDeAnexo}" HorizontalAlignment="Left" Command="{Binding CancelAttachmentCommand}" Visibility="{Binding IsAttachmentBusy, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="{loc:T EntryEditor_CancelarOperacaoDeAnexo}"/>
     </StackPanel>
 
-    <CheckBox Style="{StaticResource Pv.Toggle}" Content="Mostrar nos favoritos" IsChecked="{Binding Draft.IsFavorite}" AutomationProperties.Name="Mostrar nos favoritos"/>
+    <CheckBox Style="{StaticResource Pv.Toggle}" Content="{loc:T EntryEditor_MostrarNosFavoritos}" IsChecked="{Binding Draft.IsFavorite}" AutomationProperties.Name="{loc:T EntryEditor_MostrarNosFavoritos}"/>
    </StackPanel>
   </ScrollViewer>
 
   <Border Grid.Row="1" Style="{StaticResource Editor.Footer}">
    <DockPanel VerticalAlignment="Center">
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-     <Button Style="{StaticResource Pv.Button.Secondary}" Content="Cancelar" Command="{Binding DiscardEntryCommand}"
-             ToolTip="Descarta as alterações e fecha" AutomationProperties.Name="Cancelar"/>
+     <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T Main_Cancelar}" Command="{Binding DiscardEntryCommand}"
+             ToolTip="{loc:T EntryEditor_DescartaAsAlteracoesEFecha}" AutomationProperties.Name="{loc:T Main_Cancelar}"/>
      <Button Style="{StaticResource Pv.Button.Primary}" Margin="8,0,0,0" Command="{Binding SaveEntryCommand}" p:Ui.IsBusy="{Binding SaveEntryCommand.IsExecuting}"
-             ToolTip="Guardar · Ctrl Enter" AutomationProperties.Name="Guardar palavra-passe">
-      <views:BusyButtonContent Text="Guardar" BusyText="A guardar…" IsBusy="{Binding SaveEntryCommand.IsBusyVisible}"/>
+             ToolTip="{loc:T EntryEditor_GuardarCtrlEnter}" AutomationProperties.Name="{loc:T EntryEditor_GuardarPalavraPasse}">
+      <views:BusyButtonContent Text="{loc:T DraftDecision_Guardar}" BusyText="{loc:T EntryEditor_AGuardar}" IsBusy="{Binding SaveEntryCommand.IsBusyVisible}"/>
      </Button>
     </StackPanel>
     <!-- Destrutivo discreto e à esquerda, longe do Guardar. Nunca é o botão predefinido, e confirma antes. -->
     <Button Style="{StaticResource Pv.Button.Danger}" p:Ui.Icon="{StaticResource PvIcon.Trash}" HorizontalAlignment="Left"
-            Command="{Binding DeleteEntryCommand}" p:Ui.IsBusy="{Binding DeleteEntryCommand.IsExecuting}" AutomationProperties.Name="Apagar palavra-passe"
+            Command="{Binding DeleteEntryCommand}" p:Ui.IsBusy="{Binding DeleteEntryCommand.IsExecuting}" AutomationProperties.Name="{loc:T EntryEditor_ApagarPalavraPasse}"
             Visibility="{Binding HasSelectedEntry, Converter={StaticResource BooleanToVisibilityConverter}}">
-     <views:BusyButtonContent Text="Apagar" BusyText="A apagar…" IsBusy="{Binding DeleteEntryCommand.IsBusyVisible}"/>
+     <views:BusyButtonContent Text="{loc:T Documents_Apagar}" BusyText="{loc:T EntryEditor_AApagar}" IsBusy="{Binding DeleteEntryCommand.IsBusyVisible}"/>
     </Button>
    </DockPanel>
   </Border>

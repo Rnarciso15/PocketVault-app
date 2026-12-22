@@ -14,6 +14,7 @@ using PocketVault.Application.Accounts;
 using PocketVault.Application.Vaults;
 using PocketVault.Application.Backups;
 using PocketVault.Sync;
+using PocketVault.App.Localization;
 namespace PocketVault.App;
 
 /// <summary>Global navigation and session presentation. Feature state lives in child view models.</summary>
@@ -36,7 +37,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
     private readonly IPostCommitBackupScheduler? _automaticBackups;
     private readonly SemaphoreSlim _transition = new(1, 1);
     private long _generation;
-    private string _status = "Cofre bloqueado";
+    private string _status = Loc.Get("Shell_CofreBloqueado");
     private bool _isVaultRecoveryMode;
     internal IVaultSession? Session { get; private set; }
 
@@ -53,11 +54,13 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         _automaticBackups = automaticBackupScheduler;
         IsCreatingVault = isVaultMissing();
         Onboarding = onboarding;
+        Loc.LanguageChanged += OnLanguageChanged;
+        ChooseLanguageCommand = new RelayCommand(code => { Loc.SetLanguage(code as string == PocketVault.Application.Localization.LanguageCodes.English ? AppLanguage.English : AppLanguage.PortuguesePortugal); Loc.CompleteFirstRun(); Changed(nameof(ShowLanguageStep)); Changed(nameof(ShowUnlockForm)); });
         ShowOnboardingCommand = new RelayCommand(_ => RequestOnboarding());
         Version = version;
         Feedback = new FeedbackLinkViewModel(serverEndpoints, launcher, SetStatus);
         SupportContact = new FeedbackLinkViewModel(serverEndpoints, launcher, SetStatus, FeedbackLinkViewModel.SupportPath,
-            "Configura um endereço HTTPS válido do servidor nas definições para abrires a página de suporte.");
+            Loc.Get("Shell_ConfiguraUmEnderecoHTTPSValido"));
         Support = new SupportLinkViewModel(launcher, SupportLinkViewModel.ResolveVisibility(Environment.GetEnvironmentVariable, PocketVault.Infrastructure.Windows.PackagedApp.IsPackaged));
         _vaults = vaults; _sessions = sessions; _operations = operations; _entries = entries; _clipboard = clipboard; _mfaVaults = mfaVaults; _totp = totp; _dialogs = dialogs; _autoLock = autoLock; _navigation = navigation;
         // O controller guarda as definições vivas atrás de um lock; passa-se uma função e não um valor para que uma
@@ -81,7 +84,13 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         // O tutorial inicial guarda os tempos pelo mesmo caminho das Definições e abre as páginas que já existem.
         Onboarding?.Attach(new ShellOnboardingHost(Security, page => _ = NavigateAsync(page), () => _ = OpenExtensionHelpAsync(launcher, serverEndpoints)));
         RecoveryKit = new RecoveryKitViewModel(recoveryKit, () => Session, SetStatus, kitRequirement, kitFileSaver, null, kitPrinter);
-        RecoveryKit.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(RecoveryKitViewModel.IsSetupRequired)) Changed(nameof(ShowRecoveryKitSetup)); };
+        RecoveryKit.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(RecoveryKitViewModel.IsSetupRequired)) return;
+            Changed(nameof(ShowRecoveryKitSetup));
+            // O kit acabou de ficar concluído: é agora que o tutorial automático, adiado durante o passo obrigatório, pode abrir.
+            if (IsUnlocked && !RecoveryKit.IsSetupRequired && Onboarding is { ShouldShowAutomatically: true }) RequestOnboarding();
+        };
         ImportPage = new ImportViewModel(importer, backups, () => Session, () => IsUnlocked, LockAsync, csvPicker, dialogs, SetStatus, RefreshEntriesAsync);
         Windows = new WindowsIntegrationViewModel(windowsIntegration, SetStatus, dialogs);
         ServerEndpoint = new ServerEndpointViewModel(serverEndpoints, SetStatus,
@@ -117,21 +126,23 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         FirstSteps = new FirstStepsViewModel(() => IsUnlocked, () => RecoveryKit.HasKit, () => Workspace.TotalEntryCount, () => RecoveryKit.IsSetupRequired,
             new AsyncRelayCommand(_ => NavigateAsync("Segurança")),
             new AsyncRelayCommand(async _ => { await NavigateAsync("Entradas"); await Workspace.NewEntryAsync(); }),
-            new AsyncRelayCommand(_ => NavigateAsync("Importar")));
+            new AsyncRelayCommand(_ => NavigateAsync("Importar")),
+            () => File.Exists(FirstStepsDismissedPath()),
+            () => { var path = FirstStepsDismissedPath(); Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(path, "{}"); });
         Palette = new CommandPaletteViewModel(() => IsUnlocked && !ShowRecoveryKitSetup,
             () =>
             [
-                new("Nova palavra-passe", "Ctrl + N", false, async () => { await NavigateAsync("Entradas"); await Workspace.NewEntryAsync(); }),
-                new("Gerar palavra-passe", "Ctrl + G", false, () => NavigateAsync("Gerador")),
-                new("Palavras-passe", "", false, () => NavigateAsync("Entradas")),
-                new("Pastas", "", false, () => NavigateAsync("Categorias")),
-                new("Notas", "", false, () => NavigateAsync("Notas")),
-                new("Documentos", "", false, () => NavigateAsync("Documentos")),
-                new("Importar palavras-passe", "", false, () => NavigateAsync("Importar")),
-                new("Cópias de segurança", "", false, () => NavigateAsync("Backups")),
-                new("Segurança e definições", "", false, () => NavigateAsync("Segurança")),
-                new("Atalhos de teclado", "", false, () => NavigateAsync("Atalhos")),
-                new("Bloquear o cofre", "Ctrl + L", false, LockAsync),
+                new(Loc.Get("Categories_NovaPalavraPasse"), "Ctrl + N", false, async () => { await NavigateAsync("Entradas"); await Workspace.NewEntryAsync(); }),
+                new(Loc.Get("EntryEditor_GerarPalavraPasse"), "Ctrl + G", false, () => NavigateAsync("Gerador")),
+                new(Loc.Get("Main_PalavrasPasse"), "", false, () => NavigateAsync("Entradas")),
+                new(Loc.Get("Main_Pastas"), "", false, () => NavigateAsync("Categorias")),
+                new(Loc.Get("Nav_Notes"), "", false, () => NavigateAsync("Notas")),
+                new(Loc.Get("Nav_Documents"), "", false, () => NavigateAsync("Documentos")),
+                new(Loc.Get("Import_ImportarPalavrasPasse"), "", false, () => NavigateAsync("Importar")),
+                new(Loc.Get("Shell_CopiasDeSeguranca"), "", false, () => NavigateAsync("Backups")),
+                new(Loc.Get("Shell_SegurancaEDefinicoes"), "", false, () => NavigateAsync("Segurança")),
+                new(Loc.Get("Notes_AtalhosDeTeclado"), "", false, () => NavigateAsync("Atalhos")),
+                new(Loc.Get("Main_BloquearOCofre"), "Ctrl + L", false, LockAsync),
             ],
             () => Favorites.Items.Select(i => (i.Id, i.Name, i.Username)).ToArray(),
             async id =>
@@ -150,6 +161,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
     }
     public EntriesWorkspaceViewModel Workspace { get; }
     public FirstStepsViewModel FirstSteps { get; private set; } = null!;
+    private static string FirstStepsDismissedPath() => PocketVault.Core.Persistence.AppDataVaultPaths.ResolveUnderRoot("config", "first-steps-dismissed.json");
     public CommandPaletteViewModel Palette { get; private set; } = null!;
     public AccountProfilePhotoViewModel AccountProfile { get; }
     /// <summary>Partilha segura entre contas (nulo onde não está composta).</summary>
@@ -166,12 +178,12 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         try
         {
             var endpoint = await endpoints.LoadAsync(CancellationToken.None);
-            if (endpoint?.Address.Scheme != Uri.UriSchemeHttps) { Status = "Entra primeiro na tua conta para abrir o guia."; return; }
+            if (endpoint?.Address.Scheme != Uri.UriSchemeHttps) { Status = Loc.Get("Shell_EntraPrimeiroNaTuaConta"); return; }
             launcher.Open(new Uri(endpoint.Address.GetLeftPart(UriPartial.Authority) + "/extension/", UriKind.Absolute));
         }
         catch (Exception exception) when (exception is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or UriFormatException)
         {
-            Status = "Não foi possível abrir o guia.";
+            Status = Loc.Get("Shell_NaoFoiPossivelAbrirO");
         }
     }
 
@@ -206,7 +218,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         CancellationToken cancellationToken)
     {
         var session = Session;
-        if (session is null) { SetStatus("Desbloqueia o cofre antes de sincronizar."); return; }
+        if (session is null) { SetStatus(Loc.Get("Shell_DesbloqueiaOCofreAntesDe")); return; }
         try
         {
             using var runtime = await createRuntime(session, cancellationToken);
@@ -215,16 +227,16 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
             catch (SyncResynchronizationRequiredException) { await runtime.Recovery.RecoverAsync(session, runtime.VaultId, cancellationToken); }
             cancellationToken.ThrowIfCancellationRequested();
             if (result is { Push.Conflicts: > 0 })
-                SetStatus("Sincronização concluída com conflitos. Resolve-os antes de alterar esses registos.");
-            else SetStatus("✓ Sincronização concluída");
+                SetStatus(Loc.Get("Shell_SincronizacaoConcluidaComConflitosRe"));
+            else SetStatus(Loc.Get("Shell_SincronizacaoConcluida"));
             await ServerEndpoint.LoadConflictsAsync(cancellationToken,
                 () => ReferenceEquals(Session, session) && IsUnlocked);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        { if (IsUnlocked) SetStatus("Sincronização cancelada."); }
+        { if (IsUnlocked) SetStatus(Loc.Get("Shell_SincronizacaoCancelada")); }
         catch (Exception ex) when (ex is InvalidOperationException or SyncTransportException or SyncSnapshotExpiredException
             or SyncLocalConflictException or SyncRecoveryDataException)
-        { SetStatus("Não foi possível sincronizar. Confirma o servidor e resolve conflitos pendentes."); }
+        { SetStatus(Loc.Get("Shell_NaoFoiPossivelSincronizarConfirma")); }
     }
 
     private async Task RegisterSyncAsync(Func<IVaultSession, string, string, CancellationToken, Task> register,
@@ -311,6 +323,26 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
     public ICommand NavigateCommand { get; }
     public ICommand LockCommand { get; }
     public event EventHandler? Locked;
+    /// <summary>
+    /// Troca de idioma em direto (ADR-0107): os textos do XAML mudam sozinhos; aqui refazem-se os que o C# calcula, repõem-se as
+    /// sentinelas dos filtros e recarregam-se as listas, cujos dados incluem «Sem pasta» já traduzido.
+    /// </summary>
+    private void OnLanguageChanged()
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess()) { dispatcher.BeginInvoke(OnLanguageChanged); return; }
+        try
+        {
+            Favorites.RefreshForLanguage(); Workspace.RefreshForLanguage();
+        foreach (var model in new ObservableViewModel[] { this, Generator, BackupPage, RestoreHealth, Documents, Notes, Updates, ImportPage, Security, RecoveryKit, Windows, ServerEndpoint, FirstSteps, AccountProfile })
+            model.RefreshAll();
+            if (!IsUnlocked) return;
+            _ = Favorites.ReloadSafeAsync();
+            _ = Workspace.ReloadEntriesSafeAsync();
+        }
+        catch (InvalidOperationException) { } // objeto de interface de outra thread (janela já fechada): nada a atualizar
+    }
+
     public bool IsUnlocked => Session?.IsUnlocked == true;
     public bool IsLocked => !IsUnlocked;
     public bool IsCreatingVault { get; private set; }
@@ -318,7 +350,10 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
     /// <summary>O passo obrigatório do kit cobre o cofre aberto até estar concluído; só bloquear a sessão sai dele.</summary>
     public bool ShowRecoveryKitSetup => IsUnlocked && RecoveryKit.IsSetupRequired;
     public bool IsVaultRecoveryMode { get => _isVaultRecoveryMode; private set { if (Set(ref _isVaultRecoveryMode, value)) Changed(nameof(ShowUnlockForm)); } }
-    public bool ShowUnlockForm => !IsVaultRecoveryMode && !IsAwaitingSecondFactor;
+    /// <summary>Primeiro passo da aplicação: escolher o idioma, antes de criar o cofre (só sem escolha guardada e sem cofre).</summary>
+    public bool ShowLanguageStep => IsCreatingVault && Loc.FirstRunPending;
+    public RelayCommand ChooseLanguageCommand { get; private set; } = null!;
+    public bool ShowUnlockForm => !IsVaultRecoveryMode && !IsAwaitingSecondFactor && !ShowLanguageStep;
     public void StartVaultRecovery() { IsVaultRecoveryMode = true; RecoveryKit.ClearSensitiveState(); }
     public void CancelVaultRecovery() { RecoveryKit.ClearSensitiveState(); IsVaultRecoveryMode = false; }
     public string Status { get => _status; private set => Set(ref _status, value); }
@@ -335,7 +370,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
     private async Task<UnlockOutcome> CompleteUnlockAsync(IVaultSession session, long generation)
     {
         LockNotice = null; UnlockError = null; ConfirmationError = null;
-        Session = session; RecoveryKit.NotifySessionChanged(); _navigation.Navigate("Acesso rápido"); Favorites.Scope = "Todas"; _autoLock.NotifyActivity();
+        Session = session; RecoveryKit.NotifySessionChanged(); _navigation.Navigate("Acesso rápido"); Favorites.Scope = Loc.Get("EntriesWorkspace_Todas"); _autoLock.NotifyActivity();
         await Security.ReloadFromVaultAsync();
         await RecoveryKit.RefreshAsync();
         RecoveryKit.EvaluateSetupRequirement(_vaultCreatedThisRun);
@@ -366,11 +401,12 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         _ = RetryPendingExternalBackupSafelyAsync();
         if (generation == _generation && IsUnlocked)
             Status = serverConfigurationLoaded
-                ? "Cofre desbloqueado"
-                : "Cofre desbloqueado. Não foi possível carregar a configuração do servidor.";
+                ? Loc.Get("Shell_CofreDesbloqueado")
+                : Loc.Get("Shell_CofreDesbloqueadoNaoFoiPossivel");
         // Uma única vez por dispositivo, depois do primeiro desbloqueio; «Saltar» e «Concluir» gravam o estado.
         if (Onboarding is not null) await Onboarding.RefreshModeAsync();
-        if (generation == _generation && IsUnlocked && Onboarding is { ShouldShowAutomatically: true }) RequestOnboarding();
+        // Só depois do kit de recuperação: com o passo obrigatório aberto o tutorial não aparece (abre quando o kit ficar concluído).
+        if (generation == _generation && IsUnlocked && !RecoveryKit.IsSetupRequired && Onboarding is { ShouldShowAutomatically: true }) RequestOnboarding();
         return UnlockOutcome.Unlocked;
     }
 
@@ -384,8 +420,8 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
             if (IsUnlocked) return UnlockOutcome.Ignored;
             if (generation != _generation) return ReportInterruptedUnlock();
             UnlockError = null; ConfirmationError = null;
-            if (string.IsNullOrEmpty(password)) { Status = "Introduz a palavra-passe principal."; UnlockError = "Introduz a palavra-passe principal."; return UnlockOutcome.MissingPassword; }
-            if (IsCreatingVault && password != confirmation) { Status = "A confirmação não coincide."; ConfirmationError = "As palavras-passe não coincidem."; return UnlockOutcome.ConfirmationMismatch; }
+            if (string.IsNullOrEmpty(password)) { Status = Loc.Get("Shell_IntroduzAPalavraPassePrincipal"); UnlockError = Loc.Get("Shell_IntroduzAPalavraPassePrincipal"); return UnlockOutcome.MissingPassword; }
+            if (IsCreatingVault && password != confirmation) { Status = Loc.Get("Shell_AConfirmacaoNaoCoincide"); ConfirmationError = Loc.Get("RecoveryKit_AsPalavrasPasseNaoCoincidem"); return UnlockOutcome.ConfirmationMismatch; }
             bytes = Encoding.UTF8.GetBytes(password);
             if (IsCreatingVault)
             {
@@ -395,17 +431,13 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
                 else
                     await _operations.ExecuteAsync(ApplicationOperationCatalog.VaultCreate, token => _vaults.CreateAsync(bytes, token));
                 // Dizer o que ela faz e o que não faz. "Recovery Key", num gestor de
-                // passwords, lê-se como "isto salva-me se eu esquecer a palavra-passe" — e não
+                // passwords, lê-se como "isto salva-me se eu esquecer a password" — e não
                 // salva: a chave do envelope deriva da master key e desta chave juntas.
                 if (recoveryKey is not null)
                 {
                     await _dialogs.InformAsync(
-                        "Chave de recuperação do segundo fator (não é o kit do cofre). Guarda-a num local seguro; só é mostrada uma vez.\n\n" +
-                        $"{recoveryKey}\n\n" +
-                        "Esta chave permite recuperar o acesso se perderes o segundo fator. " +
-                        "Continua a ser necessária a palavra-passe principal e não recupera uma palavra-passe esquecida. " +
-                        "A seguir vais criar o kit de recuperação do cofre, que é o que permite definir uma nova palavra-passe.",
-                        "Chave de recuperação do segundo fator");
+                        Loc.Get("Shell_ChaveDeRecuperacaoDoSegundo", recoveryKey),
+                        Loc.Get("Shell_ChaveDeRecuperacaoDoSegundo2"));
                 }
                 _vaultCreatedThisRun = true;
                 IsCreatingVault = false; Changed(nameof(IsCreatingVault)); Changed(nameof(UnlockTitle)); Changed(nameof(UnlockBusyText)); Changed(nameof(UnlockHeading)); Changed(nameof(UnlockSubtitle));
@@ -423,7 +455,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
                 SecondFactorCode = "";
                 SecondFactorError = null;
                 IsAwaitingSecondFactor = true;
-                Status = "Introduz o código de seis dígitos do teu telemóvel.";
+                Status = Loc.Get("Shell_IntroduzOCodigoDeSeis");
                 return UnlockOutcome.AwaitingSecondFactor;
             }
             if (generation != _generation) { await ResetRejectedUnlockAsync(); return ReportInterruptedUnlock(); }
@@ -434,14 +466,14 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         catch (VaultLockedException)
         {
             await ResetRejectedUnlockAsync();
-            const string message = "O desbloqueio foi interrompido porque o cofre foi bloqueado. Tenta novamente.";
+            string message = Loc.Get("Shell_ODesbloqueioFoiInterrompidoPorque");
             Status = message; UnlockError = message;
             return UnlockOutcome.Rejected;
         }
         catch (OperationCanceledException)
         {
             await ResetRejectedUnlockAsync();
-            const string message = "O desbloqueio foi interrompido. Tenta novamente.";
+            string message = Loc.Get("Shell_ODesbloqueioFoiInterrompidoTenta");
             Status = message; UnlockError = message;
             return UnlockOutcome.Rejected;
         }
@@ -452,22 +484,22 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         {
             Security.Clear(); Session = null; Workspace.Clear(); Favorites.Clear(); Generator.Clear(); BackupPage.Clear(); ImportPage.Clear(); Notes.Clear(); RestoreHealth.Clear(); ServerEndpoint.ClearConflicts(); Documents.SweepTemporaryOpenings(); Documents.Clear(); NotifyState();
             await _sessions.LockAsync();
-            Status = "Atualiza o PocketVault: este cofre foi criado por uma versão mais recente.";
-            LockNotice = new LockNotice(NoticeKind.Warning, "Este cofre precisa de uma versão mais recente", "Atualiza o PocketVault com o Creator e volta a tentar.");
-            await _dialogs.InformAsync(tooNew.Message, "É preciso atualizar o PocketVault");
+            Status = Loc.Get("Shell_AtualizaOPocketVaultEsteCofre");
+            LockNotice = new LockNotice(NoticeKind.Warning, Loc.Get("Shell_EsteCofrePrecisaDeUma"), Loc.Get("Shell_AtualizaOPocketVaultComO"));
+            await _dialogs.InformAsync(Loc.Get("Shell_TooNewVault", tooNew.VaultSchemaVersion, tooNew.SupportedSchemaVersion), Loc.Get("Shell_EPrecisoAtualizarOPocketVault"));
             return UnlockOutcome.Rejected;
         }
         catch (Exception ex) when (ex is VaultAuthenticationException or VaultFormatException or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             await ResetRejectedUnlockAsync();
-            Status = "Não foi possível desbloquear o cofre.";
-            UnlockError = "Não foi possível desbloquear. Confirma a palavra-passe e tenta outra vez.";
+            Status = Loc.Get("Shell_NaoFoiPossivelDesbloquearO");
+            UnlockError = Loc.Get("Shell_NaoFoiPossivelDesbloquearConfirma");
             return UnlockOutcome.Rejected;
         }
         catch (Exception)
         {
             await ResetRejectedUnlockAsync();
-            const string message = "Ocorreu um erro inesperado ao desbloquear. O cofre continua bloqueado; tenta novamente.";
+            string message = Loc.Get("Shell_OcorreuUmErroInesperadoAo");
             Status = message; UnlockError = message;
             return UnlockOutcome.Rejected;
         }
@@ -476,7 +508,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
 
     private UnlockOutcome ReportInterruptedUnlock()
     {
-        const string message = "O desbloqueio foi interrompido porque o estado do cofre mudou. Tenta novamente.";
+        string message = Loc.Get("Shell_ODesbloqueioFoiInterrompidoPorque2");
         Status = message; UnlockError = message;
         return UnlockOutcome.Ignored;
     }
@@ -524,7 +556,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         SecondFactorError = null;
         var previousSession = Session;
         Security.Clear(); Session = null; RecoveryKit.ClearSensitiveState(); RecoveryKit.NotifySessionChanged(); _entries.ClearSessionProjection(previousSession); Workspace.Clear(); Favorites.Clear(); Generator.Clear(); BackupPage.Clear(); ImportPage.Clear(); Notes.Clear(); RestoreHealth.Clear(); ServerEndpoint.ClearConflicts(); Documents.SweepTemporaryOpenings(); Documents.Clear(); Toasts.Clear();
-        Status = "Cofre bloqueado"; NotifyState(); Locked?.Invoke(this, EventArgs.Empty);
+        Status = Loc.Get("Shell_CofreBloqueado"); NotifyState(); Locked?.Invoke(this, EventArgs.Empty);
         await _transition.WaitAsync();
         try
         {
@@ -534,7 +566,7 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
             // essa renovação; locks normais depois de MFA concluído continuam a preservá-la.
             if (interruptedSecondFactor) _totp?.RevokeVerification();
             try { await _clipboard.ClearIfOwnedAsync(); }
-            catch { Status = "Cofre bloqueado. Não foi possível confirmar a limpeza do clipboard."; }
+            catch { Status = Loc.Get("Shell_CofreBloqueadoNaoFoiPossivel"); }
         }
         finally { _transition.Release(); }
     }
@@ -554,24 +586,24 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
         if (!IsUnlocked) return;
         // Uma password revelada não viaja para outra página nem espera lá pelo regresso.
         Favorites.HidePassword();
-        if (page is "Favoritos" or "Entradas" or "Acesso rápido") Favorites.Category = "Todos";
+        if (page is "Favoritos" or "Entradas" or "Acesso rápido") Favorites.Category = Loc.Get("EntriesWorkspace_Todos");
         if (page == "Favoritos") Favorites.Scope = "Favoritos";
-        else if (page is "Entradas" or "Acesso rápido") Favorites.Scope = "Todas";
+        else if (page is "Entradas" or "Acesso rápido") Favorites.Scope = Loc.Get("EntriesWorkspace_Todas");
         _navigation.Navigate(page);
         Status = page switch
         {
-            "Entradas" => "As tuas palavras-passe.",
-            "Favoritos" => "As tuas palavras-passe favoritas.",
-            "Categorias" => "As tuas pastas.",
-            "Gerador" => "A palavra-passe é criada apenas neste dispositivo.",
-            "Backups" => "As tuas cópias de segurança.",
-            "Importar" => "Traz as tuas palavras-passe de outro gestor.",
-            "Segurança" => "As definições que protegem o teu cofre.",
-            "Atalhos" => "As teclas que poupam cliques.",
-            "Sobre" => "A versão e o que protege o cofre.",
-            "Notas" => "As tuas notas cifradas.",
-            "Documentos" => "Os teus ficheiros, dentro do cofre.",
-            "Conta" => "Gerir a conta e a fotografia de perfil.",
+            "Entradas" => Loc.Get("Shell_AsTuasPalavrasPasse"),
+            "Favoritos" => Loc.Get("Shell_AsTuasPalavrasPasseFavoritas"),
+            "Categorias" => Loc.Get("Shell_AsTuasPastas"),
+            "Gerador" => Loc.Get("Shell_APalavraPasseECriada"),
+            "Backups" => Loc.Get("Shell_AsTuasCopiasDeSeguranca"),
+            "Importar" => Loc.Get("Shell_TrazAsTuasPalavrasPasse"),
+            "Segurança" => Loc.Get("Shell_AsDefinicoesQueProtegemO"),
+            "Atalhos" => Loc.Get("Shell_AsTeclasQuePoupamCliques"),
+            "Sobre" => Loc.Get("Shell_AVersaoEOQue"),
+            "Notas" => Loc.Get("Shell_AsTuasNotasCifradas"),
+            "Documentos" => Loc.Get("Shell_OsTeusFicheirosDentroDo"),
+            "Conta" => Loc.Get("Shell_GerirAContaEA"),
             _ => Status
         };
         RefreshNavigation();
@@ -603,15 +635,15 @@ public sealed partial class ShellViewModel : ObservableViewModel, IAsyncDisposab
     {
         var session = Session;
         if (session is null || !session.IsUnlocked) return false;
-        if (string.IsNullOrEmpty(currentPassword)) { SetStatus("Introduz a palavra-passe principal atual."); return false; }
-        if (string.IsNullOrEmpty(newPassword)) { SetStatus("Introduz a nova palavra-passe principal."); return false; }
-        if (newPassword != confirmation) { SetStatus("A confirmação não coincide."); return false; }
+        if (string.IsNullOrEmpty(currentPassword)) { SetStatus(Loc.Get("Shell_IntroduzAPalavraPassePrincipal2")); return false; }
+        if (string.IsNullOrEmpty(newPassword)) { SetStatus(Loc.Get("Shell_IntroduzANovaPalavraPasse")); return false; }
+        if (newPassword != confirmation) { SetStatus(Loc.Get("Shell_AConfirmacaoNaoCoincide")); return false; }
         var currentBytes = Encoding.UTF8.GetBytes(currentPassword);
         var newBytes = Encoding.UTF8.GetBytes(newPassword);
-        try { await _entries.ChangeMasterPasswordAsync(session, currentBytes, newBytes); if (ReferenceEquals(session, Session) && IsUnlocked) SetStatus("✓ Palavra-passe principal alterada"); return true; }
-        catch (VaultAuthenticationException) { SetStatus("A palavra-passe principal atual está incorreta."); }
+        try { await _entries.ChangeMasterPasswordAsync(session, currentBytes, newBytes); if (ReferenceEquals(session, Session) && IsUnlocked) SetStatus(Loc.Get("Shell_PalavraPassePrincipalAlterada")); return true; }
+        catch (VaultAuthenticationException) { SetStatus(Loc.Get("Shell_APalavraPassePrincipalAtual")); }
         catch (VaultLockedException) { await LockAsync(); }
-        catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { SetStatus("Não foi possível alterar a palavra-passe principal."); }
+        catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { SetStatus(Loc.Get("Shell_NaoFoiPossivelAlterarA")); }
         finally { CryptographicOperations.ZeroMemory(currentBytes); CryptographicOperations.ZeroMemory(newBytes); }
         return false;
     }

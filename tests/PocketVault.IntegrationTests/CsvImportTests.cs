@@ -222,6 +222,72 @@ public sealed class CsvImportTests : IDisposable
         vault.Dispose();
     }
 
+    [Fact]
+    public async Task PreviewCountsNewDuplicateAndInvalidRowsWithoutWritingOrExposingPasswords()
+    {
+        var csv = WriteCsv(GoogleHeader,
+            "Conta A,https://a.example.invalid,user.a,synthetic-secret-a,",
+            "Conta A repetida,https://a.example.invalid/outra,USER.A,synthetic-secret-b,",
+            ",,,synthetic-secret-c,",
+            "Conta B,https://b.example.invalid,user.b,synthetic-secret-d,");
+
+        var (session, entries, importer, vault) = await OpenVaultAsync();
+        var existing = await importer.ImportAsync(session, WriteCsv(GoogleHeader, "Conta B,https://b.example.invalid,user.b,synthetic-old,"));
+        Assert.Equal(1, existing.Imported);
+
+        var preview = await importer.PreviewAsync(session, csv);
+
+        Assert.Equal(ImportFormat.GooglePasswordManager, preview.Format);
+        Assert.Equal(1, preview.NewCount);
+        Assert.Equal(2, preview.DuplicateCount);
+        Assert.Equal(1, preview.InvalidCount);
+        Assert.False(preview.Truncated);
+        Assert.Equal([ImportPreviewStatus.New, ImportPreviewStatus.Duplicate, ImportPreviewStatus.Invalid, ImportPreviewStatus.Duplicate], preview.Rows.Select(row => row.Status));
+        Assert.Equal(ImportRejectionReason.EmptyName, preview.Rows[2].Rejection!.Reason);
+        Assert.DoesNotContain("synthetic-secret", string.Join("|", preview.Rows.Select(row => row.ToString())));
+        // Nada foi escrito: o cofre continua só com a entrada que já tinha.
+        Assert.Single(await entries.ReadEntriesAsync(session));
+        vault.Dispose();
+    }
+
+    [Fact]
+    public async Task PreviewMatchesWhatTheImportDoes()
+    {
+        var csv = WriteCsv(GoogleHeader,
+            "A,https://a.example.invalid,u,p1,", "A2,https://a.example.invalid,u,p2,", "B,https://b.example.invalid,u,p3,", ",,,p4,", "Sem site,,u,p5,");
+        var (session, _, importer, vault) = await OpenVaultAsync();
+        var preview = await importer.PreviewAsync(session, csv);
+        var report = await importer.ImportAsync(session, csv);
+
+        Assert.Equal(report.Imported, preview.NewCount);
+        Assert.Equal(report.SkippedDuplicates, preview.DuplicateCount);
+        Assert.Equal(report.Rejected, preview.InvalidCount);
+        vault.Dispose();
+    }
+
+    [Fact]
+    public async Task PreviewKeepsExactCountsAndCapsTheListedRows()
+    {
+        var rows = Enumerable.Range(0, 1200).Select(i => $"Conta {i},https://h{i}.example.invalid,user,synthetic-{i},").ToArray();
+        var (session, _, importer, vault) = await OpenVaultAsync();
+        var preview = await importer.PreviewAsync(session, WriteCsv(GoogleHeader, rows), rowsPerStatus: 50);
+
+        Assert.Equal(1200, preview.NewCount);
+        Assert.Equal(50, preview.Rows.Count);
+        Assert.True(preview.Truncated);
+        vault.Dispose();
+    }
+
+    [Fact]
+    public async Task PreviewRefusesAnUnrecognisedFormatWithoutEchoingTheContent()
+    {
+        var csv = WriteCsv("coluna1,coluna2", "synthetic-secret,b");
+        var (session, _, importer, vault) = await OpenVaultAsync();
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => importer.PreviewAsync(session, csv));
+        Assert.DoesNotContain("synthetic-secret", error.Message);
+        vault.Dispose();
+    }
+
     private string WriteCsv(string header, params string[] rows)
     {
         var directory = Path.Combine(_root, "source", Guid.NewGuid().ToString("N"));

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using PocketVault.App.Localization;
 namespace PocketVault.App.Presentation;
 
 /// <summary>Os quatro passos do desenho aprovado.</summary>
@@ -14,7 +15,7 @@ public enum ImportSource { Google, Apple, Bitwarden, KeePassXc }
 /// <summary>Um passo no indicador do topo: feito, atual ou por fazer.</summary>
 public sealed record ImportStepItem(int Number, string Label, bool IsDone, bool IsCurrent, bool HasConnector)
 {
-    public string AccessibleName => $"Passo {Number} de 4: {Label}{(IsDone ? ", feito" : IsCurrent ? ", atual" : "")}";
+    public string AccessibleName => Loc.Get("ImportSteps_StepOf", Number, Label) + (IsDone ? Loc.Get("ImportSteps_StepDone") : IsCurrent ? Loc.Get("ImportSteps_StepCurrent") : "");
 }
 
 /// <summary>O percurso da página Importar: Origem → Ficheiro → Confirmar → Resultado.</summary>
@@ -26,7 +27,7 @@ public sealed record ImportStepItem(int Number, string Label, bool IsDone, bool 
 /// </remarks>
 public sealed partial class ImportViewModel
 {
-    private static readonly string[] StepLabels = ["Origem", "Ficheiro", "Confirmar", "Resultado"];
+    private static string[] StepLabels => [Loc.Get("ImportSteps_Origem"), Loc.Get("DocumentAppearance_Ficheiro2"), Loc.Get("Confirm_Confirmar"), Loc.Get("ImportSteps_Resultado")];
 
     private ImportStep _step = ImportStep.Origin;
     private ImportSource _source = ImportSource.Google;
@@ -70,10 +71,10 @@ public sealed partial class ImportViewModel
 
     public string SourceInstructions => Source switch
     {
-        ImportSource.Google => "Nas definições do Google Password Manager, exporta as palavras-passe. Fica um ficheiro .csv no computador.",
-        ImportSource.Bitwarden => "No Bitwarden, escolhe Ferramentas › Exportar cofre e o formato .csv (não o .json). Só os inícios de sessão são importados: notas, cartões e identidades ficam de fora, e os campos personalizados perdem-se. As pastas passam a categorias.",
-        ImportSource.KeePassXc => "No KeePassXC, escolhe Base de dados › Exportar › Para CSV. Só vêm os campos de texto: anexos, histórico e ícones perdem-se. Os grupos passam a categorias.",
-        _ => "No Mac, na app Palavras-passe, escolhe Ficheiro › Exportar todas as palavras-passe. Fica um ficheiro .csv no computador."
+        ImportSource.Google => Loc.Get("ImportSteps_NasDefinicoesDoGooglePassword"),
+        ImportSource.Bitwarden => Loc.Get("ImportSteps_NoBitwardenEscolheFerramentasExporta"),
+        ImportSource.KeePassXc => Loc.Get("ImportSteps_NoKeePassXCEscolheBaseDe"),
+        _ => Loc.Get("ImportSteps_NoMacNaAppPalavras")
     };
 
     /// <summary>Quantas linhas o relatório rejeitou, mesmo as que não cabem na lista.</summary>
@@ -83,8 +84,8 @@ public sealed partial class ImportViewModel
     public int CarriedTotp { get => _carriedTotp; private set => Set(ref _carriedTotp, value); }
 
     public string ResultTitle => Outcome == ImportOutcome.Cancelled
-        ? "Importação cancelada"
-        : $"{Imported} {(Imported == 1 ? "palavra-passe importada" : "palavras-passe importadas")}";
+        ? Loc.Get("ImportSteps_ImportacaoCancelada")
+        : Loc.Plural(Imported, "ImportSteps_ImportedOne", "ImportSteps_ImportedMany");
 
     public string ResultDetail
     {
@@ -92,22 +93,22 @@ public sealed partial class ImportViewModel
         {
             var parts = new List<string>
             {
-                $"de {TotalInFile} {(TotalInFile == 1 ? "linha" : "linhas")}",
-                $"{SkippedDuplicates} {(SkippedDuplicates == 1 ? "repetida saltada" : "repetidas saltadas")}",
-                $"{RejectedCount} não {(RejectedCount == 1 ? "importada" : "importadas")}"
+                Loc.Plural(TotalInFile, "ImportSteps_OfLinesOne", "ImportSteps_OfLinesMany"),
+                Loc.Plural(SkippedDuplicates, "ImportSteps_SkippedOne", "ImportSteps_SkippedMany"),
+                Loc.Plural(RejectedCount, "ImportSteps_NotImportedOne", "ImportSteps_NotImportedMany")
             };
-            if (CarriedTotp > 0) parts.Add($"{CarriedTotp} com TOTP guardado nas notas");
+            if (CarriedTotp > 0) parts.Add(Loc.Get("ImportSteps_0ComTOTPGuardadoNas", CarriedTotp));
             if (Outcome != ImportOutcome.Cancelled) return string.Join(" · ", parts);
-            parts[0] = $"{TotalInFile} {(TotalInFile == 1 ? "linha lida" : "linhas lidas")}";
-            var kept = Imported > 0 ? " Essas ficam no cofre." : "";
+            parts[0] = Loc.Plural(TotalInFile, "ImportSteps_LinesReadOne", "ImportSteps_LinesReadMany");
+            var kept = Imported > 0 ? Loc.Get("ImportSteps_EssasFicamNoCofre") : "";
             return $"{ImportViewModel.ImportedBeforeCancelling(Imported)}{kept} {string.Join(" · ", parts)}.";
         }
     }
 
-    public string ConflictsHeading => $"Repetidas ({Conflicts.Count})";
-    public string RejectionsHeading => $"Linhas não importadas ({RejectedCount})";
+    public string ConflictsHeading => Loc.Get("ImportSteps_Repetidas0", Conflicts.Count);
+    public string RejectionsHeading => Loc.Get("ImportSteps_LinhasNaoImportadas0", RejectedCount);
     public int SelectedConflictCount => Conflicts.Count(item => item.IsSelected);
-    public string ResolveLabel => $"Substituir as marcadas ({SelectedConflictCount})";
+    public string ResolveLabel => Loc.Get("ImportSteps_SubstituirAsMarcadas0", SelectedConflictCount);
 
     /// <summary>«Linhas não importadas» abre e fecha; começa fechado, como no desenho.</summary>
     public bool IsRejectionsExpanded { get => _showRejections; set => Set(ref _showRejections, value); }
@@ -121,18 +122,18 @@ public sealed partial class ImportViewModel
         ContinueCommand = new RelayCommand(_ =>
         {
             if (IsOriginStep) Step = ImportStep.File;
-            else if (IsFileStep && HasFile) { LoadError = null; Step = ImportStep.Confirm; }
+            else if (IsFileStep && HasFile) { LoadError = null; Step = ImportStep.Confirm; StartPreview(); }
         }, _ => !IsBusy && (IsOriginStep || (IsFileStep && HasFile)));
         BackCommand = new RelayCommand(_ =>
         {
             if (IsFileStep) Step = ImportStep.Origin;
-            else if (IsConfirmStep) Step = ImportStep.File;
+            else if (IsConfirmStep) { CancelPreview(); Step = ImportStep.File; }
         }, _ => !IsBusy && (IsFileStep || IsConfirmStep));
         StartOverCommand = new RelayCommand(_ =>
         {
             _path = null;
             SelectedFileName = null;
-            ClearResult();
+            ClearResult(); ClearPreview();
             IsRejectionsExpanded = false;
             Step = ImportStep.Origin;
         }, _ => !IsBusy && IsResultStep);

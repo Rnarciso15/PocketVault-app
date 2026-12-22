@@ -3,6 +3,7 @@
 // Instalação da app (PWA). Onde o browser a oferece (Chrome, Edge, Android) guarda o evento beforeinstallprompt e deixa o
 // utilizador pedi-la por um botão; no Safari do iPhone/iPad, que não tem esse evento, mostra as instruções
 // «Partilhar → Adicionar ao ecrã principal». Nada é guardado: só mostra ou esconde elementos.
+import { t, tf } from "../i18n/i18n.js";
 export function isStandalone(win = globalThis) {
     return win.matchMedia?.("(display-mode: standalone)")?.matches === true || win.navigator?.standalone === true;
 }
@@ -15,7 +16,7 @@ export function isIosSafari(win = globalThis) {
     return ios && safari;
 }
 
-export const IOS_INSTRUCTIONS = "No Safari, toca em Partilhar e escolhe «Adicionar ao ecrã principal».";
+export const IOS_INSTRUCTIONS = t("No Safari, toca em Partilhar e escolhe «Adicionar ao ecrã principal».");
 
 export function setupInstall({ win = globalThis, doc = win.document, buttons = [...(doc?.querySelectorAll?.("[data-pwa-install]") ?? [])], hint = doc?.querySelector?.("[data-pwa-hint]") ?? null } = {}) {
     let deferred = null;

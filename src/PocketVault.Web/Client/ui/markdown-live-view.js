@@ -10,6 +10,7 @@
 //    módulo puro markdown-editing.js; só se re-renderizam as linhas cuja origem ou classificação mudou.
 //  - Sem inserção de HTML do utilizador: createElement/createTextNode/classes. Sem estilos em linha (CSP).
 //  - Desfazer/refazer próprios (markdown-history.js): o undo nativo parte-se quando o DOM é reescrito.
+import { t, tf } from "../i18n/i18n.js";
 import { createHistory } from "./markdown-history.js";
 import { applyInputRules, deleteMarkerBackspace, pasteText, smartEnter, toggleTaskAt } from "./markdown-editing.js";
 import { classifyLine, joinLines, parseInlines, safeHref, splitLines } from "./markdown-model.js";
@@ -612,7 +613,7 @@ export function createLiveView({
             handle.setAttribute("contenteditable", "false");
             handle.setAttribute("draggable", "true");
             handle.setAttribute("aria-hidden", "true");
-            handle.setAttribute("title", "Arrastar para mover (ou Alt+Shift+↑/↓)");
+            handle.setAttribute("title", t("Arrastar para mover (ou Alt+Shift+↑/↓)"));
             handle.addEventListener("dragstart", onHandleDragStart);
             handle.addEventListener("dragend", clearDrag);
         }

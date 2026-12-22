@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PocketVault.Application.Accounts;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -15,7 +16,7 @@ public sealed class AccountProfilePhotoViewModel : ObservableViewModel
     private readonly IDocumentFilePicker? _picker;
     private DesktopAccountStatus _status = new(DesktopAccountState.NotLinked, null, null);
     private ImageSource? _photo;
-    private string _message = "A fotografia de perfil é opcional.";
+    private string _message = Loc.Get("AccountProfilePhoto_AFotografiaDePerfilE");
     private bool _isBusy;
     private long _generation;
 
@@ -57,16 +58,16 @@ public sealed class AccountProfilePhotoViewModel : ObservableViewModel
                 await LoadPhotoAsync(generation, cancellationToken).ConfigureAwait(true);
             Message = Status.State switch
             {
-                DesktopAccountState.Online => "Conta ligada a este dispositivo.",
-                DesktopAccountState.Offline => "Sem ligação ao serviço. A fotografia não foi guardada neste computador.",
-                DesktopAccountState.NotLinked => "Liga a conta para consultar e gerir a fotografia.",
-                DesktopAccountState.Expired or DesktopAccountState.Revoked => "A ligação expirou ou foi revogada. Liga novamente para continuar.",
-                _ => "Não foi possível consultar a conta. Confirma o endereço do serviço."
+                DesktopAccountState.Online => Loc.Get("AccountProfilePhoto_ContaLigadaAEsteDispositivo"),
+                DesktopAccountState.Offline => Loc.Get("AccountProfilePhoto_SemLigacaoAoServicoA"),
+                DesktopAccountState.NotLinked => Loc.Get("AccountProfilePhoto_LigaAContaParaConsultar"),
+                DesktopAccountState.Expired or DesktopAccountState.Revoked => Loc.Get("AccountProfilePhoto_ALigacaoExpirouOuFoi"),
+                _ => Loc.Get("AccountProfilePhoto_NaoFoiPossivelConsultarA")
             };
         }
-        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = "A ligação da conta foi rejeitada. Liga novamente."; }
+        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = Loc.Get("AccountProfilePhoto_ALigacaoDaContaFoi"); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception) { ClearPhoto(); Message = "Não foi possível consultar a conta."; }
+        catch (Exception) { ClearPhoto(); Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelConsultarA2"); }
         finally { IsBusy = false; }
     }
 
@@ -81,15 +82,15 @@ public sealed class AccountProfilePhotoViewModel : ObservableViewModel
             if (generation == _generation && Status.State == DesktopAccountState.Online)
             {
                 await LoadPhotoAsync(generation, cancellationToken).ConfigureAwait(true);
-                Message = "Gestão da fotografia autorizada neste dispositivo.";
+                Message = Loc.Get("AccountProfilePhoto_GestaoDaFotografiaAutorizadaNeste");
             }
-            else Message = "A conta foi ligada, mas o serviço ainda não confirmou o estado atual.";
+            else Message = Loc.Get("AccountProfilePhoto_AContaFoiLigadaMas");
         }
-        catch (AccountAuthorizationCancelledException) { Message = "Consentimento recusado. As restantes funções da aplicação continuam disponíveis."; }
-        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = "A ligação da conta foi rejeitada. Tenta novamente."; }
-        catch (AccountGatewayUnavailableException) { Message = "Não foi possível ligar ao serviço da conta."; }
+        catch (AccountAuthorizationCancelledException) { Message = Loc.Get("AccountProfilePhoto_ConsentimentoRecusadoAsRestantesFunc"); }
+        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = Loc.Get("AccountProfilePhoto_ALigacaoDaContaFoi2"); }
+        catch (AccountGatewayUnavailableException) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelLigarAo"); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception) { Message = "Não foi possível autorizar a gestão da fotografia."; }
+        catch (Exception) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelAutorizarA"); }
         finally { IsBusy = false; }
     }
 
@@ -108,17 +109,17 @@ public sealed class AccountProfilePhotoViewModel : ObservableViewModel
             if (generation == _generation)
             {
                 await LoadPhotoAsync(generation, cancellationToken).ConfigureAwait(true);
-                Message = "Fotografia de perfil atualizada.";
+                Message = Loc.Get("AccountProfilePhoto_FotografiaDePerfilAtualizada");
             }
         }
         catch (AccountProfilePhotoRejectedException error) { Message = error.Message; }
-        catch (AccountProfilePhotoPermissionRequiredException) { ClearPhoto(); Message = "Autoriza a gestão da fotografia para este dispositivo."; }
-        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = "A ligação da conta foi rejeitada. Liga novamente."; }
-        catch (IOException) { Message = "Não foi possível ler o ficheiro escolhido."; }
-        catch (UnauthorizedAccessException) { Message = "O PocketVault não tem acesso ao ficheiro escolhido."; }
-        catch (AccountGatewayUnavailableException) { Message = "Não foi possível atualizar a fotografia. Confirma a ligação."; }
+        catch (AccountProfilePhotoPermissionRequiredException) { ClearPhoto(); Message = Loc.Get("AccountProfilePhoto_AutorizaAGestaoDaFotografia"); }
+        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = Loc.Get("AccountProfilePhoto_ALigacaoDaContaFoi"); }
+        catch (IOException) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelLerO"); }
+        catch (UnauthorizedAccessException) { Message = Loc.Get("AccountProfilePhoto_OPocketVaultNaoTemAcesso"); }
+        catch (AccountGatewayUnavailableException) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelAtualizarA"); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception) { Message = "Não foi possível atualizar a fotografia."; }
+        catch (Exception) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelAtualizarA2"); }
         finally
         {
             if (bytes is not null) CryptographicOperations.ZeroMemory(bytes);
@@ -134,13 +135,13 @@ public sealed class AccountProfilePhotoViewModel : ObservableViewModel
         try
         {
             await _accounts.RemoveProfilePhotoAsync(cancellationToken).ConfigureAwait(true);
-            if (generation == _generation) { ClearPhoto(); Message = "Fotografia removida. Está a ser usado o avatar predefinido."; }
+            if (generation == _generation) { ClearPhoto(); Message = Loc.Get("AccountProfilePhoto_FotografiaRemovidaEstaASer"); }
         }
-        catch (AccountProfilePhotoPermissionRequiredException) { Message = "Autoriza a gestão da fotografia para este dispositivo."; }
-        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = "A ligação da conta foi rejeitada. Liga novamente."; }
-        catch (AccountGatewayUnavailableException) { Message = "Não foi possível remover a fotografia. Confirma a ligação."; }
+        catch (AccountProfilePhotoPermissionRequiredException) { Message = Loc.Get("AccountProfilePhoto_AutorizaAGestaoDaFotografia"); }
+        catch (AccountCredentialRejectedException) { MarkRevoked(); Message = Loc.Get("AccountProfilePhoto_ALigacaoDaContaFoi"); }
+        catch (AccountGatewayUnavailableException) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelRemoverA"); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception) { Message = "Não foi possível remover a fotografia."; }
+        catch (Exception) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelRemoverA2"); }
         finally { IsBusy = false; }
     }
 
@@ -154,10 +155,10 @@ public sealed class AccountProfilePhotoViewModel : ObservableViewModel
             await _accounts.RevokeAsync(cancellationToken).ConfigureAwait(true);
             Status = new DesktopAccountStatus(DesktopAccountState.NotLinked, null, null);
             ClearPhoto();
-            Message = "Conta desligada deste dispositivo.";
+            Message = Loc.Get("AccountProfilePhoto_ContaDesligadaDesteDispositivo");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception) { Message = "Não foi possível desligar a conta."; }
+        catch (Exception) { Message = Loc.Get("AccountProfilePhoto_NaoFoiPossivelDesligarA"); }
         finally { IsBusy = false; }
     }
 
@@ -196,12 +197,12 @@ public sealed class AccountProfilePhotoViewModel : ObservableViewModel
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 8192,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
         if (stream.Length is < 1 or > MaximumUploadBytes)
-            throw new AccountProfilePhotoRejectedException("O ficheiro tem de ter entre 1 byte e 2 MiB.");
+            throw new AccountProfilePhotoRejectedException(Loc.Get("AccountProfilePhoto_FileSize"));
         var bytes = new byte[(int)stream.Length];
         try
         {
             await stream.ReadExactlyAsync(bytes, cancellationToken).ConfigureAwait(true);
-            if (stream.ReadByte() != -1) throw new AccountProfilePhotoRejectedException("O ficheiro excede o limite de 2 MiB.");
+            if (stream.ReadByte() != -1) throw new AccountProfilePhotoRejectedException(Loc.Get("AccountProfilePhoto_FileTooBig"));
             return bytes;
         }
         catch

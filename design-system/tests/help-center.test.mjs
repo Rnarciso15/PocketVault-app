@@ -71,7 +71,7 @@ test("construção do portal com o Design System (preview)", { skip: canBuild ? 
         const hrefs = [...footer.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]);
         const missing = [];
         for (const href of hrefs) {
-            if (href.startsWith("https://www.linkedin.com/") || href === "https://buymeacoffee.com/pocketvault" || /^https:\/\/help\.pocketvault\.pt\/(pt-PT|en)\/$/.test(href)) continue;
+            if (href.startsWith("https://www.linkedin.com/") || href === "https://buymeacoffee.com/pocketvault" || href === "https://github.com/Rnarciso15/PocketVault-app" || /^https:\/\/help\.pocketvault\.pt\/(pt-PT|en)\/$/.test(href)) continue;
             if (href.startsWith("https://www.pocketvault.pt")) {
                 const url = new URL(href);
                 const mapped = join(repo, "marketing", url.pathname.endsWith("/") ? url.pathname + "index.html" : url.pathname);

@@ -24,7 +24,7 @@ test("password reset fragment is cleared even when its token is invalid", () => 
 
 test("password reset page explains account password transmission without collecting the master password", async () => {
     const markup = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/AccountPasswordRecovery.razor", import.meta.url), "utf8");
-    assert.match(markup, /palavra-passe da conta é enviada ao servidor.*mesmo valor será enviado/i);
+    assert.match(markup, /password da conta é enviada ao servidor.*mesmo valor será enviado/i);
     assert.match(markup, /account password is sent to the server.*same value will be sent/i);
     assert.doesNotMatch(markup, /data-password-reset-master|name="masterPassword"/i);
 });

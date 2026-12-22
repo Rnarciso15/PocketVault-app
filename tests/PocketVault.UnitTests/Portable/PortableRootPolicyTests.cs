@@ -39,10 +39,19 @@ public sealed class PortableRootPolicyTests : IDisposable
     }
 
     [Theory]
-    [InlineData("FAT32")]
+    [InlineData("NTFS")]
     [InlineData("exFAT")]
+    public void Accepts_ntfs_and_exfat(string fs)
+    {
+        Marker();
+        Assert.Equal(Path.Combine(_dir, "PocketVaultData"), PortableRootPolicy.Resolve(_dir, false, _ => fs, NoReparse));
+    }
+
+    [Theory]
+    [InlineData("FAT32")]
+    [InlineData("ReFS")]
     [InlineData(null)]
-    public void Refuses_everything_but_ntfs_in_v1(string? fs)
+    public void Refuses_everything_but_ntfs_and_exfat(string? fs)
     {
         Marker();
         Assert.Equal(PortableRootFailure.UnsupportedFileSystem,

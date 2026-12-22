@@ -20,7 +20,7 @@ module.exports = {
 <li>Tens os direitos previstos no RGPD e podes reclamar à CNPD (secção 11).</li>
 </ul>` },
       { id: 'responsavel', h: 'Quem é o responsável pelo tratamento', html: `
-<p>O responsável pelo tratamento é <strong>Rodrigo Narciso</strong>, pessoa singular que mantém o PocketVault como projeto académico, gratuito e orientado para código aberto, em Portugal. Contacto para privacidade e exercício de direitos: ${mail}. Não foi designado encarregado de proteção de dados, por não ser obrigatório nestas circunstâncias.</p>
+<p>O responsável pelo tratamento é <strong>Rodrigo Narciso</strong>, pessoa singular que mantém o PocketVault, um projeto gratuito e de código aberto (AGPL-3.0), em Portugal. Contacto para privacidade e exercício de direitos: ${mail}. Não foi designado encarregado de proteção de dados, por não ser obrigatório nestas circunstâncias.</p>
 <p>Não publicamos morada postal: o contacto é o email acima.</p>
 <p>Nunca envies passwords, códigos de autenticação, chaves de recuperação nem conteúdo do cofre para este contacto: ninguém do PocketVault os pede.</p>` },
       { id: 'local', h: 'O que fica apenas no teu dispositivo', html: `
@@ -41,7 +41,7 @@ module.exports = {
 <tr><th scope="row">Dados técnicos</th><td>Endereço IP, data e hora, recurso pedido e user-agent, em registos do servidor e para limitar pedidos abusivos</td><td>Entregar o serviço, deteção e prevenção de abuso e incidentes</td><td>Interesse legítimo (al. f)</td></tr>
 <tr><th scope="row">Emails do serviço</th><td>Endereço, assunto e corpo de mensagens de verificação, reposição, avisos de segurança e confirmação de eliminação; estado de entrega</td><td>Comunicar contigo sobre a conta</td><td>Execução do serviço; interesse legítimo na segurança</td></tr>
 <tr><th scope="row">Suporte pedido por ti</th><td>O que escreveres ao contactar o suporte (por email ou formulário), o teu endereço de email e as respostas que enviarmos</td><td>Responder ao teu pedido</td><td>Execução do serviço pedido, se tens conta (art. 6.º, n.º 1, al. b); caso contrário, interesse legítimo em responder a quem nos contacta (al. f)</td></tr>
-<tr><th scope="row">Feedback privado</th><td>Mensagem, categoria, classificação e respostas opcionais; sem ligação à conta; email só se o deixares</td><td>Melhorar o produto e apoiar a avaliação do projeto académico</td><td>Interesse legítimo (al. f), com as salvaguardas descritas abaixo</td></tr>
+<tr><th scope="row">Feedback privado</th><td>Mensagem, categoria, classificação e respostas opcionais; sem ligação à conta; email só se o deixares</td><td>Melhorar o produto e manter e melhorar o projeto</td><td>Interesse legítimo (al. f), com as salvaguardas descritas abaixo</td></tr>
 <tr><th scope="row">Testemunho público</th><td>O texto e, só se o autorizares, o nome de apresentação</td><td>Mostrar a tua opinião no site</td><td>Consentimento (al. a), que podes retirar em qualquer momento</td></tr>
 </tbody></table>
 <p>O conteúdo do cofre pode incluir qualquer informação que escrevas, incluindo dados sensíveis. Como é cifrado no teu dispositivo, o servidor não o consegue ler e não o trata para nenhuma finalidade além de o armazenar e sincronizar.</p>
@@ -49,7 +49,7 @@ module.exports = {
 <h3>Interesses legítimos (art. 6.º, n.º 1, al. f)</h3>
 <ul>
 <li><strong>Segurança e prevenção de abuso</strong> (endereço IP, registos, limites de pedidos, sessões): é necessário para proteger contas e serviço e não há alternativa menos intrusiva que o dispense; limitamo-nos ao necessário e aos prazos da secção 9.</li>
-<li><strong>Feedback privado</strong> (melhoria do produto e avaliação académica): tratamento de baixo impacto, sem ligação à conta, sem pedir dados desnecessários, conservado no máximo 365 dias; podes opor-te ou pedir o apagamento a qualquer momento (secção 11).</li>
+<li><strong>Feedback privado</strong> (melhoria do produto): tratamento de baixo impacto, sem ligação à conta, sem pedir dados desnecessários, conservado no máximo 365 dias; podes opor-te ou pedir o apagamento a qualquer momento (secção 11).</li>
 <li><strong>Resposta a quem nos contacta sem ter conta:</strong> usamos apenas a mensagem e o email para responder.</li>
 </ul>
 <p>Em todos os casos ponderámos o nosso interesse face aos teus direitos e liberdades, e tens direito de oposição.</p>` },
@@ -64,7 +64,7 @@ module.exports = {
 <p>Com a sincronização, o servidor guarda e entrega aos teus dispositivos os mesmos registos cifrados, com os metadados da secção anterior.</p>
 <p>A <strong>partilha segura entre contas</strong> é uma funcionalidade opcional e pode estar desativada no serviço. Quando ativa, o elemento é cifrado com uma chave própria, e essa chave é encapsulada para a chave pública do destinatário; o servidor só guarda o envelope e os metadados. Só existem contas individuais: não há grupos, famílias, organizações nem equipas. <strong>Revogar uma partilha impede o acesso futuro, mas não apaga cópias que o destinatário já tenha obtido.</strong> Eliminar uma conta apaga as partilhas enviadas e recebidas por ela, sem apagar dados da outra conta.</p>` },
       { id: 'estado', h: 'Estado atual do serviço alojado', html: `
-<p>À data desta versão (6 de dezembro de 2026), o serviço alojado está em <strong>fase beta fechada</strong>: a criação pública de contas está desligada, a escrita de cofres no serviço (e, por isso, a sincronização) ainda não está aberta ao público e a <strong>partilha segura entre contas está desativada</strong>. Estão ativos o envio de emails do serviço (verificação, reposição de password e avisos de segurança), a partir de <code>notifications@pocketvault.pt</code>, pelo servidor de correio do prestador, e a caixa de suporte. O formulário público de feedback e testemunhos não está a receber submissões; o suporte faz-se por email. Esta política descreve também o que acontece quando cada funcionalidade for ativada; avisaremos nesta página.</p>` },
+<p>À data desta versão (6 de dezembro de 2026), o serviço alojado tem funcionalidades por abrir: a criação pública de contas está desligada, a escrita de cofres no serviço (e, por isso, a sincronização) ainda não está aberta ao público e a <strong>partilha segura entre contas está desativada</strong>. Estão ativos o envio de emails do serviço (verificação, reposição de password e avisos de segurança), a partir de <code>notifications@pocketvault.pt</code>, pelo servidor de correio do prestador, e a caixa de suporte. O formulário público de feedback e testemunhos não está a receber submissões; o suporte faz-se por email. Esta política descreve também o que acontece quando cada funcionalidade for ativada; avisaremos nesta página.</p>` },
       { id: 'backups', h: 'Cópias de segurança', html: `
 <p><strong>No teu computador:</strong> as cópias de segurança (<code>.pvbak</code>) que gerares são tuas, ficam onde as guardares e mantêm o cofre cifrado; tu decides onde as guardar e quando as apagar.</p>
 <p><strong>No serviço alojado:</strong> o prestador de alojamento faz cópias de segurança periódicas da infraestrutura. Por isso, dados que apagues ou elimines podem permanecer nessas cópias até ao fim do respetivo prazo de retenção (ver secção 9), sem serem usados para outra finalidade.</p>` },
@@ -99,7 +99,7 @@ module.exports = {
       { id: 'seguranca', h: 'Segurança', html: `
 <p>Medidas atuais: cifragem do cofre no cliente (AES-256-GCM), HTTPS com HSTS, cookies de sessão <code>HttpOnly</code>, <code>Secure</code> e <code>SameSite=Strict</code>, tokens guardados em hash, autenticação em dois passos e passkeys, limites de pedidos, política de segurança de conteúdos (CSP) restritiva e privilégios mínimos na base de dados.</p>
 <p>Não houve auditoria de segurança profissional independente. Existem apenas, e não devem ser confundidos com uma auditoria: <strong>testes automatizados</strong> do código; <strong>revisões internas</strong> feitas pelo autor; e <strong>revisões assistidas por inteligência artificial</strong> durante o desenvolvimento, que podem falhar e não substituem uma auditoria profissional.</p>
-<p>O PocketVault é um projeto académico em fase beta, <strong>sem auditoria externa independente</strong>. Estas medidas não eliminam o risco: não guardes aqui informação cuja perda ou divulgação seja crítica sem manteres cópias de segurança tuas. Em caso de violação de dados pessoais, notificaremos a CNPD e, quando exigido, os titulares, nos prazos legais.</p>` },
+<p>O PocketVault é um projeto gratuito e de código aberto, <strong>sem auditoria externa independente</strong>. Estas medidas não eliminam o risco: não guardes aqui informação cuja perda ou divulgação seja crítica sem manteres cópias de segurança tuas. Em caso de violação de dados pessoais, notificaremos a CNPD e, quando exigido, os titulares, nos prazos legais.</p>` },
       { id: 'cookies', h: 'Cookies e armazenamento local', html: `
 <p>Só usamos cookies e armazenamento local estritamente necessários e preferências de interface. Não há cookies de publicidade nem de análise. Detalhes na <a href="/cookies/">Política de cookies</a>.</p>` },
       { id: 'donativos', h: 'Apoio voluntário (Buy Me a Coffee)', html: `
@@ -126,7 +126,7 @@ module.exports = {
 <li>You have the rights set out in the GDPR and can complain to the data protection authority (section 11).</li>
 </ul>` },
       { id: 'controller', h: 'Who is the data controller', html: `
-<p>The controller is <strong>Rodrigo Narciso</strong>, an individual who maintains PocketVault as a free academic project oriented towards open source in Portugal. Contact for privacy and rights requests: ${mail}. No data protection officer has been appointed because none is required in these circumstances.</p>
+<p>The controller is <strong>Rodrigo Narciso</strong>, an individual who maintains PocketVault, a free and open source project (AGPL-3.0), in Portugal. Contact for privacy and rights requests: ${mail}. No data protection officer has been appointed because none is required in these circumstances.</p>
 <p>We do not publish a postal address: the contact is the email above.</p>
 <p>Never send passwords, authentication codes, recovery keys or vault content to this contact: nobody at PocketVault will ask for them.</p>` },
       { id: 'local', h: 'What stays only on your device', html: `
@@ -147,7 +147,7 @@ module.exports = {
 <tr><th scope="row">Technical data</th><td>IP address, date and time, requested resource and user agent, in server logs and to rate-limit abusive requests</td><td>Deliver the service, detect and prevent abuse and incidents</td><td>Legitimate interest (f)</td></tr>
 <tr><th scope="row">Service emails</th><td>Address, subject and body of verification, reset, security notices and deletion confirmation; delivery status</td><td>Communicate with you about the account</td><td>Performance of the service; legitimate interest in security</td></tr>
 <tr><th scope="row">Support you request</th><td>What you write when you contact support (by email or form), your email address and the replies we send</td><td>Answer your request</td><td>Performance of the service you asked for, if you have an account (Art. 6(1)(b)); otherwise legitimate interest in answering people who contact us (point f)</td></tr>
-<tr><th scope="row">Private feedback</th><td>Message, category, rating and optional answers; not linked to the account; email only if you leave it</td><td>Improve the product and support the academic project's evaluation</td><td>Legitimate interest (point f), with the safeguards described below</td></tr>
+<tr><th scope="row">Private feedback</th><td>Message, category, rating and optional answers; not linked to the account; email only if you leave it</td><td>Improve the product and maintain and improve the project</td><td>Legitimate interest (point f), with the safeguards described below</td></tr>
 <tr><th scope="row">Public testimonial</th><td>The text and, only if you allow it, the display name</td><td>Show your opinion on the website</td><td>Consent (point a), which you can withdraw at any time</td></tr>
 </tbody></table>
 <p>Vault content may include anything you type, including sensitive data. Because it is encrypted on your device, the server cannot read it and does not process it for any purpose other than storing and syncing it.</p>
@@ -155,7 +155,7 @@ module.exports = {
 <h3>Legitimate interests (Art. 6(1)(f))</h3>
 <ul>
 <li><strong>Security and abuse prevention</strong> (IP address, logs, rate limits, sessions): needed to protect accounts and the service, with no less intrusive alternative that avoids them; we limit ourselves to what is necessary and to the periods in section 9.</li>
-<li><strong>Private feedback</strong> (product improvement and academic evaluation): low-impact processing, not linked to the account, no unnecessary data requested, kept for 365 days at most; you may object or ask for erasure at any time (section 11).</li>
+<li><strong>Private feedback</strong> (product improvement): low-impact processing, not linked to the account, no unnecessary data requested, kept for 365 days at most; you may object or ask for erasure at any time (section 11).</li>
 <li><strong>Answering people who contact us without an account:</strong> we use only the message and email to reply.</li>
 </ul>
 <p>In every case we weighed our interest against your rights and freedoms, and you have the right to object.</p>` },
@@ -170,7 +170,7 @@ module.exports = {
 <p>With sync, the server stores and delivers to your devices the same encrypted records, with the metadata described above.</p>
 <p><strong>Secure sharing between accounts</strong> is optional and may be switched off on the service. When enabled, the item is encrypted with its own key, and that key is wrapped for the recipient's public key; the server only keeps the envelope and metadata. Only individual accounts exist: there are no groups, families, organisations or teams. <strong>Revoking a share stops future access but does not erase copies the recipient has already obtained.</strong> Deleting an account removes the shares it sent and received, without deleting the other account's data.</p>` },
       { id: 'status', h: 'Current status of the hosted service', html: `
-<p>As of this version (6 December 2026) the hosted service is in a <strong>closed beta</strong>: public account creation is switched off, vault writes on the service (and therefore sync) are not yet open to the public, and <strong>secure sharing between accounts is disabled</strong>. Service emails (verification, password reset and security notices) are active, sent from <code>notifications@pocketvault.pt</code> through the provider's mail server, as is the support mailbox. The public feedback and testimonial form is not accepting submissions; support is by email. This policy also describes what happens when each feature is switched on; we will announce it on this page.</p>` },
+<p>As of this version (6 December 2026) the hosted service has features not yet open: public account creation is switched off, vault writes on the service (and therefore sync) are not yet open to the public, and <strong>secure sharing between accounts is disabled</strong>. Service emails (verification, password reset and security notices) are active, sent from <code>notifications@pocketvault.pt</code> through the provider's mail server, as is the support mailbox. The public feedback and testimonial form is not accepting submissions; support is by email. This policy also describes what happens when each feature is switched on; we will announce it on this page.</p>` },
       { id: 'backups', h: 'Backups', html: `
 <p><strong>On your computer:</strong> backups (<code>.pvbak</code>) you create are yours, stay where you store them and keep the vault encrypted; you decide where to keep them and when to delete them.</p>
 <p><strong>On the hosted service:</strong> the hosting provider makes periodic backups of the infrastructure. Data you delete may therefore remain in those backups until the end of their retention period (section 9), without being used for any other purpose.</p>` },
@@ -205,7 +205,7 @@ module.exports = {
       { id: 'security', h: 'Security', html: `
 <p>Current measures: client-side vault encryption (AES-256-GCM), HTTPS with HSTS, <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code> session cookies, hashed tokens, two-step authentication and passkeys, rate limits, a restrictive Content Security Policy (CSP) and least-privilege database access.</p>
 <p>There has been no independent professional security audit. What exists, and must not be mistaken for an audit, is: <strong>automated tests</strong> of the code; <strong>internal reviews</strong> by the author; and <strong>AI-assisted reviews</strong> during development, which can miss things and do not replace a professional audit.</p>
-<p>PocketVault is an academic project in beta, <strong>without independent external audit</strong>. These measures do not remove risk: do not keep information here whose loss or disclosure would be critical without keeping your own backups. In case of a personal data breach, we will notify the CNPD and, where required, the data subjects, within the legal deadlines.</p>` },
+<p>PocketVault is a free and open source project, <strong>without independent external audit</strong>. These measures do not remove risk: do not keep information here whose loss or disclosure would be critical without keeping your own backups. In case of a personal data breach, we will notify the CNPD and, where required, the data subjects, within the legal deadlines.</p>` },
       { id: 'cookies', h: 'Cookies and local storage', html: `
 <p>We use only strictly necessary cookies and local storage, plus interface preferences. There are no advertising or analytics cookies. Details in the <a href="/en/cookies/">Cookie policy</a>.</p>` },
       { id: 'donations', h: 'Voluntary support (Buy Me a Coffee)', html: `

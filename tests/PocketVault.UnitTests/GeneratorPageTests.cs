@@ -158,10 +158,10 @@ public sealed class GeneratorPageTests
 
                 Assert.Equal(new[]
                 {
-                    "Usar esta palavra-passe numa conta",
-                    "Copiar a palavra-passe gerada",
-                    "Gerar outra palavra-passe",
-                    "Comprimento da palavra-passe",
+                    "Usar esta password numa conta",
+                    "Copiar a password gerada",
+                    "Gerar outra password",
+                    "Comprimento da password",
                     "Letras maiúsculas",
                     "Letras minúsculas",
                     "Números",

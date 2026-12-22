@@ -3,6 +3,7 @@
 using System.IO;
 using System.Windows.Input;
 using PocketVault.Application.Accounts;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -88,42 +89,40 @@ public sealed class ActivationViewModel : ObservableViewModel
     public bool IsProblem => State is ActivationViewState.NoNetwork or ActivationViewState.Failed;
     public bool CanActivate => State is ActivationViewState.Required or ActivationViewState.NoNetwork or ActivationViewState.Failed;
     public bool ShowActivate => CanActivate;
-    public string ActivateLabel => State is ActivationViewState.NoNetwork or ActivationViewState.Failed ? "Tentar outra vez" : "Iniciar sessão ou criar conta";
+    public string ActivateLabel => State is ActivationViewState.NoNetwork or ActivationViewState.Failed ? Loc.Get("Backups_TentarOutraVez") : Loc.Get("Activation_IniciarSessaoOuCriarConta");
 
     public string Title => State switch
     {
-        ActivationViewState.Checking => "A verificar a ativação…",
-        ActivationViewState.WaitingForBrowser => "A aguardar autenticação",
-        ActivationViewState.NoNetwork => "Sem ligação à Internet",
-        ActivationViewState.Failed => "Não foi possível ativar",
-        ActivationViewState.Activated => "Ativado",
-        _ when _reason == ActivationReason.Lost => "Falta a ativação deste computador",
-        _ when _reason == ActivationReason.Revoked => "Ativa o PocketVault outra vez",
-        _ => "Bem-vindo ao PocketVault",
+        ActivationViewState.Checking => Loc.Get("Activation_AVerificarAAtivacao"),
+        ActivationViewState.WaitingForBrowser => Loc.Get("Activation_AAguardarAutenticacao"),
+        ActivationViewState.NoNetwork => Loc.Get("Activation_SemLigacaoAInternet"),
+        ActivationViewState.Failed => Loc.Get("Activation_NaoFoiPossivelAtivar"),
+        ActivationViewState.Activated => Loc.Get("Activation_Ativado"),
+        _ when _reason == ActivationReason.Lost => Loc.Get("Activation_FaltaAAtivacaoDesteComputador"),
+        _ when _reason == ActivationReason.Revoked => Loc.Get("Activation_AtivaOPocketVaultOutraVez"),
+        _ => Loc.Get("Activation_BemVindoAoPocketVault"),
     };
 
     /// <summary>O que aconteceu e o que não aconteceu: o cofre nunca é apagado; o que estava por guardar perde-se ao bloquear.</summary>
-    private const string VaultKeptNotice = "O teu cofre não foi apagado e continua guardado neste computador, cifrado. "
-        + "As alterações não guardadas (por exemplo, uma nota em edição) foram descartadas ao bloquear.";
-
+    private static string VaultKeptNotice => Loc.Get("Activation_OTeuCofreNaoFoi");
     public string Message => _detail ?? State switch
     {
-        ActivationViewState.Checking => "Só demora um instante.",
+        ActivationViewState.Checking => Loc.Get("Activation_SoDemoraUmInstante"),
         ActivationViewState.WaitingForBrowser =>
-            "Conclui a autenticação no navegador. O PocketVault continua automaticamente assim que terminares.",
+            Loc.Get("Activation_ConcluiAAutenticacaoNoNavegador"),
         ActivationViewState.NoNetwork when _reason != ActivationReason.First =>
-            "Sem ligação à Internet. Para ativar outra vez precisas de Internet: liga-te e tenta outra vez. O teu cofre não foi apagado e continua guardado neste computador, cifrado.",
+            Loc.Get("Activation_SemLigacaoAInternetPara"),
         ActivationViewState.NoNetwork =>
-            "A primeira ativação precisa de Internet. Liga-te e tenta outra vez. Depois de ativado, o PocketVault funciona sem Internet.",
-        ActivationViewState.Failed => "Não foi possível concluir a ligação pelo navegador. O serviço pode estar temporariamente indisponível ou a autorização pode ter expirado. Tenta outra vez.",
-        ActivationViewState.Activated => "Podes abrir o teu cofre.",
+            Loc.Get("Activation_APrimeiraAtivacaoPrecisaDe"),
+        ActivationViewState.Failed => Loc.Get("Activation_NaoFoiPossivelConcluirA"),
+        ActivationViewState.Activated => Loc.Get("Activation_PodesAbrirOTeuCofre"),
         _ when _reason == ActivationReason.Lost =>
-            "A prova de ativação deste computador desapareceu ou ficou ilegível, por isso o PocketVault foi bloqueado. "
-            + VaultKeptNotice + " Ativa outra vez com a tua conta para continuar.",
+            Loc.Get("Activation_AProvaDeAtivacaoDeste")
+            + VaultKeptNotice + Loc.Get("Activation_AtivaOutraVezComA"),
         _ when _reason == ActivationReason.Revoked =>
-            "O servidor recusou esta instalação (a ligação foi revogada ou a conta é outra), por isso o PocketVault foi bloqueado. "
-            + VaultKeptNotice + " Ativa outra vez com a tua conta para continuar.",
-        _ => "Inicia sessão ou cria uma conta para ativares o PocketVault neste computador.",
+            Loc.Get("Activation_OServidorRecusouEstaInstalacao")
+            + VaultKeptNotice + Loc.Get("Activation_AtivaOutraVezComA"),
+        _ => Loc.Get("Activation_IniciaSessaoOuCriaUma"),
     };
 
     /// <summary>Lê a prova local; se já está ativado, termina de imediato (sem rede quando a prova existe).</summary>
@@ -158,12 +157,12 @@ public sealed class ActivationViewModel : ObservableViewModel
         try { result = await _activation.ActivateAsync(_deviceName, attempt.Token).ConfigureAwait(true); }
         catch (OperationCanceledException)
         {
-            Show(ActivationViewState.Required, "Ativação cancelada. Quando quiseres, tenta outra vez.");
+            Show(ActivationViewState.Required, Loc.Get("Activation_AtivacaoCanceladaQuandoQuiseresTenta"));
             return;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Show(ActivationViewState.Failed, "Não foi possível guardar a ativação neste computador. Tenta outra vez.");
+            Show(ActivationViewState.Failed, Loc.Get("Activation_NaoFoiPossivelGuardarA"));
             return;
         }
         finally { _attempt = null; }
@@ -173,10 +172,10 @@ public sealed class ActivationViewModel : ObservableViewModel
             case DesktopActivationAttempt.Activated: Finish(); break;
             case DesktopActivationAttempt.NoNetwork: Show(_isNetworkAvailable() ? ActivationViewState.Failed : ActivationViewState.NoNetwork, null); break;
             case DesktopActivationAttempt.Cancelled:
-                Show(ActivationViewState.Required, "Recusaste a ligação no browser. Para usar o PocketVault tens de a confirmar.");
+                Show(ActivationViewState.Required, Loc.Get("Activation_RecusasteALigacaoNoBrowser"));
                 break;
             case DesktopActivationAttempt.ServerNotConfigured: Show(ActivationViewState.Failed, null); break;
-            default: Show(ActivationViewState.Failed, "A conta não ficou ligada a este computador. Tenta outra vez."); break;
+            default: Show(ActivationViewState.Failed, Loc.Get("Activation_AContaNaoFicouLigada")); break;
         }
     }
 

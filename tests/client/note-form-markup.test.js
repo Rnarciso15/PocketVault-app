@@ -56,7 +56,7 @@ test("o estado vive num único elemento aria-live e Guardar tem ícone e atalho;
     assert.match(noteForm, /<p[^>]*class="pv-sr-only"[^>]*role="status"[^>]*aria-live="polite"[^>]*data-vault-note-announce/);
     assert.match(client, /"Por guardar"/);
     // «Guardado» vive na região viva do painel de leitura (o formulário fecha ao guardar).
-    assert.match(client, /noticeNote\("Nota guardada\.", true\)/);
+    assert.match(client, /noticeNote\(t\("Nota guardada\."\), true\)/);
     assert.doesNotMatch(client, /noteEditorStatus\.textContent = "Guardado"/);
     assert.match(noteForm, /data-vault-note-form-save[^>]*title="Guardar \(Ctrl\+S\)"/);
     assert.match(noteForm, /data-pv-icon="save"/);

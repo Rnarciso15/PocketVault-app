@@ -33,7 +33,8 @@ public sealed class FeedbackService(IFeedbackStore store, ISupportNotification n
             PrivacyNoticeVersion: "feedback-v4", Insecure: Clean(request.Insecure), TwoFactor: Clean(request.TwoFactor), TwoFactorWhy: Clean(request.TwoFactorWhy),
             Language: Clean(request.Language), LanguageWhy: Clean(request.LanguageWhy),
             ForwardState: forward ? "pending" : "none", UsageContext: request.UsageContext,
-            GuidanceNeeded: request.GuidanceNeeded, ImprovementPriority: request.ImprovementPriority);
+            GuidanceNeeded: request.GuidanceNeeded, ImprovementPriority: request.ImprovementPriority,
+            AreaEase: request.AreaEase, PainPoints: request.PainPoints, UsageDuration: request.UsageDuration);
         var outcome = await store.AddFeedbackAsync(new(entry, null,
             reading!.KeyHash(), forward), ct);
 
@@ -91,6 +92,9 @@ public sealed class FeedbackService(IFeedbackStore store, ISupportNotification n
             errors["guidanceNeeded"] = "invalid-choice";
         if (request.ImprovementPriority is not (null or "usability" or "instructions" or "performance" or "features" or "support" or "none"))
             errors["improvementPriority"] = "invalid-choice";
+        if (request.UsageDuration is not (null or "first-day" or "week" or "month" or "longer")) errors["usageDuration"] = "invalid-choice";
+        if (!ValidAreaEase(request.AreaEase)) errors["areaEase"] = "invalid-choice";
+        if (!ValidPainPoints(request.PainPoints)) errors["painPoints"] = "invalid-choice";
         if (request.Rating is null) errors["rating"] = "rating-required";
         Text(errors, "insecure", request.Insecure, 0, 500);
         Choice(errors, "twoFactor", request.TwoFactor);
@@ -134,6 +138,35 @@ public sealed class FeedbackService(IFeedbackStore store, ISupportNotification n
         value ??= "";
         if (value.TrimStart().StartsWithAny('=', '+', '-', '@', '\t', '\r', '\n')) value = "'" + value;
         return "\"" + value.Replace("\"", "\"\"") + "\"";
+    }
+
+    private static readonly string[] EaseAreas = ["install", "account", "import", "extension", "web"];
+    private static readonly string[] PainChoices = ["sync", "import", "sharing", "design", "speed", "extension", "other", "none"];
+
+    /// <summary>«área:nota» separados por vírgula, só áreas conhecidas, sem repetições e notas de 1 a 5.</summary>
+    internal static bool ValidAreaEase(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return true;
+        if (value.Length > 64) return false;
+        var seen = new HashSet<string>();
+        foreach (var part in value.Split(','))
+        {
+            var pair = part.Split(':');
+            if (pair.Length != 2 || Array.IndexOf(EaseAreas, pair[0]) < 0 || !seen.Add(pair[0])) return false;
+            if (pair[1].Length != 1 || pair[1][0] is < '1' or > '5') return false;
+        }
+        return true;
+    }
+
+    /// <summary>Códigos conhecidos separados por vírgula, sem repetições; «none» não se mistura com outros.</summary>
+    internal static bool ValidPainPoints(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return true;
+        if (value.Length > 64) return false;
+        var parts = value.Split(',');
+        var seen = new HashSet<string>();
+        foreach (var part in parts) if (Array.IndexOf(PainChoices, part) < 0 || !seen.Add(part)) return false;
+        return !(seen.Contains("none") && seen.Count > 1);
     }
 
     private static void Choice(Dictionary<string, string> errors, string field, string? value)

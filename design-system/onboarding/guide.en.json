@@ -1,0 +1,166 @@
+{
+    "version": 1,
+    "locale": "en",
+    "ui": {
+        "title": "Getting started",
+        "subtitle": "Six quick steps. You can skip and come back later in Settings.",
+        "progress": "Step {n} of {total}",
+        "skip": "Skip the tutorial",
+        "previous": "Previous",
+        "notNow": "Not now",
+        "next": "Next",
+        "finish": "Finish",
+        "summaryLabels": {
+            "autoLock": "Automatic locking",
+            "clipboard": "Clipboard clearing",
+            "siteLogos": "Site logos"
+        },
+        "values": {
+            "on": "on",
+            "off": "off",
+            "minutes": "{n} minutes",
+            "minutesOne": "1 minute",
+            "seconds": "{n} seconds",
+            "currently": "Now: {value}",
+            "webAutoLock": "15 minutes of inactivity, or 1 minute with the page hidden",
+            "webClipboard": "the browser doesn't guarantee clearing"
+        },
+        "saveFailed": "Couldn't save. Try again."
+    },
+    "surfaces": {
+        "desktop": [
+            "local"
+        ],
+        "web": [
+            "demo",
+            "local",
+            "account"
+        ]
+    },
+    "steps": [
+        {
+            "id": "account",
+            "title": "Protect your access",
+            "body": "The recovery kit lets you get back in if you forget the master password. Keep it outside this computer: without it, nobody can recover the password.",
+            "foot": null,
+            "actions": {
+                "desktop": "Open Security",
+                "web": "Open the account"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "In this local vault, the recovery kit and the Authenticator code are in Settings › Security. The Authenticator is optional."
+                },
+                "web": {
+                    "demo": "This demo has no account or recovery: nothing is kept after you reload.",
+                    "local": "This vault exists only in this browser and has no account or Authenticator. Keep the master password outside the browser.",
+                    "account": "Your account asks for an Authenticator code. Keep the recovery codes in a safe place, outside this browser."
+                }
+            }
+        },
+        {
+            "id": "timings",
+            "title": "Locking and clipboard",
+            "body": "Two timings protect you on a shared computer: the vault's automatic locking and clearing the clipboard after you copy a password. Shorter times protect more.",
+            "foot": null,
+            "actions": {
+                "desktop": "Save",
+                "web": null
+            },
+            "notes": {
+                "desktop": {
+                    "local": "Choose the two timings and press Save. They stay on this computer only."
+                },
+                "web": {
+                    "demo": "On this page locking is automatic. On Windows you choose the two timings.",
+                    "local": "On this page locking is automatic. On Windows you choose the two timings. The browser doesn't guarantee clearing the clipboard: avoid copying passwords on a shared computer.",
+                    "account": "On this page locking is automatic. On Windows you choose the two timings. The browser doesn't guarantee clearing the clipboard: avoid copying passwords on a shared computer."
+                }
+            }
+        },
+        {
+            "id": "backup",
+            "title": "Make your first backup",
+            "body": "An encrypted copy of the vault protects you from a failed disk. Keep it somewhere else, for example on an external drive.",
+            "foot": null,
+            "actions": {
+                "desktop": "Back up now",
+                "web": "See the guide"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "Opens Backups and creates the full copy. The vault exists only on this computer, so this is your safety net."
+                },
+                "web": {
+                    "demo": "This demo doesn't keep anything, so there is nothing to copy.",
+                    "local": "This vault exists only in this browser and clearing the site's data deletes it. The full backup is made in the Windows app.",
+                    "account": "The full backup is made in the Windows app."
+                }
+            }
+        },
+        {
+            "id": "extension",
+            "title": "Fill in the browser",
+            "body": "The PocketVault extension fills in passwords on sites when you ask it to. Installing it is optional.",
+            "foot": null,
+            "actions": {
+                "desktop": "See how to install",
+                "web": "See how to install"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "The extension uses your account's Web vault. The mode linked to this local vault doesn't exist yet."
+                },
+                "web": {
+                    "demo": "In the demo the extension doesn't connect.",
+                    "local": "In this local vault the extension doesn't fill in passwords. To use it, create an account and use the hosted vault.",
+                    "account": "Install the extension in Chrome or Edge and sign in with your account."
+                }
+            }
+        },
+        {
+            "id": "logos",
+            "title": "Show site logos?",
+            "body": "PocketVault can fetch each site's logo from the site itself. That site, and your network, will know this device contacted it. The request carries neither your username nor your password and doesn't go through PocketVault's servers. Logos are stored encrypted in your vault. It is off until you choose.",
+            "foot": "For now this choice is only saved: PocketVault doesn't fetch logos yet.",
+            "actions": {
+                "desktop": "Show logos",
+                "web": "Show logos"
+            },
+            "actionsOff": {
+                "desktop": "Turn off logos",
+                "web": "Turn off logos"
+            },
+            "notes": {
+                "desktop": {
+                    "local": "The choice is saved on this computer."
+                },
+                "web": {
+                    "demo": "In the demo no choice is saved.",
+                    "local": "The choice is saved in this browser. On the Web logos are only displayed; the Windows app is what fetches them.",
+                    "account": "The choice is saved in this browser. On the Web logos are only displayed; the Windows app is what fetches them."
+                }
+            }
+        },
+        {
+            "id": "summary",
+            "title": "All done",
+            "body": "These are your choices. You can change them whenever you like and revisit this tutorial in Settings.",
+            "foot": null,
+            "actions": {
+                "desktop": null,
+                "web": null
+            },
+            "notes": {
+                "desktop": {
+                    "local": ""
+                },
+                "web": {
+                    "demo": "",
+                    "local": "",
+                    "account": ""
+                }
+            }
+        }
+    ]
+}

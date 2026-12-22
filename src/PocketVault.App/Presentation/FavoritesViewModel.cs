@@ -6,6 +6,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Security;
 using PocketVault.Core.Vaults;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -18,7 +19,7 @@ public sealed record FavoriteCardItem(Guid Id, long Revision, string Name, strin
 
     /// <summary>O que o leitor de ecrã diz na linha; o registo por omissão leria o identificador.</summary>
     public string AccessibleName =>
-        $"{Name}{(string.IsNullOrWhiteSpace(Username) ? "" : $", {Username}")}{(IsFavorite ? ", favorito" : "")}";
+        Name + (string.IsNullOrWhiteSpace(Username) ? "" : ", " + Username) + (IsFavorite ? Loc.Get("Favorites_FavoriteSuffix") : "");
 }
 
 /// <summary>Non-secret quick-access projection. Passwords are fetched only for the requested action.</summary>
@@ -32,8 +33,8 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
     private readonly List<FavoriteCardItem> _all = [];
     private int _generation;
     private string _search = "";
-    private string _scope = "Todas";
-    private string _category = "Todos";
+    private string _scope = Loc.Get("EntriesWorkspace_Todas");
+    private string _category = Loc.Get("EntriesWorkspace_Todos");
     private int _totalCount;
     private string? _loadError;
     private bool _isLoadingVisible;
@@ -53,7 +54,7 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
         EditCommand = new AsyncRelayCommand((item, token) => EditAsync(item, token));
         OpenWebsiteCommand = new AsyncRelayCommand((item, token) => OpenWebsiteAsync(item, token));
         NewEntryCommand = _workspace.NewEntryCommand;
-        ClearCategoryCommand = new RelayCommand(_ => Category = "Todos");
+        ClearCategoryCommand = new RelayCommand(_ => Category = Loc.Get("EntriesWorkspace_Todos"));
         BackToFoldersCommand = new AsyncRelayCommand(_ => _shell.NavigateAsync("Categorias"));
         RenameFolderCommand = new AsyncRelayCommand(_ => _workspace.RenameFolderAsync(Category, _all.Count(InCategory)), _ => CanRenameFolder);
         // Mudar o nome da pasta aberta leva a página com ela. Sem isto, o recarregamento a seguir não
@@ -64,31 +65,31 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
 
     public BatchObservableCollection<FavoriteCardItem> Items { get; } = [];
     public ObservableCollection<string> Categories { get; } = [];
-    public IReadOnlyList<string> Scopes { get; } = ["Todas", "Favoritos"];
+    public IReadOnlyList<string> Scopes { get; } = [Loc.Get("EntriesWorkspace_Todas"), "Favoritos"];
     public string Scope { get => _scope; set { if (value is not null && Set(ref _scope, value)) { NotifyScopeAndFolder(); ApplyFilter(); CloseDetailOutsideScope(); } } }
     /// <summary>O título da página: Entradas ou Favoritos conforme o âmbito, ou o nome da pasta aberta a partir de Pastas.</summary>
-    public string Title => IsFolderPage ? Category : Scope == "Favoritos" ? "Favoritos" : "Palavras-passe";
+    public string Title => IsFolderPage ? Category : Scope == "Favoritos" ? Loc.Get("Main_Favoritos") : Loc.Get("Main_PalavrasPasse");
     /// <summary>Quantas entradas há nesta lista antes da pesquisa (âmbito e pasta); contado uma vez quando o filtro corre.</summary>
     public int TotalCount => _totalCount;
-    public string EmptyMessage => Scope == "Favoritos" ? "Ainda não tens favoritos" : "Ainda não tens palavras-passe";
+    public string EmptyMessage => Scope == "Favoritos" ? Loc.Get("Favorites_AindaNaoTensFavoritos") : Loc.Get("Favorites_AindaNaoTensPalavrasPasse");
     public string EmptyDetail => Scope == "Favoritos"
-        ? "Marca uma palavra-passe com a estrela para a teres sempre à mão."
-        : "Adiciona a primeira ou traz as tuas palavras-passe de outro gestor.";
-    public string NoResultsTitle => $"Nada encontrado para “{Search.Trim()}”";
-    public bool HasCategoryFilter => Category != "Todos";
+        ? Loc.Get("Favorites_MarcaUmaPalavraPasseCom")
+        : Loc.Get("Favorites_AdicionaAPrimeiraOuTraz");
+    public string NoResultsTitle => Loc.Get("Favorites_NadaEncontradoPara0", Search.Trim());
+    public bool HasCategoryFilter => Category != Loc.Get("EntriesWorkspace_Todos");
 
     /// <summary>A lista está a mostrar uma pasta aberta a partir de Pastas: tem caminho de volta e o nome dela.</summary>
     public bool IsFolderPage => HasCategoryFilter;
 
     /// <summary>«Sem pasta» abre-se como uma pasta, mas não tem nome para mudar.</summary>
-    public bool CanRenameFolder => IsFolderPage && Category != "Sem pasta";
+    public bool CanRenameFolder => IsFolderPage && Category != Loc.Get("EntriesWorkspace_SemPasta");
 
     public bool IsFavoritesScope => Scope == "Favoritos";
 
     /// <summary>O que a caixa de pesquisa diz: procura-se dentro do que está à vista.</summary>
     public string SearchPlaceholder => IsFolderPage
-        ? $"Pesquisar em {Category}"
-        : IsFavoritesScope ? "Pesquisar nos favoritos" : "Pesquisar por nome, utilizador ou site";
+        ? Loc.Get("Favorites_PesquisarEm0", Category)
+        : IsFavoritesScope ? Loc.Get("Favorites_PesquisarNosFavoritos") : Loc.Get("Favorites_PesquisarPorNomeUtilizadorOu");
 
     /// <summary>A dica por baixo dos favoritos: como se põe uma entrada aqui.</summary>
     public bool ShowFavoritesHint => IsFavoritesScope && !IsFolderPage && HasItems;
@@ -105,7 +106,7 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
     }
 
     private bool InCategory(FavoriteCardItem item) =>
-        Category == "Todos" || string.Equals(item.Category, Category, StringComparison.CurrentCultureIgnoreCase);
+        Category == Loc.Get("EntriesWorkspace_Todos") || string.Equals(item.Category, Category, StringComparison.CurrentCultureIgnoreCase);
     public RelayCommand ClearCategoryCommand { get; }
     public bool ShowInitialLoading => IsLoadingVisible && !HasItems;
     public bool ShowRefresh => IsLoadingVisible && HasItems;
@@ -123,6 +124,15 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
     public AsyncRelayCommand EditCommand { get; }
     public AsyncRelayCommand OpenWebsiteCommand { get; }
     public AsyncRelayCommand NewEntryCommand { get; }
+
+    /// <summary>Repõe as sentinelas («Todos», «Sem pasta»…) no idioma atual e refaz os textos; a lista é recarregada a seguir.</summary>
+    public void RefreshForLanguage()
+    {
+        if (Loc.Matches(_category, "EntriesWorkspace_Todos")) _category = Loc.Get("EntriesWorkspace_Todos");
+        else if (Loc.Matches(_category, "EntriesWorkspace_SemPasta")) _category = Loc.Get("EntriesWorkspace_SemPasta");
+        if (Loc.Matches(_scope, "EntriesWorkspace_Todas")) _scope = Loc.Get("EntriesWorkspace_Todas");
+        RefreshAll();
+    }
 
     public async Task ReloadSafeAsync()
     {
@@ -149,7 +159,7 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
         catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException)
         {
             if (generation == _generation && ReferenceEquals(session, _shell.Session) && session.IsUnlocked)
-            { LoadError = "Não foi possível carregar as palavras-passe."; _shell.SetStatus(LoadError); }
+            { LoadError = Loc.Get("EntriesWorkspace_NaoFoiPossivelCarregarAs"); _shell.SetStatus(LoadError); }
             return;
         }
         finally { loading.Cancel(); if (generation == _generation) IsLoadingVisible = false; }
@@ -160,11 +170,11 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
         if (_builtFrom is not null && _builtFrom.TryGetTarget(out var built) && ReferenceEquals(built, projection)) return;
 
         var entries = projection.Select(entry => new FavoriteCardItem(
-            entry.Id, entry.Revision, entry.Name, entry.Username, string.IsNullOrWhiteSpace(entry.Category) ? "Sem pasta" : entry.Category, entry.IsFavorite, entry.Host)).ToArray();
+            entry.Id, entry.Revision, entry.Name, entry.Username, string.IsNullOrWhiteSpace(entry.Category) ? Loc.Get("EntriesWorkspace_SemPasta") : entry.Category, entry.IsFavorite, entry.Host)).ToArray();
         _all.Clear();
         _all.AddRange(entries);
-        var categories = new[] { "Todos" }.Concat(_all.Select(item => item.Category).Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(value => value)).ToArray();
-        var selected = categories.Contains(Category) ? Category : "Todos";
+        var categories = new[] { Loc.Get("EntriesWorkspace_Todos") }.Concat(_all.Select(item => item.Category).Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(value => value)).ToArray();
+        var selected = categories.Contains(Category) ? Category : Loc.Get("EntriesWorkspace_Todos");
         if (!Categories.SequenceEqual(categories))
         { Categories.Clear(); foreach (var category in categories) Categories.Add(category); }
         _category = selected; Changed(nameof(Category)); NotifyScopeAndFolder();
@@ -185,7 +195,7 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
         CloseDetail();
         _searchDebounce?.Cancel(); _searchDebounce?.Dispose(); _searchDebounce = null;
         _all.Clear(); Items.Clear(); Categories.Clear(); _totalCount = 0;
-        _search = ""; _category = "Todos"; _scope = "Todas"; Changed(nameof(Scope)); Changed(nameof(Title)); LoadError = null; IsLoadingVisible = false;
+        _search = ""; _category = Loc.Get("EntriesWorkspace_Todos"); _scope = Loc.Get("EntriesWorkspace_Todas"); Changed(nameof(Scope)); Changed(nameof(Title)); LoadError = null; IsLoadingVisible = false;
         Changed(nameof(Search)); Changed(nameof(Category)); Changed(nameof(HasCategoryFilter)); NotifyStates();
     }
 
@@ -228,10 +238,10 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
         {
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, session.CancellationToken);
             await _clipboard.CopyAsync(item.Username.AsMemory(), _clipboardLifetime(), linked.Token);
-            if (ReferenceEquals(session, _shell.Session) && session.IsUnlocked) _shell.SetStatus("✓ Utilizador ou e-mail copiado");
+            if (ReferenceEquals(session, _shell.Session) && session.IsUnlocked) _shell.SetStatus(Loc.Get("Favorites_UtilizadorOuEMailCopiado"));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || !session.IsUnlocked) { }
-        catch (InvalidOperationException) { _shell.SetStatus("Não foi possível copiar o utilizador."); }
+        catch (InvalidOperationException) { _shell.SetStatus(Loc.Get("Favorites_NaoFoiPossivelCopiarO")); }
     }
 
     private async Task CopyPasswordAsync(object? parameter, CancellationToken cancellationToken = default)
@@ -253,12 +263,12 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, session.CancellationToken);
             await _clipboard.CopyAsync(entry.Password.AsMemory(), lifetime, linked.Token);
             if (!ReferenceEquals(session, _shell.Session) || !session.IsUnlocked) return false;
-            _shell.SetStatus("✓ Palavra-passe copiada");
-            _shell.Toasts.ShowCopied("Palavra-passe copiada", lifetime);
+            _shell.SetStatus(Loc.Get("Favorites_PalavraPasseCopiada"));
+            _shell.Toasts.ShowCopied(Loc.Get("Favorites_PalavraPasseCopiada2"), lifetime);
             return true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || !session.IsUnlocked) { return false; }
-        catch (InvalidOperationException) { _shell.SetStatus("Não foi possível copiar a palavra-passe."); return false; }
+        catch (InvalidOperationException) { _shell.SetStatus(Loc.Get("Favorites_NaoFoiPossivelCopiarA")); return false; }
     }
 
     private async Task ToggleFavoriteAsync(object? parameter, CancellationToken cancellationToken = default)
@@ -271,11 +281,11 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
             await _vault.UpdateEntryAsync(session, entry with { IsFavorite = !entry.IsFavorite }, cancellationToken);
             if (!ReferenceEquals(session, _shell.Session) || !session.IsUnlocked) return;
             await ReloadAsync();
-            _shell.SetStatus(entry.IsFavorite ? "✓ Removido dos favoritos" : "✓ Adicionado aos favoritos");
+            _shell.SetStatus(entry.IsFavorite ? Loc.Get("Favorites_RemovidoDosFavoritos") : Loc.Get("Favorites_AdicionadoAosFavoritos"));
         }
         catch (VaultLockedException) { if (!_shell.IsUnlocked) await _shell.LockAsync(); }
-        catch (VaultConcurrencyException) { _shell.SetStatus("Esta palavra-passe foi alterada noutro local."); await ReloadSafeAsync(); }
-        catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { _shell.SetStatus("Não foi possível atualizar o favorito."); }
+        catch (VaultConcurrencyException) { _shell.SetStatus(Loc.Get("Favorites_EstaPalavraPasseFoiAlterada")); await ReloadSafeAsync(); }
+        catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { _shell.SetStatus(Loc.Get("Favorites_NaoFoiPossivelAtualizarO")); }
     }
 
     private Task EditAsync(object? parameter, CancellationToken cancellationToken = default) => parameter is FavoriteCardItem item
@@ -286,10 +296,10 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
     {
         if (parameter is not FavoriteCardItem item || !item.HasWebsite) return;
         var (session, entry) = await ReadEntryForActionAsync(item, cancellationToken);
-        if (session is null || entry is null || !TryWebsite(entry.Url, out var uri)) { _shell.SetStatus("Esta palavra-passe não tem um website válido."); return; }
+        if (session is null || entry is null || !TryWebsite(entry.Url, out var uri)) { _shell.SetStatus(Loc.Get("Favorites_EstaPalavraPasseNaoTem")); return; }
         if (cancellationToken.IsCancellationRequested || !ReferenceEquals(session, _shell.Session) || !session.IsUnlocked) return;
-        try { _launcher.Open(uri); _shell.SetStatus("Website aberto no browser predefinido."); }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { _shell.SetStatus("Não foi possível abrir o website."); }
+        try { _launcher.Open(uri); _shell.SetStatus(Loc.Get("Favorites_WebsiteAbertoNoBrowserPredefinido")); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { _shell.SetStatus(Loc.Get("Favorites_NaoFoiPossivelAbrirO")); }
     }
 
     private async Task<(IVaultSession? Session, LoginEntry? Entry)> ReadEntryForActionAsync(FavoriteCardItem item, CancellationToken cancellationToken = default)
@@ -303,7 +313,7 @@ public sealed partial class FavoritesViewModel : ObservableViewModel
         }
         catch (VaultLockedException) { if (!_shell.IsUnlocked) await _shell.LockAsync(); return (null, null); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || !session.IsUnlocked) { return (null, null); }
-        catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { _shell.SetStatus("Não foi possível abrir a palavra-passe."); return (null, null); }
+        catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { _shell.SetStatus(Loc.Get("Favorites_NaoFoiPossivelAbrirA")); return (null, null); }
     }
 
     private async Task ShowLoadingAfterDelayAsync(int generation, CancellationToken cancellation)

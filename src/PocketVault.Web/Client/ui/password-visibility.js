@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 // Evento que o cofre emite na raiz ao bloquear: qualquer password revelada volta a ficar oculta (ADR de segurança da conta).
+import { t } from "../i18n/i18n.js";
 export const LOCK_EVENT = "pocketvault:lock";
 
 // A revelação é transitória e nunca copia ou guarda o valor do campo.
@@ -17,7 +18,7 @@ export function bindPasswordVisibility(root) {
         const wrapper = button.closest(".pv-field-input");
         const label = button.getAttribute("data-password-label");
         // Nome constante e estado em aria-pressed: mudar os dois fazia o leitor de ecrã dizer «Esconder…, premido».
-        const name = `Mostrar ${label}`;
+        const name = `${t("Mostrar")} ${label}`;
         button.setAttribute("aria-label", name);
         button.title = name;
         const set = showing => {

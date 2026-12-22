@@ -10,6 +10,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Security;
 using PocketVault.Core.Vaults;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 namespace PocketVault.App.Presentation;
 /// <summary>One shared editor, draft and list workspace for Entries, Favorites and Categories.</summary>
 public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
@@ -40,7 +41,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     public bool IsVaultEmpty => !IsLoadingVisible && !HasLoadError && !HasEntries && TotalEntryCount == 0;
     public bool HasNoResults => !IsLoadingVisible && !HasLoadError && !HasEntries && TotalEntryCount > 0;
     public int TotalEntryCount { get; private set; }
-    public string CountSummary => TotalEntryCount == 1 ? "1 palavra-passe no cofre." : $"{TotalEntryCount} palavras-passe no cofre.";
+    public string CountSummary => TotalEntryCount == 1 ? Loc.Get("EntriesWorkspace_1PalavraPasseNoCofre") : Loc.Get("EntriesWorkspace_0PalavrasPasseNoCofre", TotalEntryCount);
     private async Task RunEditorAsync(Func<CancellationToken, Task> action, CancellationToken cancellationToken)
     {
         if (Interlocked.Exchange(ref _busy, 1) != 0) return;
@@ -54,7 +55,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     private CancellationTokenSource? _revealExpiry;
     private CancellationTokenSource? _searchDebounce;
     private const int SearchDebounceMilliseconds = 250;
-    private string _search = "", _categoryFilter = "Todas", _revealedPassword = "";
+    private string _search = "", _categoryFilter = Loc.Get("EntriesWorkspace_Todas"), _revealedPassword = "";
     private string? _renameSource;
     private string _renameTarget = "";
     /// <summary>The clipboard lifetime is read through a function, not captured: a change in Segurança must apply to the next copy.</summary>
@@ -76,7 +77,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
             var name = item switch { FolderRowItem row => row.Name, CategorySummary category => category.Name, string value => value, _ => null };
             if (name is null) return;
             await _shell.NavigateAsync("Acesso rápido");
-            if (_shell.Section is "Acesso rápido") _shell.Favorites.Category = name == "Todas" ? "Todos" : name;
+            if (_shell.Section is "Acesso rápido") _shell.Favorites.Category = name == Loc.Get("EntriesWorkspace_Todas") ? Loc.Get("EntriesWorkspace_Todos") : name;
         });
         SaveEntryCommand = new AsyncRelayCommand((_, token) => RunEditorAsync(ct => SaveEntryAsync(cancellationToken: ct), token));
         SelectEntryCommand = new AsyncRelayCommand((item, token) => RunEditorAsync(ct => SelectEntryAsync(item, ct), token));
@@ -100,9 +101,9 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     public AsyncRelayCommand UndoDeleteCommand { get; }
 
     /// <summary>
-    /// Janela de anulação ao eliminar (guia de qualidade §3). Com valor, eliminar não pergunta: a palavra-passe some das listas, aparece
+    /// Janela de anulação ao eliminar (guia de qualidade §3). Com valor, eliminar não pergunta: a password some das listas, aparece
     /// «Anular» e a eliminação só chega ao cofre quando a janela termina. Sem valor mantém-se o diálogo de confirmação.
-    /// Bloquear o cofre ou fechá-lo durante a janela DESCARTA a eliminação: nada foi apagado e a palavra-passe continua lá.
+    /// Bloquear o cofre ou fechá-lo durante a janela DESCARTA a eliminação: nada foi apagado e a password continua lá.
     /// </summary>
     public TimeSpan? DeleteUndoWindow { get; set; }
     private PendingDeletion? _pending;
@@ -110,7 +111,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     /// <summary>Ids escondidos das listas enquanto a eliminação pode ainda ser anulada.</summary>
     public IReadOnlySet<Guid> HiddenEntryIds => _hiddenIds;
     public bool HasPendingDelete => _pending is not null;
-    public string PendingDeleteText => _pending is null ? "" : $"«{_pending.Name}» apagada.";
+    public string PendingDeleteText => _pending is null ? "" : Loc.Get("EntriesWorkspace_0Apagada", _pending.Name);
     private sealed record PendingDeletion(Guid Id, long Revision, string Name, IVaultSession Session, CancellationTokenSource Timer);
     public ICommand DiscardEntryCommand { get; }
     public AsyncRelayCommand CopySelectedPasswordCommand { get; }
@@ -138,23 +139,23 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     {
         if (!IsUnlocked || PwnedChecker is null) return;
         var password = Draft.Password;
-        if (string.IsNullOrEmpty(password)) { Status = "Escreve ou gera primeiro uma palavra-passe para verificar."; return; }
+        if (string.IsNullOrEmpty(password)) { Status = Loc.Get("EntriesWorkspace_EscreveOuGeraPrimeiroUma"); return; }
         if (!_pwnedConsented)
         {
-            if (!await _dialogs.ConfirmAsync("Vai ser pedido a um serviço público (Have I Been Pwned) se esta palavra-passe já apareceu em fugas de dados. Só saem do computador 5 caracteres de uma impressão digital da palavra-passe: nunca a palavra-passe nem a impressão completa. Só acontece quando carregas neste botão.",
-                    title: "Verificar se está exposta?", confirmLabel: "Verificar")) return;
+            if (!await _dialogs.ConfirmAsync(Loc.Get("EntriesWorkspace_VaiSerPedidoAUm"),
+                    title: Loc.Get("EntriesWorkspace_VerificarSeEstaExposta"), confirmLabel: Loc.Get("UpdatePopover_Verificar"))) return;
             _pwnedConsented = true;
         }
-        Status = "A verificar…";
+        Status = Loc.Get("EntriesWorkspace_AVerificar");
         try
         {
             var result = await PwnedChecker.CheckAsync(password);
             Status = result.IsExposed
-                ? $"Esta palavra-passe já apareceu {result.Count:N0} vezes em fugas de dados conhecidas. Não a uses: cria outra."
-                : "Não foi encontrada em fugas de dados conhecidas. Isto não garante que seja forte.";
+                ? Loc.Get("EntriesWorkspace_EstaPalavraPasseJaApareceu", result.Count)
+                : Loc.Get("EntriesWorkspace_NaoFoiEncontradaEmFugas");
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or TaskCanceledException or OperationCanceledException)
-        { Status = "Não foi possível verificar agora (sem ligação ou serviço indisponível). Não ficou provado que seja segura."; }
+        { Status = Loc.Get("EntriesWorkspace_NaoFoiPossivelVerificarAgora"); }
     }
     public AsyncRelayCommand RevealPasswordCommand { get; }
     public ObservableCollection<EntryListItem> Entries { get; } = [];
@@ -177,7 +178,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
         var source = RenameSource;
         var target = (RenameTarget ?? "").Trim();
         if (session is null || string.IsNullOrWhiteSpace(source) || target.Length == 0) return false;
-        if (string.Equals(source, target, StringComparison.CurrentCulture)) { Status = "O nome novo é igual ao atual."; return false; }
+        if (string.Equals(source, target, StringComparison.CurrentCulture)) { Status = Loc.Get("EntriesWorkspace_ONomeNovoEIgual"); return false; }
         if (target.Length > LoginEntryLimits.Category)
         {
             Status = DescribeLimit(new LoginEntryLimitViolation(LoginEntryField.Category, LoginEntryLimits.Category, target.Length));
@@ -190,7 +191,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
                 .Where(entry => string.Equals(entry.Category, source, StringComparison.CurrentCultureIgnoreCase))
                 .ToArray();
             if (cancellationToken.IsCancellationRequested || !ReferenceEquals(session, _session) || !session.IsUnlocked) return false;
-            if (affected.Length == 0) { Status = "Essa pasta já não existe."; await ReloadEntriesAsync(); return false; }
+            if (affected.Length == 0) { Status = Loc.Get("EntriesWorkspace_EssaPastaJaNaoExiste"); await ReloadEntriesAsync(); return false; }
 
             if (cancellationToken.IsCancellationRequested || !ReferenceEquals(session, _session) || !session.IsUnlocked) return false;
             var renamed = await _entries.UpdateEntriesAsync(session,
@@ -199,14 +200,14 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
 
             RenameSource = null; RenameTarget = "";
             FolderRenamed?.Invoke(source, target);
-            Status = $"✓ Pasta mudada para “{target}”: {renamed.Count} {(renamed.Count == 1 ? "palavra-passe movida" : "palavras-passe movidas")}";
+            Status = Loc.Get("Entries_FolderRenamed", target, renamed.Count, Loc.Get(renamed.Count == 1 ? "Entries_PasswordMovedOne" : "Entries_PasswordMovedMany"));
             await _shell.RefreshEntriesAsync();
             return true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || _session is null || !_session.IsUnlocked) { }
         catch (VaultLockedException) { if (_session is not null && !_session.IsUnlocked) await LockAsync(); }
-        catch (VaultConcurrencyException) { Status = "Alguma destas palavras-passe mudou entretanto. Volta a tentar."; }
-        catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { Status = "Não foi possível mudar o nome da pasta."; }
+        catch (VaultConcurrencyException) { Status = Loc.Get("EntriesWorkspace_AlgumaDestasPalavrasPasseMudou"); }
+        catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { Status = Loc.Get("EntriesWorkspace_NaoFoiPossivelMudarO"); }
         return false;
     }
     public EntryDraft Draft => _drafts.Draft;
@@ -228,11 +229,11 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     public bool IsCreating => _isCreating;
     public bool ShowEditor => _isCreating || HasSelectedEntry;
     public bool ShowEditorPlaceholder => !ShowEditor;
-    public string DiscardLabel => _isCreating ? "Cancelar" : "Descartar";
+    public string DiscardLabel => _isCreating ? Loc.Get("Main_Cancelar") : Loc.Get("Documents_Descartar");
     public bool HasValidWebsite => TryGetWebsite(out _);
-    public string EditorTitle => string.IsNullOrWhiteSpace(Draft.Name) ? "Adicionar palavra-passe" : Draft.Name;
+    public string EditorTitle => string.IsNullOrWhiteSpace(Draft.Name) ? Loc.Get("Main_AdicionarPalavraPasse") : Draft.Name;
     /// <summary>O título do diálogo do editor: diz o que se está a fazer, não o nome que se está a escrever.</summary>
-    public string EditorHeading => _isCreating || _selectedEntry is null ? "Nova palavra-passe" : "Editar palavra-passe";
+    public string EditorHeading => _isCreating || _selectedEntry is null ? Loc.Get("Categories_NovaPalavraPasse") : Loc.Get("Favorites_EditarPalavraPasse");
     public string RevealedPassword { get => _revealedPassword; private set => Set(ref _revealedPassword, value); }
     public bool IsPasswordRevealed => !string.IsNullOrEmpty(RevealedPassword);
     public void CaptureDraftPassword(string password) { if (IsUnlocked && !IsBusy) Draft.Password = password; }
@@ -247,33 +248,33 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
         _revealExpiry?.Cancel(); _revealExpiry?.Dispose(); _revealExpiry = null;
         _selectedEntry = null; SelectedItem = null; _isCreating = false; TotalEntryCount = 0; _drafts.Discard(); RevealedPassword = "";
         Entries.Clear(); EntryCategories.Clear(); Categories.Clear(); CategorySummaries.Clear(); IsLoadingVisible = false; LoadError = null;
-        _search = ""; _categoryFilter = "Todas";
+        _search = ""; _categoryFilter = Loc.Get("EntriesWorkspace_Todas");
         FolderSearch = ""; RenameSource = null; RenameTarget = "";
         foreach (var name in new[] { nameof(Search), nameof(CategoryFilter), nameof(SelectedItem), nameof(HasSelectedEntry), nameof(IsCreating), nameof(ShowEditor), nameof(ShowEditorPlaceholder), nameof(HasValidWebsite), nameof(EditorTitle), nameof(IsPasswordRevealed), nameof(HasEntries), nameof(IsVaultEmpty), nameof(HasNoResults), nameof(TotalEntryCount), nameof(CountSummary) }) Changed(name);
         Locked?.Invoke(this, EventArgs.Empty);
     }
     public async Task SaveEntryAsync(object? parameter = null, CancellationToken cancellationToken = default)
     {
-        if (_session is null) { Status = "Desbloqueia o cofre primeiro."; return; } if (string.IsNullOrWhiteSpace(Draft.Name)) { Status = "Dá um nome a esta palavra-passe."; return; }
-        var input = Draft.Password; if (_selectedEntry is null && string.IsNullOrEmpty(input)) { Status = "Introduz uma palavra-passe."; return; }
+        if (_session is null) { Status = Loc.Get("EntriesWorkspace_DesbloqueiaOCofrePrimeiro"); return; } if (string.IsNullOrWhiteSpace(Draft.Name)) { Status = Loc.Get("EntriesWorkspace_DaUmNomeAEsta"); return; }
+        var input = Draft.Password; if (_selectedEntry is null && string.IsNullOrEmpty(input)) { Status = Loc.Get("EntriesWorkspace_IntroduzUmaPalavraPasse"); return; }
         try
         {
             var session = _session;
             var password = string.IsNullOrEmpty(input) ? _selectedEntry!.Password : input;
             var entry = new LoginEntry(_selectedEntry?.Id ?? Guid.Empty, Draft.Name.Trim(), Draft.Username.Trim(), password, Draft.Url.Trim(), Draft.Notes, string.IsNullOrWhiteSpace(Draft.Category) ? null : Draft.Category.Trim(), ParseTags(Draft.Tags), Draft.IsFavorite, _selectedEntry?.Revision ?? 0);
             if (LoginEntryLimits.FindViolation(entry) is { } violation) { Status = DescribeLimit(violation); return; }
-            var saved = _selectedEntry is null ? await _entries.CreateEntryAsync(session, entry, cancellationToken) : await _entries.UpdateEntryAsync(session, entry, cancellationToken); if (!ReferenceEquals(session, _session) || !session.IsUnlocked) return; ResetAttachments(); _selectedEntry = saved; _isCreating = false; Draft.Password = ""; _drafts.MarkClean(); EditorChanged?.Invoke(this, EventArgs.Empty); Status = "✓ Palavra-passe guardada"; NotifyEditorState(); await RefreshAttachmentsAsync(); EditorCompleted?.Invoke(this, EventArgs.Empty);
-            try { await _shell.RefreshEntriesAsync(); if (_shell.Favorites.HasLoadError || HasLoadError) Status = "Palavra-passe guardada, mas não foi possível atualizar a lista."; }
-            catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { Status = "Palavra-passe guardada, mas não foi possível atualizar a lista."; }
+            var saved = _selectedEntry is null ? await _entries.CreateEntryAsync(session, entry, cancellationToken) : await _entries.UpdateEntryAsync(session, entry, cancellationToken); if (!ReferenceEquals(session, _session) || !session.IsUnlocked) return; ResetAttachments(); _selectedEntry = saved; _isCreating = false; Draft.Password = ""; _drafts.MarkClean(); EditorChanged?.Invoke(this, EventArgs.Empty); Status = Loc.Get("EntriesWorkspace_PalavraPasseGuardada"); NotifyEditorState(); await RefreshAttachmentsAsync(); EditorCompleted?.Invoke(this, EventArgs.Empty);
+            try { await _shell.RefreshEntriesAsync(); if (_shell.Favorites.HasLoadError || HasLoadError) Status = Loc.Get("EntriesWorkspace_PalavraPasseGuardadaMasNao"); }
+            catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { Status = Loc.Get("EntriesWorkspace_PalavraPasseGuardadaMasNao"); }
         }
-        catch (VaultLockedException) { if (_session is not null && !_session.IsUnlocked) await LockAsync(); } catch (VaultConcurrencyException) { Status = "Esta palavra-passe foi alterada noutro local. As tuas alterações foram mantidas."; } catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { Status = "Não foi possível guardar. As tuas alterações foram mantidas."; }
+        catch (VaultLockedException) { if (_session is not null && !_session.IsUnlocked) await LockAsync(); } catch (VaultConcurrencyException) { Status = Loc.Get("EntriesWorkspace_EstaPalavraPasseFoiAlterada"); } catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { Status = Loc.Get("EntriesWorkspace_NaoFoiPossivelGuardarAs"); }
     }
     public async Task SelectEntryAsync(object? parameter, CancellationToken cancellationToken = default)
     {
         if (_session is null || parameter is not EntryListItem item) return;
         if (!await ResolveDraftAsync()) { OnPropertyChanged(nameof(SelectedItem)); return; }
         ResetAttachments(); var selectionGeneration = _attachmentGeneration; IsAttachmentLoading = true;
-        try { var session = _session; if (session is null || !session.IsUnlocked) return; var entry = await _entries.ReadEntryAsync(session, item.Id, cancellationToken); if (cancellationToken.IsCancellationRequested || selectionGeneration != _attachmentGeneration || !ReferenceEquals(session, _session) || !session.IsUnlocked) return; if (entry is null) { await ReloadEntriesAsync(); return; } _revealExpiry?.Cancel(); RevealedPassword = ""; _selectedEntry = entry; _isCreating = false; SelectedItem = item; Draft.Load(entry); EditorChanged?.Invoke(this, EventArgs.Empty); Status = "Palavra-passe aberta."; NotifyEditorState(); EditorRequested?.Invoke(this, EventArgs.Empty); await RefreshAttachmentsAsync(); }
+        try { var session = _session; if (session is null || !session.IsUnlocked) return; var entry = await _entries.ReadEntryAsync(session, item.Id, cancellationToken); if (cancellationToken.IsCancellationRequested || selectionGeneration != _attachmentGeneration || !ReferenceEquals(session, _session) || !session.IsUnlocked) return; if (entry is null) { await ReloadEntriesAsync(); return; } _revealExpiry?.Cancel(); RevealedPassword = ""; _selectedEntry = entry; _isCreating = false; SelectedItem = item; Draft.Load(entry); EditorChanged?.Invoke(this, EventArgs.Empty); Status = Loc.Get("EntriesWorkspace_PalavraPasseAberta"); NotifyEditorState(); EditorRequested?.Invoke(this, EventArgs.Empty); await RefreshAttachmentsAsync(); }
         catch (VaultLockedException) { if (_session is not null && !_session.IsUnlocked) await LockAsync(); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || _session is null || !_session.IsUnlocked || selectionGeneration != _attachmentGeneration) { }
         finally { if (selectionGeneration == _attachmentGeneration) IsAttachmentLoading = false; }
@@ -285,8 +286,8 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
         var selected = _selectedEntry;
         if (_session is null || selected is null) return Task.FromResult(false);
         return _dialogs.ConfirmAsync(
-            "A palavra-passe sai do cofre e não pode ser recuperada, a não ser restaurando um backup anterior.",
-            $"Apagar “{selected.Name}”?", "Apagar palavra-passe");
+            Loc.Get("EntriesWorkspace_APalavraPasseSaiDo"),
+            Loc.Get("EntriesWorkspace_Apagar0", selected.Name), Loc.Get("EntryEditor_ApagarPalavraPasse"));
     }
     private async Task DeleteEntryAsync(CancellationToken cancellationToken)
     {
@@ -300,12 +301,12 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
             if (!ReferenceEquals(session, _session) || !session.IsUnlocked) return;
             CloseEditor(); EditorCompleted?.Invoke(this, EventArgs.Empty);
             await _shell.RefreshEntriesAsync();
-            if (ReferenceEquals(session, _session) && session.IsUnlocked) Status = _shell.Favorites.HasLoadError || HasLoadError ? "Palavra-passe eliminada, mas não foi possível atualizar a lista." : "✓ Palavra-passe apagada";
+            if (ReferenceEquals(session, _session) && session.IsUnlocked) Status = _shell.Favorites.HasLoadError || HasLoadError ? Loc.Get("EntriesWorkspace_PalavraPasseEliminadaMasNao") : Loc.Get("EntriesWorkspace_PalavraPasseApagada");
         }
         catch (VaultLockedException) { if (_session is not null && !_session.IsUnlocked) await LockAsync(); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || !session.IsUnlocked) { }
-        catch (VaultConcurrencyException) { Status = "Esta palavra-passe já foi alterada. A lista foi atualizada."; await ReloadEntriesAsync(); }
-        catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { Status = "Não foi possível apagar a palavra-passe."; }
+        catch (VaultConcurrencyException) { Status = Loc.Get("EntriesWorkspace_EstaPalavraPasseJaFoi"); await ReloadEntriesAsync(); }
+        catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException) { Status = Loc.Get("EntriesWorkspace_NaoFoiPossivelApagarA"); }
     }
     private async Task BeginUndoableDeleteAsync(IVaultSession session, Guid id, long revision, string name, TimeSpan window)
     {
@@ -339,12 +340,12 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
             if (!pending.Session.IsUnlocked || !ReferenceEquals(pending.Session, _session)) { _hiddenIds.Remove(pending.Id); return; }
             await _entries.DeleteEntryAsync(pending.Session, pending.Id, pending.Revision);
             _hiddenIds.Remove(pending.Id);
-            Status = "✓ Palavra-passe apagada";
+            Status = Loc.Get("EntriesWorkspace_PalavraPasseApagada");
         }
         catch (VaultLockedException) { _hiddenIds.Remove(pending.Id); }
-        catch (VaultConcurrencyException) { _hiddenIds.Remove(pending.Id); Status = "Esta palavra-passe já foi alterada. A lista foi atualizada."; }
+        catch (VaultConcurrencyException) { _hiddenIds.Remove(pending.Id); Status = Loc.Get("EntriesWorkspace_EstaPalavraPasseJaFoi"); }
         catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException)
-        { _hiddenIds.Remove(pending.Id); Status = "Não foi possível apagar a palavra-passe. Continua no cofre."; }
+        { _hiddenIds.Remove(pending.Id); Status = Loc.Get("EntriesWorkspace_NaoFoiPossivelApagarA2"); }
         finally
         {
             NotifyPendingDelete();
@@ -357,7 +358,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
         var pending = _pending;
         if (pending is null) return;
         _pending = null; pending.Timer.Cancel(); _hiddenIds.Remove(pending.Id);
-        Status = "Eliminação anulada.";
+        Status = Loc.Get("EntriesWorkspace_EliminacaoAnulada");
         NotifyPendingDelete();
         await _shell.RefreshEntriesAsync();
     }
@@ -376,6 +377,14 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
         Changed(nameof(HasPendingDelete)); Changed(nameof(PendingDeleteText)); UndoDeleteCommand.NotifyCanExecuteChanged();
     }
 
+    /// <summary>Repõe as sentinelas do filtro de pasta no idioma atual; a lista é recarregada a seguir.</summary>
+    public void RefreshForLanguage()
+    {
+        if (Loc.Matches(_categoryFilter, "EntriesWorkspace_Todas")) _categoryFilter = Loc.Get("EntriesWorkspace_Todas");
+        else if (Loc.Matches(_categoryFilter, "EntriesWorkspace_SemPasta")) _categoryFilter = Loc.Get("EntriesWorkspace_SemPasta");
+        RefreshAll();
+    }
+
     public Task ReloadEntriesSafeAsync() => ReloadEntriesAsync();
     public async Task ReloadEntriesAsync()
     {
@@ -391,18 +400,18 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
         catch (VaultLockedException) { return; }
         catch (OperationCanceledException) when (!session.IsUnlocked || session.CancellationToken.IsCancellationRequested) { return; }
         catch (Exception ex) when (ex is IOException or VaultFormatException or UnauthorizedAccessException)
-        { if (generation == _loadGeneration && ReferenceEquals(session, _session) && session.IsUnlocked) { LoadError = "Não foi possível carregar as palavras-passe."; Status = LoadError; } return; }
+        { if (generation == _loadGeneration && ReferenceEquals(session, _session) && session.IsUnlocked) { LoadError = Loc.Get("EntriesWorkspace_NaoFoiPossivelCarregarAs"); Status = LoadError; } return; }
         finally { loading.Cancel(); if (generation == _loadGeneration) { IsLoadingVisible = false; Changed(nameof(IsVaultEmpty)); Changed(nameof(HasNoResults)); } }
         if (generation != _loadGeneration || !ReferenceEquals(session, _session) || !session.IsUnlocked || section != Section) return;
         // A pasta desaparece com a última entrada; filtrar por ela deixaria a caixa em branco a esconder tudo, por isso volta-se a "Todas".
-        if (!IsSelectableCategory(category, all)) { _categoryFilter = category = "Todas"; }
+        if (!IsSelectableCategory(category, all)) { _categoryFilter = category = Loc.Get("EntriesWorkspace_Todas"); }
         if (_hiddenIds.Count != 0) all = all.Where(e => !_hiddenIds.Contains(e.Id)).ToArray();
         var filtered = all.Where(e => section != "Favoritos" || e.IsFavorite)
-            .Where(e => category == "Todas" || (category == "Sem pasta" ? string.IsNullOrWhiteSpace(e.Category) : string.Equals(e.Category, category, StringComparison.CurrentCultureIgnoreCase)))
+            .Where(e => category == Loc.Get("EntriesWorkspace_Todas") || (category == Loc.Get("EntriesWorkspace_SemPasta") ? string.IsNullOrWhiteSpace(e.Category) : string.Equals(e.Category, category, StringComparison.CurrentCultureIgnoreCase)))
             .Where(e => string.IsNullOrEmpty(query) || e.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || e.Username.Contains(query, StringComparison.OrdinalIgnoreCase) || (e.Category?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false))
             .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase);
         Entries.Clear();
-        foreach (var e in filtered) Entries.Add(new EntryListItem(e.Id, e.Revision, e.Name, e.Username, e.Category ?? "Sem pasta", e.IsFavorite, e.Host));
+        foreach (var e in filtered) Entries.Add(new EntryListItem(e.Id, e.Revision, e.Name, e.Username, e.Category ?? Loc.Get("EntriesWorkspace_SemPasta"), e.IsFavorite, e.Host));
         TotalEntryCount = all.Count;
         foreach (var name in new[] { nameof(HasEntries), nameof(IsVaultEmpty), nameof(HasNoResults), nameof(TotalEntryCount), nameof(CountSummary) }) Changed(name);
         _updatingCategories = true;
@@ -414,11 +423,11 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
                 EntryCategories.Clear(); foreach (var name in categoryNames) EntryCategories.Add(name);
             }
             // "Todas" e "Sem pasta" mantêm-se no sítio: limpá-las perde a seleção da ComboBox, que mostraria um filtro vazio.
-            if (Categories.Count < 2) { Categories.Clear(); Categories.Add("Todas"); Categories.Add("Sem pasta"); }
+            if (Categories.Count < 2) { Categories.Clear(); Categories.Add(Loc.Get("EntriesWorkspace_Todas")); Categories.Add(Loc.Get("EntriesWorkspace_SemPasta")); }
             while (Categories.Count > 2) Categories.RemoveAt(Categories.Count - 1);
             CategorySummaries.Clear();
-            CategorySummaries.Add(new CategorySummary("Todas", all.Count));
-            CategorySummaries.Add(new CategorySummary("Sem pasta", all.Count(e => string.IsNullOrWhiteSpace(e.Category))));
+            CategorySummaries.Add(new CategorySummary(Loc.Get("EntriesWorkspace_Todas"), all.Count));
+            CategorySummaries.Add(new CategorySummary(Loc.Get("EntriesWorkspace_SemPasta"), all.Count(e => string.IsNullOrWhiteSpace(e.Category))));
             foreach (var group in all.Where(e => !string.IsNullOrWhiteSpace(e.Category)).GroupBy(e => e.Category!, StringComparer.CurrentCultureIgnoreCase).OrderBy(g => g.Key))
             {
                 Categories.Add(group.Key); CategorySummaries.Add(new CategorySummary(group.Key, group.Count()));
@@ -428,7 +437,7 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
         OnPropertyChanged(nameof(CategoryFilter)); OnPropertyChanged(nameof(SelectedItem));
     }
     private static bool IsSelectableCategory(string category, IReadOnlyList<SessionEntryProjection> all) =>
-        category is "Todas" or "Sem pasta"
+        (category == Loc.Get("EntriesWorkspace_Todas") || category == Loc.Get("EntriesWorkspace_SemPasta"))
         || all.Any(e => !string.IsNullOrWhiteSpace(e.Category) && string.Equals(e.Category, category, StringComparison.CurrentCultureIgnoreCase));
     private async Task ShowLoadingAfterDelayAsync(int generation, CancellationToken cancellation)
     {
@@ -465,9 +474,9 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     public async Task<bool> UseGeneratedPasswordAsync(string password)
     {
         if (!IsUnlocked || string.IsNullOrEmpty(password)) return false;
-        if (!string.IsNullOrEmpty(Draft.Password) && !await _dialogs.ConfirmAsync("Substituir a palavra-passe que estás a editar?")) return false;
+        if (!string.IsNullOrEmpty(Draft.Password) && !await _dialogs.ConfirmAsync(Loc.Get("EntriesWorkspace_SubstituirAPalavraPasseQue"))) return false;
         Draft.Password = password;
-        _isCreating = _selectedEntry is null; NotifyEditorState(); Status = "Palavra-passe aplicada. Guarda para confirmar."; EditorRequested?.Invoke(this, EventArgs.Empty);
+        _isCreating = _selectedEntry is null; NotifyEditorState(); Status = Loc.Get("EntriesWorkspace_PalavraPasseAplicadaGuardaPara"); EditorRequested?.Invoke(this, EventArgs.Empty);
         return true;
     }
     public void PresentDraftPassword() => PasswordGenerated?.Invoke(Draft.Password);
@@ -480,35 +489,35 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
             var password = new string(chars);
             Draft.Password = password;
             PasswordGenerated?.Invoke(password);
-            Status = "Palavra-passe criada. Guarda para confirmar.";
+            Status = Loc.Get("EntriesWorkspace_PalavraPasseCriadaGuardaPara");
         }
         finally { CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(chars.AsSpan())); }
     }
-    private async Task CopySelectedPasswordAsync() { if (IsUnlocked && _selectedEntry is not null) { var lifetime = _clipboardLifetime(); await _clipboard.CopyAsync(_selectedEntry.Password.AsMemory(), lifetime); Status = $"Palavra-passe copiada por {lifetime.TotalSeconds:0} segundos."; } }
-    private async Task CopyUsernameAsync() { if (IsUnlocked && ShowEditor && !string.IsNullOrWhiteSpace(Draft.Username)) { await _clipboard.CopyAsync(Draft.Username.AsMemory(), _clipboardLifetime()); Status = "Utilizador ou e-mail copiado."; } }
-    private async Task CopyWebsiteAsync() { if (IsUnlocked && ShowEditor && !string.IsNullOrWhiteSpace(Draft.Url)) { await _clipboard.CopyAsync(Draft.Url.AsMemory(), _clipboardLifetime()); Status = "Website copiado."; } }
-    private void OpenWebsite() { if (TryGetWebsite(out var website)) { _uriLauncher.Open(website); Status = "Website aberto."; } }
+    private async Task CopySelectedPasswordAsync() { if (IsUnlocked && _selectedEntry is not null) { var lifetime = _clipboardLifetime(); await _clipboard.CopyAsync(_selectedEntry.Password.AsMemory(), lifetime); Status = Loc.Get("EntriesWorkspace_PalavraPasseCopiadaPor0", lifetime.TotalSeconds); } }
+    private async Task CopyUsernameAsync() { if (IsUnlocked && ShowEditor && !string.IsNullOrWhiteSpace(Draft.Username)) { await _clipboard.CopyAsync(Draft.Username.AsMemory(), _clipboardLifetime()); Status = Loc.Get("EntriesWorkspace_UtilizadorOuEMailCopiado"); } }
+    private async Task CopyWebsiteAsync() { if (IsUnlocked && ShowEditor && !string.IsNullOrWhiteSpace(Draft.Url)) { await _clipboard.CopyAsync(Draft.Url.AsMemory(), _clipboardLifetime()); Status = Loc.Get("EntriesWorkspace_WebsiteCopiado"); } }
+    private void OpenWebsite() { if (TryGetWebsite(out var website)) { _uriLauncher.Open(website); Status = Loc.Get("EntriesWorkspace_WebsiteAberto"); } }
     private bool TryGetWebsite(out Uri website) => Uri.TryCreate(Draft.Url, UriKind.Absolute, out website!) && website.Scheme is "http" or "https" && !string.IsNullOrWhiteSpace(website.Host);
     private async Task RevealPasswordAsync()
     {
         if (!IsUnlocked || _selectedEntry is null) return;
         _revealExpiry?.Cancel(); _revealExpiry?.Dispose();
         var expiry = _revealExpiry = new CancellationTokenSource();
-        RevealedPassword = _selectedEntry.Password; OnPropertyChanged(nameof(IsPasswordRevealed)); Status = "Palavra-passe revelada durante 15 segundos.";
+        RevealedPassword = _selectedEntry.Password; OnPropertyChanged(nameof(IsPasswordRevealed)); Status = Loc.Get("EntriesWorkspace_PalavraPasseReveladaDurante15");
         try { await Task.Delay(TimeSpan.FromSeconds(15), expiry.Token); if (!expiry.IsCancellationRequested) { RevealedPassword = ""; OnPropertyChanged(nameof(IsPasswordRevealed)); } }
         catch (OperationCanceledException) when (expiry.IsCancellationRequested) { }
     }
 
     internal static string DescribeLimit(LoginEntryLimitViolation violation) => violation.Field switch
     {
-        LoginEntryField.Name => $"O nome é demasiado longo: {violation.Actual} caracteres, o máximo é {violation.Limit}.",
-        LoginEntryField.Username => $"O utilizador ou e-mail é demasiado longo: {violation.Actual} caracteres, o máximo é {violation.Limit}.",
-        LoginEntryField.Password => $"A palavra-passe é demasiado longa: {violation.Actual} caracteres, o máximo é {violation.Limit}.",
-        LoginEntryField.Url => $"O website é demasiado longo: {violation.Actual} caracteres, o máximo é {violation.Limit}.",
-        LoginEntryField.Notes => $"As notas são demasiado longas: {violation.Actual} caracteres, o máximo é {violation.Limit}.",
-        LoginEntryField.Category => $"O nome da pasta é demasiado longo: {violation.Actual} caracteres, o máximo é {violation.Limit}.",
-        LoginEntryField.TagCount => $"Tens etiquetas a mais: {violation.Actual}, o máximo é {violation.Limit}.",
-        _ => $"Uma das etiquetas é demasiado longa: {violation.Actual} caracteres, o máximo é {violation.Limit} por etiqueta."
+        LoginEntryField.Name => Loc.Get("EntriesWorkspace_ONomeEDemasiadoLongo", violation.Actual, violation.Limit),
+        LoginEntryField.Username => Loc.Get("EntriesWorkspace_OUtilizadorOuEMail", violation.Actual, violation.Limit),
+        LoginEntryField.Password => Loc.Get("EntriesWorkspace_APalavraPasseEDemasiado", violation.Actual, violation.Limit),
+        LoginEntryField.Url => Loc.Get("EntriesWorkspace_OWebsiteEDemasiadoLongo", violation.Actual, violation.Limit),
+        LoginEntryField.Notes => Loc.Get("EntriesWorkspace_AsNotasSaoDemasiadoLongas", violation.Actual, violation.Limit),
+        LoginEntryField.Category => Loc.Get("EntriesWorkspace_ONomeDaPastaE", violation.Actual, violation.Limit),
+        LoginEntryField.TagCount => Loc.Get("EntriesWorkspace_TensEtiquetasAMais0", violation.Actual, violation.Limit),
+        _ => Loc.Get("EntriesWorkspace_UmaDasEtiquetasEDemasiado", violation.Actual, violation.Limit)
     };
     private static IReadOnlyList<string> ParseTags(string tags) => tags.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     private void NotifyEditorState()

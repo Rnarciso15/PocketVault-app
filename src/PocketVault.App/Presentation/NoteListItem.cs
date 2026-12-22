@@ -5,6 +5,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Notes;
 using PocketVault.Core.Vaults;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -12,6 +13,6 @@ namespace PocketVault.App.Presentation;
 public sealed record NoteListItem(Guid Id, string Title, string? Category, DateTimeOffset UpdatedUtc)
 {
     public string Subtitle => string.IsNullOrWhiteSpace(Category)
-        ? $"Alterada {UpdatedUtc.ToLocalTime():dd/MM/yyyy HH:mm}"
+        ? Loc.Get("NoteListItem_Alterada0DdMMYyyy", UpdatedUtc.ToLocalTime())
         : $"{Category} · {UpdatedUtc.ToLocalTime():dd/MM/yyyy HH:mm}";
 }

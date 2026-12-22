@@ -30,12 +30,20 @@
     <Resource Include="Assets\PocketVault.MultiSize.ico" />
     <Resource Include="Assets\PocketVault-48.png" />
     <Resource Include="Assets\PocketVault-96.png" />
+    <Resource Include="Assets\Flags\*.png" />
     <Page Include="..\..\design-system\generated\PocketVaultTokens.xaml" Link="Themes\PocketVaultTokens.xaml" />
     <Content Include="..\..\branding\services\NOTICE.txt" Link="Assets\Services\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\..\design-system\generated\ServiceBrands.g.cs" Link="Presentation\ServiceBrands.g.cs" />
     <!-- Guia do tutorial inicial: o mesmo ficheiro que a Web importa (ADR-0084, T1). WithCulture=false: «pt-PT» no nome não é uma cultura de satélite. -->
     <EmbeddedResource Include="..\..\design-system\onboarding\guide.pt-PT.json" LogicalName="PocketVault.Onboarding.guide.pt-PT.json" WithCulture="false" />
     <Resource Include="..\..\branding\services\*.png" Link="Assets\Services\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Textos da interface (ADR-0107): XML incorporado tal como está, lido por Loc; sem satélites nem ResourceManager. -->
+    <EmbeddedResource Update="Localization\Strings.resx" Type="Non-Resx" WithCulture="false" LogicalName="PocketVault.Localization.Strings.resx" />
+    <EmbeddedResource Update="Localization\Strings.en.resx" Type="Non-Resx" WithCulture="false" LogicalName="PocketVault.Localization.Strings.en.resx" />
+    <EmbeddedResource Include="..\..\design-system\onboarding\guide.en.json" LogicalName="PocketVault.Onboarding.guide.en.json" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>

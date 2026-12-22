@@ -8,6 +8,7 @@
 //  - Escrita: createMarkdownNoteEditor liga o editor «ao vivo» de um só painel (ui/markdown-live-view.js), a barra de
 //    formatação, os atalhos e o modo «Ver Markdown» (textarea simples = rede de segurança) ao cofre.
 // Desenho e riscos: docs/markdown-editor-usability-2026-11-11.md.
+import { t, tf } from "../i18n/i18n.js";
 import { blockStateAt, indentLines, insertCodeBlock, insertLink, insertRule, isInlineActive, setHeading, toggleBlock, toggleInline } from "../ui/markdown-editing.js";
 import { MAX_LIVE_LINES, createLiveView, isLiveEditingSupported } from "../ui/markdown-live-view.js";
 import { createFindPanel } from "../ui/markdown-find-panel.js";
@@ -183,7 +184,7 @@ export function renderMarkdownPreview(container, markdown, documentRef = contain
                 element.className = "pv-markdown-image";
                 element.setAttribute("data-pv-doc", block.id);
                 const caption = documentRef.createElement("figcaption");
-                caption.textContent = block.alt || "Imagem sem descrição";
+                caption.textContent = block.alt || t("Imagem sem descrição");
                 element.append(caption);
                 break;
             }
@@ -370,8 +371,8 @@ export function createMarkdownNoteEditor({
         const hasNext = toolbar.scrollLeft + toolbar.clientWidth < toolbar.scrollWidth - 1;
         overflowStatus.hidden = !overflows;
         overflowStatus.textContent = hasPrevious && hasNext
-            ? "← Desliza para rever ou ver mais comandos →"
-            : hasPrevious ? "← Desliza para rever comandos" : "Desliza para ver mais comandos →";
+            ? t("← Desliza para rever ou ver mais comandos →")
+            : hasPrevious ? "← Desliza para rever comandos" : t("Desliza para ver mais comandos →");
     }
 
     function applyMode() {
@@ -430,7 +431,7 @@ export function createMarkdownNoteEditor({
         textarea.value = view.getMarkdown();
         rawMode = true;
         applyMode();
-        announce("O editor ao vivo foi desligado por um erro. A nota continua intacta em Markdown cru.");
+        announce(t("O editor ao vivo foi desligado por um erro. A nota continua intacta em Markdown cru."));
         onModeChange(true);
     }
 
@@ -439,7 +440,7 @@ export function createMarkdownNoteEditor({
             root: live, onChange: handleLiveChange, onSelectionChange: refreshToolbar, onAnnounce: announce, onFailure: fallbackToRaw,
             loadImage: imageStore ? id => imageStore.read(id).then(blob => doc.defaultView.createImageBitmap(blob)) : null,
             onPasteImage: imageStore ? file => { if (dialogContainer) openImageFlow(file); else insertImageFile(file); } : imagesUnavailableReason ? () => announce(imagesUnavailableReason) : null,
-            onReject: () => announce("Limite de 256 KiB atingido: a alteração não foi aplicada.")
+            onReject: () => announce(t("Limite de 256 KiB atingido: a alteração não foi aplicada."))
         });
         view.setEditable(true);
         if (find) {
@@ -466,7 +467,7 @@ export function createMarkdownNoteEditor({
         applyMode();
         textarea.focus();
         textarea.setSelectionRange(state.selectionStart, state.selectionEnd);
-        announce("Markdown cru ativado: está a editar o texto simples da nota.");
+        announce(t("Markdown cru ativado: está a editar o texto simples da nota."));
         onModeChange(true);
     }
 
@@ -475,14 +476,14 @@ export function createMarkdownNoteEditor({
         const value = textarea.value;
         const start = textarea.selectionStart ?? 0;
         const end = textarea.selectionEnd ?? start;
-        if (value.split(/\r\n|\r|\n/).length > MAX_LIVE_LINES) { announce("A nota é demasiado longa para o modo ao vivo; fica em Markdown cru."); return; }
+        if (value.split(/\r\n|\r|\n/).length > MAX_LIVE_LINES) { announce(t("A nota é demasiado longa para o modo ao vivo; fica em Markdown cru.")); return; }
         if (view.isBroken()) view.setValue(value); else view.replaceFromRaw(value, { start, end });
         rawMode = false;
         applyMode();
         view.focus();
         view.setSelection(start, end);
         refreshToolbar();
-        announce("Modo ao vivo ativado: o Markdown é aplicado enquanto escreve.");
+        announce(t("Modo ao vivo ativado: o Markdown é aplicado enquanto escreve."));
         onModeChange(false);
     }
 
@@ -520,7 +521,7 @@ export function createMarkdownNoteEditor({
         focusMode = Boolean(on);
         if (focusMode) focusRoot?.setAttribute("data-focus-mode", "on"); else focusRoot?.removeAttribute("data-focus-mode");
         applyMode();
-        announce(focusMode ? "Modo de foco ligado" : "Modo de foco desligado");
+        announce(focusMode ? "Modo de foco ligado" : t("Modo de foco desligado"));
     }
     function setTypography(on, remember = true) {
         typography = Boolean(on);
@@ -528,7 +529,7 @@ export function createMarkdownNoteEditor({
         if (remember) {
             writePreference("pv.notes.typography", typography ? "on" : "off");
             applyMode();
-            announce(typography ? "Aspas e travessões tipográficos ligados" : "Aspas e travessões tipográficos desligados");
+            announce(typography ? "Aspas e travessões tipográficos ligados" : t("Aspas e travessões tipográficos desligados"));
         }
     }
     // --- Exportar HTML: aviso de ficheiro em claro, gerado localmente, imagens só se o utilizador confirmar ------
@@ -560,15 +561,15 @@ export function createMarkdownNoteEditor({
         const ids = imageStore ? imageIdsOf(markdown) : [];
         openConfirmDialog(doc, {
             container: dialogContainer,
-            title: "Exportar a nota para HTML",
-            message: "O ficheiro HTML fica em claro (não cifrado) no seu computador: quem o abrir lê a nota. É gerado neste browser, sem enviar nada.",
+            title: t("Exportar a nota para HTML"),
+            message: t("O ficheiro HTML não é cifrado: quem o abrir lê a nota. É gerado neste browser."),
             option: ids.length ? "Incluir as imagens (decifradas, dentro do ficheiro)" : null,
             accept: "Exportar",
             onAccept: async includeImages => {
                 const images = includeImages && ids.length ? await embeddedImages(ids) : null;
                 const html = noteToHtml({ title: getTitle(), markdown, images });
                 await (saveFile ?? defaultSave)(new Blob([html], { type: "text/html;charset=utf-8" }), exportFileName(getTitle()));
-                announce("Nota exportada para HTML.");
+                announce(t("Nota exportada para HTML."));
             },
             onClose: returnFocus
         });
@@ -577,20 +578,20 @@ export function createMarkdownNoteEditor({
 
     // --- Imagens: cifradas como documentos; a nota guarda só a referência -----------------------------
     let pending = Promise.resolve();
-    const imageErrorText = error => error instanceof Error && /^(A imagem|Só se aceitam|Não foi possível)/.test(error.message) ? error.message : "Não foi possível guardar a imagem.";
+    const imageErrorText = error => error instanceof Error && /^(A imagem|Só se aceitam|Não foi possível)/.test(error.message) ? error.message : t("Não foi possível guardar a imagem.");
     async function saveImage(file) {
         const prepared = await prepareImage(file, imageCodec ?? browserImageCodec(doc));
         const id = await imageStore.save(prepared.blob, prepared.fileName);
         return { id, alt: prepared.alt };
     }
     function insertSaved({ id, alt }) {
-        if (rawMode || disabled) { announce("A imagem foi guardada nos documentos, mas a nota já não está em edição."); return; }
+        if (rawMode || disabled) { announce(t("A imagem foi guardada nos documentos, mas a nota já não está em edição.")); return; }
         applyState(insertImageReference(view.getModelState(), id, alt));
-        announce("Imagem inserida e guardada cifrada. O texto alternativo está selecionado: escreve por cima para o mudar.");
+        announce(t("Imagem inserida e guardada cifrada. Escreve por cima do texto alternativo para o mudar."));
     }
     function insertImageFile(file) {
-        if (!imageStore || !view) { announce("Não é possível guardar imagens aqui."); return pending; }
-        announce("A preparar e cifrar a imagem…");
+        if (!imageStore || !view) { announce(t("Não é possível guardar imagens aqui.")); return pending; }
+        announce(t("A preparar e cifrar a imagem…"));
         pending = pending.then(async () => {
             try { insertSaved(await saveImage(file)); } catch (error) { announce(imageErrorText(error)); }
         });

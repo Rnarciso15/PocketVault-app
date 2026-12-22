@@ -57,8 +57,10 @@ public static class PortableRootPolicy
         for (var current = full; current is not null; current = Path.GetDirectoryName(current))
             if (isReparsePoint(current)) throw new PortableRootException(PortableRootFailure.ReparsePoint);
         if (isReparsePoint(root)) throw new PortableRootException(PortableRootFailure.ReparsePoint);
-        // v1: só NTFS. exFAT depois de testes; FAT32 não suportado.
-        if (!string.Equals(fileSystemOf(full), "NTFS", StringComparison.OrdinalIgnoreCase))
+        // NTFS e exFAT (a maioria das pens); FAT32 não (limite de 4 GiB por ficheiro). Em exFAT não há ACL: a proteção em disco é só a
+        // cifra, e a abertura externa de documentos falha em segurança (TemporaryOpenStore).
+        var fileSystem = fileSystemOf(full);
+        if (!string.Equals(fileSystem, "NTFS", StringComparison.OrdinalIgnoreCase) && !string.Equals(fileSystem, "exFAT", StringComparison.OrdinalIgnoreCase))
             throw new PortableRootException(PortableRootFailure.UnsupportedFileSystem);
         return root;
     }

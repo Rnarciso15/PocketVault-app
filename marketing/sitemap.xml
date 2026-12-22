@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://pocketvault.pt/</loc><xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/"/><xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/"/></url>
-  <url><loc>https://pocketvault.pt/en/</loc><xhtml:link rel="alternate" hreflang="pt-PT" href="https://pocketvault.pt/"/><xhtml:link rel="alternate" hreflang="en" href="https://pocketvault.pt/en/"/></url>
-<url><loc>https://pocketvault.pt/feedback/</loc></url>
-<url><loc>https://pocketvault.pt/support/</loc></url>
-<url><loc>https://pocketvault.pt/en/feedback/</loc></url>
-<url><loc>https://pocketvault.pt/en/support/</loc></url>
-<url><loc>https://pocketvault.pt/privacidade/</loc></url>
-<url><loc>https://pocketvault.pt/privacy/</loc></url>
-<url><loc>https://pocketvault.pt/termos/</loc></url>
-<url><loc>https://pocketvault.pt/terms/</loc></url>
-<url><loc>https://pocketvault.pt/cookies/</loc></url>
-<url><loc>https://pocketvault.pt/en/cookies/</loc></url>
+  <url><loc>https://www.pocketvault.pt/</loc><xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.pocketvault.pt/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pocketvault.pt/en/"/></url>
+  <url><loc>https://www.pocketvault.pt/en/</loc><xhtml:link rel="alternate" hreflang="pt-PT" href="https://www.pocketvault.pt/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pocketvault.pt/en/"/></url>
+<url><loc>https://www.pocketvault.pt/feedback/</loc></url>
+<url><loc>https://www.pocketvault.pt/support/</loc></url>
+<url><loc>https://www.pocketvault.pt/en/feedback/</loc></url>
+<url><loc>https://www.pocketvault.pt/en/support/</loc></url>
+<url><loc>https://www.pocketvault.pt/privacidade/</loc></url>
+<url><loc>https://www.pocketvault.pt/privacy/</loc></url>
+<url><loc>https://www.pocketvault.pt/termos/</loc></url>
+<url><loc>https://www.pocketvault.pt/terms/</loc></url>
+<url><loc>https://www.pocketvault.pt/cookies/</loc></url>
+<url><loc>https://www.pocketvault.pt/en/cookies/</loc></url>
 </urlset>

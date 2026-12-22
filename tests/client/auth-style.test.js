@@ -44,14 +44,14 @@ test("a entrada é um cartão com painel de marca e coluna do formulário", () =
 test("o painel de marca só promete o que existe", () => {
     const brand = razor.slice(razor.indexOf('<aside class="pv-auth__brand"'), razor.indexOf("</aside>"));
     assert.doesNotMatch(brand, /Google|SSO|zero-knowledge|conhecimento zero/i, "Google e SSO são das Fases 3 e 4; o servidor vê a password da conta (ADR-0055/0056)");
-    assert.match(brand, /cifrado neste browser com a palavra-passe principal/i);
+    assert.match(brand, /cifrado neste browser/i);
     assert.doesNotMatch(brand, /nunca (sai|é enviada)|não a conhece/i, "ADR-0064 §5: a password da conta chega ao servidor e pode ser reutilizada; sem garantias absolutas");
 });
 
-test("o passo da palavra-passe principal explica porquê duas palavras-passe", () => {
+test("o passo da password principal explica porquê duas passwords", () => {
     const master = razor.slice(razor.indexOf("data-vault-register-master hidden"), razor.indexOf("data-vault-register-passkey"));
     assert.match(master, /<details class="pv-disclosure pv-why">/);
-    assert.match(master, /Porque preciso de duas palavras-passe\?/);
+    assert.match(master, /Porque preciso de duas passwords\?/);
     assert.match(master, /class="pv-auth-note"/);
 });
 

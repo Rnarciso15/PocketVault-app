@@ -44,7 +44,7 @@ public sealed class DesktopBetaDownloadTests
         await using var factory = CreateFactory(enabled: null, demoRoute: true);
         using var client = factory.CreateClient();
         var page = await client.GetStringAsync("/vault-demo");
-        Assert.Contains("Demonstração temporária", page, StringComparison.Ordinal);
+        Assert.Contains("Demonstração: o conteúdo desaparece", page, StringComparison.Ordinal);
         Assert.Contains("data-vault-demo=\"true\"", page, StringComparison.Ordinal);
     }
 

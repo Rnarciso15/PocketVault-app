@@ -13,7 +13,7 @@ test("a confirmação do registo recusada explica as causas possíveis sem enume
     const call = client.indexOf("signinError(", client.indexOf("} catch {", start));
     const failure = client.slice(call, client.indexOf(");", call) + 2);
 
-    assert.match(failure, /O código não foi aceite/);
+    assert.match(failure, /Código recusado/);
     assert.match(failure, /inicia sessão/);
     assert.match(failure, /10 minutos/);
     assert.doesNotMatch(failure, /já está registado|já existe|não existe/);

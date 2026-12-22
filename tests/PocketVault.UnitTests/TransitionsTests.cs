@@ -282,6 +282,13 @@ public sealed class TransitionsTests
                 // E nenhum relógio fica ativo em toda a aplicação. Templates do WPF-UI nas páginas por migrar
                 // deixam animações terminadas a segurar o valor final (HoldEnd); essas não pedem frames.
                 var active = IdleAnimationTests.DescribeActiveClocks();
+                // Bloqueado, o logótipo «respira» (decisão de produto): os seus três relógios (escala X/Y e opacidade, 2 s cada, com
+                // auto-reversão) são os únicos permitidos.
+                var locked = (PocketVault.App.Views.LockedView)window.FindName("LockedLayer");
+                Assert.True(locked.IsLogoBreathing, "O ecrã bloqueado devia ter o logótipo a respirar.");
+                var breath = active.Where(clock => clock.StartsWith("DoubleAnimation", StringComparison.Ordinal) && clock.Contains("dur=00:00:02", StringComparison.Ordinal)).ToList();
+                Assert.Equal(3, breath.Count);
+                active = active.Except(breath).ToList();
                 Assert.True(active.Count == 0, "Relógios ativos em repouso: " + string.Join(" | ", active));
             }
             finally

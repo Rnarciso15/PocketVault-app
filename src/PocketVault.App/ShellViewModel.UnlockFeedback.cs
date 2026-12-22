@@ -14,6 +14,7 @@ using PocketVault.Application.Documents;
 using PocketVault.Application.Import;
 using PocketVault.Application.Security;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 namespace PocketVault.App;
 
 public sealed partial class ShellViewModel
@@ -36,11 +37,11 @@ public sealed partial class ShellViewModel
     /// <summary>A pessoa voltou a escrever: as mensagens dos campos já não falam do que está lá.</summary>
     public void ClearUnlockFeedback() { UnlockError = null; ConfirmationError = null; }
 
-    public string UnlockHeading => IsCreatingVault ? "Criar cofre" : "Abrir cofre";
+    public string UnlockHeading => IsCreatingVault ? Loc.Get("ShellUnlockFeedback_CriarCofre") : Loc.Get("ShellUnlockFeedback_AbrirCofre");
 
-    public string UnlockSubtitle => IsCreatingVault ? "Escolhe uma palavra-passe principal. Se a esqueceres, não poderás abrir o cofre." : "Introduz a palavra-passe principal para acederes às tuas palavras-passe.";
+    public string UnlockSubtitle => IsCreatingVault ? Loc.Get("ShellUnlockFeedback_EscolheUmaPalavraPassePrincipal") : Loc.Get("ShellUnlockFeedback_IntroduzAPalavraPassePrincipal");
 
-    public string UnlockTitle => IsCreatingVault ? "Criar cofre" : "Abrir cofre";
+    public string UnlockTitle => IsCreatingVault ? Loc.Get("ShellUnlockFeedback_CriarCofre") : Loc.Get("ShellUnlockFeedback_AbrirCofre");
 
-    public string UnlockBusyText => IsCreatingVault ? "A criar o cofre" : "A abrir o cofre";
+    public string UnlockBusyText => IsCreatingVault ? Loc.Get("ShellUnlockFeedback_ACriarOCofre") : Loc.Get("ShellUnlockFeedback_AAbrirOCofre");
 }

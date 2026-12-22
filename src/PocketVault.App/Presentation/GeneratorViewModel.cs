@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
 using PocketVault.Core.Security;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -44,12 +45,12 @@ public sealed class GeneratorViewModel : ObservableViewModel
             try
             {
                 await _clipboard.CopyAsync(Password.AsMemory(), lifetime);
-                _status($"✓ Palavra-passe copiada por {lifetime.TotalSeconds:0} segundos");
+                _status(Loc.Get("Generator_PalavraPasseCopiadaPor0", lifetime.TotalSeconds));
                 var generation = ++_copiedGeneration;
                 IsCopied = true;
                 _ = ResetCopiedLaterAsync(generation);
             }
-            catch (Exception ex) when (ex is InvalidOperationException or ExternalException) { _status("Não foi possível copiar a palavra-passe."); }
+            catch (Exception ex) when (ex is InvalidOperationException or ExternalException) { _status(Loc.Get("Favorites_NaoFoiPossivelCopiarA")); }
         });
         UseCommand = new AsyncRelayCommand(async _ =>
         {
@@ -84,7 +85,7 @@ public sealed class GeneratorViewModel : ObservableViewModel
 
     /// <summary>Mirrors the generator bounds so an out-of-range value blocks the action instead of failing after the click.</summary>
     public bool IsLengthValid => _length is >= MinimumLength and <= MaximumLength;
-    public string LengthWarning => IsLengthValid ? "" : $"Escolhe um comprimento entre {MinimumLength} e {MaximumLength}.";
+    public string LengthWarning => IsLengthValid ? "" : Loc.Get("Generator_EscolheUmComprimentoEntre0", MinimumLength, MaximumLength);
 
     public bool Uppercase { get => _upper; set { if (Set(ref _upper, value)) GroupsChanged(); } }
     public bool Lowercase { get => _lower; set { if (Set(ref _lower, value)) GroupsChanged(); } }
@@ -100,7 +101,7 @@ public sealed class GeneratorViewModel : ObservableViewModel
 
     public string Password { get => _password; private set { if (Set(ref _password, value)) NotifyPassword(); } }
     public bool HasPassword => Password.Length > 0;
-    public string CharacterCount => HasPassword ? $"{Password.Length} {(Password.Length == 1 ? "carácter" : "caracteres")}" : "";
+    public string CharacterCount => HasPassword ? Loc.Plural(Password.Length, "Generator_CharOne", "Generator_CharMany") : "";
 
     public bool IsCopied { get => _isCopied; private set => Set(ref _isCopied, value); }
 
@@ -127,7 +128,7 @@ public sealed class GeneratorViewModel : ObservableViewModel
             try { Password = new string(chars); }
             finally { CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(chars.AsSpan())); }
         }
-        catch (ArgumentException) { _status("Escolhe 4–256 caracteres e pelo menos um grupo."); }
+        catch (ArgumentException) { _status(Loc.Get("Generator_Escolhe4256CaracteresE")); }
     }
 
     public void Clear() => Password = "";
@@ -135,7 +136,7 @@ public sealed class GeneratorViewModel : ObservableViewModel
     private void GenerateAndAnnounce()
     {
         Generate();
-        if (HasPassword) _status("Palavra-passe gerada localmente. Não foi copiada nem guardada.");
+        if (HasPassword) _status(Loc.Get("Generator_PalavraPasseGeradaLocalmenteNao"));
     }
 
     private void Regenerate()

@@ -30,7 +30,7 @@ public sealed class DesktopSharingService(IDesktopSharingGateway gateway, IConta
 
     private SharingIdentityKeys Own => _own ?? throw new SharingException("identity-unavailable");
 
-    /// <summary>Cria a identidade na primeira utilização ou recupera-a do blob cifrado (novo dispositivo, reinstalação, mudança da palavra-passe). Nunca substitui uma existente em silêncio.</summary>
+    /// <summary>Cria a identidade na primeira utilização ou recupera-a do blob cifrado (novo dispositivo, reinstalação, mudança da password). Nunca substitui uma existente em silêncio.</summary>
     public async Task<SharingIdentityState> EnsureIdentityAsync(CancellationToken ct)
     {
         if (_own is not null) return SharingIdentityState.Ready;

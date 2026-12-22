@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+import { expandAccountPanels } from "./account-markup.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const vault = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Vault.razor", import.meta.url), "utf8");
-const account = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8");
+const account = expandAccountPanels(await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8"));
 const shellCss = await readFile(new URL("../../src/PocketVault.Web/wwwroot/css/shell.css", import.meta.url), "utf8");
 const tokens = await readFile(new URL("../../src/PocketVault.Web/wwwroot/tokens.css", import.meta.url), "utf8");
 const accountEntry = await readFile(new URL("../../src/PocketVault.Web/Client/entries/account.js", import.meta.url), "utf8");

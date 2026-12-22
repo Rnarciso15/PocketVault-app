@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using PocketVault.Core.Security;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -43,11 +44,11 @@ public sealed partial class SecurityViewModel
     /// <summary>Uma falha que não aconteceu no diálogo de inscrição (desativar, por exemplo).</summary>
     public bool ShowTotpMessageOnPage => HasTotpMessage && !IsEnrolling;
 
-    public string TotpStateText => IsTotpEnrolled ? "Ligada" : "Desligada";
+    public string TotpStateText => IsTotpEnrolled ? Loc.Get("SecurityPresentation_Ligada") : Loc.Get("SecurityPresentation_Desligada");
 
     public string TotpDescription => IsTotpEnrolled
-        ? "Depois da palavra-passe, é pedido o código da aplicação do telemóvel. Vale enquanto o PocketVault estiver aberto; volta a ser pedido quando a aplicação é reaberta."
-        : "Pede um código do telemóvel depois da palavra-passe.";
+        ? Loc.Get("SecurityPresentation_DepoisDaPalavraPasseE2")
+        : Loc.Get("SecurityPresentation_PedeUmCodigoDoTelemovel");
 
     private void QueueApply()
     {
@@ -126,6 +127,6 @@ public sealed partial class SecurityViewModel
     private Task<bool> ConfirmDisableTotpAsync() => _dialogs is null
         ? Task.FromResult(true)
         : _dialogs.ConfirmAsync(
-            "Ao desbloquear, passa a ser pedida só a palavra-passe principal. Podes voltar a ativar quando quiseres, com um código novo.",
-            "Desativar a verificação em dois passos?", "Desativar");
+            Loc.Get("SecurityPresentation_AoDesbloquearPassaASer"),
+            Loc.Get("SecurityPresentation_DesativarAVerificacaoEmDois"), Loc.Get("SecurityPresentation_Desativar"));
 }

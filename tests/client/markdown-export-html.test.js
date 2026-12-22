@@ -82,7 +82,7 @@ test("Exportar HTML pede confirmação de ficheiro em claro e só então gera o 
     toolbar.dispatch("click", { target: button });
     const dialog = container.childNodes.find(node => node.tagName === "DIALOG");
     assert.ok(dialog);
-    assert.match(dialog.textContent, /em claro/);
+    assert.match(dialog.textContent, /não é cifrado/);
     assert.equal(saved.length, 0, "nada é gerado antes de confirmar");
     dialog.querySelector("form").dispatch("submit");
     await new Promise(resolve => setTimeout(resolve, 0));

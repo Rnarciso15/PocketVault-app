@@ -13,6 +13,7 @@ using PocketVault.Application.Documents;
 using PocketVault.Application.Import;
 using PocketVault.Application.Security;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 namespace PocketVault.App;
 
 public sealed partial class ShellViewModel
@@ -21,27 +22,33 @@ public sealed partial class ShellViewModel
 
     public string SectionTitle => Section switch
     {
-        "Entradas" or "Acesso rápido" or "Favoritos" => "Acesso rápido",
-        "Categorias" => "Pastas",
-        "Gerador" => "Criar palavra-passe",
-        "Backups" => "Cópias de segurança",
-        "Importar" => "Importar palavras-passe",
+        "Entradas" or "Acesso rápido" or "Favoritos" => Loc.Get("Nav_QuickAccess"),
+        "Categorias" => Loc.Get("Nav_Folders"),
+        "Gerador" => Loc.Get("Nav_CreatePassword"),
+        "Backups" => Loc.Get("Nav_Backups"),
+        "Importar" => Loc.Get("Nav_ImportPasswords"),
+        "Segurança" => Loc.Get("Nav_Security"),
+        "Atalhos" => Loc.Get("Nav_Shortcuts"),
+        "Notas" => Loc.Get("Nav_Notes"),
+        "Documentos" => Loc.Get("Nav_Documents"),
+        "Sobre" => Loc.Get("Nav_About"),
+        "Conta" => Loc.Get("Nav_Account"),
         _ => Section
     };
 
     public string SectionSubtitle => Section switch
     {
-        "Entradas" or "Acesso rápido" => "Todas as tuas contas e palavras-passe num só lugar.",
-        "Favoritos" => "Acede rapidamente às contas que mais utilizas.",
-        "Categorias" => "Organiza as tuas palavras-passe por trabalho, pessoal e muito mais.",
-        "Gerador" => "Cria palavras-passe fortes e seguras para as tuas contas.",
-        "Backups" => "Protege o teu cofre criando uma cópia dos teus dados.",
-        "Importar" => "Traz as tuas palavras-passe do Google ou do iCloud para o teu cofre.",
-        "Segurança" => "Controla como o PocketVault protege o teu cofre.",
-        "Atalhos" => "As teclas que o PocketVault entende enquanto está à frente.",
-        "Notas" => "Texto e blocos de código, cifrados dentro do cofre.",
-        "Documentos" => "Ficheiros guardados dentro do cofre, cifrados como tudo o resto.",
-        _ => "O teu cofre, sob o teu controlo."
+        "Entradas" or "Acesso rápido" => Loc.Get("NavSub_Entries"),
+        "Favoritos" => Loc.Get("NavSub_Favorites"),
+        "Categorias" => Loc.Get("NavSub_Folders"),
+        "Gerador" => Loc.Get("NavSub_Generator"),
+        "Backups" => Loc.Get("NavSub_Backups"),
+        "Importar" => Loc.Get("NavSub_Import"),
+        "Segurança" => Loc.Get("NavSub_Security"),
+        "Atalhos" => Loc.Get("NavSub_Shortcuts"),
+        "Notas" => Loc.Get("NavSub_Notes"),
+        "Documentos" => Loc.Get("NavSub_Documents"),
+        _ => Loc.Get("NavSub_Default")
     };
 
     public bool ShowFavoritesPage => IsUnlocked && Section is "Favoritos" or "Entradas" or "Acesso rápido";

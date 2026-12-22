@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (c) 2026 Rodrigo Narciso -->
-<UserControl x:Class="PocketVault.App.Views.AccountProfilePhotoView" x:Name="Root"
+<UserControl xmlns:loc="clr-namespace:PocketVault.App.Localization" x:Class="PocketVault.App.Views.AccountProfilePhotoView" x:Name="Root"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:p="clr-namespace:PocketVault.App.Presentation"
@@ -8,13 +8,13 @@
  <Border Background="{StaticResource Pv.Surface1}" BorderBrush="{StaticResource Pv.BorderSubtle}" BorderThickness="1"
          CornerRadius="{StaticResource Pv.Radius.Card}" Padding="20" MaxWidth="560" HorizontalAlignment="Stretch">
   <StackPanel>
-   <TextBlock Text="Conta e fotografia de perfil" Style="{StaticResource Pv.Text.Heading}" TextWrapping="Wrap"/>
-   <TextBlock Text="A conta e a fotografia são independentes do cofre local." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+   <TextBlock Text="{loc:T AccountProfilePhoto_ContaEFotografiaDePerfil}" Style="{StaticResource Pv.Text.Heading}" TextWrapping="Wrap"/>
+   <TextBlock Text="{loc:T AccountProfilePhoto_AContaEAFotografia}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
    <Grid Margin="0,18,0,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
     <Grid Width="80" Height="80" HorizontalAlignment="Left" VerticalAlignment="Top">
      <Border Background="{StaticResource Pv.Surface3}" CornerRadius="40">
-      <TextBlock Text="PV" Style="{StaticResource Pv.Text.BodyStrong}" Foreground="{StaticResource Pv.Text2}"
+      <TextBlock Text="{loc:T AccountProfilePhoto_PV}" Style="{StaticResource Pv.Text.BodyStrong}" Foreground="{StaticResource Pv.Text2}"
                  HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasPhoto, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
      </Border>
      <Image Source="{Binding Photo}" Width="80" Height="80" Stretch="UniformToFill" Visibility="{Binding HasPhoto, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -28,24 +28,24 @@
                 AutomationProperties.LiveSetting="Polite"/>
     </StackPanel>
    </Grid>
-   <TextBlock Text="A fotografia é guardada no serviço, separadamente do cofre cifrado. O servidor e os administradores da base de dados podem aceder-lhe."
+   <TextBlock Text="{loc:T AccountProfilePhoto_AFotografiaEGuardadaNo}"
               Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,16,0,0"/>
    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-    <Button Style="{StaticResource Pv.Button.Primary}" Content="Ligar e permitir gestão da fotografia"
+    <Button Style="{StaticResource Pv.Button.Primary}" Content="{loc:T AccountProfilePhoto_LigarEPermitirGestaoDa}"
             Command="{Binding AuthorizeCommand}" p:Ui.IsBusy="{Binding AuthorizeCommand.IsBusyVisible}"
             Visibility="{Binding NeedsConsent, Converter={StaticResource BooleanToVisibilityConverter}}"
-            AutomationProperties.Name="Ligar conta e permitir gerir fotografia neste dispositivo"/>
-    <Button Style="{StaticResource Pv.Button.Primary}" Content="Substituir fotografia" Command="{Binding ReplaceCommand}"
+            AutomationProperties.Name="{loc:T AccountProfilePhoto_LigarContaEPermitirGerir}"/>
+    <Button Style="{StaticResource Pv.Button.Primary}" Content="{loc:T AccountProfilePhoto_SubstituirFotografia}" Command="{Binding ReplaceCommand}"
             p:Ui.IsBusy="{Binding ReplaceCommand.IsBusyVisible}"
             Visibility="{Binding CanManagePhoto, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-    <Button Style="{StaticResource Pv.Button.Secondary}" Content="Remover" Margin="8,0,0,0" Command="{Binding RemoveCommand}"
+    <Button Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T AccountProfilePhoto_Remover}" Margin="8,0,0,0" Command="{Binding RemoveCommand}"
             Visibility="{Binding CanManagePhoto, Converter={StaticResource BooleanToVisibilityConverter}}"/>
    </StackPanel>
-   <Button Style="{StaticResource Pv.Button.Link}" Content="Desligar conta neste dispositivo" HorizontalAlignment="Left" Margin="0,8,0,0"
+   <Button Style="{StaticResource Pv.Button.Link}" Content="{loc:T AccountProfilePhoto_DesligarContaNesteDispositivo}" HorizontalAlignment="Left" Margin="0,8,0,0"
            Command="{Binding SignOutCommand}" Visibility="{Binding IsLinked, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-   <TextBlock Text="Só são aceites JPEG e PNG estáticos com até 2 MiB. A fotografia é reduzida a 256 × 256 píxeis e 50 000 bytes."
+   <TextBlock Text="{loc:T AccountProfilePhoto_SoSaoAceitesJPEGE}"
               Style="{StaticResource Pv.Text.Caption}" TextWrapping="Wrap" Margin="0,14,0,0"/>
-   <TextBlock Text="Remover substitui a imagem pelo avatar predefinido; cópias em backups SQL seguem a retenção existente."
+   <TextBlock Text="{loc:T AccountProfilePhoto_RemoverSubstituiAImagemPelo}"
               Style="{StaticResource Pv.Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
   </StackPanel>
  </Border>

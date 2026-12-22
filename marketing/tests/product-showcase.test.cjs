@@ -236,3 +236,18 @@ test('swiping across the gallery changes image and ignores small movements', () 
   assert.equal(fixture.root.dataset.showcaseIndex, '0');
   carousel.dispose();
 });
+
+test('the entering screenshot slides from the side of the direction taken, and not on first paint', () => {
+  const fixture = carouselFixture();
+  const timers = fakeTimers();
+  mountCarousel(fixture.root, { ...fixture.view, setInterval: timers.setInterval.bind(timers), clearInterval: timers.clearInterval.bind(timers) });
+  const enter = i => fixture.slides[i].attributes['data-enter'];
+  assert.equal(enter(0), undefined);
+  fixture.next.click();
+  assert.equal(enter(1), 'next');
+  fixture.previous.click();
+  assert.equal(enter(0), 'previous');
+  assert.equal(enter(1), undefined);
+  fixture.previous.click(); // da primeira para a última: continua a ser «anterior»
+  assert.equal(enter(2), 'previous');
+});

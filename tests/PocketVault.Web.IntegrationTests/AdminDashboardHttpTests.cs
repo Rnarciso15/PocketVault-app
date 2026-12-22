@@ -56,7 +56,7 @@ public sealed class AdminDashboardHttpTests
         var html = await client.GetStringAsync("/vault");
         Assert.DoesNotContain("/dist/assets/admin-", html);
         Assert.Contains("/dist/assets/vault-", html);
-        Assert.Matches("<script src=\"_framework/blazor\\.web(?:\\.[A-Za-z0-9_-]+)?\\.js\"", html);
+        Assert.DoesNotContain("_framework/blazor", html);
     }
 
     [Theory]

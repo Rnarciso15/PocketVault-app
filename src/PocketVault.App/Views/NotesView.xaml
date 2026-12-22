@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (c) 2026 Rodrigo Narciso -->
-<UserControl x:Class="PocketVault.App.Views.NotesView" x:Name="Root"
+<UserControl xmlns:loc="clr-namespace:PocketVault.App.Localization" x:Class="PocketVault.App.Views.NotesView" x:Name="Root"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:p="clr-namespace:PocketVault.App.Presentation"
@@ -39,17 +39,21 @@
    <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
    <EventSetter Event="MouseLeftButtonUp" Handler="Row_MouseLeftButtonUp"/>
    <EventSetter Event="KeyDown" Handler="Row_KeyDown"/>
+   <Setter Property="p:HoverMotion.IsEnabled" Value="True"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="ListBoxItem">
-      <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource Pv.Radius.Card}" Padding="{TemplateBinding Padding}">
-       <ContentPresenter VerticalAlignment="Center"/>
-      </Border>
+      <Grid>
+       <!-- Realce ao passar o rato: fade de 120 ms (p:HoverMotion), sem elevação. -->
+       <Border x:Name="HoverFill" Background="{StaticResource Pv.Surface1}" CornerRadius="{StaticResource Pv.Radius.Card}" Opacity="0" IsHitTestVisible="False"/>
+       <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource Pv.Radius.Card}" Padding="{TemplateBinding Padding}">
+        <ContentPresenter VerticalAlignment="Center"/>
+       </Border>
+      </Grid>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
    <Style.Triggers>
-    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Pv.Surface1}"/></Trigger>
     <DataTrigger Value="True">
      <DataTrigger.Binding>
       <MultiBinding Converter="{StaticResource IdMatchConverter}">
@@ -164,29 +168,29 @@
   </Style>
 
   <ContextMenu x:Key="Notes.Menu" Style="{StaticResource Pv.ContextMenu}" MinWidth="240">
-   <MenuItem Header="Duplicar nota" p:Ui.Icon="{StaticResource PvIcon.Copy}" Style="{StaticResource Pv.MenuItem}" Click="MenuDuplicate_Click" AutomationProperties.Name="Duplicar nota"/>
-   <MenuItem Header="Apagar nota" p:Ui.Icon="{StaticResource PvIcon.Trash}" Style="{StaticResource Pv.MenuItem}" Click="MenuDelete_Click"/>
+   <MenuItem Header="{loc:T Notes_DuplicarNota}" p:Ui.Icon="{StaticResource PvIcon.Copy}" Style="{StaticResource Pv.MenuItem}" Click="MenuDuplicate_Click" AutomationProperties.Name="{loc:T Notes_DuplicarNota}"/>
+   <MenuItem Header="{loc:T Notes_ApagarNota}" p:Ui.Icon="{StaticResource PvIcon.Trash}" Style="{StaticResource Pv.MenuItem}" Click="MenuDelete_Click"/>
   </ContextMenu>
   <ContextMenu x:Key="Notes.MoreTools" Style="{StaticResource Pv.ContextMenu}" MinWidth="260">
-   <MenuItem Header="Reduzir texto" Style="{StaticResource Pv.MenuItem}" Command="{Binding ZoomCommand}" CommandParameter="out" InputGestureText="Ctrl+roda" AutomationProperties.Name="Reduzir texto"/>
-   <MenuItem Header="Ampliar texto" Style="{StaticResource Pv.MenuItem}" Command="{Binding ZoomCommand}" CommandParameter="in" InputGestureText="Ctrl+roda" AutomationProperties.Name="Ampliar texto"/>
-   <MenuItem Header="Modo de foco" Style="{StaticResource Pv.MenuItem}" IsCheckable="True" IsChecked="{Binding IsFocusMode, Mode=TwoWay}" ToolTip="Esconde o cabeçalho e a pasta, mantém a barra" AutomationProperties.Name="Modo de foco"/>
-   <MenuItem Header="Aspas tipográficas" Style="{StaticResource Pv.MenuItem}" IsCheckable="True" IsChecked="{Binding UseSmartTypography, Mode=TwoWay}" ToolTip="Aspas “ ” e travessões ao escrever (desligado por omissão)" AutomationProperties.Name="Aspas tipográficas"/>
-   <MenuItem Header="Exportar HTML" p:Ui.Icon="{StaticResource PvIcon.Export}" Style="{StaticResource Pv.MenuItem}" Command="{Binding ExportHtmlCommand}" ToolTip="Exporta a nota para HTML (ficheiro em claro)" AutomationProperties.Name="Exportar HTML"/>
-   <MenuItem Header="Atalhos de teclado" p:Ui.Icon="{StaticResource PvIcon.Help}" Style="{StaticResource Pv.MenuItem}" InputGestureText="Ctrl+/" Click="MenuShortcuts_Click" ToolTip="Atalhos de teclado (Ctrl+/)" AutomationProperties.Name="Atalhos de teclado"/>
+   <MenuItem Header="{loc:T Notes_ReduzirTexto}" Style="{StaticResource Pv.MenuItem}" Command="{Binding ZoomCommand}" CommandParameter="out" InputGestureText="Ctrl+roda" AutomationProperties.Name="{loc:T Notes_ReduzirTexto}"/>
+   <MenuItem Header="{loc:T Notes_AmpliarTexto}" Style="{StaticResource Pv.MenuItem}" Command="{Binding ZoomCommand}" CommandParameter="in" InputGestureText="Ctrl+roda" AutomationProperties.Name="{loc:T Notes_AmpliarTexto}"/>
+   <MenuItem Header="{loc:T Notes_ModoDeFoco}" Style="{StaticResource Pv.MenuItem}" IsCheckable="True" IsChecked="{Binding IsFocusMode, Mode=TwoWay}" ToolTip="{loc:T Notes_EscondeOCabecalhoEA}" AutomationProperties.Name="{loc:T Notes_ModoDeFoco}"/>
+   <MenuItem Header="{loc:T Notes_AspasTipograficas}" Style="{StaticResource Pv.MenuItem}" IsCheckable="True" IsChecked="{Binding UseSmartTypography, Mode=TwoWay}" ToolTip="{loc:T Notes_AspasETravessoesAoEscrever2}" AutomationProperties.Name="{loc:T Notes_AspasTipograficas}"/>
+   <MenuItem Header="{loc:T Notes_ExportarHTML}" p:Ui.Icon="{StaticResource PvIcon.Export}" Style="{StaticResource Pv.MenuItem}" Command="{Binding ExportHtmlCommand}" ToolTip="{loc:T Notes_ExportaANotaParaHTML}" AutomationProperties.Name="{loc:T Notes_ExportarHTML}"/>
+   <MenuItem Header="{loc:T Notes_AtalhosDeTeclado}" p:Ui.Icon="{StaticResource PvIcon.Help}" Style="{StaticResource Pv.MenuItem}" InputGestureText="Ctrl+/" Click="MenuShortcuts_Click" ToolTip="{loc:T Notes_AtalhosDeTecladoCtrl}" AutomationProperties.Name="{loc:T Notes_AtalhosDeTeclado}"/>
   </ContextMenu>
   <ContextMenu x:Key="Notes.TableMenu" Style="{StaticResource Pv.ContextMenu}" MinWidth="220">
-   <MenuItem Header="Inserir tabela 3×3" Tag="insert" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Linha acima" Tag="row-above" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Linha abaixo" Tag="row-below" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Coluna à esquerda" Tag="col-left" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Coluna à direita" Tag="col-right" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Apagar linha" Tag="delete-row" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Apagar coluna" Tag="delete-col" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Alinhar à esquerda" Tag="align-left" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Centrar" Tag="align-center" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Alinhar à direita" Tag="align-right" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
-   <MenuItem Header="Sem alinhamento" Tag="align-none" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_InserirTabela33}" Tag="insert" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_LinhaAcima}" Tag="row-above" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_LinhaAbaixo}" Tag="row-below" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_ColunaAEsquerda}" Tag="col-left" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_ColunaADireita}" Tag="col-right" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_ApagarLinha}" Tag="delete-row" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_ApagarColuna}" Tag="delete-col" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_AlinharAEsquerda}" Tag="align-left" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_Centrar}" Tag="align-center" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_AlinharADireita}" Tag="align-right" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
+   <MenuItem Header="{loc:T Notes_SemAlinhamento}" Tag="align-none" Style="{StaticResource Pv.MenuItem}" Click="TableItem_Click"/>
   </ContextMenu>
  </UserControl.Resources>
 
@@ -207,21 +211,21 @@
    <Grid Margin="0,0,0,12">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-     <TextBlock Text="Notas" Style="{StaticResource Pv.Text.Heading}"/>
+     <TextBlock Text="{loc:T Nav_Notes}" Style="{StaticResource Pv.Text.Heading}"/>
      <TextBlock Text="{Binding TotalCount}" Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" Margin="8,0,0,2" VerticalAlignment="Bottom"/>
     </StackPanel>
     <Button Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Plus}" Width="32" Padding="0"
-            Command="{Binding NewCommand}" ToolTip="Nova nota" AutomationProperties.Name="Nova nota"/>
+            Command="{Binding NewCommand}" ToolTip="{loc:T Notes_NovaNota}" AutomationProperties.Name="{loc:T Notes_NovaNota}"/>
    </Grid>
 
-   <TextBox x:Name="SearchBox" Grid.Row="1" Style="{StaticResource Pv.SearchBox}" p:Ui.Size="Sm" p:Ui.Placeholder="Pesquisar notas"
-            Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Pesquisar notas"/>
+   <TextBox x:Name="SearchBox" Grid.Row="1" Style="{StaticResource Pv.SearchBox}" p:Ui.Size="Sm" p:Ui.Placeholder="{loc:T Notes_PesquisarNotas}"
+            Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T Notes_PesquisarNotas}"/>
 
    <Grid Grid.Row="2" Margin="-12,12,-12,0">
     <ListBox x:Name="NoteList" ItemsSource="{Binding Items}" ItemContainerStyle="{StaticResource Notes.Row}" ItemTemplate="{StaticResource Notes.RowTemplate}"
              Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch"
              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
-             ScrollViewer.CanContentScroll="True" AutomationProperties.Name="Notas"
+             ScrollViewer.CanContentScroll="True" AutomationProperties.Name="{loc:T Nav_Notes}"
              Visibility="{Binding HasItems, Converter={StaticResource BooleanToVisibilityConverter}}">
      <ListBox.Template>
       <ControlTemplate TargetType="ListBox">
@@ -239,8 +243,8 @@
                Visibility="{Binding ShowEmptyState, Converter={StaticResource BooleanToVisibilityConverter}}">
      <TextBlock.Style>
       <Style TargetType="TextBlock" BasedOn="{StaticResource Pv.Text.Secondary}">
-       <Setter Property="Text" Value="Ainda não tens notas."/>
-       <Style.Triggers><DataTrigger Binding="{Binding HasNoResults}" Value="True"><Setter Property="Text" Value="Nenhuma nota com esse nome."/></DataTrigger></Style.Triggers>
+       <Setter Property="Text" Value="{loc:T Notes_AindaNaoTensNotas}"/>
+       <Style.Triggers><DataTrigger Binding="{Binding HasNoResults}" Value="True"><Setter Property="Text" Value="{loc:T Notes_NenhumaNotaComEsseNome}"/></DataTrigger></Style.Triggers>
       </Style>
      </TextBlock.Style>
     </TextBlock>
@@ -250,7 +254,7 @@
   <Border Grid.Column="1" Background="{StaticResource Pv.BorderSubtle}"/>
 
   <Grid Grid.Column="2" x:Name="EditorPane" Style="{StaticResource Notes.EditorPane}">
-   <TextBlock Text="Escolhe uma nota, ou cria uma nova." Style="{StaticResource Pv.Text.Secondary}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+   <TextBlock Text="{loc:T Notes_EscolheUmaNotaOuCria}" Style="{StaticResource Pv.Text.Secondary}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
               Visibility="{Binding IsOpen, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
 
    <Grid x:Name="EditorContent" Visibility="{Binding IsOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -261,19 +265,19 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
       <TextBlock x:Name="StatusText" Text="{Binding StatusLine}" Style="{StaticResource Pv.Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                 AutomationProperties.Name="Estado da nota" AutomationProperties.LiveSetting="Polite"/>
+                 AutomationProperties.Name="{loc:T Notes_EstadoDaNota}" AutomationProperties.LiveSetting="Polite"/>
       <TextBlock x:Name="Stats" Text="{Binding StatsText}" Style="{StaticResource Pv.Text.Caption}" Foreground="{StaticResource Pv.Text3}" Margin="12,0,0,0"
-                 VerticalAlignment="Center" AutomationProperties.Name="Contagem de palavras e caracteres"/>
+                 VerticalAlignment="Center" AutomationProperties.Name="{loc:T Notes_ContagemDePalavrasECaracteres}"/>
      </StackPanel>
      <Button Grid.Column="1" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.X}" Width="32" Padding="0" Margin="8,0,0,0"
-             Command="{Binding CloseCommand}" ToolTip="Descartar as alterações" AutomationProperties.Name="Descartar as alterações"
+             Command="{Binding CloseCommand}" ToolTip="{loc:T Documents_DescartarAsAlteracoes}" AutomationProperties.Name="{loc:T Documents_DescartarAsAlteracoes}"
              Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-     <Button Grid.Column="2" Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Check}" Content="Guardar" Margin="8,0,0,0"
-             Command="{Binding SaveCommand}" ToolTip="Guardar (Ctrl+S)" AutomationProperties.Name="Guardar a nota"/>
+     <Button Grid.Column="2" Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Check}" Content="{loc:T DraftDecision_Guardar}" Margin="8,0,0,0"
+             Command="{Binding SaveCommand}" ToolTip="{loc:T Documents_GuardarCtrlS}" AutomationProperties.Name="{loc:T Notes_GuardarANota}"/>
      <StackPanel Grid.Column="3" Orientation="Horizontal">
-      <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Export}" Width="32" Padding="0" Margin="8,0,0,0" Command="{Binding ExportCommand}" ToolTip="Exportar em Markdown…" AutomationProperties.Name="Exportar nota ou rascunho em Markdown"/>
+      <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" p:Ui.Icon="{StaticResource PvIcon.Export}" Width="32" Padding="0" Margin="8,0,0,0" Command="{Binding ExportCommand}" ToolTip="{loc:T Notes_ExportarEmMarkdown}" AutomationProperties.Name="{loc:T Notes_ExportarNotaOuRascunhoEm}"/>
       <Button Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" Width="32" Padding="0" Margin="4,0,0,0" Click="More_Click"
-              ToolTip="Mais ações" AutomationProperties.Name="Mais ações da nota">
+              ToolTip="{loc:T Categories_MaisAcoes}" AutomationProperties.Name="{loc:T Notes_MaisAcoesDaNota}">
        <p:PvIcon Data="{StaticResource PvIcon.More}" Size="18" StrokeThickness="2.6"/>
       </Button>
      </StackPanel>
@@ -282,9 +286,9 @@
     <Grid Grid.Row="1" Width="{Binding ActualWidth, ElementName=EditorContent}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,16,0,0">
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
 
-     <TextBox x:Name="TitleBox" Style="{StaticResource Notes.Title}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="TitleBox_PreviewKeyDown" AutomationProperties.Name="Título da nota"/>
+     <TextBox x:Name="TitleBox" Style="{StaticResource Notes.Title}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="TitleBox_PreviewKeyDown" AutomationProperties.Name="{loc:T Notes_TituloDaNota}"/>
      <!-- O título vazio não tinha nada que o mostrasse; a Web tem o mesmo texto como placeholder. -->
-     <TextBlock Text="Título da nota" FontSize="{Binding FontSize, ElementName=TitleBox}" FontWeight="SemiBold" Foreground="{StaticResource Pv.Text3}" FontFamily="{StaticResource Pv.Font.Ui}"
+     <TextBlock Text="{loc:T Notes_TituloDaNota}" FontSize="{Binding FontSize, ElementName=TitleBox}" FontWeight="SemiBold" Foreground="{StaticResource Pv.Text3}" FontFamily="{StaticResource Pv.Font.Ui}"
                 IsHitTestVisible="False" AutomationProperties.IsOffscreenBehavior="Offscreen">
       <TextBlock.Style>
        <Style TargetType="TextBlock">
@@ -297,66 +301,66 @@
      </TextBlock>
 
      <!-- Uma só linha: estilo, formatação, listas, inserção e edição à esquerda; a vista e o resto à direita, em «Mais». -->
-     <Grid x:Name="Toolbar" Grid.Row="1" Margin="-8,12,0,14" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="Comandos de formatação da nota">
+     <Grid x:Name="Toolbar" Grid.Row="1" Margin="-8,12,0,14" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{loc:T Notes_ComandosDeFormatacaoDaNota}">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <WrapPanel Orientation="Horizontal">
-       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="Estilos">
+       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="{loc:T Notes_Estilos}">
         <ComboBox x:Name="HeadingBox" Style="{StaticResource Notes.Combo}" Width="104" SelectedIndex="{Binding HeadingLevel, Mode=OneWay}" IsEnabled="{Binding CanFormatBlocks}"
-                  SelectionChanged="HeadingBox_SelectionChanged" ToolTip="Estilo de parágrafo: Texto ou Título 1 a 6 (Ctrl+Shift+1 a 6)" AutomationProperties.Name="Estilo de parágrafo">
-         <ComboBoxItem Content="Texto"/><ComboBoxItem Content="Título 1"/><ComboBoxItem Content="Título 2"/><ComboBoxItem Content="Título 3"/>
-         <ComboBoxItem Content="Título 4"/><ComboBoxItem Content="Título 5"/><ComboBoxItem Content="Título 6"/>
+                  SelectionChanged="HeadingBox_SelectionChanged" ToolTip="{loc:T Notes_EstiloDeParagrafoTextoOu}" AutomationProperties.Name="{loc:T Notes_EstiloDeParagrafo}">
+         <ComboBoxItem Content="{loc:T Notes_Texto}"/><ComboBoxItem Content="{loc:T Notes_Titulo1}"/><ComboBoxItem Content="{loc:T Notes_Titulo2}"/><ComboBoxItem Content="{loc:T Notes_Titulo3}"/>
+         <ComboBoxItem Content="{loc:T Notes_Titulo4}"/><ComboBoxItem Content="{loc:T Notes_Titulo5}"/><ComboBoxItem Content="{loc:T Notes_Titulo6}"/>
         </ComboBox>
         <Border Style="{StaticResource Notes.Separator}"/>
        </WrapPanel>
-       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="Formatação em linha">
+       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="{loc:T Notes_FormatacaoEmLinha}">
          <ToggleButton x:Name="BoldButton" Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Bold}" Command="{Binding FormatCommand}" CommandParameter="bold" IsChecked="{Binding IsBold, Mode=OneWay}"
-                       ToolTip="Negrito (Ctrl+B)" AutomationProperties.Name="Negrito" AutomationProperties.AcceleratorKey="Ctrl+B"/>
+                       ToolTip="{loc:T Notes_NegritoCtrlB}" AutomationProperties.Name="{loc:T Notes_Negrito}" AutomationProperties.AcceleratorKey="Ctrl+B"/>
          <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Italic}" Command="{Binding FormatCommand}" CommandParameter="italic" IsChecked="{Binding IsItalic, Mode=OneWay}"
-                       ToolTip="Itálico (Ctrl+I)" AutomationProperties.Name="Itálico" AutomationProperties.AcceleratorKey="Ctrl+I"/>
+                       ToolTip="{loc:T Notes_ItalicoCtrlI}" AutomationProperties.Name="{loc:T Notes_Italico}" AutomationProperties.AcceleratorKey="Ctrl+I"/>
          <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Strike}" Command="{Binding FormatCommand}" CommandParameter="strike" IsChecked="{Binding IsStrike, Mode=OneWay}"
-                       ToolTip="Riscado (Ctrl+Shift+X)" AutomationProperties.Name="Riscado" AutomationProperties.AcceleratorKey="Ctrl+Shift+X"/>
+                       ToolTip="{loc:T Notes_RiscadoCtrlShiftX}" AutomationProperties.Name="{loc:T Notes_Riscado}" AutomationProperties.AcceleratorKey="Ctrl+Shift+X"/>
          <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Code}" Command="{Binding FormatCommand}" CommandParameter="inlinecode" IsChecked="{Binding IsInlineCode, Mode=OneWay}"
-                       ToolTip="Código em linha (Ctrl+E)" AutomationProperties.Name="Código em linha" AutomationProperties.AcceleratorKey="Ctrl+E"/>
+                       ToolTip="{loc:T Notes_CodigoEmLinhaCtrlE}" AutomationProperties.Name="{loc:T Notes_CodigoEmLinha}" AutomationProperties.AcceleratorKey="Ctrl+E"/>
          <Border Style="{StaticResource Notes.Separator}"/>
         </WrapPanel>
-       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="Parágrafos e estrutura">
+       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="{loc:T Notes_ParagrafosEEstrutura}">
          <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.List}" Command="{Binding FormatCommand}" CommandParameter="bullet" IsChecked="{Binding IsBulletList, Mode=OneWay}"
-                       ToolTip="Lista com pontos (Ctrl+Shift+8)" AutomationProperties.Name="Lista com pontos" AutomationProperties.AcceleratorKey="Ctrl+Shift+8"/>
+                       ToolTip="{loc:T Notes_ListaComPontosCtrlShift}" AutomationProperties.Name="{loc:T Notes_ListaComPontos}" AutomationProperties.AcceleratorKey="Ctrl+Shift+8"/>
          <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.ListNumbered}" Command="{Binding FormatCommand}" CommandParameter="numbered" IsChecked="{Binding IsNumberedList, Mode=OneWay}"
-                       ToolTip="Lista numerada (Ctrl+Shift+7)" AutomationProperties.Name="Lista numerada" AutomationProperties.AcceleratorKey="Ctrl+Shift+7"/>
+                       ToolTip="{loc:T Notes_ListaNumeradaCtrlShift7}" AutomationProperties.Name="{loc:T Notes_ListaNumerada}" AutomationProperties.AcceleratorKey="Ctrl+Shift+7"/>
          <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Checklist}" Command="{Binding FormatCommand}" CommandParameter="task" IsChecked="{Binding IsTaskList, Mode=OneWay}"
-                       ToolTip="Lista de tarefas (Ctrl+Shift+9)" AutomationProperties.Name="Lista de tarefas" AutomationProperties.AcceleratorKey="Ctrl+Shift+9"/>
+                       ToolTip="{loc:T Notes_ListaDeTarefasCtrlShift}" AutomationProperties.Name="{loc:T Notes_ListaDeTarefas}" AutomationProperties.AcceleratorKey="Ctrl+Shift+9"/>
          <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Quote}" Command="{Binding FormatCommand}" CommandParameter="quote" IsChecked="{Binding IsQuote, Mode=OneWay}"
-                       ToolTip="Citação (Ctrl+Shift+.)" AutomationProperties.Name="Citação" AutomationProperties.AcceleratorKey="Ctrl+Shift+."/>
+                       ToolTip="{loc:T Notes_CitacaoCtrlShift}" AutomationProperties.Name="{loc:T Notes_Citacao}" AutomationProperties.AcceleratorKey="Ctrl+Shift+."/>
          <Border Style="{StaticResource Notes.Separator}"/>
         </WrapPanel>
-       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="Inserção">
+       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="{loc:T Notes_Insercao}">
         <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Link}" Command="{Binding FormatCommand}" CommandParameter="link" IsChecked="{Binding IsLink, Mode=OneWay}"
-                      ToolTip="Ligação (Ctrl+K)" AutomationProperties.Name="Inserir ou remover ligação" AutomationProperties.AcceleratorKey="Ctrl+K"/>
+                      ToolTip="{loc:T Notes_LigacaoCtrlK}" AutomationProperties.Name="{loc:T Notes_InserirOuRemoverLigacao}" AutomationProperties.AcceleratorKey="Ctrl+K"/>
         <ToggleButton Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.CodeBlock}" Command="{Binding FormatCommand}" CommandParameter="codeblock" IsChecked="{Binding IsCodeBlock, Mode=OneWay}"
-                      ToolTip="Bloco de código (Ctrl+Shift+E)" AutomationProperties.Name="Inserir bloco de código" AutomationProperties.AcceleratorKey="Ctrl+Shift+E"/>
+                      ToolTip="{loc:T Notes_BlocoDeCodigoCtrlShift}" AutomationProperties.Name="{loc:T Notes_InserirBlocoDeCodigo}" AutomationProperties.AcceleratorKey="Ctrl+Shift+E"/>
         <!-- A linguagem só interessa dentro de um bloco de código. -->
         <ComboBox Style="{StaticResource Notes.Combo}" Width="128" ItemsSource="{Binding Languages}" DisplayMemberPath="DisplayName" SelectedValuePath="Id"
-                  SelectedValue="{Binding SelectedLanguageId, Mode=TwoWay}" IsEnabled="{Binding CanFormatBlocks}" ToolTip="Linguagem do bloco de código" AutomationProperties.Name="Linguagem do bloco de código"
+                  SelectedValue="{Binding SelectedLanguageId, Mode=TwoWay}" IsEnabled="{Binding CanFormatBlocks}" ToolTip="{loc:T Notes_LinguagemDoBlocoDeCodigo}" AutomationProperties.Name="{loc:T Notes_LinguagemDoBlocoDeCodigo}"
                   Visibility="{Binding IsCodeBlock, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-        <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Rule}" Command="{Binding FormatCommand}" CommandParameter="rule" ToolTip="Linha horizontal" AutomationProperties.Name="Inserir linha horizontal"/>
+        <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Rule}" Command="{Binding FormatCommand}" CommandParameter="rule" ToolTip="{loc:T Notes_LinhaHorizontal}" AutomationProperties.Name="{loc:T Notes_InserirLinhaHorizontal}"/>
         <Button x:Name="TableBox" Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Table}" IsEnabled="{Binding CanFormatBlocks}" Click="TableButton_Click"
-                ToolTip="Tabela: inserir, linhas, colunas e alinhamento (Tab muda de célula)" AutomationProperties.Name="Tabela"/>
+                ToolTip="{loc:T Notes_TabelaInserirLinhasColunasE}" AutomationProperties.Name="{loc:T Notes_Tabela}"/>
         <Border Style="{StaticResource Notes.Separator}"/>
        </WrapPanel>
       </WrapPanel>
 
-      <WrapPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0" AutomationProperties.Name="Vista do texto">
-       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="Edição">
-         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Undo}" Command="{Binding UndoCommand}" ToolTip="Anular (Ctrl+Z)" AutomationProperties.Name="Anular" AutomationProperties.AcceleratorKey="Ctrl+Z"/>
-         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Redo}" Command="{Binding RedoCommand}" ToolTip="Refazer (Ctrl+Y)" AutomationProperties.Name="Refazer" AutomationProperties.AcceleratorKey="Ctrl+Y"/>
-         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Search}" Click="MenuFind_Click" ToolTip="Procurar (Ctrl+F) e substituir (Ctrl+H)" AutomationProperties.Name="Procurar e substituir" AutomationProperties.AcceleratorKey="Ctrl+F"/>
+      <WrapPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0" AutomationProperties.Name="{loc:T Notes_VistaDoTexto}">
+       <WrapPanel Style="{StaticResource Notes.Group}" AutomationProperties.Name="{loc:T Notes_Edicao}">
+         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Undo}" Command="{Binding UndoCommand}" ToolTip="{loc:T Notes_AnularCtrlZ}" AutomationProperties.Name="{loc:T Main_Anular}" AutomationProperties.AcceleratorKey="Ctrl+Z"/>
+         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Redo}" Command="{Binding RedoCommand}" ToolTip="{loc:T Notes_RefazerCtrlY}" AutomationProperties.Name="{loc:T Notes_Refazer}" AutomationProperties.AcceleratorKey="Ctrl+Y"/>
+         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.Search}" Click="MenuFind_Click" ToolTip="{loc:T Notes_ProcurarCtrlFESubstituir}" AutomationProperties.Name="{loc:T Notes_ProcurarESubstituir}" AutomationProperties.AcceleratorKey="Ctrl+F"/>
          
         </WrapPanel>
        <Border Style="{StaticResource Notes.Separator}"/>
        <ToggleButton x:Name="RawToggle" Style="{StaticResource Notes.ToggleTool}" p:Ui.Icon="{StaticResource PvIcon.Markdown}" IsChecked="{Binding ShowsRawMarkdown, Mode=TwoWay}"
-                     ToolTip="Ver Markdown (Alt+Shift+M)" AutomationProperties.Name="Ver Markdown (MD)" AutomationProperties.AcceleratorKey="Alt+Shift+M"/>
-       <Button x:Name="MoreToolsButton" Style="{StaticResource Notes.Tool}" Click="MoreTools_Click" Content="⋯" ToolTip="Mais ferramentas" AutomationProperties.Name="Mais ferramentas"/>
+                     ToolTip="{loc:T Notes_VerMarkdownAltShiftM}" AutomationProperties.Name="{loc:T Notes_VerMarkdownMD}" AutomationProperties.AcceleratorKey="Alt+Shift+M"/>
+       <Button x:Name="MoreToolsButton" Style="{StaticResource Notes.Tool}" Click="MoreTools_Click" Content="⋯" ToolTip="{loc:T Notes_MaisFerramentas}" AutomationProperties.Name="{loc:T Notes_MaisFerramentas}"/>
       </WrapPanel>
      </Grid>
 
@@ -367,25 +371,25 @@
               AutomationProperties.Name="{Binding FindPanelTitle}">
        <StackPanel>
         <WrapPanel Orientation="Horizontal">
-         <TextBox x:Name="FindBox" Style="{StaticResource Pv.TextBox}" p:Ui.Size="Sm" p:Ui.Placeholder="Procurar" Width="220" Margin="0,0,8,4"
-                  Text="{Binding FindQuery, UpdateSourceTrigger=PropertyChanged}" KeyDown="FindBox_KeyDown" AutomationProperties.Name="Procurar na nota"/>
+         <TextBox x:Name="FindBox" Style="{StaticResource Pv.TextBox}" p:Ui.Size="Sm" p:Ui.Placeholder="{loc:T Sharing_Procurar}" Width="220" Margin="0,0,8,4"
+                  Text="{Binding FindQuery, UpdateSourceTrigger=PropertyChanged}" KeyDown="FindBox_KeyDown" AutomationProperties.Name="{loc:T Notes_ProcurarNaNota}"/>
          <TextBlock x:Name="FindCount" Text="{Binding FindStatus}" Style="{StaticResource Pv.Text.Caption}" MinWidth="80" VerticalAlignment="Center" Margin="0,0,8,4"
-                    AutomationProperties.Name="Resultados da procura" AutomationProperties.LiveSetting="Polite"/>
-         <Button Style="{StaticResource Notes.Tool}" Content="↑" Click="FindPrevious_Click" ToolTip="Anterior (Shift+F3)" AutomationProperties.Name="Ocorrência anterior"/>
-         <Button Style="{StaticResource Notes.Tool}" Content="↓" Click="FindNext_Click" ToolTip="Seguinte (F3)" AutomationProperties.Name="Ocorrência seguinte"/>
-         <ToggleButton Style="{StaticResource Notes.ToggleTool}" Content="Aa" Width="Auto" MinWidth="32" Padding="6,0" Margin="8,0,2,2" IsChecked="{Binding FindMatchCase, Mode=TwoWay}"
-                       ToolTip="Maiúsculas" AutomationProperties.Name="Maiúsculas"/>
-         <ToggleButton Style="{StaticResource Notes.ToggleTool}" Content="Palavra" Width="Auto" Padding="8,0" IsChecked="{Binding FindWholeWord, Mode=TwoWay}"
-                       ToolTip="Palavra inteira" AutomationProperties.Name="Palavra inteira"/>
-         <ToggleButton Style="{StaticResource Notes.ToggleTool}" Content="Substituir" Width="Auto" Padding="8,0" IsChecked="{Binding IsReplaceOpen, Mode=TwoWay}"
-                       ToolTip="Mostrar substituir (Ctrl+H)" AutomationProperties.Name="Mostrar substituir"/>
-         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.X}" Click="FindClose_Click" ToolTip="Fechar (Esc)" AutomationProperties.Name="Fechar procura"/>
+                    AutomationProperties.Name="{loc:T Notes_ResultadosDaProcura}" AutomationProperties.LiveSetting="Polite"/>
+         <Button Style="{StaticResource Notes.Tool}" Content="↑" Click="FindPrevious_Click" ToolTip="{loc:T Notes_AnteriorShiftF3}" AutomationProperties.Name="{loc:T Notes_OcorrenciaAnterior}"/>
+         <Button Style="{StaticResource Notes.Tool}" Content="↓" Click="FindNext_Click" ToolTip="{loc:T Notes_SeguinteF3}" AutomationProperties.Name="{loc:T Notes_OcorrenciaSeguinte}"/>
+         <ToggleButton Style="{StaticResource Notes.ToggleTool}" Content="{loc:T Notes_Aa}" Width="Auto" MinWidth="32" Padding="6,0" Margin="8,0,2,2" IsChecked="{Binding FindMatchCase, Mode=TwoWay}"
+                       ToolTip="{loc:T Notes_Maiusculas}" AutomationProperties.Name="{loc:T Notes_Maiusculas}"/>
+         <ToggleButton Style="{StaticResource Notes.ToggleTool}" Content="{loc:T Notes_Palavra}" Width="Auto" Padding="8,0" IsChecked="{Binding FindWholeWord, Mode=TwoWay}"
+                       ToolTip="{loc:T Notes_PalavraInteira}" AutomationProperties.Name="{loc:T Notes_PalavraInteira}"/>
+         <ToggleButton Style="{StaticResource Notes.ToggleTool}" Content="{loc:T Notes_Substituir}" Width="Auto" Padding="8,0" IsChecked="{Binding IsReplaceOpen, Mode=TwoWay}"
+                       ToolTip="{loc:T Notes_MostrarSubstituirCtrlH}" AutomationProperties.Name="{loc:T Notes_MostrarSubstituir}"/>
+         <Button Style="{StaticResource Notes.Tool}" p:Ui.Icon="{StaticResource PvIcon.X}" Click="FindClose_Click" ToolTip="{loc:T Main_FecharEsc}" AutomationProperties.Name="{loc:T Notes_FecharProcura}"/>
         </WrapPanel>
         <WrapPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding IsReplaceOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
-         <TextBox x:Name="ReplaceBox" Style="{StaticResource Pv.TextBox}" p:Ui.Size="Sm" p:Ui.Placeholder="Substituir por" Width="220" Margin="0,0,8,4"
-                  Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" KeyDown="ReplaceBox_KeyDown" AutomationProperties.Name="Substituir por"/>
-         <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Substituir" Margin="0,0,8,4" Click="ReplaceOne_Click" AutomationProperties.Name="Substituir esta ocorrência"/>
-         <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Substituir tudo" Margin="0,0,8,4" Click="ReplaceAll_Click" AutomationProperties.Name="Substituir todas as ocorrências"/>
+         <TextBox x:Name="ReplaceBox" Style="{StaticResource Pv.TextBox}" p:Ui.Size="Sm" p:Ui.Placeholder="{loc:T Notes_SubstituirPor}" Width="220" Margin="0,0,8,4"
+                  Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" KeyDown="ReplaceBox_KeyDown" AutomationProperties.Name="{loc:T Notes_SubstituirPor}"/>
+         <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Notes_Substituir}" Margin="0,0,8,4" Click="ReplaceOne_Click" AutomationProperties.Name="{loc:T Notes_SubstituirEstaOcorrencia}"/>
+         <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Notes_SubstituirTudo}" Margin="0,0,8,4" Click="ReplaceAll_Click" AutomationProperties.Name="{loc:T Notes_SubstituirTodasAsOcorrencias}"/>
         </WrapPanel>
        </StackPanel>
       </Border>
@@ -393,10 +397,10 @@
                  Visibility="{Binding HasRawFallbackNotice, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Polite"/>
       <!-- A região só para leitores de ecrã (resultados da procura, «Movido para cima», zoom): sem espaço no desenho. -->
       <TextBlock x:Name="LiveRegion" Text="{Binding LiveAnnouncement}" Opacity="0" Height="1" IsHitTestVisible="False" TextWrapping="NoWrap"
-                 AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Anúncios do editor"/>
+                 AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{loc:T Notes_AnunciosDoEditor}"/>
       <TextBlock x:Name="InlineFormattingFeedback" Text="{Binding InlineFormattingFeedback}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,12"
                  Visibility="{Binding HasInlineFormattingFeedback, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Polite"/>
-      <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="Não foi possível" Content="{Binding Error}" Margin="0,0,0,12"
+      <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="{loc:T Import_NaoFoiPossivel}" Content="{Binding Error}" Margin="0,0,0,12"
                              Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive"/>
      </StackPanel>
 
@@ -405,14 +409,14 @@
                     Visibility="{Binding IsRawMode, Converter={StaticResource BooleanToVisibilityConverter}}">
        <ScrollViewer.LayoutTransform><ScaleTransform ScaleX="{Binding EditorZoom}" ScaleY="{Binding EditorZoom}"/></ScrollViewer.LayoutTransform>
        <TextBox x:Name="RawEditor" Style="{StaticResource Notes.RawEditor}" Text="{Binding RawContent, UpdateSourceTrigger=PropertyChanged}"
-                IsReadOnly="{Binding CanEdit, Converter={StaticResource InverseBooleanConverter}}" AutomationProperties.Name="Markdown da nota"/>
+                IsReadOnly="{Binding CanEdit, Converter={StaticResource InverseBooleanConverter}}" AutomationProperties.Name="{loc:T Notes_MarkdownDaNota}"/>
       </ScrollViewer>
 
       <views:LiveMarkdownBox x:Name="Editor" Style="{StaticResource Notes.Surface}"
                              Visibility="{Binding IsRawMode, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
-                             AutomationProperties.Name="Texto da nota" AutomationProperties.HelpText="Editor de Markdown com formatação ao vivo. Ctrl+/ mostra os atalhos."/>
+                             AutomationProperties.Name="{loc:T Notes_TextoDaNota}" AutomationProperties.HelpText="{loc:T Notes_EditorDeMarkdownComFormatacao}"/>
 
-      <TextBlock Text="Esta nota está vazia. Escreve, ou usa a barra acima." Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}"
+      <TextBlock Text="{loc:T Notes_EstaNotaEstaVaziaEscreve}" Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}"
                  VerticalAlignment="Top" IsHitTestVisible="False"
                  Visibility="{Binding HasContent, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
      </Grid>
@@ -422,20 +426,20 @@
     <Border x:Name="LinkEditor" Grid.RowSpan="2" Background="{StaticResource Pv.Bg}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1"
             CornerRadius="{StaticResource Pv.Radius.Card}" Padding="16" Width="380" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0"
             Visibility="{Binding IsLinkEditorOpen, Converter={StaticResource BooleanToVisibilityConverter}}" KeyDown="LinkEditor_KeyDown"
-            AutomationProperties.Name="Editar ligação">
+            AutomationProperties.Name="{loc:T Notes_EditarLigacao}">
      <StackPanel>
-      <TextBlock Text="Ligação" Style="{StaticResource Pv.Text.BodyStrong}" Margin="0,0,0,10"/>
-      <TextBlock Text="Texto" Style="{StaticResource Pv.Text.Caption}" Margin="0,0,0,4"/>
-      <TextBox x:Name="LinkTextBox" Style="{StaticResource Pv.TextBox}" Text="{Binding LinkText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Texto da ligação" Margin="0,0,0,10"/>
-      <TextBlock Text="Endereço" Style="{StaticResource Pv.Text.Caption}" Margin="0,0,0,4"/>
-      <TextBox x:Name="LinkUrlBox" Style="{StaticResource Pv.TextBox}" p:Ui.Placeholder="https://" Text="{Binding LinkUrl, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Endereço da ligação"/>
+      <TextBlock Text="{loc:T Notes_Ligacao}" Style="{StaticResource Pv.Text.BodyStrong}" Margin="0,0,0,10"/>
+      <TextBlock Text="{loc:T Notes_Texto}" Style="{StaticResource Pv.Text.Caption}" Margin="0,0,0,4"/>
+      <TextBox x:Name="LinkTextBox" Style="{StaticResource Pv.TextBox}" Text="{Binding LinkText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T Notes_TextoDaLigacao}" Margin="0,0,0,10"/>
+      <TextBlock Text="{loc:T Notes_Endereco}" Style="{StaticResource Pv.Text.Caption}" Margin="0,0,0,4"/>
+      <TextBox x:Name="LinkUrlBox" Style="{StaticResource Pv.TextBox}" p:Ui.Placeholder="{loc:T EntryEditor_Https}" Text="{Binding LinkUrl, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:T Notes_EnderecoDaLigacao}"/>
       <TextBlock x:Name="LinkErrorText" Text="{Binding LinkError}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0"
                  Visibility="{Binding HasLinkError, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-       <Button Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" Content="Remover ligação" Margin="0,0,8,0" Click="LinkRemove_Click"
-               Visibility="{Binding CanRemoveLink, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="Remover ligação"/>
-       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Cancelar" Margin="0,0,8,0" Click="LinkCancel_Click" AutomationProperties.Name="Cancelar"/>
-       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Aplicar" Click="LinkApply_Click" AutomationProperties.Name="Aplicar a ligação"/>
+       <Button Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" Content="{loc:T Notes_RemoverLigacao}" Margin="0,0,8,0" Click="LinkRemove_Click"
+               Visibility="{Binding CanRemoveLink, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="{loc:T Notes_RemoverLigacao}"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Main_Cancelar}" Margin="0,0,8,0" Click="LinkCancel_Click" AutomationProperties.Name="{loc:T Main_Cancelar}"/>
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="{loc:T Notes_Aplicar}" Click="LinkApply_Click" AutomationProperties.Name="{loc:T Notes_AplicarALigacao}"/>
       </StackPanel>
      </StackPanel>
     </Border>
@@ -444,14 +448,14 @@
     <Border x:Name="ShortcutMap" Grid.RowSpan="2" Background="{StaticResource Pv.Bg}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1"
             CornerRadius="{StaticResource Pv.Radius.Card}" Padding="16" Width="520" MaxHeight="520" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,64,0,0"
             Visibility="{Binding IsShortcutMapOpen, Converter={StaticResource BooleanToVisibilityConverter}}" KeyDown="ShortcutMap_KeyDown"
-            AutomationProperties.Name="Atalhos de teclado">
+            AutomationProperties.Name="{loc:T Notes_AtalhosDeTeclado}">
      <DockPanel>
       <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
-       <TextBlock Text="Atalhos de teclado" Style="{StaticResource Pv.Text.BodyStrong}" VerticalAlignment="Center"/>
-       <Button x:Name="ShortcutMapClose" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Fechar" HorizontalAlignment="Right" Click="ShortcutMapClose_Click" AutomationProperties.Name="Fechar o mapa de atalhos"/>
+       <TextBlock Text="{loc:T Notes_AtalhosDeTeclado}" Style="{StaticResource Pv.Text.BodyStrong}" VerticalAlignment="Center"/>
+       <Button x:Name="ShortcutMapClose" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T MissingDocuments_Fechar}" HorizontalAlignment="Right" Click="ShortcutMapClose_Click" AutomationProperties.Name="{loc:T Notes_FecharOMapaDeAtalhos}"/>
       </Grid>
       <ScrollViewer Style="{StaticResource Pv.ScrollViewer}" VerticalScrollBarVisibility="Auto">
-       <ItemsControl ItemsSource="{Binding ShortcutMap}" Focusable="False" AutomationProperties.Name="Lista de atalhos">
+       <ItemsControl ItemsSource="{Binding ShortcutMap}" Focusable="False" AutomationProperties.Name="{loc:T Notes_ListaDeAtalhos}">
         <ItemsControl.ItemTemplate>
          <DataTemplate>
           <Grid Margin="0,0,0,6">

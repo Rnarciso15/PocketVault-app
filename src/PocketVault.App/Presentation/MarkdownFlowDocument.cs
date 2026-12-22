@@ -11,6 +11,7 @@ using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 using Color = System.Windows.Media.Color;
 using FontFamily = System.Windows.Media.FontFamily;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -42,7 +43,7 @@ public static class MarkdownFlowDocument
             document.Blocks.Add(ToBlock(block, palette));
 
         if (document.Blocks.Count == 0)
-            document.Blocks.Add(new Paragraph(new Run("Esta nota está vazia.") { Foreground = CodePalette.Muted(palette) }));
+            document.Blocks.Add(new Paragraph(new Run(Loc.Get("MarkdownFlowDocument_EstaNotaEstaVazia")) { Foreground = CodePalette.Muted(palette) }));
 
         return document;
     }

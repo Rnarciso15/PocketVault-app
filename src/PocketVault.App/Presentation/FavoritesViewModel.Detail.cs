@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using PocketVault.App.Localization;
 namespace PocketVault.App.Presentation;
 
 /// <summary>
@@ -11,7 +12,7 @@ public sealed record EntryDetail(Guid Id, string Name, string Initial, string Fo
     public bool HasUsername => !string.IsNullOrWhiteSpace(Username);
     public bool HasWebsite => !string.IsNullOrWhiteSpace(Website);
     public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);
-    public string FavoriteLabel => IsFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos";
+    public string FavoriteLabel => IsFavorite ? Loc.Get("FavoritesDetail_RemoverDosFavoritos") : Loc.Get("FavoritesDetail_AdicionarAosFavoritos");
 }
 
 /// <summary>O detalhe à direita da lista: ver uma entrada antes de a editar.</summary>
@@ -42,7 +43,7 @@ public sealed partial class FavoritesViewModel
     public string RevealedPassword { get => _revealedPassword; private set { if (Set(ref _revealedPassword, value)) Changed(nameof(IsPasswordRevealed)); } }
     public bool IsPasswordRevealed => _revealedPassword.Length > 0;
     public int RevealSecondsLeft { get => _revealSecondsLeft; private set { if (Set(ref _revealSecondsLeft, value)) Changed(nameof(RevealCountdown)); } }
-    public string RevealCountdown => $"Esconde em {_revealSecondsLeft} s";
+    public string RevealCountdown => Loc.Get("FavoritesDetail_EscondeEm0S", _revealSecondsLeft);
 
     /// <summary>O botão diz «Copiado» durante 2 s; o aviso breve diz quando a área de transferência é limpa.</summary>
     public bool IsPasswordCopied { get => _isPasswordCopied; private set => Set(ref _isPasswordCopied, value); }
@@ -88,7 +89,7 @@ public sealed partial class FavoritesViewModel
             return;
         }
         Detail = new EntryDetail(entry.Id, entry.Name, item.Initial,
-            string.IsNullOrWhiteSpace(entry.Category) ? "Sem pasta" : entry.Category!, entry.IsFavorite,
+            string.IsNullOrWhiteSpace(entry.Category) ? Loc.Get("EntriesWorkspace_SemPasta") : entry.Category!, entry.IsFavorite,
             entry.Username, entry.Url.Trim(), TryWebsite(entry.Url, out _), entry.Notes);
     }
 
@@ -119,7 +120,7 @@ public sealed partial class FavoritesViewModel
         var generation = ++_revealGeneration;
         RevealedPassword = entry.Password;
         RevealSecondsLeft = RevealSeconds;
-        _shell.SetStatus("Palavra-passe revelada durante 15 segundos.");
+        _shell.SetStatus(Loc.Get("EntriesWorkspace_PalavraPasseReveladaDurante15"));
         _ = CountDownAsync(generation);
     }
 

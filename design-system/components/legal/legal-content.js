@@ -15,7 +15,7 @@ export const LEGAL_CONTENT = {
           {
             "title": "Quem presta o serviço",
             "paragraphs": [
-              "O PocketVault é um projeto académico de cibersegurança, gratuito e de código aberto, mantido por Rodrigo Alexandre Gonçalves Narciso, pessoa singular. Não há subscrições nem funcionalidades pagas."
+              "O PocketVault é um projeto de cibersegurança, gratuito e com código aberto, mantido por Rodrigo Alexandre Gonçalves Narciso, pessoa singular. Não há subscrições nem funcionalidades pagas."
             ]
           },
           {

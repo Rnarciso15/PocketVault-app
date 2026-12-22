@@ -137,7 +137,7 @@ public sealed class ShellLifecyclePresentationTests
   await using var fixture = new PresentationFixture(); await fixture.UnlockAsync();
   Assert.Equal("Acesso rápido", fixture.Shell.Section);
   Assert.Equal("Acesso rápido", fixture.Shell.SectionTitle);
-  Assert.Equal("Todas as tuas contas e palavras-passe num só lugar.", fixture.Shell.SectionSubtitle);
+  Assert.Equal("Todas as tuas contas e passwords num só lugar.", fixture.Shell.SectionSubtitle);
   await fixture.Shell.NavigateAsync("Categorias");
   Assert.Equal("Categorias", fixture.Shell.Section);
   Assert.Equal("Pastas", fixture.Shell.SectionTitle);
@@ -150,7 +150,7 @@ public sealed class ShellLifecyclePresentationTests
   Assert.True(fixture.Shell.Workspace.ShowEditorPlaceholder);
   Assert.False(fixture.Shell.Workspace.ShowEditor);
   Assert.Equal(2, fixture.Shell.Workspace.TotalEntryCount);
-  Assert.Equal("2 palavras-passe no cofre.", fixture.Shell.Workspace.CountSummary);
+  Assert.Equal("2 passwords no cofre.", fixture.Shell.Workspace.CountSummary);
   await fixture.Shell.Workspace.NewEntryAsync();
   Assert.True(fixture.Shell.Workspace.ShowEditor);
   Assert.Equal("Cancelar", fixture.Shell.Workspace.DiscardLabel);
@@ -168,7 +168,7 @@ public sealed class ShellLifecyclePresentationTests
   await using var fixture = new PresentationFixture(); await fixture.UnlockAsync();
   Assert.Equal(15, fixture.Shell.Security.RevealDurationSeconds);
   Assert.Equal(30, fixture.Shell.Security.ClipboardClearAfterSeconds);
-  Assert.Equal("As palavras-passe copiadas são removidas da área de transferência após 30 segundos.", fixture.Shell.Security.ClipboardDescription);
+  Assert.Equal("As passwords copiadas são removidas da área de transferência após 30 segundos.", fixture.Shell.Security.ClipboardDescription);
  }
 
  [Fact]

@@ -31,7 +31,7 @@ function fill(doc, element, text, term) {
 
 /// kind: "entry" | "folder" | "note" | "document". Entries get a letter on a hue that follows the title;
 /// folders, notes and documents have a fixed icon instead, since none of them is a service.
-export function createTile(doc, { kind, title, website = null, subtitle = "", category = null, selected = false, favorite = false, term = "", key = null }) {
+export function createTile(doc, { kind, title, website = null, subtitle = "", category = null, selected = false, favorite = false, term = "", key = null, actions = [] }) {
     const tile = doc.createElement("button");
     tile.type = "button";
     tile.className = "pv-tile";
@@ -74,11 +74,27 @@ export function createTile(doc, { kind, title, website = null, subtitle = "", ca
         star.append(createIcon(doc, "star"));
         tile.append(star);
     }
+    if (actions.length > 0) {
+        // Atalhos de rato na linha. Não são controlos focáveis (um botão não pode conter botões): por teclado, as mesmas
+        // ações estão no detalhe (Enter e depois Ctrl + C / Ctrl + B).
+        const bar = doc.createElement("span");
+        bar.className = "pv-tile__actions";
+        bar.setAttribute("aria-hidden", "true");
+        bar.append(...actions.map(({ name, icon, label }) => {
+            const action = doc.createElement("span");
+            action.className = "pv-tile__action";
+            action.setAttribute("data-tile-action", name);
+            action.setAttribute("title", label);
+            action.append(createIcon(doc, icon));
+            return action;
+        }));
+        tile.append(bar);
+    }
     return tile;
 }
 
 /// An empty state that invites rather than apologises: a title that names the space and one line under it.
-export function createEmptyState(doc, { title, message }) {
+export function createEmptyState(doc, { title, message, actions = [] }) {
     const state = doc.createElement("div");
     state.className = "pv-empty";
     const heading = doc.createElement("strong");
@@ -86,5 +102,18 @@ export function createEmptyState(doc, { title, message }) {
     const body = doc.createElement("p");
     body.textContent = message;
     state.append(heading, body);
+    if (actions.length > 0) {
+        const row = doc.createElement("div");
+        row.className = "pv-empty__actions";
+        row.append(...actions.map(({ label, onClick }) => {
+            const button = doc.createElement("button");
+            button.type = "button";
+            button.className = "pv-button pv-button--primary";
+            button.textContent = label;
+            button.addEventListener("click", onClick);
+            return button;
+        }));
+        state.append(row);
+    }
     return state;
 }

@@ -124,7 +124,7 @@ test("o 409 ao substituir diz a verdade: sem «Tenta outra vez», com o caminho 
     const at = body.indexOf("VaultRecordConflictError");
     const message = body.slice(at, body.indexOf(": \"Não foi possível substituir o conteúdo.\"", at));
     assert.doesNotMatch(message, /Tenta outra vez/);
-    assert.match(message, /Bloqueia e volta a abrir o cofre/);
+    assert.match(message, /Bloqueia e abre o cofre outra vez/);
     assert.match(body, /revisão conhecida/i);
     assert.doesNotMatch(client.slice(client.indexOf("/// Substitui o conteúdo"), client.indexOf("async function replaceSelectedDocument")), /com a\s+revisão atual/);
 });

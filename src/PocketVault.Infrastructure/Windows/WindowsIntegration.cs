@@ -19,7 +19,7 @@ public sealed class WindowsIntegration : IWindowsIntegration
     public const string IconFileName = "PocketVault.ico";
     public const string StateFileName = "integration.json";
     public const string ExecutableName = "PocketVault.App.exe";
-    private const string ShortcutDescription = "Cofre de palavras-passe offline";
+    private const string ShortcutDescription = "Cofre de passwords offline";
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 

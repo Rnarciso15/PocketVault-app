@@ -35,9 +35,9 @@ public sealed class IdleAnimationTests
             try
             {
                 WaitFor(TimeSpan.FromMilliseconds(1200));
-                AssertAtRest(window, "bloqueado");
+                AssertAtRest(window, "bloqueado", expectLogoBreath: true);
 
-                ProveTheProbeSeesASpinner(window);
+                ProveTheProbeSeesASpinner(window, baseline: 1);
 
                 WpfTestHost.Pump(fixture.UnlockAsync());
                 foreach (var page in new[] { "Acesso rápido", "Favoritos", "Categorias", "Gerador", "Backups", "Importar", "Segurança", "Notas", "Documentos", "Atalhos" })
@@ -49,7 +49,7 @@ public sealed class IdleAnimationTests
 
                 WpfTestHost.Pump(fixture.Shell.LockAsync());
                 WaitFor(TimeSpan.FromMilliseconds(600));
-                AssertAtRest(window, "bloqueado outra vez");
+                AssertAtRest(window, "bloqueado outra vez", expectLogoBreath: true);
             }
             finally
             {
@@ -152,27 +152,34 @@ public sealed class IdleAnimationTests
         });
     }
 
-    private static void ProveTheProbeSeesASpinner(Window window)
+    private static void ProveTheProbeSeesASpinner(Window window, int baseline = 0)
     {
         var probe = new BusyIndicator { IsActive = true };
         var host = (Panel)((FrameworkElement)window.Content);
         host.Children.Add(probe);
         WpfTestHost.Settle();
-        Assert.True(EndlessClocks() >= 1, "A sonda não viu o spinner de controlo; um zero depois disto não provaria nada.");
+        Assert.True(EndlessClocks() > baseline, "A sonda não viu o spinner de controlo; um zero depois disto não provaria nada.");
         probe.IsActive = false;
         host.Children.Remove(probe);
         WpfTestHost.Settle();
-        Assert.Equal(0, EndlessClocks());
+        Assert.Equal(baseline, EndlessClocks());
     }
 
-    private static void AssertAtRest(Window window, string where)
+    /// <summary>
+    /// <paramref name="expectLogoBreath"/>: no ecrã de bloqueio o logótipo «respira» (decisão de produto), por isso há exatamente um
+    /// relógio sem fim, o do <c>LogoBreath</c>, e a vista diz que o tem; em qualquer outro estado não pode haver nenhum.
+    /// </summary>
+    private static void AssertAtRest(Window window, string where, bool expectLogoBreath = false)
     {
+        var locked = (PocketVault.App.Views.LockedView)window.FindName("LockedLayer");
+        Assert.True(locked.IsLogoBreathing == expectLogoBreath, $"Logótipo a respirar = {locked.IsLogoBreathing} em ({where}).");
         var rings = FindVisualChildren<Wpf.Ui.Controls.ProgressRing>(window);
         Assert.True(rings.Count == 0, $"{rings.Count} ProgressRing na árvore em repouso ({where}).");
         var spinners = FindVisualChildren<Spinner>(window);
         Assert.True(spinners.Count == 0, $"{spinners.Count} spinners na árvore em repouso ({where}).");
         var endless = DescribeEndlessClocks();
-        Assert.True(endless.Count == 0, $"{endless.Count} animações sem fim ativas em repouso ({where}): {string.Join(" | ", endless)}");
+        var allowed = expectLogoBreath ? 1 : 0;
+        Assert.True(endless.Count == allowed, $"{endless.Count} animações sem fim ativas em repouso ({where}), esperadas {allowed}: {string.Join(" | ", endless)}");
     }
 
     private static Window OffscreenWindow(Window window)

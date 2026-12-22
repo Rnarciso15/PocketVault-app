@@ -10,6 +10,7 @@
 //    lado maior fica limitado a MAX_IMAGE_DIMENSION. GIF passa a PNG (só o primeiro fotograma).
 //  - Mostrar = decifrar localmente e desenhar num <canvas> (sem <img>, sem URLs blob:, sem alargar a CSP img-src).
 // O codificador (decode/encode) é injetado para os testes; no browser usa createImageBitmap + canvas.
+import { t, tf } from "../i18n/i18n.js";
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGE_DIMENSION = 2560;
@@ -41,7 +42,7 @@ export function defaultAlt(fileName) {
 }
 
 export function imageReference(id, alt) {
-    if (!ID.test(String(id))) throw new Error("Identificador de imagem inválido.");
+    if (!ID.test(String(id))) throw new Error(t("Identificador de imagem inválido."));
     return `![${sanitizeAlt(alt)}](pv-doc:${id})`;
 }
 
@@ -65,18 +66,18 @@ export function insertImageReference({ value, selectionStart: start, selectionEn
 /// Valida, descodifica, redimensiona e reescreve uma imagem escolhida ou colada. Lança Error com mensagem para o utilizador.
 export async function prepareImage(file, codec) {
     if (!file || typeof file.arrayBuffer !== "function") throw new Error("Não foi possível ler a imagem.");
-    if (file.size > MAX_IMAGE_BYTES) throw new Error("A imagem tem mais de 10 MB.");
+    if (file.size > MAX_IMAGE_BYTES) throw new Error(t("A imagem tem mais de 10 MB."));
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.length > MAX_IMAGE_BYTES) throw new Error("A imagem tem mais de 10 MB.");
+    if (bytes.length > MAX_IMAGE_BYTES) throw new Error(t("A imagem tem mais de 10 MB."));
     const type = sniffImageType(bytes);
-    if (!type) throw new Error("Só se aceitam imagens PNG, JPEG, WebP ou GIF.");
+    if (!type) throw new Error(t("Só se aceitam imagens PNG, JPEG, WebP ou GIF."));
     const bitmap = await codec.decode(new Blob([bytes], { type }));
     let blob;
     try {
         const size = fitWithin(bitmap.width, bitmap.height);
         blob = await codec.encode(bitmap, size, type === "image/gif" ? "image/png" : type);
     } finally { bitmap.close?.(); }
-    if (!blob) throw new Error("Não foi possível preparar a imagem.");
+    if (!blob) throw new Error(t("Não foi possível preparar a imagem."));
     return { blob, mediaType: blob.type || type, alt: defaultAlt(file.name), fileName: `${defaultAlt(file.name)}.${(blob.type || type).split("/")[1].replace("jpeg", "jpg")}` };
 }
 

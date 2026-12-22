@@ -17,7 +17,7 @@ public sealed class FeedbackAdminService(IFeedbackStore store, TimeProvider cloc
         var first = await store.ReadAsync(query with { Offset = 0, Limit = ExportPageSize }, ct);
         if (first.Total > MaximumExportRows) return null;
 
-        var output = new StringBuilder("id,kind,category,status,createdUtc,rating,comment,name,email,subject,plan,version,platform,contextSource,usability,performance,design,features,value,support,valueContext,usedSupport,recommendation,consentToPublish,consentToPublishName,published,usageContext,guidanceNeeded,improvementPriority\r\n");
+        var output = new StringBuilder("id,kind,category,status,createdUtc,rating,comment,name,email,subject,plan,version,platform,contextSource,usability,performance,design,features,value,support,valueContext,usedSupport,recommendation,consentToPublish,consentToPublishName,published,usageContext,guidanceNeeded,improvementPriority,areaEase,painPoints,usageDuration\r\n");
         for (var offset = 0; offset < first.Total; offset += ExportPageSize)
         {
             var page = offset == 0 ? first : await store.ReadAsync(query with { Offset = offset, Limit = ExportPageSize }, ct);
@@ -29,7 +29,7 @@ public sealed class FeedbackAdminService(IFeedbackStore store, TimeProvider cloc
                     Number(entry.Ratings.Usability), Number(entry.Ratings.Performance), Number(entry.Ratings.Design),
                     Number(entry.Ratings.Features), Number(entry.Ratings.Value), Number(entry.Ratings.Support), entry.ValueContext,
                     entry.UsedSupport.ToString(), Number(entry.Recommendation), entry.ConsentToPublish.ToString(),
-                    entry.ConsentToPublishName.ToString(), entry.Published.ToString(), entry.UsageContext, entry.GuidanceNeeded, entry.ImprovementPriority
+                    entry.ConsentToPublishName.ToString(), entry.Published.ToString(), entry.UsageContext, entry.GuidanceNeeded, entry.ImprovementPriority, entry.AreaEase, entry.PainPoints, entry.UsageDuration
                 }.Select(FeedbackService.CsvCell)));
         }
 

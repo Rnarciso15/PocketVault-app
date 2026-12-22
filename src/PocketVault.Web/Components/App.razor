@@ -34,11 +34,13 @@
     <link rel="stylesheet" href="@Assets["css/shell.css"]" />
     <link rel="stylesheet" href="@Assets["css/tiles.css"]" />
     <link rel="stylesheet" href="@Assets["css/drawer.css"]" />
+    <link rel="stylesheet" href="@Assets["css/note-sheet.css"]" />
     <link rel="stylesheet" href="@Assets["css/sharing.css"]" />
     <link rel="stylesheet" href="@Assets["css/account.css"]" />
     <link rel="stylesheet" href="@Assets["css/image-drop-zone.css"]" />
     <link rel="stylesheet" href="@Assets["css/workspace.css"]" />
     <link rel="stylesheet" href="@Assets["css/access.css"]" />
+    <link rel="stylesheet" href="@Assets["css/motion-pack.css"]" />
     <link rel="stylesheet" href="@Assets["consent.css"]" />
     <link rel="stylesheet" href="@Assets["css/site-footer.css"]" />
     }
@@ -52,7 +54,9 @@
     <div id="pv-consent-root" data-permanent></div>
     <Routes />
     <ClientScripts Administrative="Administrative" />
-    @if (!Administrative)
+    @* O cofre não usa o Blazor no browser. A navegação melhorada dele intercetava o «Voltar» e repunha o HTML do servidor
+       por cima do cofre aberto (ecrã bloqueado com as chaves ainda em memória), por isso não se carrega nessas rotas. *@
+    @if (!Administrative && !VaultApp)
     {
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     }
@@ -63,4 +67,6 @@
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     private bool Administrative => HttpContext?.Request.Path.StartsWithSegments("/admin") == true;
+    private static readonly string[] VaultRoutes = ["/vault", "/app", "/entrar", "/criar-conta", "/login", "/vault-demo", "/vault-local"];
+    private bool VaultApp => VaultRoutes.Any(route => string.Equals(HttpContext?.Request.Path.Value?.TrimEnd('/'), route, StringComparison.OrdinalIgnoreCase));
 }

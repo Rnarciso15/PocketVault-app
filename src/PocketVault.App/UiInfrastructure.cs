@@ -3,6 +3,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App;
 
@@ -28,9 +29,9 @@ public sealed class WindowsCsvExportPicker : ICsvExportPicker
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Guardar as palavras-passe exportadas",
-            Filter = "Ficheiros CSV (*.csv)|*.csv",
-            FileName = "pocketvault-palavras-passe.csv",
+            Title = Loc.Get("UiInfrastructure_GuardarAsPalavrasPasseExportadas"),
+            Filter = Loc.Get("UiInfrastructure_FicheirosCSVCsvCsv"),
+            FileName = "pocketvault-passwords.csv",
             DefaultExt = ".csv",
             AddExtension = true,
             OverwritePrompt = true
@@ -45,8 +46,8 @@ public sealed class WindowsCsvFilePicker : ICsvFilePicker
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Escolher ficheiro CSV para importar",
-            Filter = "Ficheiros CSV (*.csv)|*.csv|Todos os ficheiros (*.*)|*.*",
+            Title = Loc.Get("UiInfrastructure_EscolherFicheiroCSVParaImportar"),
+            Filter = Loc.Get("UiInfrastructure_FicheirosCSVCsvCsvTodos"),
             CheckFileExists = true,
             Multiselect = false,
             DereferenceLinks = true
@@ -154,7 +155,7 @@ public enum DraftDecision { Save, Discard, Cancel }
 public enum OpenOutsideDecision { Cancel, Export, Open }
 public interface IUiDialogService
 {
-    Task<bool> ConfirmAsync(string message, string title = "Tens a certeza?", string confirmLabel = "Continuar");
+    Task<bool> ConfirmAsync(string message, string? title = null, string? confirmLabel = null);
     Task<DraftDecision> ResolveDraftAsync(string title = "PocketVault");
     Task InformAsync(string message, string title = "PocketVault");
 
@@ -177,8 +178,10 @@ public interface IUiDialogService
 }
 public sealed class WpfUiDialogService : IUiDialogService
 {
-    public Task<bool> ConfirmAsync(string message, string title = "Tens a certeza?", string confirmLabel = "Continuar")
+    public Task<bool> ConfirmAsync(string message, string? title = null, string? confirmLabel = null)
     {
+        title ??= Loc.Get("UiInfrastructure_TensACerteza");
+        confirmLabel ??= Loc.Get("Import_Continuar");
         var dialog = new Views.ConfirmDialog(message, title, confirmLabel) { Owner = System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? System.Windows.Application.Current.MainWindow };
         dialog.ShowDialog();
         return Task.FromResult(dialog.Confirmed);
@@ -240,8 +243,8 @@ public sealed class WindowsDocumentFilePicker : Presentation.IDocumentFilePicker
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Escolher fotografia de perfil",
-            Filter = "Imagens JPEG ou PNG (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
+            Title = Loc.Get("DocumentGateway_EscolherFotografiaDePerfil"),
+            Filter = Loc.Get("UiInfrastructure_ImagensJPEGOuPNGJpg"),
             CheckFileExists = true,
             Multiselect = false,
             DereferenceLinks = true
@@ -254,7 +257,7 @@ public sealed class WindowsDocumentFilePicker : Presentation.IDocumentFilePicker
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = title,
-            Filter = "Todos os ficheiros (*.*)|*.*",
+            Filter = Loc.Get("UiInfrastructure_TodosOsFicheiros"),
             CheckFileExists = true,
             Multiselect = false,
             DereferenceLinks = true
@@ -266,9 +269,9 @@ public sealed class WindowsDocumentFilePicker : Presentation.IDocumentFilePicker
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Exportar documento para fora do cofre",
+            Title = Loc.Get("UiInfrastructure_ExportarDocumentoParaForaDo"),
             FileName = suggestedName,
-            Filter = "Todos os ficheiros (*.*)|*.*",
+            Filter = Loc.Get("UiInfrastructure_TodosOsFicheiros"),
             OverwritePrompt = false,
             AddExtension = false
         };

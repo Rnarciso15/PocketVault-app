@@ -41,7 +41,7 @@
         {
             "id": "account",
             "title": "Proteger o acesso",
-            "body": "O kit de recuperação deixa-te voltar a entrar se esqueceres a palavra-passe principal. Guarda-o fora deste computador: sem ele, ninguém a recupera.",
+            "body": "O kit de recuperação deixa-te voltar a entrar se esqueceres a password principal. Guarda-o fora deste computador: sem ele, ninguém a recupera.",
             "foot": null,
             "actions": {
                 "desktop": "Abrir a Segurança",
@@ -53,7 +53,7 @@
                 },
                 "web": {
                     "demo": "Esta demonstração não tem conta nem recuperação: nada fica guardado depois de recarregares.",
-                    "local": "Este cofre só existe neste browser e não tem conta nem Authenticator. Guarda a palavra-passe principal fora do browser.",
+                    "local": "Este cofre só existe neste browser e não tem conta nem Authenticator. Guarda a password principal fora do browser.",
                     "account": "A tua conta pede um código do Authenticator. Guarda os códigos de recuperação num sítio seguro, fora deste browser."
                 }
             }
@@ -61,7 +61,7 @@
         {
             "id": "timings",
             "title": "Bloqueio e área de transferência",
-            "body": "Dois tempos protegem-te num computador partilhado: o bloqueio automático do cofre e a limpeza da área de transferência depois de copiares uma palavra-passe. Tempos mais curtos protegem mais.",
+            "body": "Dois tempos protegem-te num computador partilhado: o bloqueio automático do cofre e a limpeza da área de transferência depois de copiares uma password. Tempos mais curtos protegem mais.",
             "foot": null,
             "actions": {
                 "desktop": "Guardar",
@@ -73,8 +73,8 @@
                 },
                 "web": {
                     "demo": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos.",
-                    "local": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos. O browser não garante a limpeza da área de transferência: evita copiar palavras-passe num computador partilhado.",
-                    "account": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos. O browser não garante a limpeza da área de transferência: evita copiar palavras-passe num computador partilhado."
+                    "local": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos. O browser não garante a limpeza da área de transferência: evita copiar passwords num computador partilhado.",
+                    "account": "Nesta página o bloqueio é automático. No Windows escolhes os dois tempos. O browser não garante a limpeza da área de transferência: evita copiar passwords num computador partilhado."
                 }
             }
         },
@@ -101,7 +101,7 @@
         {
             "id": "extension",
             "title": "Preencher no browser",
-            "body": "A extensão do PocketVault preenche as palavras-passe nos sites quando lhe pedes. Instalá-la é opcional.",
+            "body": "A extensão do PocketVault preenche as passwords nos sites quando lhe pedes. Instalá-la é opcional.",
             "foot": null,
             "actions": {
                 "desktop": "Ver como instalar",
@@ -113,7 +113,7 @@
                 },
                 "web": {
                     "demo": "Na demonstração a extensão não se liga.",
-                    "local": "Neste cofre local a extensão não preenche palavras-passe. Para a usar, cria uma conta e usa o cofre alojado.",
+                    "local": "Neste cofre local a extensão não preenche passwords. Para a usar, cria uma conta e usa o cofre alojado.",
                     "account": "Instala a extensão no Chrome ou no Edge e entra com a tua conta."
                 }
             }
@@ -121,7 +121,7 @@
         {
             "id": "logos",
             "title": "Mostrar os logos dos sites?",
-            "body": "O PocketVault pode ir buscar o logo de cada site ao próprio site. Esse site, e a tua rede, ficam a saber que este dispositivo o contactou. O pedido não leva o teu utilizador nem a tua palavra-passe e não passa pelos servidores do PocketVault. Os logos ficam cifrados no teu cofre. Está desligado até escolheres.",
+            "body": "O PocketVault pode ir buscar o logo de cada site ao próprio site. Esse site, e a tua rede, ficam a saber que este dispositivo o contactou. O pedido não leva o teu utilizador nem a tua password e não passa pelos servidores do PocketVault. Os logos ficam cifrados no teu cofre. Está desligado até escolheres.",
             "foot": "Por agora esta escolha só fica guardada: o PocketVault ainda não vai buscar logos.",
             "actions": {
                 "desktop": "Mostrar logos",

@@ -154,6 +154,7 @@
   --pv-motion-easing-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --pv-motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
   --pv-motion-easing-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --pv-motion-easing-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
   --pv-motion-scale-press: 0.98;
   --pv-motion-scale-dialog: 0.98;
   --pv-motion-stagger-step: 30ms;

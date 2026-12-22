@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+import { expandAccountPanels } from "./account-markup.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -165,14 +166,14 @@ test("Vault shows separate three-step forms and uses the PocketVault logo", asyn
     assert.doesNotMatch(markup, /data-vault-bootstrap-secret/);
     assert.doesNotMatch(markup, /data-vault-register-bootstrap-code|data-vault-register-invite-code/);
     assert.match(markup, /data-vault-register-master-password-confirm/);
-    assert.match(markup, /<li[^>]*>Palavra-passe principal<\/li>/);
-    assert.match(markup, /href="\/account\/password-recovery"[^>]*>Esqueceste-te da palavra-passe\?/);
+    assert.match(markup, /<li[^>]*>Password principal<\/li>/);
+    assert.match(markup, /href="\/account\/password-recovery"[^>]*>Esqueceste-te da password\?/);
     assert.doesNotMatch(markup, /data-vault-checking|A verificar a sessão/);
     const coordinator = await readFile(new URL("../../src/PocketVault.Web/Client/security/vault-page.js", import.meta.url), "utf8");
     assert.match(coordinator, /e\.locked\.hidden = loginRoute \|\| \(!\["checking", "signed-in"\]\.includes\(accountState\) \|\| state === "unlocked"\)/);
     assert.match(coordinator, /e\.password\.disabled = accountState !== "signed-in"/);
     assert.doesNotMatch(coordinator, /pendingLoginPassword/);
-    assert.match(coordinator, /diferente da palavra-passe da conta|têm de ser diferentes/);
+    assert.match(coordinator, /diferente da password da conta|têm de ser diferentes/);
     assert.match(coordinator, /master === pendingRegistrationAccountPassword/);
 });
 
@@ -184,7 +185,7 @@ test("vault coordinator does not expose the removed bootstrap handler", async ()
 });
 
 test("account page offers TOTP verified recovery codes and other-session revocation", async () => {
-    const markup = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8");
+    const markup = expandAccountPanels(await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8"));
     assert.match(markup, /data-account-recovery-generate/);
     assert.match(markup, /data-account-revoke-others/);
     assert.match(markup, /uso único/);

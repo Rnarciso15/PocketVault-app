@@ -13,6 +13,7 @@ using PocketVault.Application.Documents;
 using PocketVault.Application.Import;
 using PocketVault.Application.Security;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 namespace PocketVault.App;
 
 /// <summary>
@@ -30,5 +31,5 @@ public sealed record EntryListItem(Guid Id, long Revision, string Name, string U
 {
     /// <summary>Spoken label for the list row; the record default would read out the entry ID.</summary>
     public string AccessibleName =>
-        $"{Name}{(string.IsNullOrWhiteSpace(Username) ? "" : $", {Username}")}, {Category}{(IsFavorite ? ", favorito" : "")}";
+        Name + (string.IsNullOrWhiteSpace(Username) ? "" : ", " + Username) + ", " + Category + (IsFavorite ? Loc.Get("Favorites_FavoriteSuffix") : "");
 }

@@ -26,7 +26,11 @@ import { generatePassword } from "@pocketvault/browser-core/password-generator/p
 import { createAccountSession, PasskeyUnavailableError } from "./account-session.js";
 import { createInitialVaultHeader } from "./browser-unlock.js";
 import { createAutoLock } from "./auto-lock.js";
+import { planImport } from "./vault-csv-import.js";
+import { formatRoute, parseRoute } from "../ui/vault-routes.js";
 import { createMarkdownNoteEditor, renderMarkdownPreview } from "./markdown-note-editor.js";
+import { createAutosaver, createNoteSheet } from "../ui/note-sheet.js";
+import { mountImageDropZone } from "../ui/image-drop-zone.js";
 import { localVaultErrorMessage } from "./vault-local-persistence-errors.js";
 import { kdfAssetErrorMessage } from "./kdf-asset-error.js";
 import { inspectLocalVaultSnapshot } from "./vault-local-startup.js";
@@ -44,12 +48,19 @@ import { normalizeTerm, rank } from "../ui/search.js";
 import { createEmptyState, createTile } from "../ui/tiles.js";
 import { SKELETON_DELAY_MS } from "../ui/skeleton.js";
 import { renderServiceIcon } from "../../../../branding/services/service-icon.js";
+import { currentLanguage, t, tf } from "../i18n/i18n.js";
+import { setButtonBusy } from "../ui/busy-button.js";
+import { createSuccessMark } from "../ui/success-mark.js";
+import { passwordStrength } from "./password-strength.js";
+import { createEmailConfirmationWatcher } from "./email-confirmation-watcher.js";
+import { createAcademicOnboardingApi } from "../account/academic-onboarding.js";
 import { focusFirstDrawerControl, registerDrawerResizeListener, restoreDrawerFocus, setDrawerModalState, trapDrawerTab } from "../ui/drawer-accessibility.js";
 
 const ENTRIES = "entries", FAVORITES = "favorites", FOLDERS = "folders", NOTES = "notes", DOCUMENTS = "documents";
 const IDENTIFIER_SIZE = 16;
 const MASK = "•".repeat(12);
 const COPY_NOTICE_MS = 2500;
+const UNDO_MS = 5000; // prazo de «Anular» depois de apagar uma password
 /// How long a revealed password stays on screen, and the number the page counts down from.
 export const REVEAL_SECONDS = 15;
 // Teclas de caractere único (WCAG 2.1.4): só valem com o foco na lista ou no detalhe, nunca num campo de texto.
@@ -90,12 +101,16 @@ export function isTextEntry(element) {
     const role = element.getAttribute?.("role");
     return role === "textbox" || role === "searchbox" || role === "combobox";
 }
-const STILL = Object.freeze({ enter() {}, layer() {}, dialog() {}, leave(_element, done) { done?.(); } });
+const STILL = Object.freeze({ enter() {}, layer() {}, drawer() {}, slide() {}, cascade() { return 0; }, shrink() {}, settle() { return 0; }, dialog() {}, leave(_element, done) { done?.(); } });
+// Ordem das vistas do cofre: dá a direção do deslize lateral ao mudar de vista (para a frente = para a direita).
+const NAV_ORDER = Object.freeze([ENTRIES, FAVORITES, FOLDERS, NOTES, DOCUMENTS]);
+// Ordem dos passos do registo (a passkey opcional fica entre a password principal e a fotografia): dá a direção do deslize.
+const REGISTER_FLOW = Object.freeze(["register-language", "register-credentials", "register-totp", "register-email", "register-master", "register-passkey", "register-photo"]);
 const SESSION_ENDED = "A sessão da conta terminou. Entra outra vez com o código do Authenticator.";
-const LOCKED_OUT = "A conta está bloqueada durante uns minutos por causa de códigos errados. Tenta mais tarde.";
+const LOCKED_OUT = "Conta bloqueada por uns minutos (códigos errados). Tenta mais tarde.";
 
-const TITLES = Object.freeze({ [ENTRIES]: "Palavras-passe", [FAVORITES]: "Favoritos", [FOLDERS]: "Pastas", [NOTES]: "Notas", [DOCUMENTS]: "Documentos" });
-const PLURALS = Object.freeze({ [ENTRIES]: ["palavra-passe", "palavras-passe"], [FAVORITES]: ["favorito", "favoritos"], [FOLDERS]: ["pasta", "pastas"], [NOTES]: ["nota", "notas"], [DOCUMENTS]: ["documento", "documentos"] });
+const TITLES = Object.freeze({ [ENTRIES]: "Passwords", [FAVORITES]: "Favoritos", [FOLDERS]: "Pastas", [NOTES]: "Notas", [DOCUMENTS]: "Documentos" });
+const PLURALS = Object.freeze({ [ENTRIES]: ["password", "passwords"], [FAVORITES]: ["favorito", "favoritos"], [FOLDERS]: ["pasta", "pastas"], [NOTES]: ["nota", "notas"], [DOCUMENTS]: ["documento", "documentos"] });
 
 export class BrowserVaultPageError extends Error {
     constructor() { super("Vault is unavailable."); this.name = "BrowserVaultPageError"; }
@@ -109,51 +124,54 @@ const SIGN_IN_ROUTES = new Set(["/entrar", "/criar-conta", "/login"]);
 // Um assunto por ecrã: cada passo da entrada e do registo tem o seu título e a sua frase, e o foco vai para o título
 // quando o passo muda. Os passos «login-*» entram; os «register-*» criam a conta.
 const SIGN_IN_STEPS = Object.freeze({
-    "login": ["Entrar no PocketVault", "A palavra-passe da conta e o Authenticator validam o acesso. A palavra-passe principal abre o cofre neste browser."],
-    "login-password": ["Palavra-passe da conta", "Escreve a palavra-passe da conta para continuar."],
-    "login-totp": ["Confirma com o Authenticator", "Escreve o código de 6 dígitos que a aplicação mostra neste momento."],
-    "register-credentials": ["Cria a tua conta", "Define o email e a palavra-passe da conta. Se já tens conta, entra para continuar."],
-    "register-totp": ["Liga o Authenticator", "Lê o QR com a aplicação Authenticator e escreve o código que ela mostra."],
-    "register-master": ["Define a palavra-passe principal", "É a chave do teu cofre. Fica só neste browser e tem de ser diferente da palavra-passe da conta."],
-    "register-passkey": ["Entrar mais depressa", "Uma passkey permite entrar neste dispositivo sem escrever a palavra-passe da conta."]
+    "login": ["Entrar no PocketVault", "A password da conta e o Authenticator validam o acesso. A password principal abre o cofre."],
+    "login-password": ["Password da conta", "Escreve a password da conta para continuar."],
+    "login-totp": ["Confirma com o Authenticator", "Escreve o código de 6 dígitos da aplicação."],
+    "register-language": ["Cria a tua conta", "Escolhe o idioma da interface. Podes mudá-lo mais tarde na tua conta."],
+    "register-credentials": ["Cria a tua conta", "Define o email e a password da conta."],
+    "register-totp": ["Liga o Authenticator", "Lê o QR e escreve o código da aplicação."],
+    "register-email": ["Confirma o email", "Abre a ligação que te enviámos. Esta página avança sozinha."],
+    "register-master": ["Define a password principal", "Cifra o teu cofre e fica só neste browser. Tem de ser diferente da password da conta."],
+    "register-passkey": ["Entrar mais depressa", "Entra neste dispositivo sem escrever a password."],
+    "register-photo": ["Fotografia (opcional)", "Escolhe uma fotografia para a tua conta, ou salta este passo e adiciona-a mais tarde."]
 });
 // Registo aberto (ADR-0092, adenda de 2026-11-17): cada pessoa cria a sua conta, sem código de proprietário nem convite.
-const OPEN_REGISTRATION_CREDENTIALS = Object.freeze(["Cria a tua conta", "Define o email e a palavra-passe da conta. Cada pessoa fica com a sua conta e o seu cofre pessoal. Se já tens conta, entra para continuar."]);
-const REGISTER_STEPS = Object.freeze(["register-credentials", "register-totp", "register-master"]);
-const RECOVERY_SIGN_IN = Object.freeze(["Usa um código de recuperação", "Escreve um dos códigos de recuperação de uso único que guardaste. Cada código só funciona uma vez."]);
+const OPEN_REGISTRATION_CREDENTIALS = Object.freeze(["Cria a tua conta", "Define o email e a password da conta."]);
+const REGISTER_STEPS = Object.freeze(["register-language", "register-credentials", "register-totp", "register-email", "register-master", "register-photo"]);
+const RECOVERY_SIGN_IN = Object.freeze(["Usa um código de recuperação", "Escreve um código de recuperação. Cada um só funciona uma vez."]);
 
 // O mesmo ecrã cria o cofre local (Desktop) e retoma um registo Web interrompido; só o texto muda.
 const LOCAL_CREATE_COPY = Object.freeze({
     title: "Criar cofre local",
-    lead: "Este perfil ainda não tem um cofre. Define e confirma uma palavra-passe principal para o criar.",
+    lead: "Define e confirma uma password principal para criar o cofre.",
     button: "Criar cofre local"
 });
 const SETUP_COPY = Object.freeze({
-    title: "Termina a criação do cofre",
-    lead: "A tua conta está criada, mas o cofre ainda não. Define uma palavra-passe principal, diferente da palavra-passe da conta: cifra o cofre neste browser e ninguém a consegue recuperar por ti.",
+    title: "Cria a password principal do cofre",
+    lead: "Último passo: a conta está pronta, falta o cofre. Define uma password principal, diferente da da conta, e confirma-a. Não há recuperação: sem ela, ninguém consegue abrir o cofre.",
     button: "Criar cofre"
 });
-const LOCAL_IMAGES_UNAVAILABLE = "As imagens nas notas exigem o cofre Web com conta; o cofre local não as guarda.";
-const SETUP_EXISTS = "O cofre já existe. Introduz a respetiva palavra-passe principal para o desbloquear.";
+const LOCAL_IMAGES_UNAVAILABLE = "As imagens nas notas precisam do cofre Web com conta.";
+const SETUP_EXISTS = "O cofre já existe. Escreve a password principal para o abrir.";
 // O cofre é grande de mais para abrir de uma só vez e a leitura por partes também falhou (I3). O cofre existe e não foi alterado.
-const LARGE_VAULT_READ_FAILED = "O cofre é grande e não foi possível lê-lo por partes agora. Os dados não foram alterados; tenta outra vez dentro de alguns minutos.";
+const LARGE_VAULT_READ_FAILED = "Não foi possível ler o cofre agora. Os dados estão intactos. Tenta daqui a pouco.";
 // Falha ao guardar uma nota: diz a causa e o passo seguinte, junto à barra do editor. O texto escrito nunca se perde.
 function noteSaveFailureMessage(error, editing, sealed = true) {
     const what = editing ? "as alterações" : "a nota";
-    const kept = "O texto continua aqui";
+    const kept = t("O texto continua aqui");
     if (error?.name === "VaultRecordTransportError") {
-        if (error.network) return `Não foi possível guardar ${what}: sem ligação ao servidor. ${kept}; verifica a ligação e carrega em Guardar.`;
-        if (error.status === 413) return `A nota é grande de mais para guardar. ${kept}; encurta o texto e carrega em Guardar outra vez.`;
-        if (error.status === 429) return `Não foi possível guardar ${what}: houve demasiados pedidos seguidos. ${kept}; espera um minuto e carrega em Guardar.`;
-        if (error.status === 403) return `Esta conta não pode guardar no cofre Web agora. ${kept}; copia o texto ou tenta mais tarde.`;
-        if (error.status >= 500) return `Não foi possível guardar ${what}: o servidor não respondeu bem agora. ${kept}; tenta outra vez dentro de instantes.`;
-        return `Não foi possível guardar ${what}: o servidor recusou o pedido. ${kept}; carrega em Guardar para tentar outra vez.`;
+        if (error.network) return `${tf("Não foi possível guardar {what}: sem ligação.", { what: t(what) })} ${kept}.`;
+        if (error.status === 413) return `${t("A nota é grande de mais para guardar.")} ${kept}.`;
+        if (error.status === 429) return `${tf("Não foi possível guardar {what}: pedidos a mais. Espera um minuto.", { what: t(what) })} ${kept}.`;
+        if (error.status === 403) return `${t("Esta conta não pode guardar agora.")} ${kept}: copia o texto.`;
+        if (error.status >= 500) return `${tf("Não foi possível guardar {what}: o servidor falhou. Tenta daqui a pouco.", { what: t(what) })} ${kept}.`;
+        return `${tf("Não foi possível guardar {what}: o servidor recusou.", { what: t(what) })} ${kept}.`;
     }
-    if (!sealed) return `Não foi possível cifrar ${what === "a nota" ? "a nota" : "as alterações"} neste browser. ${kept}; carrega em Guardar para tentar outra vez.`;
-    return `Não foi possível guardar ${what}: o pedido não terminou bem. ${kept}; carrega em Guardar para tentar outra vez.`;
+    if (!sealed) return `${tf("Não foi possível cifrar {what} neste browser.", { what: t(what) })} ${kept}.`;
+    return `${tf("Não foi possível guardar {what}: o pedido falhou.", { what: t(what) })} ${kept}.`;
 }
-const SETUP_FAILED = "Não foi possível criar o cofre. A conta não foi alterada; podes tentar outra vez.";
-const REGISTER_STEP_NAMES = Object.freeze(["Conta", "Authenticator", "Palavra-passe principal"]);
+const SETUP_FAILED = "Não foi possível criar o cofre. Tenta outra vez.";
+const REGISTER_STEP_NAMES = Object.freeze(["Idioma", "Conta", "Authenticator", "Email", "Password principal", "Fotografia"]);
 // O erro tem a sua região (role="alert") e liga-se ao campo com aria-describedby; este é o id dessa região em Vault.razor.
 const SIGNIN_ERROR_ID = "vault-signin-error";
 
@@ -175,13 +193,13 @@ function copyNoticeText(updatedUtc) {
     if (!Number.isFinite(updatedUtc)) return "";
     const date = new Date(updatedUtc);
     const two = value => String(value).padStart(2, "0");
-    return `Última atualização: ${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()}.`;
+    return `${t("Última atualização")}: ${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()}.`;
 }
 
 const byName = items => [...items].sort((a, b) => a.name.localeCompare(b.name));
 const byRecent = items => [...items].sort((a, b) => b.updatedUtc - a.updatedUtc || a.title.localeCompare(b.title));
 const byFileName = items => [...items].sort((a, b) => a.fileName.localeCompare(b.fileName));
-const countOf = (nav, count) => `${count} ${PLURALS[nav][count === 1 ? 0 : 1]}`;
+const countOf = (nav, count) => `${count} ${t(PLURALS[nav][count === 1 ? 0 : 1])}`;
 
 // A document's size, the one unavoidable plaintext leak of an encrypted attachment: MB/KB to one
 // decimal place, never more precise than that.
@@ -226,14 +244,6 @@ function foldersOf(entries, notes = []) {
     return [...found.values()]
         .map(({ key, count, noteCount, spellings }) => ({ key, name: nameOf(spellings), count, noteCount }))
         .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-// "2 entradas · 1 nota": what a folder holds, naming only the kinds it actually has.
-function folderContents(entryCount, noteCount) {
-    const parts = [];
-    if (entryCount > 0) parts.push(countOf(ENTRIES, entryCount));
-    if (noteCount > 0) parts.push(countOf(NOTES, noteCount));
-    return parts.join(" · ");
 }
 
 const summarize = (id, note) => Object.freeze({ id, title: note.title, category: note.category, updatedUtc: note.updatedUtc });
@@ -297,10 +307,17 @@ function elementsFor(root) {
         emailContinue: required("[data-vault-email-continue]"),
         loginEmailForm: required("[data-vault-login-email]"),
         registerStepText: required("[data-vault-register-step-text]"),
+        registerLanguage: required("[data-vault-register-language]"),
         accountEmailEcho: required("[data-vault-account-email-echo]"),
         usernameHint: required("[data-vault-account-username-hint]"),
         loginChangeEmail: required("[data-vault-login-change-email]"),
         registerMasterForm: required("[data-vault-register-master]"),
+        // O passo «Email» do registo público: opcional no markup (sem ele o registo segue como antes).
+        registerVerify: root.querySelector("[data-vault-register-verify]"),
+        verifyText: root.querySelector("[data-vault-verify-text]"),
+        verifyResend: root.querySelector("[data-vault-verify-resend]"),
+        verifyCheck: root.querySelector("[data-vault-verify-check]"),
+        verifyStatus: root.querySelector("[data-vault-verify-status]"),
         loginPasswordForm: required("[data-vault-login-password]"),
         accountEmail: required("[data-vault-account-email]"),
         accountPassword: required("[data-vault-account-password]"),
@@ -322,6 +339,13 @@ function elementsFor(root) {
         registerMasterPasswordConfirm: required("[data-vault-register-master-password-confirm]"),
         registerTotp: required("[data-vault-register-totp]"),
         registerPasskey: required("[data-vault-register-passkey]"),
+        // O passo da fotografia é opcional: sem o markup (ou sem canvas) o registo segue direto para o cofre.
+        registerPhoto: root.querySelector("[data-vault-register-photo]"),
+        registerPhotoZone: root.querySelector("[data-vault-register-photo-zone]"),
+        photoCanvas: root.querySelector("[data-vault-photo-canvas]"),
+        photoPlaceholder: root.querySelector("[data-vault-photo-placeholder]"),
+        photoNote: root.querySelector("[data-vault-photo-note]"),
+        photoSkip: root.querySelector("[data-vault-photo-skip]"),
         passkeyAdd: required("[data-vault-passkey-add]"),
         passkeySkip: required("[data-vault-passkey-skip]"),
         code: required("[data-vault-code]"),
@@ -345,6 +369,8 @@ function elementsFor(root) {
         localCreateConfirm: required("[data-vault-local-create-confirm]"),
         localCreateButton: required("[data-vault-local-create-button]"),
         localCreateStatus: required("[data-vault-local-create-status]"),
+        localCreateStrength: root.querySelector("[data-vault-local-create-strength]"),
+        localCreateLabel: root.querySelector("[data-vault-local-create-label]"),
         localCreateTitle: required("[data-vault-local-create-title]"),
         localCreateLead: required("[data-vault-local-create-lead]"),
         setupSignOut: required("[data-vault-setup-signout]"),
@@ -371,6 +397,12 @@ function elementsFor(root) {
         folderDelete: required("[data-vault-folder-delete]"),
         folderNotice: required("[data-vault-folder-notice]"),
         documentNotice: required("[data-vault-document-notice]"),
+        upload: required("[data-vault-upload]"),
+        uploadBar: required("[data-vault-upload-bar]"),
+        uploadText: required("[data-vault-upload-text]"),
+        undo: required("[data-vault-undo]"),
+        undoText: required("[data-vault-undo-text]"),
+        undoAction: required("[data-vault-undo-action]"),
         search: required("[data-vault-search]"),
         notice: required("[data-vault-copy-notice]"),
         list: required("[data-vault-list]"),
@@ -568,24 +600,24 @@ export function createVaultPageCoordinator(root, deps = {}) {
         pwnedButton.addEventListener("click", async () => {
             if (state !== "unlocked") return;
             const password = e.entryFormPassword.value;
-            if (!password) { say("Escreve ou gera primeiro uma password para verificar."); return; }
+            if (!password) { say(t("Escreve ou gera primeiro uma password para verificar.")); return; }
             if (!consented) {
-                if (!await dialogs.confirm("Vai ser pedido a um serviço público (Have I Been Pwned), através do servidor do PocketVault, se esta password já apareceu em fugas de dados. Só saem do browser 5 caracteres de uma impressão digital da password: nunca a password nem a impressão completa. Só acontece quando carregas neste botão.", "Verificar se está exposta?", "Verificar")) return;
+                if (!await dialogs.confirm(t("Vamos perguntar ao Have I Been Pwned se esta password apareceu em fugas de dados. Só sai do browser uma pequena parte de uma impressão digital, nunca a password."), t("Verificar se está exposta?"), "Verificar")) return;
                 consented = true;
             }
             const g = generation;
-            say("A verificar…");
+            say(t("A verificar…"));
             try {
                 const count = await checker.check(password);
                 if (g !== generation || state !== "unlocked") return;
-                say(count > 0 ? `Esta password já apareceu ${count.toLocaleString("pt-PT")} vezes em fugas de dados conhecidas. Não a uses: cria outra.`
-                    : "Não foi encontrada em fugas de dados conhecidas. Isto não garante que seja forte.");
+                say(count > 0 ? tf("Esta password apareceu {n} vezes em fugas de dados. Cria outra.", { n: count.toLocaleString(currentLanguage()) })
+                    : t("Não foi encontrada em fugas de dados conhecidas. Isto não garante que seja forte."));
             } catch {
                 if (g === generation) say("Não foi possível verificar agora. Não ficou provado que seja segura.");
             }
         });
     }
-    root.querySelector?.("[data-vault-export-open]")?.addEventListener("click", async () => {
+    async function exportEntries() {
         if (state !== "unlocked") return;
         const g = generation;
         const choice = await exportDialog.ask(verifyMasterPassword);
@@ -598,11 +630,41 @@ export function createVaultPageCoordinator(root, deps = {}) {
             link.download = exportCsvFileName(choice.format);
             link.click();
         } finally { schedule(() => URL.revokeObjectURL(url), 0); }
-        e.status.textContent = `${entries.length} palavra(s)-passe exportada(s). O ficheiro não está cifrado: apaga-o depois de importar.`;
-    });
+        const done = tf("Passwords exportadas: {n}. O ficheiro não está cifrado: apaga-o depois de importar.", { n: entries.length });
+        e.status.textContent = done;
+        notice(done, true);
+    }
+    root.querySelector?.("[data-vault-export-open]")?.addEventListener("click", () => void exportEntries());
+
+    // Importar: cada password é cifrada e criada como no formulário. Bloquear ou sair da vista interrompe.
+    async function importEntries(rows, onProgress) {
+        const g = generation;
+        let done = 0;
+        const current = () => g === generation && state === "unlocked";
+        try {
+            for (const row of rows) {
+                if (!current()) break;
+                const entryId = randomIdentifier();
+                const plain = Object.freeze({ id: identifierToGuid(entryId), ...row, tags: [] });
+                const envelope = await session.encryptEntry(entryId, plain);
+                if (!current()) break;
+                await entriesClient.create(vaultIdentifier, entryId, envelope);
+                if (!current()) break;
+                entries = byName([...entries, plain]);
+                done += 1;
+                if (onProgress(done) === false) break;
+            }
+        } catch (error) {
+            if (current() && sessionLost(error)) signedOut(t(SESSION_ENDED));
+            return { done, failed: true };
+        }
+        if (current()) renderList();
+        return { done, failed: done < rows.length };
+    }
+    const importer = Object.freeze({ plan: text => planImport(text, entries), run: importEntries, exportAll: exportEntries });
     const confirmAction = deps.confirmDiscard ?? dialogs.confirm;
     const confirmDiscard = deps.confirmDiscard ??
-        (message => dialogs.confirm(message, "Alterações por guardar", "Continuar"));
+        (message => dialogs.confirm(message, t("Alterações por guardar"), "Continuar"));
     const promptText = deps.promptText ?? dialogs.prompt;
 
     // The vault's own state. "locked" until an unlock has succeeded; "unlocking" while Argon2id runs.
@@ -617,6 +679,10 @@ export function createVaultPageCoordinator(root, deps = {}) {
     // Revisão conhecida de cada documento (ver createRevisionStore): condiciona o update de editar/substituir.
     const documentRevisions = createRevisionStore();
     let nav = ENTRIES;
+    // Perfil ou Definições por cima da lista (null = a lista). As vistas vêm da entrada da página (ui/vault-views.js).
+    const views = deps.views ?? null;
+    let panel = null;
+    let panelTab = "security";
     let folder = null;
     let term = "";
     let selectedEntry = null;
@@ -684,6 +750,26 @@ export function createVaultPageCoordinator(root, deps = {}) {
         // Só a mudança entre o editor ao vivo e o Markdown cru anima (opacidade + 4 px); o outro desaparece de imediato.
         onModeChange: raw => motion.enter(raw ? e.noteFormContent : e.noteEditorLive)
     });
+    // A folha da nota (ui/note-sheet.js): estado de guardar, barra acessível, abertura e gravação automática 1,5 s depois
+    // de parar de escrever. A gravação automática usa o mesmo caminho cifrado do botão Guardar e mantém o editor aberto.
+    const noteSheet = createNoteSheet({
+        doc, screen: e.noteFormPane, toolbar: e.noteEditorToolbar, statusElement: e.noteEditorStatus, editor: noteEditor,
+        onSavedExpired: () => { if (!savingNote) setNoteDirty(dirty); },
+        setTimer: (...args) => schedule(...args), clearTimer: handle => clearSchedule(handle)
+    });
+    let autoSavingNote = false;
+    // Uma nota nova passa a «edit-note» na primeira gravação automática; quem já esperava para sair não é cancelado por isso.
+    let promotedNewNote = false;
+    const noteAutosaveEligible = () => state === "unlocked" && dirty && !noteConflict
+        && (mode === "edit-note" || mode === "new-note") && Boolean(e.noteFormTitle.value.trim());
+    const noteAutosaver = createAutosaver({
+        save: () => (noteAutosaveEligible() ? submitNote({ auto: true }) : Promise.resolve(!dirty)),
+        setTimer: (...args) => schedule(...args), clearTimer: handle => clearSchedule(handle)
+    });
+    // Ao esconder o separador (fechar, mudar de aplicação) grava já o que falta.
+    doc.addEventListener?.("visibilitychange", () => {
+        if (doc.visibilityState === "hidden" && noteAutosaveEligible()) void noteAutosaver.flush();
+    });
     if (localMode) {
         // O botão «Inserir imagem» fica desativado (pelo editor); aqui só se lhe junta a explicação (dica e descrição).
         const imageButton = root.querySelector('[data-markdown-command="image"]');
@@ -704,7 +790,45 @@ export function createVaultPageCoordinator(root, deps = {}) {
     // A password da conta fica em memória só entre o início do registo e a escolha da password principal, para as
     // comparar; nunca vai para storage, URL ou DOM, e é esquecida em erro, abandono, bloqueio e logo após a comparação.
     let pendingRegistrationAccountPassword = null;
+    // O email do registo só serve para o dizer no passo «Email»; não é segredo, mas também não fica depois do assistente.
+    let pendingRegistrationEmail = null;
     let pendingLoginEmail = null;
+    // Email confirmado e visto a desenhar: o avanço espera pelo fim do visto (0 ms sem movimento); só avança uma vez.
+    let emailConfirmedPending = false;
+    // Passo «Email» do registo público: a ligação do email abre-se noutro separador e este ciclo deteta a confirmação.
+    const onboardingApi = deps.onboardingApi ?? createAcademicOnboardingApi();
+    const emailWatcher = createEmailConfirmationWatcher({
+        readState: () => onboardingApi.read(),
+        onConfirmed: () => {
+            if (signinStep !== "register-email" || accountState !== "passkey-setup" || emailConfirmedPending) return;
+            if (e.verifyStatus) e.verifyStatus.textContent = "";
+            const advance = () => { if (signinStep === "register-email") setSigninStep("register-master", { focusTitle: false }); };
+            const wait = motion.settle?.() ?? 0;
+            if (!(wait > 0)) { advance(); return; }
+            emailConfirmedPending = true;
+            e.registerVerify?.setAttribute?.("data-confirmed", "");
+            schedule(advance, wait);
+        },
+        onError: error => {
+            if (e.verifyStatus) e.verifyStatus.textContent = error?.status === 401 ? t("Entra para concluir a conta.") : t("Não foi possível verificar agora. Tenta outra vez.");
+        },
+        schedule: (...args) => schedule(...args),
+        clearSchedule: (...args) => clearSchedule(...args),
+        isHidden: () => doc.hidden === true
+    });
+    // O cofre pode ter sido criado noutro separador (a ligação do email abre um): ao voltar ao passo da password
+    // principal, segue-se para o cofre em vez de pedir uma password que já não serve.
+    async function leaveIfVaultExists() {
+        if (signinStep !== "register-master" || accountState !== "passkey-setup" || signingIn || doc.hidden === true) return;
+        if (await readVaultStatus() !== "exists" || signinStep !== "register-master") return;
+        pendingRegistrationAccountPassword = null;
+        pendingRegistrationEmail = null;
+        e.registerMasterPassword.value = "";
+        e.registerMasterPasswordConfirm.value = "";
+        navigateTo("/vault");
+    }
+    doc.addEventListener?.("visibilitychange", () => void leaveIfVaultExists());
+    doc.defaultView?.addEventListener?.("focus", () => void leaveIfVaultExists());
     let signinErrorField = null;
     let initializeNewVault = !localMode && deps.initializeNewVault === true;
     // Registo interrompido: a conta e a sessão existem mas o cabeçalho do cofre não foi criado (o utilizador saiu entre o
@@ -743,9 +867,18 @@ export function createVaultPageCoordinator(root, deps = {}) {
 
     const removeDrawerResizeListener = registerDrawerResizeListener(doc.defaultView, drawerViewportChanged);
 
+    function lockWarning(seconds) {
+        const box = root.querySelector("[data-vault-lock-warning]");
+        if (!box) return;
+        box.hidden = seconds === null;
+        const count = box.querySelector("[data-vault-lock-count]");
+        if (count) count.textContent = seconds === null ? "" : `${seconds} s`;
+    }
     const autoLock = createAutoLock({
+        warn: lockWarning,
+        ...(deps.preferences ? { idleMs: () => deps.preferences.idleMs() } : {}),
         doc,
-        lock: () => locked("O cofre foi bloqueado por inatividade."),
+        lock: () => locked(t("O cofre foi bloqueado por inatividade.")),
         isUnlocked: () => state === "unlocked",
         now: clock,
         schedule,
@@ -769,7 +902,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
     function markMaskedSecret(masked) {
         if (masked) {
             e.passwordDisplay.setAttribute("role", "img");
-            e.passwordDisplay.setAttribute("aria-label", "Palavra-passe oculta");
+            e.passwordDisplay.setAttribute("aria-label", "Password oculta");
         } else {
             e.passwordDisplay.removeAttribute("role");
             e.passwordDisplay.removeAttribute("aria-label");
@@ -797,6 +930,9 @@ export function createVaultPageCoordinator(root, deps = {}) {
     /// Everything decrypted that the drawer can hold, removed from the document.
     function clearDrawer({ preserveOrigin = false } = {}) {
         resetEntryForm();
+        noteAutosaver.cancel();
+        noteSheet.clearState();
+        promotedNewNote = false;
         noteEditor.reset();
         e.noteFormTitle.value = "";
         noteFolderPicker.clear();
@@ -838,6 +974,9 @@ export function createVaultPageCoordinator(root, deps = {}) {
         target.textContent = message;
         target.className = positive ? "pv-feedback is-positive" : "pv-feedback";
         if (!positive) return;
+        // O visto (decorativo) é desenhado junto ao texto; o pulso vem do estado visual «is-positive».
+        const mark = typeof target.prepend === "function" ? createSuccessMark(doc) : null;
+        if (mark) target.prepend(mark);
         const g = generation;
         feedbackTimer = schedule(() => {
             feedbackTimer = null;
@@ -845,7 +984,18 @@ export function createVaultPageCoordinator(root, deps = {}) {
         }, COPY_NOTICE_MS);
     }
 
-    function notice(message, positive) { showFeedback(e.feedback, message, positive); }
+    // Com o detalhe fechado (copiar na própria linha) o aviso aparece no canto, onde se vê.
+    let toastTimer = null;
+    function notice(message, positive) {
+        showFeedback(e.feedback, message, positive);
+        const toast = root.querySelector("[data-vault-toast]");
+        if (!toast || root.dataset.vaultDetail === "open") return;
+        toast.textContent = message;
+        toast.hidden = false;
+        toast.setAttribute("data-tone", positive ? "ok" : "error");
+        toastTimer = clearTimer(toastTimer);
+        toastTimer = schedule(() => { toast.hidden = true; toast.textContent = ""; }, 4000);
+    }
     function noticeNote(message, positive) { showFeedback(e.noteFeedback, message, positive); }
     function noticeDocument(message, positive) { showFeedback(e.documentFeedback, message, positive); }
 
@@ -917,15 +1067,20 @@ export function createVaultPageCoordinator(root, deps = {}) {
         root.dataset.vaultDetail = "open";
         updateDrawerAccessibility(true);
         if (wasClosed && drawerModal) focusFirstDrawerControl(e.drawer);
-        if (animate) motion.layer(e.drawer);
+        if (animate) motion.drawer(e.drawer);
     }
 
     /// Whether a form with unsaved input may be abandoned: always when there is none, otherwise only with the
     /// user's confirmation. A forced lock (locked()) never goes through this — it always discards, unconditionally.
     function confirmLeaveDrawer() {
-        if (savingEntry || savingNote) return false;
+        if (savingEntry) return false;
+        // Uma gravação automática em curso não bloqueia a saída: espera-se por ela e decide-se a seguir.
+        if (savingNote) return autoSavingNote ? noteAutosaver.settled().then(() => confirmLeaveDrawer()) : false;
         if (selectedDocument && documentSavesInFlight.has(selectedDocument.documentId))
-            return confirmDiscard("A gravação continua depois de saíres. Continuar?");
+            return confirmDiscard(t("A gravação continua depois de saíres. Continuar?"));
+        // Numa nota com título, sair grava primeiro; só se a gravação falhar se pergunta se o texto é para perder.
+        if (noteAutosaveEligible())
+            return noteAutosaver.flush().then(saved => (saved && !dirty) || confirmDiscard("Perdes o que escreveste. Continuar?"));
         return mode === "view" || !dirty || confirmDiscard("Perdes o que escreveste. Continuar?");
     }
 
@@ -941,7 +1096,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const previousFolder = folder;
         const apply = allowed => {
             if (!allowed || state !== "unlocked" || g !== generation || ticket !== leaveRequest ||
-                mode !== previousMode || selectedEntry !== previousEntry || selectedNote !== previousNote ||
+                (mode !== previousMode && !(previousMode === "new-note" && mode === "edit-note" && promotedNewNote)) || selectedEntry !== previousEntry || selectedNote !== previousNote ||
                 selectedDocument !== previousDocument || nav !== previousNav || folder !== previousFolder) return false;
             return action();
         };
@@ -966,7 +1121,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
                     ? null
                     : [...e.list.children].find(tile => tile.getAttribute?.("data-key") === originKey) ?? null;
                 restoreDrawerFocus(origin, e.search, replacement);
-            });
+            }, "end");
         });
     }
 
@@ -1043,7 +1198,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
 
     /// O único sítio que escreve o estado «por guardar» da nota: texto e atributo (ponto) juntos.
     function setNoteDirty(value) {
-        e.noteEditorStatus.textContent = value ? "Por guardar" : "Sem alterações por guardar";
+        e.noteEditorStatus.textContent = value ? "Por guardar" : t("Sem alterações por guardar");
         e.noteEditorStatus.dataset.dirty = String(value);
     }
 
@@ -1055,6 +1210,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         );
         setNoteDirty(dirty);
         updateNoteSaveState();
+        if (noteAutosaveEligible()) noteAutosaver.schedule(); else noteAutosaver.cancel();
     }
 
     function updateNoteSaveState() {
@@ -1070,7 +1226,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             e.entryFormCategory.value = folder?.name ?? "";
             entryFolderPicker.refresh(folderNames());
             mode = "new-entry";
-            e.entryFormHeading.textContent = "Nova palavra-passe";
+            e.entryFormHeading.textContent = "Nova password";
             e.entryFormPane.hidden = false;
             openDrawer(undefined, { animate });
             e.entryFormName.focus?.();
@@ -1084,10 +1240,11 @@ export function createVaultPageCoordinator(root, deps = {}) {
             resetNoteForm();
             noteFolderPicker.refresh(folderNames());
             mode = "new-note";
-            e.noteFormHeading.textContent = "Nova nota";
+            e.noteFormHeading.textContent = t("Nova nota");
             e.noteFormPane.hidden = false;
             root.dataset.vaultNoteEditor = "open";
             openDrawer();
+            noteSheet.opened();
             e.noteFormTitle.focus?.();
         });
     }
@@ -1111,13 +1268,13 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 if (current) latest = await session.decryptEntry(current.recordId, current.envelope);
             } catch (error) {
                 if (g !== generation || state !== "unlocked") return;
-                if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
+                if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
                 const localMessage = localMode ? localVaultErrorMessage(error) : null;
-                notice(localMessage ?? "Não foi possível preparar a edição.", false);
+                notice(localMessage ?? t("Não foi possível preparar a edição."), false);
                 return;
             }
             if (g !== generation || state !== "unlocked" || selectedEntry !== target) return;
-            if (!current) { notice("Esta palavra-passe ainda não pode ser editada.", false); return; }
+            if (!current) { notice(t("Esta password ainda não pode ser editada."), false); return; }
             if (!latest || latest.id !== target.id) { notice("Não foi possível preparar a edição.", false); return; }
             entries = byName(entries.map(item => item.id === latest.id ? latest : item));
             clearDrawer({ preserveOrigin: true });
@@ -1126,7 +1283,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             mode = "edit-entry";
             editingRecordId = current.recordId;
             editingRevision = current.revision;
-            e.entryFormHeading.textContent = "Editar palavra-passe";
+            e.entryFormHeading.textContent = "Editar password";
             e.entryFormPane.hidden = false;
             openDrawer();
             e.entryFormName.focus?.();
@@ -1144,12 +1301,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 if (current) full = await session.decryptNote(current.recordId, current.envelope);
             } catch (error) {
                 if (g !== generation || state !== "unlocked") return;
-                if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-                noticeNote("Não foi possível preparar a edição.", false);
+                if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+                noticeNote(t("Não foi possível preparar a edição."), false);
                 return;
             }
             if (g !== generation || state !== "unlocked" || selectedNote !== target) return;
-            if (!current) { noticeNote("Esta nota ainda não pode ser editada.", false); return; }
+            if (!current) { noticeNote(t("Esta nota ainda não pode ser editada."), false); return; }
             noteRecords = noteRecords.map(record => record.id === target.id
                 ? { id: current.id, recordId: current.recordId, envelope: current.envelope } : record);
             noteSummaries = byRecent(noteSummaries.map(note => note.id === target.id ? summarize(target.id, full) : note));
@@ -1160,10 +1317,11 @@ export function createVaultPageCoordinator(root, deps = {}) {
             editingRecordId = current.recordId;
             editingRevision = current.revision;
             editingNoteCreatedUtc = full.createdUtc;
-            e.noteFormHeading.textContent = "Editar nota";
+            e.noteFormHeading.textContent = t("Editar nota");
             e.noteFormPane.hidden = false;
             root.dataset.vaultNoteEditor = "open";
             openDrawer();
+            noteSheet.opened();
             e.noteFormTitle.focus?.();
         });
     }
@@ -1176,7 +1334,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         if (on) e.entryFormSave.dataset.busy = ""; else delete e.entryFormSave.dataset.busy;
         e.entryFormSaveLabel.textContent = on ? "A guardar…" : "Guardar";
         if (on) {
-            e.entryFormError.textContent = "A guardar…";
+            e.entryFormError.textContent = t("A guardar…");
             e.entryFormError.focus?.();
         } else if (e.entryFormError.textContent === "A guardar…") {
             e.entryFormError.textContent = "";
@@ -1187,6 +1345,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
 
     function busyNoteSave(on) {
         savingNote = on;
+        autoSavingNote = false;
         e.noteFormTitle.disabled = on;
         e.noteFormCategory.disabled = on;
         e.noteFolderSelect.disabled = on;
@@ -1194,7 +1353,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         updateNoteSaveState();
         if (on) e.noteFormSave.dataset.busy = ""; else delete e.noteFormSave.dataset.busy;
         e.noteFormSaveLabel.textContent = on ? "A guardar…" : "Guardar";
-        if (on) e.noteEditorStatus.textContent = "A guardar…";
+        if (on) e.noteEditorStatus.textContent = t("A guardar…");
         else if (noteBaseline !== null) {
             setNoteDirty(dirty);
         }
@@ -1206,14 +1365,14 @@ export function createVaultPageCoordinator(root, deps = {}) {
         return bytes;
     }
 
-    const CONFLICT_MESSAGE = "Isto foi alterado noutro sítio entretanto. Fecha e abre de novo para veres a versão atual.";
+    const CONFLICT_MESSAGE = t("Isto mudou noutro sítio. Fecha e abre de novo.");
 
     async function submitEntry() {
         const editing = mode === "edit-entry";
         if (state !== "unlocked" || savingEntry || (!editing && mode !== "new-entry")) return;
         const name = e.entryFormName.value.trim();
         if (!name) {
-            e.entryFormError.textContent = "O nome é obrigatório.";
+            e.entryFormError.textContent = t("O nome é obrigatório.");
             e.entryFormName.setAttribute("aria-invalid", "true");
             e.entryFormName.setAttribute("aria-describedby", e.entryFormError.id);
             e.entryFormName.focus();
@@ -1250,7 +1409,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             selectEntry(plain);
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
             const localMessage = localMode ? localVaultErrorMessage(error) : null;
             // A conflict while editing offers a choice, because the plaintext to keep and the sealed envelope
             // to retry with are both already in hand; a conflict on create (a fresh random id colliding) is
@@ -1263,25 +1422,39 @@ export function createVaultPageCoordinator(root, deps = {}) {
             }
             e.entryFormError.textContent = localMessage ?? (error instanceof VaultRecordConflictError
                 ? CONFLICT_MESSAGE
-                : (editing ? "Não foi possível guardar as alterações." : "Não foi possível guardar a palavra-passe."));
+                : (editing ? "Não foi possível guardar as alterações." : t("Não foi possível guardar a password.")));
         } finally {
             if (g === generation) busyEntrySave(false);
         }
     }
 
-    async function submitNote() {
+    /// Grava a nota. Manual: fecha o editor e mostra a nota. Automática (`auto`): o editor fica aberto e utilizável, sem
+    /// mexer no foco. Devolve true se ficou gravada.
+    async function submitNote({ auto = false } = {}) {
         const editing = mode === "edit-note";
-        if (state !== "unlocked" || savingNote || !dirty || (!editing && mode !== "new-note")) return;
+        if (state !== "unlocked" || savingNote || !dirty || (!editing && mode !== "new-note")) return false;
         const title = e.noteFormTitle.value.trim();
         if (!title) {
-            e.noteFormError.textContent = "O título é obrigatório.";
+            if (auto) return false;
+            e.noteFormError.textContent = t("O título é obrigatório.");
             e.noteFormTitle.setAttribute("aria-invalid", "true");
             e.noteFormTitle.setAttribute("aria-describedby", e.noteFormError.id);
             e.noteFormTitle.focus();
-            return;
+            return false;
         }
         clearRequiredFieldError(e.noteFormTitle, e.noteFormError);
-        busyNoteSave(true);
+        if (auto) {
+            // Sem busyNoteSave: os campos continuam ativos para se poder escrever durante a gravação.
+            savingNote = true;
+            autoSavingNote = true;
+            updateNoteSaveState();
+            noteSheet.showSaving();
+        } else {
+            noteAutosaver.cancel();
+            busyNoteSave(true);
+        }
+        // O que fica gravado é este instantâneo; o que se escrever entretanto continua por guardar.
+        const written = { title: e.noteFormTitle.value, category: e.noteFormCategory.value, content: noteEditor.getValue() };
         const g = generation;
         const noteId = editing ? editingRecordId : randomIdentifier();
         const category = e.noteFormCategory.value.trim();
@@ -1289,7 +1462,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const plain = Object.freeze({
             id: identifierToGuid(noteId),
             title,
-            content: noteEditor.getValue(),
+            content: written.content,
             category: category ? category : null,
             createdUtc: editing ? editingNoteCreatedUtc : now,
             updatedUtc: now
@@ -1298,13 +1471,34 @@ export function createVaultPageCoordinator(root, deps = {}) {
         let failed = false;
         try {
             envelope = await session.encryptNote(noteId, plain);
-            if (g !== generation || state !== "unlocked") return;
-            if (editing) await notesClient.update(vaultIdentifier, noteId, editingRevision, envelope);
-            else await notesClient.create(vaultIdentifier, noteId, envelope);
-            if (g !== generation || state !== "unlocked") return;
+            if (g !== generation || state !== "unlocked") return false;
+            const result = editing
+                ? await notesClient.update(vaultIdentifier, noteId, editingRevision, envelope)
+                : await notesClient.create(vaultIdentifier, noteId, envelope);
+            if (g !== generation || state !== "unlocked") return false;
             const summary = summarize(plain.id, plain);
             noteSummaries = byRecent([...noteSummaries.filter(item => item.id !== plain.id), summary]);
             noteRecords = [...noteRecords.filter(item => item.id !== plain.id), { id: plain.id, recordId: noteId, envelope }];
+            if (auto) {
+                // A gravação seguinte tem de partir da revisão nova.
+                const revision = result?.revision ?? (await findCurrentRecord(notesClient, plain.id))?.revision;
+                if (g !== generation || state !== "unlocked") return false;
+                if (!editing) {
+                    mode = "edit-note";
+                    promotedNewNote = true;
+                    editingRecordId = noteId;
+                    editingNoteCreatedUtc = now;
+                    e.noteFormHeading.textContent = t("Editar nota");
+                }
+                editingRevision = revision;
+                noteBaseline = written;
+                savingNote = false;
+                autoSavingNote = false;
+                e.noteFormError.textContent = "";
+                refreshNoteDirty();
+                if (!dirty) noteSheet.showSaved();
+                return true;
+            }
             dirty = false;
             clearDrawer({ preserveOrigin: true });
             selectedNote = summary;
@@ -1313,24 +1507,36 @@ export function createVaultPageCoordinator(root, deps = {}) {
             openDrawer();
             renderList({ keepFocus: false });
             // O formulário já fechou: a confirmação vai para a região viva do painel de leitura, onde o utilizador está.
-            noticeNote("Nota guardada.", true);
+            noticeNote(t("Nota guardada."), true);
             // O editor fechou: o foco segue para o título da nota guardada, não para o corpo da página.
             if (!e.drawer.contains?.(doc.activeElement)) e.noteTitle.focus?.();
+            return true;
         } catch (error) {
-            if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
+            if (g !== generation || state !== "unlocked") return false;
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return false; }
             const localMessage = localMode ? localVaultErrorMessage(error) : null;
             if (editing && error instanceof VaultRecordConflictError && envelope) {
                 noteConflict = { noteId, plain, envelope };
                 e.noteFormConflict.hidden = false;
-                return;
+                failed = auto;
+                return false;
             }
             e.noteFormError.textContent = localMessage ?? (error instanceof VaultRecordConflictError
                 ? CONFLICT_MESSAGE
                 : noteSaveFailureMessage(error, editing, envelope !== undefined));
             failed = true;
+            return false;
         } finally {
-            if (g === generation) {
+            if (g === generation && auto) {
+                // Falha da gravação automática: o texto fica no editor e volta-se a tentar na próxima alteração.
+                if (autoSavingNote) {
+                    savingNote = false;
+                    autoSavingNote = false;
+                    updateNoteSaveState();
+                    setNoteDirty(dirty);
+                    if (failed) noteSheet.showError();
+                }
+            } else if (g === generation) {
                 busyNoteSave(false);
                 // Os campos desativam-se enquanto guarda e o foco cai no corpo da página: volta ao editor para continuar.
                 if (failed && state === "unlocked" && !e.noteFormPane.hidden) noteEditor.focus();
@@ -1351,7 +1557,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         try {
             const current = await findCurrentRecord(entriesClient, plain.id);
             if (g !== generation || state !== "unlocked") return;
-            if (!current) { e.entryFormError.textContent = "Esta palavra-passe já não existe."; entryConflict = null; e.entryFormConflict.hidden = true; return; }
+            if (!current) { e.entryFormError.textContent = t("Esta password já não existe."); entryConflict = null; e.entryFormConflict.hidden = true; return; }
             if (keepMine) {
                 await entriesClient.update(vaultIdentifier, entryId, current.revision, envelope);
                 if (g !== generation || state !== "unlocked") return;
@@ -1371,13 +1577,13 @@ export function createVaultPageCoordinator(root, deps = {}) {
             }
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
             const localMessage = localMode ? localVaultErrorMessage(error) : null;
             // Still conflicting (someone keeps editing it) or some other failure: the banner stays, so the
             // owner can try again rather than lose the choice they were in the middle of making.
             e.entryFormError.textContent = localMessage ?? (error instanceof VaultRecordConflictError
-                ? "Continua a mudar noutro sítio; tenta outra vez."
-                : "Não foi possível resolver o conflito.");
+                ? t("Continua a mudar noutro sítio; tenta outra vez.")
+                : t("Não foi possível resolver o conflito."));
         } finally {
             if (g === generation) busyEntrySave(false);
         }
@@ -1391,7 +1597,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         try {
             const current = await findCurrentRecord(notesClient, plain.id);
             if (g !== generation || state !== "unlocked") return;
-            if (!current) { e.noteFormError.textContent = "Esta nota já não existe."; noteConflict = null; e.noteFormConflict.hidden = true; return; }
+            if (!current) { e.noteFormError.textContent = t("Esta nota já não existe."); noteConflict = null; e.noteFormConflict.hidden = true; return; }
             if (keepMine) {
                 await notesClient.update(vaultIdentifier, noteId, current.revision, envelope);
                 if (g !== generation || state !== "unlocked") return;
@@ -1421,72 +1627,126 @@ export function createVaultPageCoordinator(root, deps = {}) {
             }
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
             const localMessage = localMode ? localVaultErrorMessage(error) : null;
             e.noteFormError.textContent = localMessage ?? (error instanceof VaultRecordConflictError
-                ? "Continua a mudar noutro sítio; tenta outra vez."
-                : "Não foi possível resolver o conflito.");
+                ? t("Continua a mudar noutro sítio; tenta outra vez.")
+                : t("Não foi possível resolver o conflito."));
         } finally {
             if (g === generation) busyNoteSave(false);
         }
     }
 
-    async function deleteEntry(target) {
-        if (state !== "unlocked") return;
-        const g = generation;
-        if (!await confirmAction("Apagar esta palavra-passe? Não se pode desfazer.")) return;
-        if (g !== generation || state !== "unlocked") return;
+    // Apagar uma password: o item encolhe e sai da lista de imediato, mas o apagamento no servidor só é pedido passados
+    // UNDO_MS (5 s). Dentro desse prazo «Anular» devolve o item à lista sem ter tocado nos dados. Se o cofre for bloqueado
+    // ou a sessão terminar antes, o pedido de apagamento é enviado já (sem o conteúdo em memória); se falhar, o registo
+    // fica onde estava e nada se perde. Só há um apagamento pendente de cada vez: um segundo conclui o primeiro.
+    let pendingDelete = null, undoNoticeTimer = null;
+
+    function showUndoNotice(message, withAction) {
+        undoNoticeTimer = clearTimer(undoNoticeTimer);
+        e.undoText.textContent = message;
+        e.undoAction.hidden = !withAction;
+        e.undo.hidden = false;
+        if (!withAction) undoNoticeTimer = schedule(() => { undoNoticeTimer = null; if (!pendingDelete) hideUndoNotice(); }, UNDO_MS);
+    }
+
+    function hideUndoNotice() {
+        undoNoticeTimer = clearTimer(undoNoticeTimer);
+        e.undo.hidden = true;
+        e.undoText.textContent = "";
+    }
+
+    function deleteEntry(target) {
+        if (state !== "unlocked" || selectedEntry !== target) return;
+        flushPendingDelete();
+        entries = entries.filter(item => item.id !== target.id);
+        shrinkTile(target.id);
+        closeDrawer();
+        const pending = { target, id: target.id, generation, vaultId: vaultIdentifier, timer: null };
+        pendingDelete = pending;
+        pending.timer = schedule(() => { void commitPendingDelete(pending); }, UNDO_MS);
+        showUndoNotice(t("Password apagada."), true);
+    }
+
+    function undoPendingDelete() {
+        const pending = pendingDelete;
+        if (!pending) return;
+        pendingDelete = null;
+        pending.timer = clearTimer(pending.timer);
+        hideUndoNotice();
+        if (pending.generation !== generation || state !== "unlocked") return;
+        entries = byName([...entries.filter(item => item.id !== pending.id), pending.target]);
+        renderList({ keepFocus: false });
+    }
+
+    // Conclui já o apagamento pendente (outro apagamento, bloqueio, fecho da página); não espera pelo fim do prazo.
+    function flushPendingDelete() {
+        const pending = pendingDelete;
+        if (pending) void commitPendingDelete(pending, { releaseTarget: true });
+    }
+
+    async function commitPendingDelete(pending, { releaseTarget = false } = {}) {
+        if (pendingDelete !== pending) return;
+        pendingDelete = null;
+        pending.timer = clearTimer(pending.timer);
+        hideUndoNotice();
+        // Ao bloquear, o conteúdo descifrado não fica retido à espera da resposta do servidor.
+        const target = releaseTarget ? null : pending.target;
+        pending.target = null;
+        const stillHere = () => pending.generation === generation && state === "unlocked";
+        const restore = message => {
+            if (!stillHere() || !target) return;
+            entries = byName([...entries.filter(item => item.id !== pending.id), target]);
+            renderList({ keepFocus: false });
+            showUndoNotice(message, false);
+        };
         let current;
         try {
-            current = await findCurrentRecord(entriesClient, target.id);
+            const rows = await entriesClient.list(pending.vaultId);
+            current = rows.find(row => row.id === pending.id) ?? null;
+            if (current) await entriesClient.remove(pending.vaultId, current.recordId, current.revision);
         } catch (error) {
-            if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            notice((localMode ? localVaultErrorMessage(error) : null) ?? "Não foi possível apagar a palavra-passe.", false);
-            return;
-        }
-        if (g !== generation || state !== "unlocked" || selectedEntry !== target) return;
-        if (!current) { notice("Esta palavra-passe já não existe.", false); return; }
-        try {
-            await entriesClient.remove(vaultIdentifier, current.recordId, current.revision);
-            if (g !== generation || state !== "unlocked") return;
-            entries = entries.filter(item => item.id !== target.id);
-            closeDrawer();
-        } catch (error) {
-            if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            notice(localMode ? localVaultErrorMessage(error) ?? (error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : "Não foi possível apagar a palavra-passe.")
-                : error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : "Não foi possível apagar a palavra-passe.", false);
+            if (!stillHere()) return;
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            restore(localMode ? localVaultErrorMessage(error) ?? (error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : t("Não foi possível apagar a password."))
+                : error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : t("Não foi possível apagar a password."));
         }
     }
 
     async function deleteNote(target) {
         if (state !== "unlocked" || !inNotesScope()) return;
         const g = generation;
-        if (!await confirmAction("Apagar esta nota? Não se pode desfazer.")) return;
+        if (!await confirmAction(t("Apagar esta nota? Não se pode desfazer."))) return;
         if (g !== generation || state !== "unlocked") return;
+        setButtonBusy(e.noteDelete, true, t("A apagar…"));
+        try { await deleteNoteConfirmed(target, g); } finally { setButtonBusy(e.noteDelete, false); }
+    }
+
+    async function deleteNoteConfirmed(target, g) {
         let current;
         try {
             current = await findCurrentRecord(notesClient, target.id);
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            noticeNote((localMode ? localVaultErrorMessage(error) : null) ?? "Não foi possível apagar a nota.", false);
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            noticeNote((localMode ? localVaultErrorMessage(error) : null) ?? t("Não foi possível apagar a nota."), false);
             return;
         }
         if (g !== generation || state !== "unlocked" || selectedNote !== target) return;
-        if (!current) { noticeNote("Esta nota já não existe.", false); return; }
+        if (!current) { noticeNote(t("Esta nota já não existe."), false); return; }
         try {
             await notesClient.remove(vaultIdentifier, current.recordId, current.revision);
             if (g !== generation || state !== "unlocked") return;
             noteSummaries = noteSummaries.filter(item => item.id !== target.id);
             noteRecords = noteRecords.filter(item => item.id !== target.id);
+            shrinkTile(target.id);
             closeDrawer();
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            noticeNote(localMode ? localVaultErrorMessage(error) ?? (error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : "Não foi possível apagar a nota.")
-                : error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : "Não foi possível apagar a nota.", false);
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            noticeNote(localMode ? localVaultErrorMessage(error) ?? (error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : t("Não foi possível apagar a nota."))
+                : error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : t("Não foi possível apagar a nota."), false);
         }
     }
 
@@ -1495,6 +1755,33 @@ export function createVaultPageCoordinator(root, deps = {}) {
     // (document-upload.js/document-download.js), alcançada pelo contentId do registo. Renomear ou descrever um
     // documento reescreve só o registo de metadados; o conteúdo nunca é reenviado.
 
+    // Barra de progresso do envio: o valor é o dos blocos já enviados (0 a 100); ao concluir mostra o visto e «Documento
+    // enviado» durante COPY_NOTICE_MS. Só atributos e texto (a CSP proíbe estilos em linha); o texto é o que se anuncia.
+    let uploadProgressTimer = null;
+    function showUploadProgress(fraction, file) {
+        uploadProgressTimer = clearTimer(uploadProgressTimer);
+        const percent = Math.max(0, Math.min(100, Math.round(fraction * 100)));
+        e.upload.hidden = false;
+        e.upload.removeAttribute("data-done");
+        e.uploadBar.hidden = false;
+        e.uploadBar.value = percent;
+        e.uploadText.textContent = `${tf("A enviar «{name}»…", { name: fileNameFor(file) })} ${percent}%`;
+    }
+    function finishUploadProgress(succeeded) {
+        uploadProgressTimer = clearTimer(uploadProgressTimer);
+        if (!succeeded) { e.upload.hidden = true; e.uploadText.textContent = ""; return; }
+        e.uploadBar.value = 100;
+        e.upload.setAttribute("data-done", "");
+        e.uploadText.textContent = t("Documento enviado.");
+        const mark = typeof e.uploadText.prepend === "function" ? createSuccessMark(doc) : null;
+        if (mark) e.uploadText.prepend(mark);
+        const g = generation;
+        uploadProgressTimer = schedule(() => {
+            uploadProgressTimer = null;
+            if (g === generation) { e.upload.hidden = true; e.uploadText.textContent = ""; e.upload.removeAttribute("data-done"); }
+        }, COPY_NOTICE_MS);
+    }
+
     async function uploadDocumentFlow(file) {
         if (state !== "unlocked" || uploadingDocument || replacingDocument || nav !== DOCUMENTS) return;
         uploadingDocument = true;
@@ -1502,16 +1789,19 @@ export function createVaultPageCoordinator(root, deps = {}) {
         documentNoticeShow("");
         const g = generation;
         e.newButton.disabled = true;
-        e.newButton.setAttribute("aria-label", "A enviar…");
-        e.newButton.setAttribute("title", "A enviar…");
-        if (e.newButtonLabel) e.newButtonLabel.textContent = "A enviar…";
+        e.newButton.setAttribute("aria-label", t("A enviar…"));
+        e.newButton.setAttribute("title", t("A enviar…"));
+        if (e.newButtonLabel) e.newButtonLabel.textContent = t("A enviar…");
         const documentId = randomIdentifier();
         const controller = typeof AbortController === "function" ? new AbortController() : null;
         uploadController = controller;
         try {
+            showUploadProgress(0, file);
             const uploaded = await uploadDocumentImpl({
                 vaultId: vaultIdentifier, documentId, file, session,
-                transport: documentContentClient, signal: controller?.signal
+                transport: documentContentClient, signal: controller?.signal,
+                // Progresso real: o envio é feito por blocos e cada bloco enviado avança a barra.
+                onProgress: ({ uploadedBytes, totalBytes }) => { if (g === generation) showUploadProgress(totalBytes > 0 ? uploadedBytes / totalBytes : 1, file); }
             });
             if (g !== generation || state !== "unlocked") return;
             const now = clock();
@@ -1536,10 +1826,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
             rememberDocumentRevision(plain.documentId, documentId, created);
             documents = byFileName([...documents, plain]);
             renderList();
+            finishUploadProgress(true);
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            documentNoticeShow("Não foi possível enviar o documento.");
+            finishUploadProgress(false);
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            documentNoticeShow(t("Não foi possível enviar o documento."));
         } finally {
             if (uploadController === controller) uploadController = null;
             if (g === generation) {
@@ -1566,7 +1858,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             documentId: identifierToGuid(documentId),
             contentId: identifierToGuid(uploaded.contentId),
             fileName: fileNameFor(file),
-            description: "Imagem de nota",
+            description: t("Imagem de nota"),
             mediaType: mediaTypeFor(file),
             sizeBytes: uploaded.totalContentBytes,
             contentSha256: uploaded.plaintextSha256,
@@ -1589,7 +1881,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         if (state !== "unlocked" || !/^[0-9a-f]{32}$/.test(id)) throw new Error("Imagem indisponível.");
         const guid = `${id.slice(0, 8)}-${id.slice(8, 12)}-${id.slice(12, 16)}-${id.slice(16, 20)}-${id.slice(20)}`;
         const target = documents.find(item => item.documentId === guid);
-        if (!target || !/^image\/(png|jpeg|webp|gif)$/.test(target.mediaType)) throw new Error("Imagem indisponível.");
+        if (!target || !/^image\/(png|jpeg|webp|gif)$/.test(target.mediaType)) throw new Error(t("Imagem indisponível."));
         return downloadDocumentImpl({
             vaultId: vaultIdentifier, documentId: guidToIdentifier(target.documentId), contentId: guidToIdentifier(target.contentId),
             session, transport: documentContentClient, mimeType: target.mediaType
@@ -1599,7 +1891,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
     async function downloadSelectedDocument(target) {
         if (state !== "unlocked" || selectedDocument !== target) return;
         const g = generation;
-        e.documentDownload.disabled = true;
+        setButtonBusy(e.documentDownload, true, t("A descarregar…"));
         try {
             const blob = await downloadDocumentImpl({
                 vaultId: vaultIdentifier,
@@ -1621,10 +1913,10 @@ export function createVaultPageCoordinator(root, deps = {}) {
             }
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            noticeDocument("Não foi possível descarregar o documento.", false);
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            noticeDocument(t("Não foi possível descarregar o documento."), false);
         } finally {
-            if (g === generation) e.documentDownload.disabled = false;
+            setButtonBusy(e.documentDownload, false);
         }
     }
 
@@ -1648,7 +1940,8 @@ export function createVaultPageCoordinator(root, deps = {}) {
     /// Enquanto a gravação está pendente, o formulário não aceita texto novo nem se descarta: o que se escrevesse
     /// agora perder-se-ia quando a gravação terminasse.
     function setDocumentEditBusy(busy) {
-        for (const control of [e.documentEditSave, e.documentEditCancel, e.documentNameInput, e.documentDescriptionInput]) control.disabled = busy;
+        for (const control of [e.documentEditCancel, e.documentNameInput, e.documentDescriptionInput]) control.disabled = busy;
+        setButtonBusy(e.documentEditSave, busy, t("A guardar…"));
     }
 
     /// Fim de uma gravação ou resolução: tudo volta a estar ativo, exceto os campos de texto enquanto o painel de
@@ -1667,7 +1960,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
     function openDocumentEdit() {
         if (replacingDocument || state !== "unlocked" || nav !== DOCUMENTS || !selectedDocument || mode !== "view") return;
         // Uma gravação anterior deste documento ainda a decorrer: abrir outra edição sobrepor-se-ia a ela.
-        if (documentSavesInFlight.has(selectedDocument.documentId)) { noticeDocument("A gravar o documento… tenta daqui a pouco.", false); return; }
+        if (documentSavesInFlight.has(selectedDocument.documentId)) { noticeDocument(t("A gravar o documento… tenta daqui a pouco."), false); return; }
         documentOperationStart();
         e.documentNameInput.value = selectedDocument.fileName;
         e.documentDescriptionInput.value = safe(selectedDocument.description);
@@ -1744,7 +2037,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
     }
 
     function staleDocumentNotice(target) {
-        documentNoticeShow(`O documento «${target.fileName}» foi alterado noutro sítio; a tua gravação não foi aplicada.`);
+        documentNoticeShow(tf("O documento «{name}» mudou noutro sítio. A gravação não foi aplicada.", { name: target.fileName }));
     }
 
     /// O utilizador saiu da edição durante a gravação: o registo gravado só entra na lista (e avisa), sem
@@ -1762,7 +2055,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         try {
             edited = withEditedMetadata(target, { fileName: e.documentNameInput.value, description: e.documentDescriptionInput.value }, clock());
         } catch {
-            e.documentEditError.textContent = "O nome é obrigatório, tem no máximo 260 caracteres e não pode conter / \\ ou :";
+            e.documentEditError.textContent = t("O nome é obrigatório, tem no máximo 260 caracteres e não pode conter / \\ ou :");
             e.documentNameInput.setAttribute("aria-invalid", "true");
             e.documentNameInput.setAttribute("aria-describedby", e.documentEditError.id);
             e.documentNameInput.focus?.();
@@ -1773,7 +2066,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         // A revisão conhecida desde o carregamento (ou da última gravação), nunca uma consulta fresca: assim uma
         // alteração feita noutro dispositivo dá 409 em vez de ser sobrescrita em silêncio.
         const known = documentRevisions.get(target.documentId);
-        if (!known) { e.documentEditError.textContent = "Não foi possível guardar as alterações."; return; }
+        if (!known) { e.documentEditError.textContent = t("Não foi possível guardar as alterações."); return; }
         const snapshot = { fileName: e.documentNameInput.value, description: e.documentDescriptionInput.value };
         const g = generation;
         const operation = documentEditOperation;
@@ -1798,10 +2091,10 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (sessionLost(error)) {
                 const gone = await documentIsGone(target.documentId);
                 if (g !== generation || state !== "unlocked") return;
-                if (!gone) { signedOut(SESSION_ENDED); return; }
+                if (!gone) { signedOut(t(SESSION_ENDED)); return; }
                 documentRevisions.delete(target.documentId);
-                if (isCurrent()) e.documentEditError.textContent = "Este documento já não existe.";
-                else documentNoticeShow("Este documento já não existe.");
+                if (isCurrent()) e.documentEditError.textContent = t("Este documento já não existe.");
+                else documentNoticeShow(t("Este documento já não existe."));
                 return;
             }
             if (error instanceof VaultRecordConflictError) {
@@ -1814,8 +2107,8 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 e.documentEditError.textContent = CONFLICT_MESSAGE;
                 return;
             }
-            if (isCurrent()) e.documentEditError.textContent = "Não foi possível guardar as alterações.";
-            else documentNoticeShow("Não foi possível guardar as alterações.");
+            if (isCurrent()) e.documentEditError.textContent = t("Não foi possível guardar as alterações.");
+            else documentNoticeShow(t("Não foi possível guardar as alterações."));
         } finally {
             if (g === generation) {
                 documentSavesInFlight.delete(target.documentId);
@@ -1842,8 +2135,8 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (g !== generation || state !== "unlocked") return;
             if (!current) {
                 documentRevisions.delete(plain.documentId);
-                if (isCurrent()) { e.documentEditError.textContent = "Este documento já não existe."; documentConflict = null; e.documentEditConflict.hidden = true; }
-                else documentNoticeShow("Este documento já não existe.");
+                if (isCurrent()) { e.documentEditError.textContent = t("Este documento já não existe."); documentConflict = null; e.documentEditConflict.hidden = true; }
+                else documentNoticeShow(t("Este documento já não existe."));
                 return;
             }
             if (keepMine) {
@@ -1859,20 +2152,20 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 const server = await session.decryptDocumentMetadata(current.recordId, current.envelope);
                 if (g !== generation || state !== "unlocked") return;
                 rememberDocumentRevision(server.documentId, current.recordId, current);
-                if (!applicable()) { mergeSavedDocument(server, "Versão do servidor aberta."); return; }
+                if (!applicable()) { mergeSavedDocument(server, t("Versão do servidor aberta.")); return; }
                 dirty = false;
-                finishDocumentEdit(server, "Versão do servidor aberta.");
+                finishDocumentEdit(server, t("Versão do servidor aberta."));
             }
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
             if (!isCurrent()) {
-                documentNoticeShow(error instanceof VaultRecordConflictError ? `O documento «${target.fileName}» foi alterado noutro sítio; a tua gravação não foi aplicada.` : "Não foi possível resolver o conflito.");
+                documentNoticeShow(error instanceof VaultRecordConflictError ? tf("O documento «{name}» mudou noutro sítio. A gravação não foi aplicada.", { name: target.fileName }) : "Não foi possível resolver o conflito.");
                 return;
             }
             e.documentEditError.textContent = error instanceof VaultRecordConflictError
-                ? "Continua a mudar noutro sítio; tenta outra vez."
-                : "Não foi possível resolver o conflito.";
+                ? t("Continua a mudar noutro sítio; tenta outra vez.")
+                : t("Não foi possível resolver o conflito.");
         } finally {
             if (g === generation) {
                 documentSavesInFlight.delete(target.documentId);
@@ -1887,11 +2180,11 @@ export function createVaultPageCoordinator(root, deps = {}) {
     /// a ligação antiga mantém-se; a nova carga é abortada no conflito ou recolhida mais tarde se o pedido não chegar ao servidor.
     async function replaceSelectedDocument(file) {
         if (state !== "unlocked" || nav !== DOCUMENTS || !selectedDocument || mode !== "view" || replacingDocument || uploadingDocument) return;
-        if (documentSavesInFlight.has(selectedDocument.documentId)) { noticeDocument("A gravar o documento… tenta daqui a pouco.", false); return; }
+        if (documentSavesInFlight.has(selectedDocument.documentId)) { noticeDocument(t("A gravar o documento… tenta daqui a pouco."), false); return; }
         const target = selectedDocument;
         const g = generation;
         replacingDocument = true;
-        e.documentReplace.disabled = true;
+        setButtonBusy(e.documentReplace, true, t("A substituir…"));
         e.documentEdit.disabled = true;
         e.newButton.disabled = true;
         e.documentDelete.disabled = true;
@@ -1904,7 +2197,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         // Depois de o envio confirmar o conteúdo, nunca sair em silêncio: o aviso fica na zona de avisos da lista.
         const stale = () => {
             if (g === generation && state === "unlocked") {
-                documentNoticeShow("O conteúdo foi enviado, mas o documento mudou entretanto. Tenta substituir de novo.");
+                documentNoticeShow(t("O documento mudou entretanto. Tenta substituir outra vez."));
             }
         };
         try {
@@ -1917,42 +2210,42 @@ export function createVaultPageCoordinator(root, deps = {}) {
             // Revisão conhecida (não uma consulta fresca): uma alteração noutro dispositivo dá 409 e nada é
             // sobrescrito; o servidor aborta a nova carga que ficou sem registo.
             const known = documentRevisions.get(target.documentId);
-            if (!known) { noticeDocument("Não foi possível substituir o conteúdo.", false); return; }
+            if (!known) { noticeDocument(t("Não foi possível substituir o conteúdo."), false); return; }
             const envelope = await session.encryptDocumentMetadata(documentId, replaced);
             if (!applicable()) { stale(); return; }
             const written = await documentsClient.update(vaultIdentifier, known.recordId, known.revision, envelope,
                 guidToIdentifier(target.contentId), uploaded.contentId);
             if (g !== generation || state !== "unlocked") return;
             rememberDocumentRevision(replaced.documentId, known.recordId, written);
-            if (applicable()) { finishDocumentEdit(replaced, "Conteúdo substituído."); return; }
+            if (applicable()) { finishDocumentEdit(replaced, t("Conteúdo substituído.")); return; }
             // O update já foi gravado mas o utilizador mudou de vista: só se atualiza a lista em memória e
             // avisa-se, sem tocar na seleção, no painel de detalhe nem no drawer.
             documents = byFileName([...documents.filter(item => item.documentId !== replaced.documentId), replaced]);
             renderList({ keepFocus: false });
-            documentNoticeShow("Conteúdo substituído.");
+            documentNoticeShow(t("Conteúdo substituído."));
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
             if (sessionLost(error)) {
                 if (await documentIsGone(target.documentId)) {
                     if (g !== generation || state !== "unlocked") return;
                     documentRevisions.delete(target.documentId);
-                    noticeDocument("Este documento já não existe.", false);
+                    noticeDocument(t("Este documento já não existe."), false);
                     return;
                 }
                 if (g !== generation || state !== "unlocked") return;
-                signedOut(SESSION_ENDED);
+                signedOut(t(SESSION_ENDED));
                 return;
             }
             const message = error instanceof VaultRecordConflictError
-                ? "Este documento foi alterado noutro sítio entretanto. Bloqueia e volta a abrir o cofre para carregar a versão atual e substitui outra vez."
-                : "Não foi possível substituir o conteúdo.";
+                ? t("Este documento mudou noutro sítio. Bloqueia e abre o cofre outra vez.")
+                : t("Não foi possível substituir o conteúdo.");
             if (mode === "view" && selectedDocument === target) noticeDocument(message, false);
             else documentNoticeShow(message);
         } finally {
             if (replaceController === controller) replaceController = null;
             if (g === generation) {
                 replacingDocument = false;
-                e.documentReplace.disabled = false;
+                setButtonBusy(e.documentReplace, false);
                 e.documentEdit.disabled = false;
                 e.documentDelete.disabled = false;
                 e.newButton.disabled = false;
@@ -1963,29 +2256,35 @@ export function createVaultPageCoordinator(root, deps = {}) {
     async function deleteDocument(target) {
         if (state !== "unlocked") return;
         const g = generation;
-        if (!await confirmAction("Apagar este documento? Não se pode desfazer.")) return;
+        if (!await confirmAction(t("Apagar este documento? Não se pode desfazer."))) return;
         if (g !== generation || state !== "unlocked") return;
+        setButtonBusy(e.documentDelete, true, t("A apagar…"));
+        try { await deleteDocumentConfirmed(target, g); } finally { setButtonBusy(e.documentDelete, false); }
+    }
+
+    async function deleteDocumentConfirmed(target, g) {
         let current;
         try {
             current = await findCurrentRecord(documentsClient, target.documentId);
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            noticeDocument("Não foi possível apagar o documento.", false);
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            noticeDocument(t("Não foi possível apagar o documento."), false);
             return;
         }
         if (g !== generation || state !== "unlocked" || selectedDocument !== target) return;
-        if (!current) { noticeDocument("Este documento já não existe.", false); return; }
+        if (!current) { noticeDocument(t("Este documento já não existe."), false); return; }
         try {
             await documentsClient.remove(vaultIdentifier, current.recordId, current.revision, guidToIdentifier(target.contentId));
             if (g !== generation || state !== "unlocked") return;
             documents = documents.filter(item => item.documentId !== target.documentId);
             documentRevisions.delete(target.documentId);
+            shrinkTile(target.documentId);
             closeDrawer();
         } catch (error) {
             if (g !== generation || state !== "unlocked") return;
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            noticeDocument(error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : "Não foi possível apagar o documento.", false);
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            noticeDocument(error instanceof VaultRecordConflictError ? CONFLICT_MESSAGE : t("Não foi possível apagar o documento."), false);
         }
     }
 
@@ -2033,7 +2332,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             const g = generation;
             const r = ++request;
             const stored = noteRecords.find(record => record.id === note.id);
-            if (!stored) { locked("Não foi possível abrir a nota."); return; }
+            if (!stored) { locked(t("Não foi possível abrir a nota.")); return; }
             try {
                 const full = await session.decryptNote(stored.recordId, stored.envelope);
                 if (state !== "unlocked" || !inNotesScope() || g !== generation || r !== request || selectedNote !== note) return;
@@ -2049,7 +2348,31 @@ export function createVaultPageCoordinator(root, deps = {}) {
     // --- The grid ----------------------------------------------------------------------------------------------
 
     /// What the current view shows, best match first: { kind, items } where kind names how to draw them.
+    // Pesquisar nas listas procura em tudo (decisão de 2026-12-22); nas Pastas continua limitado a pastas.
+    const GROUPS = Object.freeze({ entry: "Passwords", note: "Notas", document: "Documentos" });
+    const sectionKind = () => nav === NOTES ? "note" : nav === DOCUMENTS ? "document" : "entry";
+
+    function searchAll() {
+        const found = {
+            entry: rank(entries, term, { primary: entry => entry.name, secondary: entry => [entry.username, entry.url, entry.category, ...(Array.isArray(entry.tags) ? entry.tags : [])] }),
+            note: rank(byRecent(noteSummaries), term, { primary: note => note.title, secondary: note => [note.category] }),
+            document: rank(byFileName(documents), term, { primary: document => document.fileName, secondary: document => [document.mediaType, safe(document.description)] })
+        };
+        const own = sectionKind();
+        const order = [own, ...Object.keys(GROUPS).filter(type => type !== own)];
+        return { kind: "all", items: order.flatMap(type => found[type].map(value => ({ type, value }))), total: entries.length + noteSummaries.length + documents.length };
+    }
+
+    // Um resultado de outra secção leva primeiro a essa secção: o detalhe e as suas ações são os de sempre.
+    async function openResult(type, item, select) {
+        const target = type === "note" ? NOTES : type === "document" ? DOCUMENTS : ENTRIES;
+        if (nav === target || (type === "entry" && nav === FAVORITES)) { await select(); return; }
+        if (await setNav(target) === false || nav !== target) return;
+        await select();
+    }
+
     function visible() {
+        if (term && nav !== FOLDERS) return searchAll();
         if (nav === NOTES) {
             const items = rank(byRecent(noteSummaries), term, { primary: note => note.title, secondary: note => [note.category] });
             return { kind: "note", items, total: noteSummaries.length };
@@ -2061,26 +2384,19 @@ export function createVaultPageCoordinator(root, deps = {}) {
             });
             return { kind: "document", items, total: documents.length };
         }
+        // As pastas guardam só passwords (decisão de 2026-12-22): as notas veem-se em Notas, mesmo que tenham categoria.
         if (nav === FOLDERS && folder === null) {
-            const folders = foldersOf(entries, noteSummaries);
+            const folders = foldersOf(entries);
             const items = rank(folders, term, { primary: item => item.name });
             return { kind: "folder", items, total: folders.length };
         }
         if (nav === FOLDERS) {
-            // A folder holds entries first, then its notes (newest first); each tile keeps its own kind.
-            const inside = value => typeof value.category === "string" && value.category.toLocaleLowerCase() === folder.key;
-            const contents = [
-                ...entries.filter(inside).map(value => ({ type: "entry", value })),
-                ...byRecent(noteSummaries.filter(inside)).map(value => ({ type: "note", value }))
-            ];
+            const contents = entries.filter(value => typeof value.category === "string" && value.category.toLocaleLowerCase() === folder.key);
             const items = rank(contents, term, {
-                primary: item => item.type === "note" ? item.value.title : item.value.name,
-                secondary: item => item.type === "note"
-                    ? [item.value.category]
-                    : [item.value.username, item.value.url, item.value.category, ...(Array.isArray(item.value.tags) ? item.value.tags : [])]
+                primary: entry => entry.name,
+                secondary: entry => [entry.username, entry.url, entry.category, ...(Array.isArray(entry.tags) ? entry.tags : [])]
             });
-            const entryCount = contents.filter(item => item.type === "entry").length;
-            return { kind: "folder-content", items, total: contents.length, summary: folderContents(entryCount, contents.length - entryCount) };
+            return { kind: "entry", items, total: contents.length, summary: countOf(ENTRIES, contents.length) };
         }
         let base = entries;
         if (nav === FAVORITES) base = entries.filter(entry => entry.isFavorite === true);
@@ -2096,34 +2412,50 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (nav === NOTES) return { title: "Sem notas", message: "Não há notas nesta cópia." };
             if (nav === DOCUMENTS && documentsUnavailable) return { title: "Documentos indisponíveis", message: "Não foi possível ler os documentos desta cópia agora." };
             if (nav === DOCUMENTS) return { title: "Sem documentos", message: "Ainda não enviaste nenhum documento." };
-            if (nav === FAVORITES) return { title: "Sem favoritos", message: "Nenhuma palavra-passe foi marcada como favorita." };
-            if (nav === FOLDERS && folder === null) return { title: "Sem pastas", message: "As palavras-passe e as notas desta cópia não têm pasta." };
-            if (nav === FOLDERS) return { title: "Pasta vazia", message: "Esta pasta não tem palavras-passe nem notas." };
-            return { title: "Sem palavras-passe", message: "Não há palavras-passe nesta cópia." };
+            if (nav === FAVORITES) return { title: "Sem favoritos", message: "Nenhuma password foi marcada como favorita." };
+            if (nav === FOLDERS && folder === null) return { title: "Sem pastas", message: "Nenhuma password desta cópia tem pasta." };
+            if (nav === FOLDERS) return { title: "Pasta vazia", message: "Esta pasta não tem passwords." };
+            return { title: "Sem passwords", message: t("Não há passwords nesta cópia."), actions: [{ label: t("Nova password"), onClick: () => workspaceShortcut("new-entry") },
+                ...(views ? [{ label: t("Importar"), onClick: () => openPanel("transfer", "transfer") }] : [])] };
         }
-        return { title: "Sem resultados", message: "Nada corresponde à pesquisa." };
+        return { title: "Sem resultados", message: t("Nada corresponde à pesquisa.") };
     }
 
-    function tileFor(kind, item) {
-        if (kind === "folder-content") return tileFor(item.type, item.value);
+    const rowActions = item => [
+        ...(safe(item.password) ? [{ name: "copy-password", icon: "key", label: t("Copiar password") }] : []),
+        ...(safe(item.username) ? [{ name: "copy-username", icon: "user", label: t("Copiar utilizador") }] : []),
+        { name: "details", icon: "more", label: t("Abrir detalhe") }
+    ];
+
+    function tileFor(kind, item, open = select => select()) {
+        if (kind === "all") {
+            const tile = tileFor(item.type, item.value, select => void openResult(item.type, item.value, select));
+            tile.setAttribute("aria-description", t(GROUPS[item.type]));
+            return tile;
+        }
         if (kind === "folder") {
-            const tile = createTile(doc, { kind, title: item.name, subtitle: folderContents(item.count, item.noteCount), term, key: item.key });
+            const tile = createTile(doc, { kind, title: item.name, subtitle: countOf(ENTRIES, item.count), term, key: item.key });
             tile.addEventListener("click", () => openFolder(item));
             return tile;
         }
         if (kind === "note") {
             const tile = createTile(doc, { kind, title: item.title, subtitle: safe(item.category), selected: item === selectedNote, term, key: item.id });
-            tile.addEventListener("click", event => void selectNote(item, event.currentTarget));
+            tile.addEventListener("click", event => { const origin = event.currentTarget; void open(() => selectNote(item, origin.isConnected === false ? undefined : origin)); });
             return tile;
         }
         if (kind === "document") {
             const subtitle = `${item.mediaType} · ${formatBytes(item.sizeBytes)}`;
             const tile = createTile(doc, { kind, title: item.fileName, subtitle, selected: item === selectedDocument, term, key: item.documentId });
-            tile.addEventListener("click", event => selectDocument(item, event.currentTarget));
+            tile.addEventListener("click", event => { const origin = event.currentTarget; void open(() => selectDocument(item, origin.isConnected === false ? undefined : origin)); });
             return tile;
         }
-        const tile = createTile(doc, { kind, title: item.name, website: item.url, subtitle: safe(item.username), category: safe(item.category), selected: item === selectedEntry, favorite: item.isFavorite === true, term, key: item.id });
-        tile.addEventListener("click", event => selectEntry(item, event.currentTarget));
+        const tile = createTile(doc, { kind, title: item.name, website: item.url, subtitle: safe(item.username), category: safe(item.category), selected: item === selectedEntry, favorite: item.isFavorite === true, term, key: item.id, actions: rowActions(item) });
+        tile.addEventListener("click", event => {
+            const action = event.target?.closest?.("[data-tile-action]")?.getAttribute("data-tile-action") ?? null;
+            if (action === "copy-password") void copySelected("password", item);
+            else if (action === "copy-username") void copySelected("username", item);
+            else { const origin = event.currentTarget; void open(() => selectEntry(item, origin.isConnected === false ? undefined : origin)); }
+        });
         return tile;
     }
 
@@ -2131,13 +2463,18 @@ export function createVaultPageCoordinator(root, deps = {}) {
     // Mudar de secção (Passwords, Favoritos, Notas...) faz a lista entrar com a mesma curva do resto da interface;
     // só opacity/translate, e 0 ms com movimento reduzido (tokens --motion-*). Atualizar a lista não anima.
     let renderedSection = null;
+    // Vistas cuja primeira apresentação já teve cascata (por desbloqueio): pesquisar ou atualizar nunca a repete.
+    let cascadedViews = new Set(), cascadeGeneration = -1;
+    // Que itens a lista mostrou da última vez (por vista e sessão): serve só para animar os que entram ao filtrar.
+    let renderedList = { view: null, keys: new Set(), generation: -1 };
     function renderList({ keepFocus = false } = {}) {
-        if (renderedSection !== null && renderedSection !== nav) motion.enter(e.list);
+        if (renderedSection !== null && renderedSection !== nav)
+            motion.slide(e.list, Math.sign(NAV_ORDER.indexOf(nav) - NAV_ORDER.indexOf(renderedSection)) || 1);
         renderedSection = nav;
         const shown = visible();
         const focused = keepFocus ? doc.activeElement?.getAttribute?.("data-key") ?? null : null;
 
-        e.title.textContent = nav === FOLDERS && folder !== null ? folder.name : TITLES[nav];
+        e.title.textContent = nav === FOLDERS && folder !== null ? folder.name : t(TITLES[nav]);
         root.dataset.vaultSection = nav;
         const collectionTitle = root.querySelector("[data-vault-collection-title]");
         if (collectionTitle) collectionTitle.textContent = e.title.textContent;
@@ -2146,10 +2483,10 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.folderRename.hidden = !inFolder;
         e.folderDelete.hidden = !inFolder;
         const plural = nav === FOLDERS ? FOLDERS : nav;
-        e.count.textContent = term ? `${shown.items.length} de ${shown.total}` : inFolder ? (shown.summary || countOf(ENTRIES, 0)) : countOf(plural, shown.total);
-        e.search.placeholder = nav === NOTES ? "Pesquisar notas" : nav === DOCUMENTS ? "Pesquisar documentos" : nav === FAVORITES ? "Pesquisar favoritos" : nav === FOLDERS && folder === null ? "Pesquisar pastas" : inFolder ? "Pesquisar na pasta" : "Pesquisar palavras-passe";
+        e.count.textContent = term ? tf("{n} de {total}", { n: shown.items.length, total: shown.total }) : inFolder ? (shown.summary || countOf(ENTRIES, 0)) : countOf(plural, shown.total);
+        e.search.placeholder = nav === NOTES ? "Pesquisar notas" : nav === DOCUMENTS ? "Pesquisar documentos" : nav === FAVORITES ? "Pesquisar favoritos" : nav === FOLDERS && folder === null ? "Pesquisar pastas" : inFolder ? "Pesquisar na pasta" : "Pesquisar passwords";
         e.search.setAttribute("aria-label", e.search.placeholder);
-        const newLabel = nav === NOTES ? "Nova nota" : nav === DOCUMENTS ? "Enviar documento" : "Nova palavra-passe";
+        const newLabel = nav === NOTES ? "Nova nota" : nav === DOCUMENTS ? "Enviar documento" : "Nova password";
         if (!uploadingDocument) {
             const entryShortcutAvailable = nav !== NOTES && nav !== DOCUMENTS;
             e.newButton.setAttribute("aria-label", newLabel);
@@ -2159,25 +2496,55 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (e.newButtonLabel) e.newButtonLabel.textContent = newLabel;
         }
         for (const [key, button] of Object.entries(e.nav)) {
-            const on = key === nav;
+            const on = key === nav && panel === null;
             button.className = on ? "pv-rail__item is-active" : "pv-rail__item";
             button.setAttribute("aria-current", on ? "page" : "false");
         }
         for (const button of root.querySelectorAll("[data-vault-mobile-nav]")) {
-            const on = button.dataset.vaultMobileNav === nav;
+            const on = button.dataset.vaultMobileNav === nav && panel === null;
             button.setAttribute("aria-current", on ? "page" : "false");
         }
-        e.list.setAttribute("aria-label", TITLES[nav]);
+        for (const button of root.querySelectorAll("[data-vault-panel-open]")) {
+            const on = button.dataset.vaultPanelOpen === panel;
+            button.setAttribute("aria-current", on ? "page" : "false");
+            button.classList?.toggle("is-active", on);
+        }
+        e.list.setAttribute("aria-label", t(TITLES[nav]));
 
         if (shown.items.length === 0) {
             // Sem opções, um listbox é ARIA inválido (aria-required-children): o contentor passa a grupo com o estado vazio.
             e.list.setAttribute("role", "group");
             e.list.replaceChildren(createEmptyState(doc, emptyStateFor(shown)));
+            renderedList = { view: `${nav}:${folder?.name ?? ""}`, keys: new Set(), generation };
             return;
         }
+        let group = null;
         e.list.setAttribute("role", "listbox");
-        e.list.replaceChildren(...shown.items.map(item => tileFor(shown.kind, item)));
-        const options = [...e.list.children];
+        e.list.replaceChildren(...shown.items.flatMap(item => {
+            const tile = tileFor(shown.kind, item);
+            if (shown.kind !== "all" || item.type === group) return [tile];
+            group = item.type;
+            const heading = doc.createElement("div");
+            heading.className = "pv-group";
+            heading.setAttribute("role", "presentation");
+            heading.setAttribute("aria-hidden", "true");
+            heading.textContent = t(GROUPS[item.type]);
+            return [heading, tile];
+        }));
+        const options = tiles();
+        if (cascadeGeneration !== generation) { cascadedViews = new Set(); cascadeGeneration = generation; }
+        const viewKey = `${nav}:${folder?.name ?? ""}`;
+        let cascaded = false;
+        if (!term && !keepFocus && !cascadedViews.has(viewKey)) {
+            cascadedViews.add(viewKey);
+            motion.cascade(options);
+            cascaded = true;
+        }
+        // Pesquisar: só os itens que entram na lista filtrada aparecem com fade (100 ms); os que saem não encolhem.
+        const keys = new Set(options.map(tile => tile.getAttribute("data-key")));
+        if (!cascaded && renderedList.view === viewKey && renderedList.generation === generation)
+            motion.fadeIn?.(options.filter(tile => !renderedList.keys.has(tile.getAttribute("data-key"))));
+        renderedList = { view: viewKey, keys, generation };
         const active = options.find(tile => focused !== null && tile.getAttribute("data-key") === focused)
             ?? options.find(tile => tile.getAttribute("aria-selected") === "true") ?? options[0];
         for (const tile of options) tile.tabIndex = tile === active ? 0 : -1;
@@ -2185,6 +2552,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
             const again = [...e.list.children].find(tile => tile.getAttribute?.("data-key") === focused);
             again?.focus?.();
         }
+    }
+
+    // O item apagado encolhe enquanto a gaveta sai; a lista redesenha-se logo a seguir sem ele.
+    function shrinkTile(key) {
+        const tile = [...e.list.children].find(item => item.getAttribute?.("data-key") === key);
+        if (tile) motion.shrink(tile);
     }
 
     function folderNoticeShow(message) {
@@ -2197,9 +2570,44 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.documentNotice.hidden = !message;
     }
 
-    function setNav(next) {
+    function writeRoute() {
+        const win = doc.defaultView;
+        const hash = formatRoute({ nav, panel, tab: panelTab });
+        if (!hash || !win?.history?.pushState || win.location.hash === hash) return;
+        win.history.pushState(null, "", win.location.pathname + win.location.search + hash);
+    }
+
+    function closePanel() {
+        if (panel === null) return;
+        panel = null;
+        views?.close();
+    }
+
+    function openPanel(name, tab = "security", { push = true } = {}) {
+        if (state !== "unlocked" || !views) return false;
+        return afterDrawerLeave(() => {
+            clearDrawer();
+            panel = name;
+            panelTab = tab;
+            views.show(name, { tab, copy: copyValue, importer, summary: { entries: entries.length, notes: noteSummaries.length, documents: documents.length } });
+            renderList();
+            if (push) writeRoute();
+            return true;
+        });
+    }
+
+    // Abre a vista do endereço (#perfil, #notas…). Um fragmento que não seja uma vista é ignorado.
+    function applyRoute() {
+        const route = parseRoute(doc.defaultView?.location?.hash);
+        if (!route || state !== "unlocked") return;
+        if (route.panel) openPanel(route.panel, route.tab, { push: false });
+        else if (route.nav !== nav || panel !== null) setNav(route.nav, { push: false });
+    }
+
+    function setNav(next, { push = true } = {}) {
         if (state !== "unlocked") return false;
         return afterDrawerLeave(() => {
+            closePanel();
             nav = next;
             folder = null;
             term = "";
@@ -2208,6 +2616,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             folderNoticeShow("");
             clearDrawer();
             renderList();
+            if (push) writeRoute();
             return true;
         });
     }
@@ -2253,7 +2662,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const g = generation;
         let done = 0, failed = 0;
         const withNotes = targets.some(target => target.type === "note");
-        const unit = withNotes ? "itens" : "palavras-passe";
+        const unit = withNotes ? "itens" : "passwords";
         // One listing per kind, read on first need and indexed by id; a failed listing is not kept, so the next
         // item tries again exactly as when every item listed on its own.
         const listings = new Map();
@@ -2265,7 +2674,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             }
             return byId.get(id) ?? null;
         };
-        folderNoticeShow(`A atualizar 0 de ${targets.length} ${unit}…`);
+        folderNoticeShow(tf("A atualizar 0 de {total} {unit}…", { total: targets.length, unit: t(unit) }));
         for (const target of targets) {
             if (g !== generation || state !== "unlocked") return;
             try {
@@ -2297,21 +2706,21 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 done += 1;
             } catch (error) {
                 if (g !== generation || state !== "unlocked") return;
-                if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
+                if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
                 failed += 1;
             }
-            folderNoticeShow(`A atualizar ${done + failed} de ${targets.length} ${unit}…`);
+            folderNoticeShow(tf("A atualizar {n} de {total} {unit}…", { n: done + failed, total: targets.length, unit: t(unit) }));
         }
         renderList();
         if (withNotes) {
             folderNoticeShow(failed === 0
                 ? `Pronto: ${done} ${done === 1 ? "item atualizado" : "itens atualizados"}.`
-                : `${done} atualizado${done === 1 ? "" : "s"}, ${failed} não foi possível agora. Tenta outra vez.`);
+                : tf("{done} atualizados, {failed} falharam. Tenta outra vez.", { done, failed }));
             return;
         }
         folderNoticeShow(failed === 0
-            ? `Pronto: ${done} ${done === 1 ? "palavra-passe atualizada" : "palavras-passe atualizadas"}.`
-            : `${done} atualizada${done === 1 ? "" : "s"}, ${failed} não foi possível agora. Tenta outra vez.`);
+            ? `Pronto: ${done} ${done === 1 ? "password atualizada" : "passwords atualizadas"}.`
+            : tf("{done} atualizadas, {failed} falharam. Tenta outra vez.", { done, failed }));
     }
 
     function folderTargets(key) {
@@ -2326,10 +2735,10 @@ export function createVaultPageCoordinator(root, deps = {}) {
         if (state !== "unlocked" || nav !== FOLDERS || folder === null) return;
         const g = generation;
         const target = folder;
-        const requested = await promptText(`Novo nome para a pasta "${target.name}"`, target.name);
+        const requested = await promptText(tf("Novo nome para a pasta \"{name}\"", { name: target.name }), target.name);
         if (requested === null || g !== generation || state !== "unlocked" || folder !== target) return;
         const newName = requested.trim();
-        if (!newName) { folderNoticeShow("O nome da pasta não pode ficar vazio."); return; }
+        if (!newName) { folderNoticeShow(t("O nome da pasta não pode ficar vazio.")); return; }
         const oldKey = folder.key;
         if (newName.toLocaleLowerCase() === oldKey) return;
         const targets = folderTargets(oldKey);
@@ -2342,7 +2751,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const g = generation;
         const target = folder;
         const holdsNotes = noteSummaries.some(note => typeof note.category === "string" && note.category.toLocaleLowerCase() === target.key);
-        if (!await confirmAction(`Apagar a pasta "${target.name}"? ${holdsNotes ? "As palavras-passe e notas ficam sem pasta e não são apagadas." : "As palavras-passe ficam sem pasta e não são apagadas."}`)) return;
+        if (!await confirmAction(tf("Apagar a pasta \"{name}\"? {rest}", { name: target.name, rest: t(holdsNotes ? "As passwords e notas ficam sem pasta." : "As passwords ficam sem pasta.") }))) return;
         if (g !== generation || state !== "unlocked" || folder !== target) return;
         const targets = folderTargets(target.key);
         const oldKey = target.key;
@@ -2390,6 +2799,8 @@ export function createVaultPageCoordinator(root, deps = {}) {
         uploadingDocument = false;
         replacingDocument = false;
         // Controlos que ficaram desativados a meio de uma operação não podem sobreviver ao bloqueio.
+        setButtonBusy(e.documentReplace, false);
+        setButtonBusy(e.documentDownload, false);
         e.documentReplace.disabled = false;
         e.documentEdit.disabled = false;
         e.documentDelete.disabled = false;
@@ -2404,12 +2815,22 @@ export function createVaultPageCoordinator(root, deps = {}) {
     /// Closes the vault and removes everything decrypted from the page. `revoke` is false only for the very
     /// first call, before there is a session to close.
     function locked(message = "", revoke = true) {
+        flushPendingDelete();
+        hideUndoNotice();
+        uploadProgressTimer = clearTimer(uploadProgressTimer);
+        e.upload.hidden = true;
+        e.uploadText.textContent = "";
         autoLock.disarm();
+        closePanel();
+        views?.clearIdentity();
+        void deps.clipboardCleaner?.flush();
         clearEnrollment();
         // Qualquer password revelada volta a ser ocultada (ver ui/password-visibility.js).
         if (typeof root.dispatchEvent === "function" && typeof CustomEvent === "function") root.dispatchEvent(new CustomEvent(LOCK_EVENT));
         pendingRegistrationMasterPassword = null;
         pendingRegistrationAccountPassword = null;
+        pendingRegistrationEmail = null;
+        emailWatcher.stop();
         pendingLoginEmail = null;
         initializeNewVault = false;
         e.notice.textContent = "";
@@ -2422,7 +2843,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         clearDrawer();
         e.list.replaceChildren();
         e.search.value = "";
-        e.title.textContent = TITLES[ENTRIES];
+        e.title.textContent = t(TITLES[ENTRIES]);
         e.count.textContent = "";
         e.folderBack.hidden = true;
         e.folderRename.hidden = true;
@@ -2501,8 +2922,14 @@ export function createVaultPageCoordinator(root, deps = {}) {
     // Favorito: estrela interativa (botão aria-pressed); o estado vive só no atributo.
     function setFormFavorite(on) { e.entryFormFavorite.setAttribute("aria-pressed", on ? "true" : "false"); }
     function deriving(on) {
-        if (on) e.unlock.dataset.busy = ""; else delete e.unlock.dataset.busy;
-        e.unlockLabel.textContent = on ? "A desbloquear..." : "Desbloquear";
+        // Padrão único de botão ocupado (spinner + frase + desativado); o conteúdo original volta a ser reposto no fim.
+        setButtonBusy(e.unlock, on, t("A desbloquear…"));
+    }
+    // Dá um quadro ao browser para pintar o spinner antes de a derivação da chave ocupar o processador.
+    function paintFrame() {
+        const view = doc.defaultView;
+        if (typeof view?.requestAnimationFrame !== "function") return Promise.resolve();
+        return new Promise(resolve => { view.requestAnimationFrame(() => resolve()); globalThis.setTimeout(resolve, 80); });
     }
 
     // A revealed master password is a transient plaintext surface: it never survives a lock.
@@ -2513,6 +2940,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
 
     function currentPagePath() {
         return doc.defaultView?.location?.pathname?.replace(/\/$/, "") ?? "";
+    }
+
+    // O documento é o mesmo ao passar de /criar-conta ou /entrar para /vault: o URL e o título mudam juntos.
+    function openVaultRoute() {
+        doc.defaultView?.history?.replaceState?.({}, "", "/vault");
+        if (typeof doc.title === "string") doc.title = "Cofre | PocketVault";
     }
 
     function isSignInRoute() { return SIGN_IN_ROUTES.has(currentPagePath().toLowerCase()); }
@@ -2529,6 +2962,8 @@ export function createVaultPageCoordinator(root, deps = {}) {
         pendingEnrollment = null;
         pendingRegistrationMasterPassword = null;
         pendingRegistrationAccountPassword = null;
+        pendingRegistrationEmail = null;
+        emailWatcher.stop();
         clearEnrollment();
         for (const field of [e.registerPassword, e.registerMasterPassword, e.registerMasterPasswordConfirm]) if (field) field.value = "";
     }
@@ -2626,9 +3061,18 @@ export function createVaultPageCoordinator(root, deps = {}) {
             || !e.localCreatePassword.value || e.localCreatePassword.value !== e.localCreateConfirm.value || !lossAcknowledged(e.localCreateForm);
         e.localRetry.disabled = localInspecting;
         e.setupSignOut.hidden = !setupGate;
-        e.localCreateTitle.textContent = setupGate ? SETUP_COPY.title : LOCAL_CREATE_COPY.title;
-        e.localCreateLead.textContent = setupGate ? SETUP_COPY.lead : LOCAL_CREATE_COPY.lead;
-        e.localCreateButton.textContent = setupGate ? SETUP_COPY.button : LOCAL_CREATE_COPY.button;
+        e.localCreateTitle.textContent = t(setupGate ? SETUP_COPY.title : LOCAL_CREATE_COPY.title);
+        e.localCreateLead.textContent = t(setupGate ? SETUP_COPY.lead : LOCAL_CREATE_COPY.lead);
+        if (e.localCreateButton.dataset.busy === undefined) {
+            const label = t(setupGate ? SETUP_COPY.button : LOCAL_CREATE_COPY.button);
+            if (e.localCreateLabel) e.localCreateLabel.textContent = label; else e.localCreateButton.textContent = label;
+        }
+        if (e.localCreateStrength) {
+            const strength = passwordStrength(e.localCreatePassword.value);
+            e.localCreateStrength.hidden = strength.level === 0;
+            e.localCreateStrength.dataset.level = String(strength.level);
+            e.localCreateStrength.textContent = strength.level === 0 ? "" : `${t("Força da password")}: ${t(strength.label)}`;
+        }
         e.locked.hidden = loginRoute || (!["checking", "signed-in"].includes(accountState) || state === "unlocked")
             || (localMode && localSnapshotState !== "existing") || setupGate;
         e.password.disabled = accountState !== "signed-in";
@@ -2638,46 +3082,61 @@ export function createVaultPageCoordinator(root, deps = {}) {
         root.dataset.vaultAccount = accountState;
     }
 
+    // O registo começa no idioma (passo 1 de 4) enquanto o browser não tem idioma guardado; com idioma guardado esse
+    // passo fica concluído e começa na conta. A escolha em si é feita por quem monta a página (entries/vault.js).
+    const registerEntryStep = () => (deps.languageChosen?.() ?? true) ? "register-credentials" : "register-language";
+
     // O indicador de passos do registo (ol com aria-current="step"): os passos anteriores ficam concluídos e, na passkey
-    // opcional, os três estão concluídos e já não há «Passo n de 3».
+    // opcional, os quatro estão concluídos e já não há «Passo n de 4».
     const registerStepItems = [...(root.querySelectorAll?.("[data-vault-register-step]") ?? [])];
     function showRegisterProgress(step) {
         if (!step.startsWith("register-")) return;
         const index = REGISTER_STEPS.indexOf(step);
+        // A passkey opcional fica entre a password principal e a fotografia: enquanto está à vista, os passos até à password
+        // principal estão concluídos e não há «Passo n de N».
         const finished = step === "register-passkey";
         registerStepItems.forEach((item, position) => {
-            item.setAttribute("data-state", finished || (index >= 0 && position < index) ? "done" : "todo");
+            item.setAttribute("data-state", (finished && position <= REGISTER_STEPS.indexOf("register-master")) || (index >= 0 && position < index) ? "done" : "todo");
             if (position === index) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
         });
         if (finished) e.registerStepText.textContent = "Passkey (opcional)";
-        else if (index >= 0) e.registerStepText.textContent = `Passo ${index + 1} de ${REGISTER_STEPS.length} · ${REGISTER_STEP_NAMES[index]}`;
+        else if (index >= 0) e.registerStepText.textContent = tf("Passo {i} de {n} · {name}", { i: index + 1, n: REGISTER_STEPS.length, name: t(REGISTER_STEP_NAMES[index]) });
     }
 
     // Na primeira apresentação (focusTitle falso) o foco vai para o primeiro campo, como sempre; quando o utilizador
     // avança ou recua, vai para o título do passo, que lê o contexto antes do campo.
     function setSigninStep(step, { focusTitle = true } = {}) {
+        // Direção do deslize do passo que entra: só entre dois passos do registo; em qualquer outro caso, sem deslize.
+        const fromRank = REGISTER_FLOW.indexOf(signinStep), toRank = REGISTER_FLOW.indexOf(step);
+        root.dataset.vaultStepDirection = fromRank >= 0 && toRank >= 0 && fromRank !== toRank ? (toRank > fromRank ? "forward" : "back") : "none";
+        emailConfirmedPending = false;
+        e.registerVerify?.removeAttribute?.("data-confirmed");
         signinStep = step;
         clearSigninError();
         e.loginMethod.hidden = step !== "login";
         e.loginPasswordForm.hidden = step !== "login-password";
         e.loginTotpForm.hidden = step !== "login-totp";
-        e.register.hidden = !["register-credentials", "register-totp", "register-master", "register-passkey"].includes(step);
+        e.register.hidden = !["register-language", "register-credentials", "register-totp", "register-email", "register-master", "register-passkey", "register-photo"].includes(step);
+        e.registerLanguage.hidden = step !== "register-language";
         e.registerCredentials.hidden = step !== "register-credentials";
         e.registerTotp.hidden = step !== "register-totp";
         e.registerMasterForm.hidden = step !== "register-master";
+        if (e.registerVerify) e.registerVerify.hidden = step !== "register-email";
+        if (step === "register-email") emailWatcher.start(); else emailWatcher.stop();
         e.registerPasskey.hidden = step !== "register-passkey";
+        if (e.registerPhoto) e.registerPhoto.hidden = step !== "register-photo";
         root.dataset.vaultSigninStep = step;
         showRegisterProgress(step);
-        const [title, lead] = step === "register-credentials" && root.dataset.academicPublicRegistration === "true"
-            ? OPEN_REGISTRATION_CREDENTIALS : SIGN_IN_STEPS[step] ?? SIGN_IN_STEPS.login;
+        const [title, lead] = (step === "register-credentials" && root.dataset.academicPublicRegistration === "true"
+            ? OPEN_REGISTRATION_CREDENTIALS : SIGN_IN_STEPS[step] ?? SIGN_IN_STEPS.login).map(t);
         e.signinTitle.textContent = title;
         e.signinLead.textContent = lead;
         e.accountEmailEcho.textContent = step === "login-password" || step === "login-totp" ? (pendingLoginEmail ?? "") : "";
-        // Só enquanto o passo da palavra-passe está à vista: é o par que um gestor de palavras-passe guarda ou preenche.
+        // Só enquanto o passo da password está à vista: é o par que um gestor de passwords guarda ou preenche.
         e.usernameHint.value = step === "login-password" ? (pendingLoginEmail ?? "") : "";
         if (focusTitle) { e.signinTitle.focus?.(); return; }
         const target = step === "login-totp" ? e.code : step === "register-credentials" ? e.registerEmail
-            : step === "register-totp" ? e.enrollCode : step === "register-master" ? e.registerMasterPassword
+            : step === "register-totp" ? e.enrollCode : step === "register-email" ? e.verifyCheck : step === "register-master" ? e.registerMasterPassword
                 : step === "login-password" ? e.accountPassword : step === "login" ? e.accountEmail : null;
         target?.focus?.();
     }
@@ -2686,14 +3145,14 @@ export function createVaultPageCoordinator(root, deps = {}) {
         accountState = "checking";
         pane();
         let session = { authenticated: false, requiresUpgrade: false };
-        try { session = await account.readVaultSession(); } catch { message = message || "Não foi possível verificar a sessão."; }
+        try { session = await account.readVaultSession(); } catch { message = message || t("Não foi possível verificar a sessão."); }
         const signed = session.authenticated;
         if (signed && session.emailProofRequired && !demoMode && !localMode && navigateTo("/account/recovery")) return;
         if (signed && !demoMode && !localMode && navigateTo(loginReturnPath())) return;
         if (!signed && !message && !localMode && !isSignInRoute() && navigateTo("/entrar")) return;
         vaultSetupRequired = signed && !session.requiresUpgrade && !demoMode && !localMode && await serverSaysVaultMissing();
         accountState = signed ? session.requiresUpgrade ? "needs-upgrade" : "signed-in" : "signed-out";
-        setSigninStep(!signed && currentPagePath() === "/criar-conta" ? "register-credentials" : "login", { focusTitle: false });
+        setSigninStep(!signed && currentPagePath() === "/criar-conta" ? registerEntryStep() : "login", { focusTitle: false });
         // The message goes to whichever pane is about to show, or nobody would read it.
         e.signinStatus.textContent = signed ? "" : message;
         e.status.textContent = signed ? message : "";
@@ -2707,8 +3166,19 @@ export function createVaultPageCoordinator(root, deps = {}) {
     /// 401, 409, conta sem direitos) devolve falso: nesse caso a página comporta-se como sempre, nunca oferece criar
     /// um cofre por causa de um erro, e a criação continua a depender da decisão do servidor (409 se já existir).
     async function serverSaysVaultMissing() {
-        if (typeof account.readInitialVaultId !== "function") return false;
-        try { await account.readInitialVaultId(); return true; } catch { return false; }
+        return await readVaultStatus() === "missing";
+    }
+
+    /// «missing» (o servidor deixa criar), «exists» (409 ou há cópia cifrada) ou «unknown» (rede, sem prova de email…).
+    /// Uma conta autenticada sem cofre nunca deve cair no «Desbloquear cofre»: quando a rota de criação recusa por outro motivo
+    /// que não «já existe», a cópia cifrada decide (404 = não há cofre); só um erro verdadeiro fica «unknown».
+    async function readVaultStatus() {
+        if (typeof account.readInitialVaultId === "function") {
+            try { await account.readInitialVaultId(); return "missing"; }
+            catch (error) { if (error?.status === 409) return "exists"; }
+        }
+        try { await fetchSnapshot(); return "exists"; }
+        catch (error) { return isSnapshotMissing(error) ? "missing" : "unknown"; }
     }
 
     async function inspectLocalSnapshot() {
@@ -2721,7 +3191,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             localSnapshotState = await inspectLocalVaultSnapshot(fetchSnapshot, isSnapshotMissing);
         } catch (error) {
             localSnapshotState = "error";
-            localSnapshotError = localVaultErrorMessage(error) ?? "Não foi possível verificar o armazenamento local. Os dados não foram alterados.";
+            localSnapshotError = localVaultErrorMessage(error) ?? t("Não foi possível verificar o armazenamento local. Os dados não foram alterados.");
         } finally {
             localInspecting = false;
             pane();
@@ -2748,6 +3218,16 @@ export function createVaultPageCoordinator(root, deps = {}) {
         if (which === "code") {
             if (on) e.codeSubmit.dataset.busy = ""; else delete e.codeSubmit.dataset.busy;
             e.codeLabel.textContent = on ? "A verificar…" : "Entrar com o código";
+        }
+        // Todos os botões de submissão visíveis do registo e da entrada mostram o mesmo estado (spinner, aria-busy, sem clique
+        // duplo); o texto passa a «A continuar…» / «A confirmar…» quando o botão o declara.
+        for (const button of root.querySelectorAll?.("[data-vault-signin] button[type=submit]") ?? []) {
+            if (button.closest?.("form")?.hidden) continue;
+            if (on) button.dataset.busy = ""; else delete button.dataset.busy;
+            button.setAttribute("aria-busy", String(on));
+            button.disabled = on;
+            const label = button.querySelector?.("[data-busy-label]");
+            if (label) { if (on) { label.dataset.idle ??= label.textContent; label.textContent = t(label.dataset.busyText); } else if (label.dataset.idle) { label.textContent = label.dataset.idle; delete label.dataset.idle; } }
         }
         for (const control of [e.codeSubmit, e.passwordSubmit, e.passkeySignIn, e.enrollConfirm, e.passkeyAdd, e.passkeySkip,
             e.loginChangeEmail, e.emailContinue, e.showRegister, e.showLogin, e.recoveryToggle,
@@ -2784,7 +3264,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
     async function beginRegistration(event) {
         event?.preventDefault();
         if (accountState === "checking") {
-            e.signinStatus.textContent = "A verificar a sessão…";
+            e.signinStatus.textContent = t("A verificar a sessão…");
             await accountCheck;
             if (signinStep !== "register-credentials") return;
         }
@@ -2797,7 +3277,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         if (!email || !password) return;
         // Sem registo aberto não há convite nem código alternativo: o formulário diz só que o registo não está disponível.
         if (!academic) {
-            signinError("O registo de novas contas não está disponível de momento.", e.registerEmail);
+            signinError(t("O registo de novas contas não está disponível de momento."), e.registerEmail);
             return;
         }
         e.registerPassword.value = "";
@@ -2807,13 +3287,15 @@ export function createVaultPageCoordinator(root, deps = {}) {
         try {
             showEnrollment(await account.beginRegistration(email, password, "", "", true, firstName, lastName));
             pendingRegistrationAccountPassword = password;
+            pendingRegistrationEmail = email;
             setSigninStep("register-totp");
         } catch {
             clearEnrollment();
             pendingRegistrationAccountPassword = null;
+            pendingRegistrationEmail = null;
             signinError(!isRegistrationNameUsable(firstName) || !isRegistrationNameUsable(lastName)
-                ? "Escreve o teu nome e o teu apelido (até 64 caracteres cada, sem «@»)."
-                : "Não foi possível iniciar o registo. Se o cofre já foi configurado, volta ao início de sessão.",
+                ? t("Escreve o teu nome e o teu apelido (até 64 caracteres cada, sem «@»).")
+                : t("Não foi possível iniciar o registo. Se o cofre já foi configurado, volta ao início de sessão."),
                 !isRegistrationNameUsable(firstName) ? e.registerFirstName : !isRegistrationNameUsable(lastName) ? e.registerLastName : e.registerEmail);
         } finally { signinBusy(false, "none"); }
     }
@@ -2823,12 +3305,24 @@ export function createVaultPageCoordinator(root, deps = {}) {
         if (signingIn || accountState !== "signed-out" || pendingEnrollment === null || pendingRegistration === null) return;
         const code = e.enrollCode.value;
         clearOtpCode(e.enrollCode);
-        if (!code.trim()) { signinError("Escreve o código que o Authenticator mostra.", e.enrollCode); return; }
+        if (!code.trim()) { signinError(t("Escreve o código que o Authenticator mostra."), e.enrollCode); return; }
         signinBusy(true, "none");
         clearSigninError();
         try {
             await account.confirmRegistration(pendingRegistration, pendingEnrollment, code);
+            if (root.dataset.academicPublicRegistration === "true" && e.registerVerify) {
+                // Registo público: o assistente continua nesta página. A sessão já existe; o email (passo 4) e a password
+                // principal (passo 5) vêm a seguir. A password da conta fica em memória até ao passo da password principal.
+                clearEnrollment();
+                accountState = "passkey-setup";
+                setSigninStep("register-email");
+                showEmailStep();
+                signinBusy(false, "none");
+                pane();
+                return;
+            }
             if (root.dataset.academicPublicRegistration === "true") {
+                // Sem o passo no markup, o fluxo antigo: «Concluir a conta» noutra página.
                 pendingRegistrationAccountPassword = null;
                 clearEnrollment();
                 window.location.assign("/account/setup");
@@ -2842,11 +3336,52 @@ export function createVaultPageCoordinator(root, deps = {}) {
             pane();
         } catch {
             signinBusy(false, "none");
-            signinError("O código não foi aceite. Confirma a hora do telemóvel e tenta o código seguinte. Se já usaste este email, inicia sessão; se recomeçaste há menos de 10 minutos, espera pelo prazo e volta a registar.", e.enrollCode);
+            signinError(t("Código recusado. Confirma a hora do telemóvel e tenta o seguinte. Se já tens conta, inicia sessão; se recomeçaste há menos de 10 minutos, espera."), e.enrollCode);
         }
     }
 
-    // Passo 3 do registo: a password principal, depois do Authenticator. Compara-se aqui com a da conta (que só ficou em
+    // Passo 4 do registo público: confirmar o email. O texto diz o endereço usado; o reenvio e «Já confirmei» são ações
+    // explícitas, e o ciclo automático (emailWatcher) avança sozinho quando o endereço fica confirmado.
+    function showEmailStep() {
+        if (e.verifyText) e.verifyText.textContent = tf("Enviámos uma ligação de confirmação para {email}.", { email: pendingRegistrationEmail ?? "" });
+        if (e.verifyStatus) e.verifyStatus.textContent = "";
+    }
+
+    async function resendRegistrationEmail() {
+        if (signinStep !== "register-email" || !e.verifyResend || e.verifyResend.dataset?.busy !== undefined) return;
+        setButtonBusy(e.verifyResend, true, t("A reenviar…"));
+        try {
+            await account.requestEmailVerification();
+            if (e.verifyStatus) e.verifyStatus.textContent = t("Enviámos outra ligação. Consulta o email.");
+            resendCooldown(30);
+        } catch {
+            if (e.verifyStatus) e.verifyStatus.textContent = t("Não foi possível reenviar agora. Tenta outra vez.");
+        } finally {
+            setButtonBusy(e.verifyResend, false);
+            if (e.verifyResend.dataset?.count !== undefined) e.verifyResend.disabled = true;
+        }
+    }
+
+    // Depois de reenviar, o botão espera e mostra a contagem (no CSS), para não se pedirem emails em série.
+    function resendCooldown(seconds) {
+        const button = e.verifyResend;
+        if (!button?.dataset) return;
+        if (seconds <= 0) { delete button.dataset.count; button.disabled = false; return; }
+        button.dataset.count = String(seconds);
+        button.disabled = true;
+        schedule(() => resendCooldown(seconds - 1), 1000);
+    }
+
+    async function checkRegistrationEmail() {
+        if (signinStep !== "register-email" || !e.verifyCheck || e.verifyCheck.dataset?.busy !== undefined) return;
+        setButtonBusy(e.verifyCheck, true, t("A verificar…"));
+        if (e.verifyStatus) e.verifyStatus.textContent = "";
+        try {
+            if (!await emailWatcher.checkNow() && e.verifyStatus && !e.verifyStatus.textContent) e.verifyStatus.textContent = t("O email ainda não está confirmado. Abre a ligação que te enviámos.");
+        } finally { setButtonBusy(e.verifyCheck, false); }
+    }
+
+    // Passo 5 do registo: a password principal, depois do Authenticator. Compara-se aqui com a da conta (que só ficou em
     // memória para isto) e fica em memória até ao fim do assistente, onde cria o cabeçalho e abre o cofre.
     // A declaração de que a perda da password principal é irrecuperável: só é uma declaração do utilizador, nunca uma prova técnica.
     function lossAcknowledged(form) {
@@ -2862,15 +3397,18 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.registerMasterPasswordConfirm.value = "";
         if (!master) return;
         if (master === pendingRegistrationAccountPassword) {
-            signinError("A palavra-passe da conta e a palavra-passe principal têm de ser diferentes.", e.registerMasterPassword);
+            signinError(t("A password da conta e a password principal têm de ser diferentes."), e.registerMasterPassword);
             return;
         }
         if (master !== confirmation) {
-            signinError("As palavras-passe principais não coincidem.", e.registerMasterPasswordConfirm);
+            signinError(t("As passwords principais não coincidem."), e.registerMasterPasswordConfirm);
             return;
         }
         pendingRegistrationAccountPassword = null;
+        pendingRegistrationEmail = null;
         pendingRegistrationMasterPassword = master;
+        // Registo público: sem passkey no assistente (fica nas definições da conta); segue para a fotografia opcional.
+        if (root.dataset.academicPublicRegistration === "true") { void finishPasskeyStep(); return; }
         setSigninStep("register-passkey");
     }
 
@@ -2880,7 +3418,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const code = loginRecoveryMode ? e.recoveryCode.value : e.code.value;
         if (loginRecoveryMode) e.recoveryCode.value = "";
         else clearOtpCode(e.code);
-        if (!code.trim()) { signinError(loginRecoveryMode ? "Escreve o código de recuperação." : "Escreve o código do Authenticator.", loginRecoveryMode ? e.recoveryCode : e.code); return; }
+        if (!code.trim()) { signinError(loginRecoveryMode ? "Escreve o código de recuperação." : t("Escreve o código do Authenticator."), loginRecoveryMode ? e.recoveryCode : e.code); return; }
         signinBusy(true, "code");
         clearSigninError();
         try {
@@ -2897,7 +3435,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             setSigninStep("login", { focusTitle: false });
             e.signinStatus.textContent = "";
             if (await redirectAfterSignIn()) return;
-            if (isSignInRoute()) doc.defaultView?.history?.replaceState?.({}, "", "/vault");
+            if (isSignInRoute()) openVaultRoute();
             pane();
             if (!localMode) (vaultSetupRequired ? e.localCreatePassword : e.password).focus?.();
         } catch (error) {
@@ -2906,12 +3444,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 pendingLoginChallenge = null;
                 pendingLoginEmail = null;
                 setSigninStep("login");
-                signinError(LOCKED_OUT);
+                signinError(t(LOCKED_OUT));
             } else {
                 if (!loginRecoveryMode) setOtpInvalid(e.code, true);
                 signinError(loginRecoveryMode
-                    ? "Não foi possível usar esse código. Confirma a palavra-passe da conta e o código de recuperação."
-                    : "O código não foi aceite. Pode estar errado, ter expirado ou já ter sido usado.", loginRecoveryMode ? e.recoveryCode : e.code);
+                    ? t("Código inválido. Confirma a password e o código de recuperação.")
+                    : t("Código recusado. Pode estar errado, expirado ou já usado."), loginRecoveryMode ? e.recoveryCode : e.code);
             }
         }
     }
@@ -2924,11 +3462,11 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.code.required = !loginRecoveryMode;
         e.recoveryField.hidden = !loginRecoveryMode;
         e.recoveryCode.required = loginRecoveryMode;
-        e.recoveryToggle.textContent = loginRecoveryMode ? "Usar Authenticator" : "Usar código de recuperação";
+        e.recoveryToggle.textContent = loginRecoveryMode ? t("Usar Authenticator") : t("Usar código de recuperação");
         clearSigninError();
         e.signinStatus.textContent = "";
         // O título e a frase acompanham o método: um código de recuperação não é o código de 6 dígitos da aplicação.
-        const [title, lead] = loginRecoveryMode ? RECOVERY_SIGN_IN : SIGN_IN_STEPS["login-totp"];
+        const [title, lead] = (loginRecoveryMode ? RECOVERY_SIGN_IN : SIGN_IN_STEPS["login-totp"]).map(t);
         if (signinStep === "login-totp") { e.signinTitle.textContent = title; e.signinLead.textContent = lead; }
     }
 
@@ -2936,7 +3474,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
     async function submitLoginEmail(event) {
         event?.preventDefault();
         if (accountState === "checking") {
-            e.signinStatus.textContent = "A verificar a sessão…";
+            e.signinStatus.textContent = t("A verificar a sessão…");
             await accountCheck;
             if (signinStep !== "login") return;
         }
@@ -2955,8 +3493,8 @@ export function createVaultPageCoordinator(root, deps = {}) {
         win.history?.replaceState?.(null, "", win.location.pathname + win.location.search);
         if (match[1]) { pendingLoginChallenge = match[1]; setSigninStep("login-totp"); return; }
         signinError(match[2] === "unlinked"
-            ? "Essa conta Google ainda não está ligada a nenhuma conta PocketVault. Entra com o email e liga-a nas definições da conta."
-            : "Não foi possível entrar com esse fornecedor. Tenta novamente ou usa o email.");
+            ? t("Esta conta Google não está ligada a nenhuma conta PocketVault. Entra com o email e liga-a nas definições.")
+            : t("Não foi possível entrar. Tenta outra vez ou usa o email."));
     }
 
     async function initExternalProviders() {
@@ -2971,7 +3509,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         if (signingIn || accountState !== "signed-out") return;
         signinBusy(true, "none");
         try { doc.defaultView.location.assign(await account.startExternal(provider, "signin")); }
-        catch { signinError("Não foi possível iniciar a entrada com esse fornecedor. Tenta novamente ou usa o email."); signinBusy(false, "none"); }
+        catch { signinError(t("Não foi possível entrar. Tenta outra vez ou usa o email.")); signinBusy(false, "none"); }
     }
 
     async function beginPasswordSignIn(event) {
@@ -2986,7 +3524,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         try {
             pendingLoginChallenge = await account.beginPasswordSignIn(email, password);
             setSigninStep("login-totp");
-        } catch { signinError("Não foi possível entrar. Confirma os dados e tenta novamente.", e.accountPassword); }
+        } catch { signinError(t("Não foi possível entrar. Confirma os dados e tenta novamente."), e.accountPassword); }
         finally { signinBusy(false, "none"); }
     }
 
@@ -2994,7 +3532,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const win = doc.defaultView;
         if (signingIn || accountState !== "signed-out") return;
         if (!win?.navigator?.credentials || typeof win.PublicKeyCredential !== "function") {
-            signinError("Este browser não disponibiliza passkeys.");
+            signinError(t("Este browser não disponibiliza passkeys."));
             return;
         }
         signinBusy(true, "none");
@@ -3004,7 +3542,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (!credential) throw new Error("Passkey cancelled.");
             await account.completePasskeySignIn(started.challengeId, credentialToJson(credential, win));
             await checkAccount();
-        } catch { signinError("Não foi possível entrar com a passkey. Podes usar email, palavra-passe e Authenticator."); }
+        } catch { signinError(t("Não foi possível entrar com a passkey. Usa o email.")); }
         finally { signinBusy(false, "none"); }
     }
 
@@ -3012,7 +3550,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const win = doc.defaultView;
         if (signingIn || accountState !== "passkey-setup") return;
         if (!win?.navigator?.credentials || typeof win.PublicKeyCredential !== "function") {
-            signinError("Este browser não disponibiliza passkeys. Podes continuar sem configurar uma.");
+            signinError(t("Este browser não suporta passkeys. Podes continuar sem."));
             return;
         }
         signinBusy(true, "none");
@@ -3021,26 +3559,62 @@ export function createVaultPageCoordinator(root, deps = {}) {
             const credential = await win.navigator.credentials.create({ publicKey: publicKeyOptionsFromJson(started.options, win, "create") });
             if (!credential) throw new Error("Passkey cancelled.");
             await account.completePasskeyRegistration(started.challengeId, credentialToJson(credential, win));
-            e.signinStatus.textContent = "Passkey configurada neste dispositivo.";
+            e.signinStatus.textContent = t("Passkey configurada neste dispositivo.");
             await finishPasskeyStep();
         } catch (error) {
             signinError(error instanceof PasskeyUnavailableError
-                ? "O servidor ainda não tem passkeys configuradas para este endereço. Podes continuar sem ela."
-                : "Não foi possível configurar a passkey. Podes tentar novamente ou continuar sem ela.");
+                ? t("Passkeys indisponíveis neste endereço. Podes continuar sem.")
+                : t("Não foi possível configurar a passkey. Tenta outra vez ou continua sem."));
         }
         finally { signinBusy(false, "none"); }
     }
 
+    // Depois da passkey vem a fotografia (opcional); sem o passo no markup, abre-se logo o cofre.
+    let photoZone = null;
     async function finishPasskeyStep() {
+        if (accountState !== "passkey-setup") return;
+        if (e.registerPhoto && e.registerPhotoZone && doc.createElement) { showPhotoStep(); return; }
+        await finishRegistration();
+    }
+
+    function showPhotoStep() {
+        setSigninStep("register-photo");
+        e.signinStatus.textContent = "";
+        if (e.photoNote) e.photoNote.textContent = "";
+        if (!photoZone) {
+            photoZone = mountImageDropZone(doc, e.registerPhotoZone, {
+                types: ["image/jpeg", "image/png"], maxBytes: 2 * 1024 * 1024, shape: "circle",
+                title: t("Larga a fotografia aqui ou escolhe do dispositivo"), previewLabel: t("Pré-visualização da fotografia de perfil"),
+                previewCanvas: e.photoCanvas ?? undefined, showPreviewCanvas: !e.photoCanvas,
+                onChange: file => {
+                    if (!e.photoCanvas) return;
+                    e.photoCanvas.hidden = !file;
+                    if (e.photoPlaceholder) e.photoPlaceholder.hidden = Boolean(file);
+                },
+                onConfirm: async file => {
+                    try { await account.replaceProfilePhoto(file); }
+                    catch (error) {
+                        // 403: a conta ainda não tem o email confirmado (a API só aceita o perfil com a prova do email atual).
+                        if (error?.status === 403) throw new Error(t("Confirma primeiro o email para guardares a fotografia. Podes adicioná-la depois, na tua conta."));
+                        throw error;
+                    }
+                    await finishRegistration();
+                }
+            });
+        }
+    }
+
+    async function finishRegistration() {
         if (accountState !== "passkey-setup") return;
         const password = pendingRegistrationMasterPassword;
         pendingRegistrationMasterPassword = null;
         pendingRegistrationAccountPassword = null;
+        pendingRegistrationEmail = null;
         accountState = "signed-in";
         initializeNewVault = true;
         setSigninStep("login", { focusTitle: false });
         e.signinStatus.textContent = "";
-        if (isSignInRoute()) doc.defaultView?.history?.replaceState?.({}, "", "/vault");
+        if (isSignInRoute()) openVaultRoute();
         pane();
         if (password) await unlockWithPassword(password, true);
     }
@@ -3051,7 +3625,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         let failed = false;
         try { await account.signOut(); } catch { failed = true; }
         if (failed) { locked("", true); await checkAccount("Não foi possível terminar a sessão."); return; }
-        signedOut("Sessão terminada.");
+        signedOut(t("Sessão terminada."));
     }
 
     // Only waits while the session check is still running; once it is settled the password leaves the DOM in
@@ -3064,10 +3638,13 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const g = generation;
         e.password.value = "";
         hidePassword();
+        e.password.removeAttribute("aria-invalid");
         e.status.textContent = "";
         deriving(true);
-        e.unlock.disabled = true;
         updateSkeleton();
+        await paintFrame();
+        // Com o cabeçalho já lido, o cofre existe: um erro a seguir (password errada) nunca leva a criá-lo.
+        let headerRead = false;
         try {
             let snapshot;
             try {
@@ -3089,6 +3666,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 snapshot = await fetchSnapshot();
             }
             if (g !== generation || state !== "unlocking") fail();
+            headerRead = true;
             await session.unlock(password, snapshot.header);
             if (g !== generation || state !== "unlocking") fail();
             await loadRecords(g, snapshot);
@@ -3102,24 +3680,39 @@ export function createVaultPageCoordinator(root, deps = {}) {
             renderList();
             motion.layer(e.content);
             if (isSignInRoute()) {
-                doc.defaultView?.history?.replaceState?.({}, "", "/vault");
+                openVaultRoute();
                 pane();
             }
             if (!onboarding.maybeShow() && doc.defaultView?.location?.hash === "#primeiros-passos") onboarding.open();
             if (doc.defaultView?.location?.hash === "#primeiros-passos") doc.defaultView.history?.replaceState?.({}, "", doc.defaultView.location.pathname);
+            void views?.loadIdentity();
+            applyRoute();
         } catch (error) {
             if (g === generation && state === "unlocking") {
-                if (sessionLost(error)) signedOut(SESSION_ENDED);
+                if (sessionLost(error)) signedOut(t(SESSION_ENDED));
+                else if (!headerRead && !initializeIfMissing && !localMode && !demoMode && isSnapshotMissing(error)) {
+                    // A conta existe mas o cofre nunca foi criado (o assistente não chegou ao passo da password principal):
+                    // nunca fica num «Desbloquear» sem cofre, segue para a criação da password principal.
+                    locked("", true);
+                    vaultSetupRequired = true;
+                    pane();
+                    e.localCreatePassword.focus?.();
+                }
                 else if (initializeIfMissing && !localMode && !demoMode) {
                     // A criação do cofre, no fim do registo, não chegou ao fim (rede, servidor). A password principal já
                     // saiu da memória, por isso o utilizador não fica num «Desbloquear» de um cofre que talvez não exista:
                     // volta ao ecrã de criação, e é o servidor que decide se o cabeçalho já existe (201 / 204 / 409).
                     locked("", true);
                     vaultSetupRequired = true;
-                    e.localCreateStatus.textContent = SETUP_FAILED;
+                    e.localCreateStatus.textContent = t(SETUP_FAILED);
                     pane();
                     e.localCreatePassword.focus?.();
-                } else locked((error?.name === "EncryptedReplicaFallbackError" ? LARGE_VAULT_READ_FAILED : null) ?? kdfAssetErrorMessage(error) ?? (localMode ? localVaultErrorMessage(error) : null) ?? "Não foi possível desbloquear o cofre.");
+                } else {
+                    locked((error?.name === "EncryptedReplicaFallbackError" ? t(LARGE_VAULT_READ_FAILED) : null) ?? kdfAssetErrorMessage(error) ?? (localMode ? localVaultErrorMessage(error) : null) ?? "Não foi possível desbloquear o cofre.");
+                    // Password errada: o campo fica vermelho, abana uma vez e mantém o foco, já vazio.
+                    e.password.setAttribute("aria-invalid", "true");
+                    e.password.focus?.();
+                }
             }
         }
     }
@@ -3142,14 +3735,16 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.localCreatePassword.value = "";
         e.localCreateConfirm.value = "";
         if (!password || password !== confirmation) {
-            e.localCreateStatus.textContent = "As palavras-passe não coincidem.";
+            e.localCreateStatus.textContent = t("As passwords não coincidem.");
             pane();
             return;
         }
 
         localCreating = true;
-        e.localCreateStatus.textContent = "A criar o cofre…";
+        e.localCreateStatus.textContent = t("A criar o cofre…");
         pane();
+        setButtonBusy(e.localCreateButton, true, t("A criar o cofre…"));
+        await paintFrame();
         let created = false;
         try {
             const vaultIdentifierBytes = guidToIdentifier(await account.readInitialVaultId());
@@ -3174,11 +3769,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
                 return;
             }
         } catch (error) {
-            if (sessionLost(error)) { signedOut(SESSION_ENDED); return; }
-            e.localCreateStatus.textContent = SETUP_FAILED;
+            if (sessionLost(error)) { signedOut(t(SESSION_ENDED)); return; }
+            e.localCreateStatus.textContent = t(SETUP_FAILED);
             return;
         } finally {
             localCreating = false;
+            setButtonBusy(e.localCreateButton, false);
             e.localCreatePassword.value = "";
             e.localCreateConfirm.value = "";
             pane();
@@ -3199,19 +3795,19 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.localCreatePassword.value = "";
         e.localCreateConfirm.value = "";
         if (!password || password !== confirmation) {
-            e.localCreateStatus.textContent = "As palavras-passe não coincidem.";
+            e.localCreateStatus.textContent = t("As passwords não coincidem.");
             pane();
             return;
         }
 
         localCreating = true;
-        e.localCreateStatus.textContent = "A verificar o armazenamento local…";
+        e.localCreateStatus.textContent = t("A verificar o armazenamento local…");
         pane();
         try {
             const currentState = await inspectLocalVaultSnapshot(fetchSnapshot, isSnapshotMissing);
             if (currentState === "existing") {
                 localSnapshotState = "existing";
-                e.status.textContent = "Já existe um cofre local. Introduz a respetiva palavra-passe principal para o desbloquear.";
+                e.status.textContent = t("Já existe um cofre local. Escreve a password principal para o abrir.");
                 return;
             }
 
@@ -3235,14 +3831,14 @@ export function createVaultPageCoordinator(root, deps = {}) {
             try {
                 await inspectLocalVaultSnapshot(fetchSnapshot, isSnapshotMissing);
                 localSnapshotState = "existing";
-                e.status.textContent = "Já existe um cofre local. Introduz a respetiva palavra-passe principal para o desbloquear.";
+                e.status.textContent = t("Já existe um cofre local. Escreve a password principal para o abrir.");
             } catch (snapshotError) {
                 if (isSnapshotMissing(snapshotError)) {
                     localSnapshotState = "empty";
-                    e.localCreateStatus.textContent = localVaultErrorMessage(error) ?? "Não foi possível criar o cofre local. Os dados não foram alterados.";
+                    e.localCreateStatus.textContent = localVaultErrorMessage(error) ?? t("Não foi possível criar o cofre local. Os dados não foram alterados.");
                 } else {
                     localSnapshotState = "error";
-                    localSnapshotError = localVaultErrorMessage(snapshotError) ?? "Não foi possível verificar o armazenamento local. Os dados não foram alterados.";
+                    localSnapshotError = localVaultErrorMessage(snapshotError) ?? t("Não foi possível verificar o armazenamento local. Os dados não foram alterados.");
                 }
             }
         } finally {
@@ -3268,16 +3864,18 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (g === generation && state === "unlocked") notice("Não foi possível copiar.", false);
             return;
         }
+        deps.clipboardCleaner?.track(value);
         let clearedFromHistory = false;
         try { clearedFromHistory = await clipboardGuard.clearRecentClipboardHistory(); } catch { /* optional step: absence or failure is silent */ }
         if (g !== generation || state !== "unlocked") return;
-        notice(clearedFromHistory ? `${label} copiada e removida do histórico do Windows.` : `${label} copiada.`, true);
+        notice(clearedFromHistory ? tf("{label} copiada e removida do histórico do Windows.", { label }) : t("Copiado."), true);
     }
 
     // O botão e a tecla passam por aqui: é o único sítio que lê o valor da entrada selecionada para o copiar.
-    function copySelected(field) {
-        if (field === "password") return copyValue(selectedEntry?.password, "Palavra-passe");
-        return copyValue(selectedEntry?.username, "Utilizador");
+    function copySelected(field, row = null) {
+        const entry = row ?? selectedEntry;
+        if (field === "password") return copyValue(entry?.password, "Password");
+        return copyValue(entry?.username, "Utilizador");
     }
 
     function tick(g, entry) {
@@ -3328,7 +3926,8 @@ export function createVaultPageCoordinator(root, deps = {}) {
         const shown = visible();
         const first = shown.items[0];
         if (first === undefined) return;
-        if (shown.kind === "folder") openFolder(first);
+        if (shown.kind === "all") void openResult(first.type, first.value, () => first.type === "note" ? selectNote(first.value) : first.type === "document" ? selectDocument(first.value) : selectEntry(first.value));
+        else if (shown.kind === "folder") openFolder(first);
         else if (shown.kind === "note") void selectNote(first);
         else if (shown.kind === "document") selectDocument(first);
         else selectEntry(first);
@@ -3397,7 +3996,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         }
         if (mode !== "view" || uploadingDocument || replacingDocument) return;
         const target = action === "new-note" ? NOTES : action === "new-document" ? DOCUMENTS : ENTRIES;
-        void Promise.resolve(nav === target ? true : setNav(target)).then(ok => {
+        void Promise.resolve(nav === target && panel === null ? true : setNav(target)).then(ok => {
             if (ok === false || state !== "unlocked" || nav !== target) return;
             if (action === "new-note") openNewNote();
             else if (action === "new-document") { e.documentUploadInput.value = ""; e.documentUploadInput.click(); }
@@ -3416,6 +4015,19 @@ export function createVaultPageCoordinator(root, deps = {}) {
             more.querySelector("summary")?.focus();
             return;
         }
+        const newMenu = root.querySelector("[data-vault-newmenu]");
+        if (event.key === "Escape" && newMenu?.open) {
+            event.preventDefault();
+            newMenu.open = false;
+            newMenu.querySelector("summary")?.focus();
+            return;
+        }
+        if (event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === "KeyN" && newMenu) {
+            event.preventDefault();
+            newMenu.open = true;
+            newMenu.querySelector("button")?.focus();
+            return;
+        }
         // O editor de notas ao vivo é um contenteditable: escrever «/» ou usar Ctrl+K nele não pode saltar para a pesquisa.
         const typing = ["INPUT", "TEXTAREA"].includes(doc.activeElement?.tagName) || doc.activeElement?.isContentEditable === true;
         const workspaceAction = workspaceShortcutFor(event);
@@ -3424,6 +4036,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (typing || isTextEntry(doc.activeElement) || doc.querySelector("dialog[open]")) return;
             event.preventDefault();
             workspaceShortcut(workspaceAction);
+            return;
+        }
+        if (event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey && (event.key === "l" || event.key === "L") && !doc.querySelector("dialog[open]")) {
+            // O browser usa Ctrl + L para a barra de endereço; com o cofre aberto, bloqueia.
+            event.preventDefault();
+            lockByUser();
             return;
         }
         if ((event.ctrlKey || event.metaKey) && (event.key === "s" || event.key === "S")) {
@@ -3437,10 +4055,12 @@ export function createVaultPageCoordinator(root, deps = {}) {
             }
         } else if ((event.ctrlKey || event.metaKey) && (event.key === "k" || event.key === "K")) {
             event.preventDefault();
+            if (panel !== null) setNav(nav);
             e.search.focus?.();
             e.search.select?.();
         } else if (event.key === "/" && !typing) {
             event.preventDefault();
+            if (panel !== null) setNav(nav);
             e.search.focus?.();
         } else if (event.key === "F2" && !typing && mode === "view" && !replacingDocument && selectedDocument && nav === DOCUMENTS && root.dataset.vaultDetail === "open") {
             event.preventDefault();
@@ -3475,12 +4095,15 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.registerMasterPassword, e.registerMasterPasswordConfirm]) {
         field?.addEventListener("input", () => { if (signinErrorField === field) clearSigninError(); });
     }
-    e.showRegister.addEventListener("click", () => { if (signingIn) return; setSigninStep("register-credentials"); showSigninRoute("/criar-conta"); e.signinStatus.textContent = ""; });
+    e.showRegister.addEventListener("click", () => { if (signingIn) return; setSigninStep(registerEntryStep()); showSigninRoute("/criar-conta"); e.signinStatus.textContent = ""; });
     e.showLogin.addEventListener("click", () => { if (signingIn) return; clearRegistrationState(); setSigninStep("login"); showSigninRoute("/entrar"); e.signinStatus.textContent = ""; });
     e.upgradeSignout.addEventListener("click", () => void signOut());
     for (const back of root.querySelectorAll("[data-vault-login-back]")) back.addEventListener("click", () => { if (signingIn) return; pendingLoginChallenge = null; if (loginRecoveryMode) toggleRecoverySignIn(); setSigninStep("login-password"); });
     e.recoveryToggle.addEventListener("click", toggleRecoverySignIn);
     e.passkeySkip.addEventListener("click", () => void finishPasskeyStep());
+    e.photoSkip?.addEventListener("click", () => void finishRegistration());
+    e.verifyResend?.addEventListener("click", () => void resendRegistrationEmail());
+    e.verifyCheck?.addEventListener("click", () => void checkRegistrationEmail());
     e.passkeySignIn.addEventListener("click", () => void passkeySignIn());
     e.passkeyAdd.addEventListener("click", () => void addPasskey());
     e.lockedSignOut.addEventListener("click", () => void signOut());
@@ -3490,7 +4113,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         e.unlockReveal.setAttribute("aria-pressed", showing ? "false" : "true");
         e.password.focus();
     });
-    e.password.addEventListener("input", () => { e.unlock.disabled = accountState !== "signed-in" || state === "unlocking" || !e.password.value; });
+    e.password.addEventListener("input", () => { e.password.removeAttribute("aria-invalid"); e.unlock.disabled = accountState !== "signed-in" || state === "unlocking" || !e.password.value; });
     e.password.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); void unlock(); } });
     e.unlock.addEventListener("click", () => void unlock());
     e.localCreateForm.addEventListener("submit", event => void (vaultSetupRequired ? createVaultForPendingAccount(event) : createLocalVault(event)));
@@ -3501,9 +4124,9 @@ export function createVaultPageCoordinator(root, deps = {}) {
     e.localRetry.addEventListener("click", () => void inspectLocalSnapshot());
 
     const lockByUser = () => {
-        const decision = savingEntry || savingNote || (selectedDocument && documentSavesInFlight.has(selectedDocument.documentId))
-            ? (deps.confirmDiscard ?? (message => dialogs.confirm(message, "Bloquear o cofre?", "Bloquear")))(
-                "Há uma gravação em curso que poderá concluir após o bloqueio. Bloquear agora?")
+        const decision = savingEntry || (savingNote && !autoSavingNote) || (selectedDocument && documentSavesInFlight.has(selectedDocument.documentId))
+            ? (deps.confirmDiscard ?? (message => dialogs.confirm(message, t("Bloquear o cofre?"), "Bloquear")))(
+                t("Há uma gravação em curso. Bloquear agora?"))
             : confirmLeaveDrawer();
         return afterLeaveDecision(decision, () => locked());
     };
@@ -3530,6 +4153,19 @@ export function createVaultPageCoordinator(root, deps = {}) {
         });
     }
     for (const [key, button] of Object.entries(e.nav)) button.addEventListener("click", () => setNav(key));
+    for (const button of root.querySelectorAll("[data-vault-panel-open]")) {
+        button.addEventListener("click", async () => {
+            const more = button.closest?.("details");
+            const name = button.dataset.vaultPanelOpen;
+            if (await openPanel(name, name === "profile" ? "profile" : "security") && more) more.open = false;
+        });
+    }
+    for (const button of root.querySelectorAll("[data-vault-settings-tab]"))
+        button.addEventListener("click", () => openPanel("settings", button.dataset.vaultSettingsTab));
+    for (const button of root.querySelectorAll("[data-vault-rail-signout]"))
+        button.addEventListener("click", () => void afterLeaveDecision(confirmLeaveDrawer(), () => signOut()));
+    const routeChanged = () => applyRoute();
+    doc.defaultView?.addEventListener?.("hashchange", routeChanged);
     e.folderBack.addEventListener("click", leaveFolder);
     e.folderRename.addEventListener("click", () => void renameFolder());
     e.folderDelete.addEventListener("click", () => void deleteFolder());
@@ -3567,7 +4203,10 @@ export function createVaultPageCoordinator(root, deps = {}) {
     e.entryEdit.addEventListener("click", () => { if (selectedEntry) void openEditEntry(selectedEntry); });
     // Partilha entre contas (ADR-0100): o botão só existe quando a funcionalidade está ligada; a página limita-se a entregar a entrada escolhida.
     root.querySelector("[data-vault-entry-share]")?.addEventListener("click", () => { if (selectedEntry) root.dispatchEvent(new CustomEvent("pocketvault:share-entry", { detail: { entry: selectedEntry } })); });
-    e.entryDelete.addEventListener("click", () => { if (selectedEntry) void deleteEntry(selectedEntry); });
+    e.entryDelete.addEventListener("click", () => { if (selectedEntry) deleteEntry(selectedEntry); });
+    e.undoAction.addEventListener("click", undoPendingDelete);
+    // Fechar ou recarregar a página com um apagamento pendente: o pedido sai já; se o browser o cortar, o registo fica onde estava.
+    doc.defaultView?.addEventListener?.("pagehide", flushPendingDelete);
     e.noteEdit.addEventListener("click", () => { if (selectedNote) void openEditNote(selectedNote); });
     e.noteDelete.addEventListener("click", () => { if (selectedNote) void deleteNote(selectedNote); });
     e.documentDownload.addEventListener("click", () => { if (selectedDocument) void downloadSelectedDocument(selectedDocument); });
@@ -3618,7 +4257,13 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (field === e.entryFormName && field.value.trim()) clearRequiredFieldError(field, e.entryFormError);
         });
     }
-    e.entryFormFavorite.addEventListener("click", () => { setFormFavorite(e.entryFormFavorite.getAttribute("aria-pressed") !== "true"); dirty = true; });
+    e.entryFormFavorite.addEventListener("click", () => {
+        const on = e.entryFormFavorite.getAttribute("aria-pressed") !== "true";
+        setFormFavorite(on);
+        dirty = true;
+        // A estrela dá um pequeno salto com mola ao ficar favorita (sem movimento com movimento reduzido).
+        if (on) motion.pop?.(e.entryFormFavorite.querySelector(".pv-star-toggle__filled") ?? e.entryFormFavorite);
+    });
     for (const field of [e.noteFormTitle, e.noteFormCategory]) {
         field.addEventListener("input", () => {
             refreshNoteDirty();
@@ -3638,6 +4283,14 @@ export function createVaultPageCoordinator(root, deps = {}) {
     });
     e.search.addEventListener("keydown", searchKey);
     e.list.addEventListener("keydown", listKey);
+    const newMenu = root.querySelector("[data-vault-newmenu]");
+    for (const button of root.querySelectorAll("[data-vault-create]"))
+        button.addEventListener("click", () => {
+            if (newMenu) newMenu.open = false;
+            const sheet = root.querySelector(".pv-mobile-create");
+            if (sheet) sheet.open = false;
+            workspaceShortcut(button.dataset.vaultCreate);
+        });
     e.copyUser.addEventListener("click", () => void copySelected("username"));
     e.copyPassword.addEventListener("click", () => void copySelected("password"));
     e.reveal.addEventListener("click", toggleReveal);
@@ -3654,7 +4307,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
         isUnlocked: () => state === "unlocked" && !demoMode && !localMode,
         checkAutoLock: () => autoLock.check(),
         readSession: () => account.readVaultSession(),
-        onSessionLost: () => { locked("A sessão terminou. Entra outra vez."); void checkAccount("A sessão terminou. Entra outra vez."); }
+        onSessionLost: () => { locked(t("A sessão terminou. Entra outra vez.")); void checkAccount(t("A sessão terminou. Entra outra vez.")); }
     });
 
     locked("", false);
@@ -3676,6 +4329,7 @@ export function createVaultPageCoordinator(root, deps = {}) {
             if (disposed) return;
             disposed = true;
             removeDrawerResizeListener();
+            doc.defaultView?.removeEventListener?.("hashchange", routeChanged);
             keyboardTarget?.removeEventListener?.("keydown", globalKey);
             doc.removeEventListener?.("visibilitychange", pageVisibilityChanged);
             resumeGuard.dispose();

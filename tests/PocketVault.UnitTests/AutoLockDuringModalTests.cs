@@ -66,7 +66,7 @@ public sealed class AutoLockDuringModalTests
         Assert.False(closedByFailsafe, "A janela teve de ser fechada de fora: o temporizador não bateu.");
         Assert.True(ticks >= 3,
             $"O DispatcherTimer bateu {ticks} vezes durante o modal. Se fosse zero, o bloqueio automático " +
-            "não podia disparar com o diálogo da palavra-passe aberto — e o tratamento de VaultLockedException " +
+            "não podia disparar com o diálogo da password aberto — e o tratamento de VaultLockedException " +
             "na ativação estaria a cobrir um caminho inalcançável.");
     }
 

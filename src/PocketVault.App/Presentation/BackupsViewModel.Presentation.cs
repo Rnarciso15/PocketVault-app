@@ -1,10 +1,11 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+﻿// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using PocketVault.Core.Persistence;
 using System.IO;
 using PocketVault.Core.Backups;
 using PocketVault.Application.Backups;
 using System.Windows.Threading;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -19,8 +20,8 @@ public sealed record BackupRow(BackupDescriptor Backup, string Title, string Sub
 /// </remarks>
 public sealed partial class BackupsViewModel
 {
-    private static readonly string[] Weekdays = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-    private static readonly string[] Months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    private static string[] Weekdays => [Loc.Get("BackupsPresentation_Domingo"), Loc.Get("BackupsPresentation_Segunda"), Loc.Get("BackupsPresentation_Terca"), Loc.Get("BackupsPresentation_Quarta"), Loc.Get("BackupsPresentation_Quinta"), Loc.Get("BackupsPresentation_Sexta"), Loc.Get("BackupsPresentation_Sabado")];
+    private static string[] Months => [Loc.Get("BackupsPresentation_Jan"), Loc.Get("BackupsPresentation_Fev"), Loc.Get("BackupsPresentation_Mar"), Loc.Get("BackupsPresentation_Abr"), Loc.Get("BackupsPresentation_Mai"), Loc.Get("BackupsPresentation_Jun"), Loc.Get("BackupsPresentation_Jul"), Loc.Get("BackupsPresentation_Ago"), Loc.Get("BackupsPresentation_Set"), Loc.Get("BackupsPresentation_Out"), Loc.Get("BackupsPresentation_Nov"), Loc.Get("BackupsPresentation_Dez")];
 
     private string? _createError;
     private string? _createWarning;
@@ -29,7 +30,7 @@ public sealed partial class BackupsViewModel
     private double _createProgress;
     private string _createProgressText = "";
     private long _createTotalBytes;
-    private string _createLabel = "o backup";
+    private string _createLabel = Loc.Get("BackupsPresentation_OBackup");
 
     /// <summary>A partir de que tamanho estimado o botão pergunta antes de começar; abaixo disto a pergunta seria só ruído.</summary>
     public const long LargeBackupBytes = 512L * 1024 * 1024;
@@ -55,11 +56,11 @@ public sealed partial class BackupsViewModel
     public bool HasLatest => Items.Count > 0;
 
     /// <summary>«Último backup há 2 dias», ou o convite a criar o primeiro.</summary>
-    public string LatestTitle => Newest is { } newest ? $"Último backup {Relative(newest.CreatedUtc, _now())}" : "Ainda não há backups";
+    public string LatestTitle => Newest is { } newest ? Loc.Get("BackupsPresentation_UltimoBackup0", Relative(newest.CreatedUtc, _now())) : Loc.Get("BackupsPresentation_AindaNaoHaBackups");
 
     public string LatestDetail => Newest is { } newest
-        ? $"{LongDate(newest.CreatedUtc)} · guardado neste computador"
-        : "Cria o primeiro: fica guardado neste computador, cifrado.";
+        ? Loc.Get("BackupsPresentation_0GuardadoNesteComputador", LongDate(newest.CreatedUtc))
+        : Loc.Get("BackupsPresentation_CriaOPrimeiroFicaGuardado");
 
     /// <summary>A pasta dos documentos, relativa ao PocketVault, para dizer o que fica de fora.</summary>
     public string DocumentsFolder => Path.GetRelativePath(AppDataVaultPaths.Root, AppDataVaultPaths.ResolveUnderRoot("data", "documents"));
@@ -83,15 +84,15 @@ public sealed partial class BackupsViewModel
         try
         {
             var confirmed = await _dialogs.ConfirmAsync(
-                "Este backup é apagado deste computador e não pode ser recuperado. O cofre e os outros backups não são alterados.",
-                title: $"Apagar o backup de {LongDate(row.Backup.CreatedUtc).ToLowerInvariant()}?",
-                confirmLabel: "Apagar");
+                Loc.Get("BackupsPresentation_EsteBackupEApagadoDeste"),
+                title: Loc.Get("BackupsPresentation_ApagarOBackupDe0", LongDate(row.Backup.CreatedUtc).ToLowerInvariant()),
+                confirmLabel: Loc.Get("Documents_Apagar"));
             if (!confirmed) return;
             await _service.DeleteAsync(row.Backup.FileName);
-            _status("Backup apagado.");
+            _status(Loc.Get("BackupsPresentation_BackupApagado"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
-        { _status("Não foi possível apagar o backup."); }
+        { _status(Loc.Get("BackupsPresentation_NaoFoiPossivelApagarO")); }
         finally { EndBusy(); }
         await RefreshAsync();
     }
@@ -101,11 +102,11 @@ public sealed partial class BackupsViewModel
         var external = externalDestination is not null;
         var estimate = await full.EstimateAsync(cancellationToken);
         if (estimate.TotalBytes >= LargeBackupBytes && !await _dialogs.ConfirmAsync(
-            $"Esta cópia vai ocupar cerca de {DocumentAppearances.Size(estimate.TotalBytes)}, porque inclui {Documents(estimate.DocumentFiles)}. Demora mais do que um backup só da base de dados e ocupa esse espaço {(external ? "na pasta externa escolhida" : "na pasta dos backups")}.",
-            title: external ? "Criar uma cópia externa grande?" : "Criar um backup grande?",
-            confirmLabel: external ? "Criar cópia" : "Criar backup"))
+            Loc.Get("BackupsPresentation_LargeCopy", DocumentAppearances.Size(estimate.TotalBytes), Documents(estimate.DocumentFiles), external ? Loc.Get("BackupsPresentation_ExternalFolderChosen") : Loc.Get("BackupsPresentation_BackupsFolder")),
+            title: external ? Loc.Get("BackupsPresentation_CriarUmaCopiaExternaGrande") : Loc.Get("BackupsPresentation_CriarUmBackupGrande"),
+            confirmLabel: external ? Loc.Get("BackupsPresentation_CriarCopia") : Loc.Get("Backups_CriarBackup")))
         {
-            _status(external ? "Cópia externa não criada." : "Backup não criado.");
+            _status(external ? Loc.Get("BackupsPresentation_CopiaExternaNaoCriada") : Loc.Get("BackupsPresentation_BackupNaoCriado"));
             return null;
         }
 
@@ -118,27 +119,28 @@ public sealed partial class BackupsViewModel
 
         CreateError = null;
         CreateWarning = summary.DocumentsMissing > 0
-            ? $"{Documents(summary.DocumentsMissing)} não {(summary.DocumentsMissing == 1 ? "foi encontrado" : "foram encontrados")} no disco e ficaram de fora deste backup. Se o ficheiro foi apagado ou movido, um restauro também não o terá."
+            ? Loc.Get("BackupsPresentation_MissingFilesWarning", Documents(summary.DocumentsMissing), Loc.Get(summary.DocumentsMissing == 1 ? "BackupsPresentation_WasFound" : "BackupsPresentation_WereFound"))
             : null;
         EndCreateProgress();
         if (!external) await RefreshCoreAsync(cancellationToken);
 
         var size = DocumentAppearances.Size(summary.Descriptor.Length);
-        var copyName = external ? "Cópia externa completa criada" : "Backup completo criado";
+        var copyName = external ? Loc.Get("BackupsPresentation_CopiaExternaCompletaCriada") : Loc.Get("BackupsPresentation_BackupCompletoCriado");
         _status(summary.DocumentsMissing > 0
-            ? $"✓ {copyName} ({size}), mas faltam {Documents(summary.DocumentsMissing)} no disco."
+            ? Loc.Get("BackupsPresentation_01MasFaltam2", copyName, size, Documents(summary.DocumentsMissing))
             : summary.DocumentsIncluded > 0
                 ? $"✓ {copyName} ({size}, {Documents(summary.DocumentsIncluded)})."
                 : $"✓ {copyName} ({size}).");
+        if (!external) BackupCreated?.Invoke(this, EventArgs.Empty);
         return summary;
     }
 
     private void BeginCreateProgress(long totalBytes, bool external = false)
     {
         _createTotalBytes = totalBytes;
-        _createLabel = external ? "a cópia externa" : "o backup";
+        _createLabel = external ? Loc.Get("BackupsPresentation_ACopiaExterna") : Loc.Get("BackupsPresentation_OBackup");
         CreateProgress = 0;
-        CreateProgressText = $"A criar {_createLabel}… 0 %";
+        CreateProgressText = Loc.Get("BackupsPresentation_ACriar00", _createLabel);
         IsCreating = true;
     }
 
@@ -152,7 +154,7 @@ public sealed partial class BackupsViewModel
         var percent = (int)Math.Floor(fraction * 100);
         if (percent == (int)Math.Floor(CreateProgress * 100) && fraction < 1) return;
         CreateProgress = fraction;
-        CreateProgressText = $"A criar {_createLabel}… {percent} %";
+        CreateProgressText = Loc.Get("BackupsPresentation_ACriar01", _createLabel, percent);
     }
 
     private void EndCreateProgress()
@@ -161,7 +163,7 @@ public sealed partial class BackupsViewModel
         CreateProgress = 0;
         CreateProgressText = "";
         _createTotalBytes = 0;
-        _createLabel = "o backup";
+        _createLabel = Loc.Get("BackupsPresentation_OBackup");
     }
 
     private async Task RefreshSizeNoteAsync(int generation, CancellationToken cancellationToken)
@@ -172,13 +174,13 @@ public sealed partial class BackupsViewModel
             var estimate = await _full.EstimateAsync(cancellationToken);
             if (generation != _generation || !_unlocked()) return;
             SizeNote = estimate.DocumentFiles > 0
-                ? $"Um backup novo ocupa cerca de {DocumentAppearances.Size(estimate.TotalBytes)}, com {Documents(estimate.DocumentFiles)}."
-                : $"Um backup novo ocupa cerca de {DocumentAppearances.Size(estimate.TotalBytes)}.";
+                ? Loc.Get("BackupsPresentation_UmBackupNovoOcupaCerca", DocumentAppearances.Size(estimate.TotalBytes), Documents(estimate.DocumentFiles))
+                : Loc.Get("BackupsPresentation_UmBackupNovoOcupaCerca2", DocumentAppearances.Size(estimate.TotalBytes));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { SizeNote = null; }
     }
 
-    private static string Documents(int count) => count == 1 ? "1 documento" : $"{count} documentos";
+    private static string Documents(int count) => count == 1 ? Loc.Get("BackupsPresentation_1Documento") : Loc.Get("BackupsPresentation_0Documentos", count);
 
     /// <summary>Entrega o progresso no fio da interface quando existe um, e no próprio fio quando não (testes sem dispatcher, determinísticos).</summary>
     private sealed class UiProgress(Action<long> report) : IProgress<long>
@@ -214,13 +216,13 @@ public sealed partial class BackupsViewModel
             await _automaticBackup.RetryNowAsync();
             SetAutomaticBackupState(await _automaticBackup.GetStateAsync());
             _status(HasPendingAutomaticBackup
-                ? "A cópia externa continua pendente. Liga a unidade e tenta novamente."
-                : "✓ Cópia externa atualizada.");
+                ? Loc.Get("BackupsPresentation_ACopiaExternaContinuaPendente")
+                : Loc.Get("BackupsPresentation_CopiaExternaAtualizada"));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             SetAutomaticBackupState(await _automaticBackup.GetStateAsync());
-            _status("A cópia externa continua pendente.");
+            _status(Loc.Get("BackupsPresentation_ACopiaExternaContinuaPendente2"));
         }
         finally { EndBusy(); }
     }
@@ -257,10 +259,10 @@ public sealed partial class BackupsViewModel
         var title = LongDate(backup.CreatedUtc);
         var size = PocketVault.App.Presentation.DocumentAppearances.Size(backup.Length);
         var note = backup.FileName.StartsWith("pre-restore-", StringComparison.OrdinalIgnoreCase)
-            ? " · guardado antes de um restauro"
-            : isNewest ? " · a mais recente" : "";
-        var kind = backup.IsFull ? "Completo" : "Só a base de dados";
-        return new BackupRow(backup, title, $"{kind} · {size}{note}", $"Backup de {title}, {kind.ToLowerInvariant()}, {size}{note}");
+            ? Loc.Get("BackupsPresentation_GuardadoAntesDeUmRestauro")
+            : isNewest ? Loc.Get("BackupsPresentation_AMaisRecente") : "";
+        var kind = backup.IsFull ? Loc.Get("BackupsPresentation_Completo") : Loc.Get("BackupsPresentation_SoABaseDeDados");
+        return new BackupRow(backup, title, $"{kind} · {size}{note}", Loc.Get("BackupsPresentation_BackupDe012", title, kind.ToLowerInvariant(), size, note));
     }
 
     /// <summary>«Sábado, 13 set 2026, 10:28», na hora local. Nomes fixos: a cultura do sistema não decide.</summary>
@@ -274,13 +276,13 @@ public sealed partial class BackupsViewModel
     public static string Relative(DateTimeOffset createdUtc, DateTimeOffset now)
     {
         var elapsed = now - createdUtc;
-        if (elapsed < TimeSpan.FromMinutes(1)) return "há instantes";
-        if (elapsed < TimeSpan.FromHours(1)) return Plural((int)elapsed.TotalMinutes, "minuto", "minutos");
-        if (elapsed < TimeSpan.FromDays(1)) return Plural((int)elapsed.TotalHours, "hora", "horas");
-        if (elapsed < TimeSpan.FromDays(60)) return Plural((int)elapsed.TotalDays, "dia", "dias");
-        if (elapsed < TimeSpan.FromDays(365)) return Plural((int)(elapsed.TotalDays / 30), "mês", "meses");
-        return "há mais de um ano";
+        if (elapsed < TimeSpan.FromMinutes(1)) return Loc.Get("BackupsPresentation_HaInstantes");
+        if (elapsed < TimeSpan.FromHours(1)) return Plural((int)elapsed.TotalMinutes, Loc.Get("BackupsPresentation_Minuto"), Loc.Get("BackupsPresentation_Minutos"));
+        if (elapsed < TimeSpan.FromDays(1)) return Plural((int)elapsed.TotalHours, Loc.Get("BackupsPresentation_Hora"), Loc.Get("BackupsPresentation_Horas"));
+        if (elapsed < TimeSpan.FromDays(60)) return Plural((int)elapsed.TotalDays, Loc.Get("BackupsPresentation_Dia"), Loc.Get("BackupsPresentation_Dias"));
+        if (elapsed < TimeSpan.FromDays(365)) return Plural((int)(elapsed.TotalDays / 30), Loc.Get("BackupsPresentation_Mes"), Loc.Get("BackupsPresentation_Meses"));
+        return Loc.Get("BackupsPresentation_HaMaisDeUmAno");
 
-        static string Plural(int count, string one, string many) => $"há {count} {(count == 1 ? one : many)}";
+        static string Plural(int count, string one, string many) => Loc.Get("BackupsPresentation_Ago", count, count == 1 ? one : many);
     }
 }

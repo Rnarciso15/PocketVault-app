@@ -13,6 +13,7 @@ using Brushes = System.Windows.Media.Brushes;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using Point = System.Windows.Point;
 using Size = System.Windows.Size;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -127,7 +128,7 @@ public sealed class SkeletonRows : Decorator
 
     public SkeletonRows()
     {
-        AutomationProperties.SetName(this, "A carregar");
+        AutomationProperties.SetName(this, Loc.Get("Skeleton_ACarregar"));
         AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
         IsHitTestVisible = false;
         Rebuild();
@@ -189,7 +190,7 @@ public sealed class SkeletonRows : Decorator
     {
         protected override string GetClassNameCore() => nameof(SkeletonRows);
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
-        protected override string GetNameCore() => "A carregar";
+        protected override string GetNameCore() => Loc.Get("Skeleton_ACarregar");
         protected override List<AutomationPeer>? GetChildrenCore() => null;
     }
 }

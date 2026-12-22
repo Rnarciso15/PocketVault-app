@@ -88,7 +88,7 @@ public sealed class EntriesRenderTests
         [
             ("Abril Seguros", "pessoa@exemplo.pt", false, "Casa", "https://www.abril-seguros.example", ""),
             ("Amazon", "pessoa@exemplo.pt", false, "Compras", "https://www.amazon.example", ""),
-            (LongName, LongUser, false, "Casa", "https://www.portaldasfinancas.example/pt/main.jsp?body=/external/autenticacao-segura", "Acesso com o número de contribuinte. Renovar a palavra-passe todos os anos em março."),
+            (LongName, LongUser, false, "Casa", "https://www.portaldasfinancas.example/pt/main.jsp?body=/external/autenticacao-segura", "Acesso com o número de contribuinte. Renovar a password todos os anos em março."),
             ("Dropbox", "pessoa@exemplo.pt", false, "Trabalho", "https://www.dropbox.example", ""),
             ("EDP Comercial", "cliente 000 000 000", false, "Casa", "", ""),
             ("GitHub", "pessoa-dev", true, "Trabalho", "https://github.example", "Conta principal de desenvolvimento. A verificação em dois passos está ligada na aplicação do telemóvel."),

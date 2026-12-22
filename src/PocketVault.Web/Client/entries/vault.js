@@ -4,6 +4,7 @@
 // import it; everything that touches the live document is wired here instead — including motion,
 // the only way GSAP reaches the page.
 import { createVaultPageCoordinator } from "../security/vault-page.js";
+import { createPreferences, createClipboardCleaner } from "../ui/preferences.js";
 import { createMotion } from "../ui/motion.js";
 import { registerOfflinePage } from "../ui/pwa.js";
 import { setupInstall } from "../ui/pwa-install.js";
@@ -17,9 +18,25 @@ import { createSharingUi } from "../ui/sharing-ui.js";
 import { createSharingClient } from "../security/sharing-client.js";
 import { createBrowserVaultSession } from "@pocketvault/browser-core/sessions/browser-vault-session";
 
+import { detectLanguage, setLanguage, storedLanguage, t, translateStatic } from "../i18n/i18n.js";
+import { bindLanguageButtons } from "../i18n/boot.js";
+import { createAccountPageCoordinator } from "../security/account-page.js";
+import { createProfileNameApi, mountProfileName } from "../account/profile-name.js";
+import { createVaultViews } from "../ui/vault-views.js";
+
 let vaultSession = null;
 const root = document.querySelector("[data-pocketvault-vault-page]");
 if (root) {
+    // Idioma: é o primeiro passo de «Criar conta» (cartões com bandeira dentro do cartão do registo). Depois só se muda
+    // na página da conta. Quem entra numa conta que já existe não é interrogado: segue o browser.
+    setLanguage(detectLanguage(), { persist: false });
+    translateStatic(document.body);
+    for (const card of root.querySelectorAll("[data-vault-lang]"))
+        card.addEventListener("click", () => {
+            // Guarda a escolha e recarrega no passo seguinte: os textos do cofre nascem já no idioma certo.
+            setLanguage(card.dataset.vaultLang, { persist: true });
+            location.assign("/criar-conta");
+        }, { once: true });
     bindPasswordVisibility(root);
     hydrateIcons(root);
     const demo = root.dataset.vaultDemo === "True" || root.dataset.vaultDemo === "true";
@@ -27,10 +44,30 @@ if (root) {
     const storage = local ? createLocalVaultPersistence() : demo ? createVolatileDemo() : {};
     // Partilha entre contas (ADR-0100): só quando o servidor a liga. A sessão do cofre é capturada para proteger as chaves privadas.
     const sharingOn = root.dataset.vaultSharing === "true";
+    // Perfil e Definições dentro do cofre (só com conta: o cofre local e a demonstração não os têm no markup).
+    const motion = createMotion();
+    const preferences = createPreferences({
+        storage: (() => { try { return demo ? null : localStorage; } catch { return null; } })(),
+        doc: document,
+        media: window.matchMedia?.("(prefers-color-scheme: light)") ?? null
+    });
+    preferences.apply();
+    const clipboardCleaner = createClipboardCleaner({ clipboard: navigator.clipboard, delayMs: preferences.clipboardMs });
+    const views = createVaultViews(root, {
+        mountPreferences: host => preferences.mount(host),
+        prepare: page => { translateStatic(page); hydrateIcons(page); bindLanguageButtons(page, "data-account-lang"); },
+        mountName: host => mountProfileName(host),
+        readName: () => createProfileNameApi().read(),
+        mountAccount: (page, options) => createAccountPageCoordinator(page, { ...options, motion, onDeleted: () => location.replace("/entrar") })
+    });
     createVaultPageCoordinator(root, {
         ...storage,
+        views,
+        preferences,
+        clipboardCleaner,
+        languageChosen: () => Boolean(storedLanguage()),
         ...(sharingOn ? { createSession: options => (vaultSession = createBrowserVaultSession(options)) } : {}),
-        motion: createMotion(),
+        motion,
         ...(demo ? { initializeNewVault: true, isSnapshotMissing: error => error instanceof VaultSnapshotMissingError } : {}),
         ...(local ? { isSnapshotMissing: error => error instanceof VaultSnapshotMissingError } : {}),
         ...(local ? { localMode: true } : {}),
@@ -67,6 +104,49 @@ if (root && toggle) {
         const list = root.dataset.vaultView !== "list";
         apply(list);
         if (persist) try { localStorage.setItem(VIEW_KEY, list ? "list" : "tiles"); } catch { /* the choice just lasts until reload */ }
+    });
+}
+
+// Menu lateral recolhido ou largo: preferência deste browser, não dados do cofre.
+const RAIL_KEY = "pocketvault.rail";
+const railToggle = root?.querySelector("[data-vault-rail-toggle]");
+if (railToggle) {
+    const apply = collapsed => {
+        root.dataset.vaultRail = collapsed ? "collapsed" : "open";
+        const label = t(collapsed ? "Alargar o menu" : "Recolher o menu");
+        railToggle.setAttribute("aria-expanded", String(!collapsed));
+        railToggle.setAttribute("aria-label", label);
+        railToggle.title = label;
+    };
+    let collapsed = false;
+    try { collapsed = localStorage.getItem(RAIL_KEY) === "collapsed"; } catch { /* sem armazenamento: menu largo */ }
+    apply(collapsed);
+    railToggle.addEventListener("click", () => {
+        collapsed = !collapsed;
+        apply(collapsed);
+        try { localStorage.setItem(RAIL_KEY, collapsed ? "collapsed" : "open"); } catch { /* dura até recarregar */ }
+    });
+}
+
+// Janela estreita: o menu lateral abre por cima, atrás do ☰, e fecha ao escolher, com Esc ou ao clicar fora.
+const menuToggle = root?.querySelector("[data-vault-menu-toggle]");
+if (menuToggle) {
+    const rail = root.querySelector(".pv-rail");
+    const setMenu = open => {
+        root.dataset.vaultMenu = open ? "open" : "closed";
+        menuToggle.setAttribute("aria-expanded", String(open));
+    };
+    menuToggle.addEventListener("click", () => {
+        const open = root.dataset.vaultMenu !== "open";
+        setMenu(open);
+        if (open) rail?.querySelector("button")?.focus();
+    });
+    root.addEventListener("click", event => {
+        if (root.dataset.vaultMenu !== "open" || menuToggle.contains(event.target)) return;
+        if (!rail?.contains(event.target) || event.target.closest("button, a")) setMenu(false);
+    });
+    root.addEventListener("keydown", event => {
+        if (event.key === "Escape" && root.dataset.vaultMenu === "open") { setMenu(false); menuToggle.focus(); }
     });
 }
 

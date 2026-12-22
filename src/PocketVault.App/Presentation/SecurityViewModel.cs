@@ -6,6 +6,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Security;
 using PocketVault.Core.Vaults;
 using PocketVault.Application.Security;
+using PocketVault.App.Localization;
 namespace PocketVault.App.Presentation;
 public sealed partial class SecurityViewModel : ObservableViewModel
 {
@@ -95,7 +96,7 @@ public sealed partial class SecurityViewModel : ObservableViewModel
   catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || !IsCurrent(generation, session)) { }
   catch (Exception ex) when (ex is VaultLockedException or VaultFormatException or InvalidOperationException or IOException)
   {
-   if (IsCurrent(generation, session)) TotpMessage = "Não foi possível preparar a inscrição.";
+   if (IsCurrent(generation, session)) TotpMessage = Loc.Get("Security_NaoFoiPossivelPrepararA");
   }
  }
 
@@ -116,7 +117,7 @@ public sealed partial class SecurityViewModel : ObservableViewModel
    if (!await _totp.ConfirmEnrolmentAsync(session, confirmation, code, cancellationToken))
    {
     if (!IsCurrent(generation, session)) return;
-    TotpMessage = "Código errado ou fora do tempo. Confirma a hora do telemóvel e tenta o próximo.";
+    TotpMessage = Loc.Get("Security_CodigoErradoOuForaDo");
     return;
    }
    if (!IsCurrent(generation, session))
@@ -126,14 +127,14 @@ public sealed partial class SecurityViewModel : ObservableViewModel
    }
    DiscardPendingEnrolment(); ConfirmationCode = ""; IsTotpEnrolled = true; NotifyEnrolment();
    TotpMessage = null;
-   _status("✓ Código do telemóvel ativado");
+   _status(Loc.Get("Security_CodigoDoTelemovelAtivado"));
   }
   catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || !IsCurrent(generation, session))
   {
    await ReconcileEnrollmentAfterInvalidationAsync(session);
   }
-  catch (VaultFormatException ex) { if (IsCurrent(generation, session)) TotpMessage = ex.Message; }
-  catch (Exception ex) when (ex is VaultLockedException or InvalidOperationException or IOException) { if (IsCurrent(generation, session)) TotpMessage = "Não foi possível guardar a inscrição."; }
+  catch (VaultFormatException ex) { if (IsCurrent(generation, session)) TotpMessage = Loc.Tr(ex.Message); }
+  catch (Exception ex) when (ex is VaultLockedException or InvalidOperationException or IOException) { if (IsCurrent(generation, session)) TotpMessage = Loc.Get("Security_NaoFoiPossivelGuardarA"); }
   finally { CryptographicOperations.ZeroMemory(confirmation.Secret); }
  }
 
@@ -167,10 +168,10 @@ public sealed partial class SecurityViewModel : ObservableViewModel
   {
    await _totp.DisableAsync(session, cancellationToken);
    if (!IsCurrent(generation, session)) return;
-   IsTotpEnrolled = false; TotpMessage = null; _status("Código do telemóvel desativado");
+   IsTotpEnrolled = false; TotpMessage = null; _status(Loc.Get("Security_CodigoDoTelemovelDesativado"));
   }
   catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || !IsCurrent(generation, session)) { }
-  catch (Exception ex) when (ex is VaultLockedException or VaultFormatException or InvalidOperationException or IOException) { if (IsCurrent(generation, session)) TotpMessage = "Não foi possível desativar."; }
+  catch (Exception ex) when (ex is VaultLockedException or VaultFormatException or InvalidOperationException or IOException) { if (IsCurrent(generation, session)) TotpMessage = Loc.Get("Security_NaoFoiPossivelDesativar"); }
  }
 
  /// <summary>Remove imediatamente o estado TOTP associado à sessão que está a terminar.</summary>
@@ -217,7 +218,7 @@ public sealed partial class SecurityViewModel : ObservableViewModel
  public int RevealDurationSeconds => 15;
  public IReadOnlyList<int> AllowedClipboardSeconds { get; } = AutoLockSettings.ApprovedClipboardSeconds;
  public int ClipboardClearAfterSeconds { get => _clipboardSeconds; set { if (Set(ref _clipboardSeconds, value)) Changed(nameof(ClipboardDescription)); } }
- public string ClipboardDescription => $"As palavras-passe copiadas são removidas da área de transferência após {ClipboardClearAfterSeconds} segundos.";
+ public string ClipboardDescription => Loc.Get("Security_AsPalavrasPasseCopiadasSao2", ClipboardClearAfterSeconds);
  public int Minutes { get => _minutes; set => Set(ref _minutes, value); }
  public bool LockOnMinimize { get => _minimize; set => Set(ref _minimize, value); }
  public AsyncRelayCommand ApplyCommand { get; }
@@ -269,12 +270,12 @@ public sealed partial class SecurityViewModel : ObservableViewModel
    await _store.SaveAsync(settings, cancellationToken);
    cancellationToken.ThrowIfCancellationRequested();
    if (expectedGeneration != Volatile.Read(ref _generation)) return false;
-   _autoLock.Configure(settings); _saved = settings; _status("✓ Definições de bloqueio guardadas"); return true;
+   _autoLock.Configure(settings); _saved = settings; _status(Loc.Get("Security_DefinicoesDeBloqueioGuardadas")); return true;
   }
   catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { return false; }
-  catch (ArgumentOutOfRangeException ex) { if (IsSettingsSaveCurrent(expectedGeneration, cancellationToken)) _status(ex.ParamName == nameof(AutoLockSettings.ClipboardSeconds) ? "Escolhe 10, 20, 30, 60 ou 120 segundos para a área de transferência." : "Escolhe 1, 5, 15 ou 30 minutos."); }
-  catch (VaultLockedException) { if (IsSettingsSaveCurrent(expectedGeneration, cancellationToken)) _status("Desbloqueia o cofre para guardar as definições."); }
-  catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { if (IsSettingsSaveCurrent(expectedGeneration, cancellationToken)) _status("Não foi possível guardar as definições."); }
+  catch (ArgumentOutOfRangeException ex) { if (IsSettingsSaveCurrent(expectedGeneration, cancellationToken)) _status(ex.ParamName == nameof(AutoLockSettings.ClipboardSeconds) ? Loc.Get("Security_Escolhe10203060") : Loc.Get("Security_Escolhe1515Ou")); }
+  catch (VaultLockedException) { if (IsSettingsSaveCurrent(expectedGeneration, cancellationToken)) _status(Loc.Get("Security_DesbloqueiaOCofreParaGuardar")); }
+  catch (Exception ex) when (ex is VaultFormatException or IOException or UnauthorizedAccessException) { if (IsSettingsSaveCurrent(expectedGeneration, cancellationToken)) _status(Loc.Get("Security_NaoFoiPossivelGuardarAs")); }
   return false;
  }
 }

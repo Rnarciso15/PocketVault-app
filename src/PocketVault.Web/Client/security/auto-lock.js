@@ -15,16 +15,17 @@ export const IDLE_MS = 15 * 60_000;
 
 const ACTIVITY = ["pointerdown", "keydown", "input", "wheel"];
 
-export function createAutoLock({ doc, lock, isUnlocked, now = Date.now, schedule = setTimeout, clearSchedule = clearTimeout, hiddenGraceMs = HIDDEN_GRACE_MS, idleMs = IDLE_MS }) {
+export function createAutoLock({ doc, lock, isUnlocked, now = Date.now, schedule = setTimeout, clearSchedule = clearTimeout, hiddenGraceMs = HIDDEN_GRACE_MS, idleMs = IDLE_MS, warn = null, warnMs = 30_000 }) {
     let lastActivity = 0;
     let hiddenAt = null;
     let timer = null;
     let disposed = false;
+    let warning = false;
 
     const stopTimer = () => { if (timer !== null) { clearSchedule(timer); timer = null; } };
 
     const deadline = () => {
-        const idle = lastActivity + idleMs;
+        const idle = lastActivity + (typeof idleMs === "function" ? idleMs() : idleMs);
         return hiddenAt === null ? idle : Math.min(idle, hiddenAt + hiddenGraceMs);
     };
     const expired = () => now() >= deadline();
@@ -38,11 +39,19 @@ export function createAutoLock({ doc, lock, isUnlocked, now = Date.now, schedule
     function plan() {
         if (disposed) return;
         stopTimer();
+        let wait = Math.max(deadline() - now(), 0);
+        if (warn) {
+            // Nos últimos segundos avisa com contagem, um tique por segundo; antes disso espera até lá.
+            const left = wait;
+            warning = left > 0 && left <= warnMs;
+            warn(warning ? Math.ceil(left / 1000) : null);
+            wait = warning ? Math.min(left, 1000) : left > warnMs ? left - warnMs : left;
+        }
         timer = schedule(() => {
             timer = null;
             check();
             if (isUnlocked()) plan();
-        }, Math.max(deadline() - now(), 0));
+        }, wait);
     }
 
     function arm() {
@@ -55,6 +64,8 @@ export function createAutoLock({ doc, lock, isUnlocked, now = Date.now, schedule
     function disarm() {
         stopTimer();
         hiddenAt = null;
+        warning = false;
+        warn?.(null);
     }
 
     function visibilityChanged() {
@@ -80,6 +91,8 @@ export function createAutoLock({ doc, lock, isUnlocked, now = Date.now, schedule
             // A touch after the deadline must not rescue a vault that should already be locked.
             if (expired()) { lock(); return; }
             lastActivity = now();
+            // Mexer durante a contagem cancela o aviso e volta a apontar o relógio.
+            if (warning) plan();
         };
         activityHandlers.push([type, handler]);
         doc?.addEventListener?.(type, handler, { capture: true, passive: true });

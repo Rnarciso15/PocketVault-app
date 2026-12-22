@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (c) 2026 Rodrigo Narciso -->
-<UserControl x:Class="PocketVault.App.Views.SecurityView" x:Name="Root"
+<UserControl xmlns:loc="clr-namespace:PocketVault.App.Localization" x:Class="PocketVault.App.Views.SecurityView" x:Name="Root"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:p="clr-namespace:PocketVault.App.Presentation"
@@ -28,27 +28,27 @@
    <Setter Property="Margin" Value="0,2,0,0"/>
   </Style>
   <DataTemplate x:Key="Security.MinutesTemplate">
-   <TextBlock x:Name="Label" Text="{Binding StringFormat={}{0} minutos}"/>
-   <DataTemplate.Triggers><DataTrigger Binding="{Binding}" Value="1"><Setter TargetName="Label" Property="Text" Value="1 minuto"/></DataTrigger></DataTemplate.Triggers>
+   <TextBlock x:Name="Label" Text="{loc:F Onboarding_0Minutos, .}"/>
+   <DataTemplate.Triggers><DataTrigger Binding="{Binding}" Value="1"><Setter TargetName="Label" Property="Text" Value="{loc:T Onboarding_1Minuto}"/></DataTrigger></DataTemplate.Triggers>
   </DataTemplate>
   <DataTemplate x:Key="Security.SecondsTemplate">
-   <TextBlock Text="{Binding StringFormat={}{0} segundos}"/>
+   <TextBlock Text="{loc:F Onboarding_0Segundos, .}"/>
   </DataTemplate>
  </UserControl.Resources>
 
  <ScrollViewer x:Name="SecurityScroller" Style="{StaticResource Pv.ScrollViewer}" Focusable="False" HorizontalScrollBarVisibility="Disabled" UseLayoutRounding="True">
   <Grid Margin="0,0,0,24">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="720"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <StackPanel>
-    <TextBlock Text="ACESSO AO COFRE" Style="{StaticResource Security.SectionLabel}" Margin="0,16,0,2"/>
+    <TextBlock Text="{loc:T Security_ACESSOAOCOFRE}" Style="{StaticResource Security.SectionLabel}" Margin="0,16,0,2"/>
     <Grid Style="{StaticResource Security.Row}">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel Style="{StaticResource Security.RowText}">
-      <TextBlock Text="Palavra-passe principal" Style="{StaticResource Pv.Text.BodyStrong}"/>
-      <TextBlock Text="Pedida sempre que desbloqueias o cofre." Style="{StaticResource Security.Description}"/>
+      <TextBlock Text="{loc:T Locked_PalavraPassePrincipal}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+      <TextBlock Text="{loc:T Security_PedidaSempreQueDesbloqueiasO}" Style="{StaticResource Security.Description}"/>
      </StackPanel>
-     <Button x:Name="ChangePasswordButton" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Alterar…" VerticalAlignment="Center"
-             Click="ChangePassword_Click" AutomationProperties.Name="Alterar palavra-passe principal"/>
+     <Button x:Name="ChangePasswordButton" Grid.Column="1" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Security_Alterar}" VerticalAlignment="Center"
+             Click="ChangePassword_Click" AutomationProperties.Name="{loc:T ChangeMasterPassword_AlterarPalavraPassePrincipal}"/>
     </Grid>
 
     <StackPanel x:Name="TotpSection" Visibility="{Binding Security.IsTotpAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -56,11 +56,11 @@
      <Grid Style="{StaticResource Security.Row}">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel Style="{StaticResource Security.RowText}">
-       <TextBlock Text="Verificação em dois passos" Style="{StaticResource Pv.Text.BodyStrong}"/>
+       <TextBlock Text="{loc:T Security_VerificacaoEmDoisPassos}" Style="{StaticResource Pv.Text.BodyStrong}"/>
        <TextBlock Text="{Binding Security.TotpDescription}" Style="{StaticResource Security.Description}"/>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.Name="{Binding Security.TotpStateText, StringFormat=Verificação em dois passos {0}}">
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.Name="{loc:F Security_VerificacaoEmDoisPassos0, Security.TotpStateText}">
         <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,6,0">
          <Ellipse.Style>
           <Style TargetType="Ellipse">
@@ -77,10 +77,10 @@
          </TextBlock.Style>
         </TextBlock>
        </StackPanel>
-       <Button x:Name="DisableTotpButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Desativar…" Command="{Binding Security.DisableTotpCommand}"
-               Visibility="{Binding Security.IsTotpEnrolled, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="Desativar a verificação em dois passos"/>
-       <Button x:Name="EnableTotpButton" Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Ativar…" Click="EnableTotp_Click"
-               Visibility="{Binding Security.IsTotpEnrolled, Converter={StaticResource InverseBooleanToVisibilityConverter}}" AutomationProperties.Name="Ativar a verificação em dois passos"/>
+       <Button x:Name="DisableTotpButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Security_Desativar}" Command="{Binding Security.DisableTotpCommand}"
+               Visibility="{Binding Security.IsTotpEnrolled, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="{loc:T Security_DesativarAVerificacaoEmDois}"/>
+       <Button x:Name="EnableTotpButton" Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="{loc:T Security_Ativar}" Click="EnableTotp_Click"
+               Visibility="{Binding Security.IsTotpEnrolled, Converter={StaticResource InverseBooleanToVisibilityConverter}}" AutomationProperties.Name="{loc:T Security_AtivarAVerificacaoEmDois}"/>
       </StackPanel>
      </Grid>
      <!-- Uma falha fora do diálogo (desativar, por exemplo). Durante a inscrição, o diálogo mostra-a. -->
@@ -91,45 +91,45 @@
     <Border Style="{StaticResource Security.Hairline}"/>
     <views:RecoveryKitView DataContext="{Binding RecoveryKit}"/>
 
-    <TextBlock Text="BLOQUEIO" Style="{StaticResource Security.SectionLabel}"/>
+    <TextBlock Text="{loc:T Security_BLOQUEIO}" Style="{StaticResource Security.SectionLabel}"/>
     <Grid Style="{StaticResource Security.Row}">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel Style="{StaticResource Security.RowText}">
-      <TextBlock Text="Bloquear automaticamente" Style="{StaticResource Pv.Text.BodyStrong}"/>
-      <TextBlock Text="Depois deste tempo sem usar o PocketVault." Style="{StaticResource Security.Description}"/>
+      <TextBlock Text="{loc:T Security_BloquearAutomaticamente}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+      <TextBlock Text="{loc:T Security_DepoisDesteTempoSemUsar}" Style="{StaticResource Security.Description}"/>
      </StackPanel>
      <ComboBox x:Name="MinutesBox" Grid.Column="1" Style="{StaticResource Pv.ComboBox}" Width="150" VerticalAlignment="Center"
                ItemsSource="{Binding Security.AllowedMinutes}" SelectedItem="{Binding Security.SelectedMinutes}" ItemTemplate="{StaticResource Security.MinutesTemplate}"
-               AutomationProperties.Name="Bloquear automaticamente depois de"/>
+               AutomationProperties.Name="{loc:T Onboarding_BloquearAutomaticamenteDepoisDe}"/>
     </Grid>
     <Border Style="{StaticResource Security.Hairline}"/>
     <Grid Style="{StaticResource Security.Row}">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel Style="{StaticResource Security.RowText}">
-      <TextBlock Text="Bloquear ao minimizar" Style="{StaticResource Pv.Text.BodyStrong}"/>
-      <TextBlock Text="O cofre fecha assim que minimizas a janela." Style="{StaticResource Security.Description}"/>
+      <TextBlock Text="{loc:T Security_BloquearAoMinimizar}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+      <TextBlock Text="{loc:T Security_OCofreFechaAssimQue}" Style="{StaticResource Security.Description}"/>
      </StackPanel>
-     <CheckBox x:Name="MinimizeSwitch" Grid.Column="1" Style="{StaticResource Pv.Switch}" IsChecked="{Binding Security.SelectedLockOnMinimize}" AutomationProperties.Name="Bloquear ao minimizar"/>
+     <CheckBox x:Name="MinimizeSwitch" Grid.Column="1" Style="{StaticResource Pv.Switch}" IsChecked="{Binding Security.SelectedLockOnMinimize}" AutomationProperties.Name="{loc:T Security_BloquearAoMinimizar}"/>
     </Grid>
 
-    <TextBlock Text="ÁREA DE TRANSFERÊNCIA E VISIBILIDADE" Style="{StaticResource Security.SectionLabel}"/>
+    <TextBlock Text="{loc:T Security_AREADETRANSFERENCIAEVISIBILIDADE}" Style="{StaticResource Security.SectionLabel}"/>
     <Grid Style="{StaticResource Security.Row}">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel Style="{StaticResource Security.RowText}">
-      <TextBlock Text="Limpar o que copias" Style="{StaticResource Pv.Text.BodyStrong}"/>
-      <TextBlock Text="As palavras-passe copiadas são apagadas da área de transferência. O PocketVault não guarda um histórico do que copias." Style="{StaticResource Security.Description}"/>
+      <TextBlock Text="{loc:T Security_LimparOQueCopias}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+      <TextBlock Text="{loc:T Security_AsPalavrasPasseCopiadasSao}" Style="{StaticResource Security.Description}"/>
      </StackPanel>
      <ComboBox x:Name="ClipboardBox" Grid.Column="1" Style="{StaticResource Pv.ComboBox}" Width="150" VerticalAlignment="Center"
                ItemsSource="{Binding Security.AllowedClipboardSeconds}" SelectedItem="{Binding Security.SelectedClipboardSeconds}" ItemTemplate="{StaticResource Security.SecondsTemplate}"
-               AutomationProperties.Name="Limpar a área de transferência depois de"/>
+               AutomationProperties.Name="{loc:T Onboarding_LimparAAreaDeTransferencia}"/>
     </Grid>
     <Border Style="{StaticResource Security.Hairline}"/>
     <Grid Style="{StaticResource Security.Row}">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel Style="{StaticResource Security.RowText}">
-      <TextBlock Text="Mostrar palavras-passe" Style="{StaticResource Pv.Text.BodyStrong}"/>
+      <TextBlock Text="{loc:T Security_MostrarPalavrasPasse}" Style="{StaticResource Pv.Text.BodyStrong}"/>
       <TextBlock Style="{StaticResource Security.Description}">
-       <Run Text="Voltam a ficar escondidas ao fim de "/><Run Text="{Binding Security.RevealDurationSeconds, Mode=OneWay}"/><Run Text=" segundos, ao bloquear ou ao mudar de página. Não é configurável."/>
+       <Run Text="{loc:T Security_VoltamAFicarEscondidasAo}"/><Run Text="{Binding Security.RevealDurationSeconds, Mode=OneWay}"/><Run Text="{loc:T Security_SegundosAoBloquearOuAo}"/>
       </TextBlock>
      </StackPanel>
      <TextBlock Grid.Column="1" Style="{StaticResource Pv.Text.Secondary}" FontSize="14" VerticalAlignment="Center">
@@ -137,12 +137,12 @@
      </TextBlock>
     </Grid>
 
-    <ToggleButton x:Name="LimitsDisclosure" Style="{StaticResource Pv.Disclosure}" Content="O que o PocketVault não protege" Margin="0,20,0,0"/>
+    <ToggleButton x:Name="LimitsDisclosure" Style="{StaticResource Pv.Disclosure}" Content="{loc:T Security_OQueOPocketVaultNao}" Margin="0,20,0,0"/>
     <StackPanel Margin="0,6,0,0" Visibility="{Binding IsChecked, ElementName=LimitsDisclosure, Converter={StaticResource BooleanToVisibilityConverter}}">
-     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Text="• Um computador com malware ou alguém a ver o ecrã."/>
-     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Margin="0,8,0,0" Text="• O histórico da área de transferência de outras aplicações."/>
-     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Margin="0,8,0,0" Text="• Alguém que copie os ficheiros do cofre e tenha a palavra-passe principal: a verificação em dois passos não chega para isso."/>
-     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Margin="0,8,0,0" Text="• Bloqueia o cofre quando te afastares do computador."/>
+     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Text="{loc:T Security_UmComputadorComMalwareOu}"/>
+     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Margin="0,8,0,0" Text="{loc:T Security_OHistoricoDaAreaDe}"/>
+     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Margin="0,8,0,0" Text="{loc:T Security_AlguemQueCopieOsFicheiros}"/>
+     <TextBlock Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Margin="0,8,0,0" Text="{loc:T Security_BloqueiaOCofreQuandoTe}"/>
     </StackPanel>
    </StackPanel>
   </Grid>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using PocketVault.Application.Updates;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -20,7 +21,7 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
     private bool _isPreparingInstall;
     private bool _isPanelOpen;
     private double _downloadProgress;
-    private string _statusMessage = "A verificar atualizações…";
+    private string _statusMessage = Loc.Get("Update_AVerificarAtualizacoes");
     private bool _startupCheckStarted;
     private bool _disposed;
     private readonly bool _storeManaged;
@@ -64,12 +65,12 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
     /// (a Store atualiza sozinha): na prática, só nas cópias em pens ou discos externos.</summary>
     public bool ShowUpdateAction => !_storeManaged && HasUpdate;
     public string AccessibleName => HasUpdate
-        ? $"Atualização do PocketVault disponível: {AvailableVersion}. Abrir atualizações."
-        : "Verificar atualizações do PocketVault. Abrir atualizações.";
+        ? Loc.Get("Update_AtualizacaoDoPocketVaultDisponivel0", AvailableVersion)
+        : Loc.Get("Update_VerificarAtualizacoesDoPocketVaultAb");
     public bool CanInstall => HasUpdate && !IsDownloading && !IsPreparingInstall && !IsApplying && _downloader is not null && _installer is not null
         && !_hasUnsavedChanges();
     public string InstallBlockedReason => _hasUnsavedChanges()
-        ? "Guarda as alterações das notas e conclui a edição dos metadados dos documentos antes de atualizar."
+        ? Loc.Get("Update_GuardaAsAlteracoesDasNotas")
         : "";
     public bool HasInstallBlockedReason => !string.IsNullOrEmpty(InstallBlockedReason);
 
@@ -121,7 +122,7 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
             // Instalado pela Microsoft Store: o Windows descarrega e aplica as atualizações; o atualizador interno não corre.
             _release = null;
             State = UpdatePresentationState.Current;
-            StatusMessage = "As atualizações do PocketVault são geridas pela Microsoft Store.";
+            StatusMessage = Loc.Get("Update_AsAtualizacoesDoPocketVaultSao");
             Changed(nameof(AvailableVersion)); Changed(nameof(ReleaseNotes));
             if (manual) IsPanelOpen = true;
             return;
@@ -137,7 +138,7 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
         IsChecking = true;
         using var skeleton = CheckingGate.Begin();
         State = UpdatePresentationState.Checking;
-        StatusMessage = "A verificar atualizações…";
+        StatusMessage = Loc.Get("Update_AVerificarAtualizacoes");
         try
         {
             var result = await _service.CheckAsync(InstalledVersion, operation.Token);
@@ -146,13 +147,13 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
                 case UpdateCheckState.Available when result.Release is not null:
                     _release = result.Release;
                     State = UpdatePresentationState.Available;
-                    StatusMessage = $"Está disponível a versão {result.Release.Version}.";
+                    StatusMessage = Loc.Get("Update_EstaDisponivelAVersao0", result.Release.Version);
                     Changed(nameof(AvailableVersion)); Changed(nameof(ReleaseNotes));
                     break;
                 case UpdateCheckState.Current:
                     _release = null;
                     State = UpdatePresentationState.Current;
-                    StatusMessage = "Já tens a versão mais recente.";
+                    StatusMessage = Loc.Get("Update_JaTensAVersaoMais");
                     Changed(nameof(AvailableVersion)); Changed(nameof(ReleaseNotes));
                     break;
                 default:
@@ -189,7 +190,7 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
         {
             if (!await _resolveEntryDraft())
             {
-                StatusMessage = "Resolve ou cancela o rascunho da palavra-passe antes de atualizar.";
+                StatusMessage = Loc.Get("Update_ResolveOuCancelaORascunho");
                 return;
             }
         }
@@ -204,7 +205,7 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
             IsDownloading = true;
             State = UpdatePresentationState.Downloading;
             DownloadProgress = 0;
-            StatusMessage = "A transferir a atualização…";
+            StatusMessage = Loc.Get("Update_ATransferirAAtualizacao");
             var progress = new Progress<UpdateDownloadProgress>(value =>
             {
                 DownloadProgress = value.TotalBytes > 0 ? (double)value.BytesReceived / value.TotalBytes : 0;
@@ -221,23 +222,23 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
             if (!await _resolveEntryDraft())
             {
                 State = UpdatePresentationState.Available;
-                StatusMessage = "Resolve ou cancela o rascunho da palavra-passe antes de atualizar.";
+                StatusMessage = Loc.Get("Update_ResolveOuCancelaORascunho");
                 return;
             }
 
             IsDownloading = false;
             State = UpdatePresentationState.Applying;
-            StatusMessage = "A fechar o PocketVault e a instalar a atualização…";
+            StatusMessage = Loc.Get("Update_AFecharOPocketVaultE");
             await _installer.StartApplyAsync(package, release, operation.Token);
             handoffStarted = true;
-            StatusMessage = "A atualização foi iniciada. O PocketVault voltará a abrir quando terminar.";
+            StatusMessage = Loc.Get("Update_AAtualizacaoFoiIniciadaO");
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {
             if (!_disposed)
             {
                 State = UpdatePresentationState.Available;
-                StatusMessage = "Transferência cancelada. Podes voltar a tentar quando quiseres.";
+                StatusMessage = Loc.Get("Update_TransferenciaCanceladaPodesVoltarA");
             }
         }
         catch (Exception)
@@ -245,7 +246,7 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
             if (!_disposed)
             {
                 State = UpdatePresentationState.Available;
-                StatusMessage = "Não foi possível preparar a atualização. Podes voltar a tentar mais tarde.";
+                StatusMessage = Loc.Get("Update_NaoFoiPossivelPrepararA");
             }
         }
         finally
@@ -275,7 +276,7 @@ public sealed class UpdateViewModel : ObservableViewModel, IDisposable
     {
         _release = null;
         State = UpdatePresentationState.Offline;
-        StatusMessage = "Não foi possível verificar agora. Confirma a ligação e tenta novamente.";
+        StatusMessage = Loc.Get("Update_NaoFoiPossivelVerificarAgora");
         Changed(nameof(AvailableVersion)); Changed(nameof(ReleaseNotes));
         if (manual) IsPanelOpen = true;
     }

@@ -41,6 +41,12 @@ public partial class ImportView : UserControl
     /// </summary>
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // Importação concluída: o visto do cabeçalho do resultado desenha-se (sem movimento aparece já desenhado).
+        if (e.PropertyName == nameof(ImportViewModel.Step) && _model is { Step: ImportStep.Result })
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (_model is { Step: ImportStep.Result, ResultSucceeded: true }) Choreography.DrawCheck(ResultCheck);
+            }));
         if (e.PropertyName != nameof(ImportViewModel.Step) || _model is null || !IsKeyboardFocusWithin) return;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(FocusCurrentStep));
     }

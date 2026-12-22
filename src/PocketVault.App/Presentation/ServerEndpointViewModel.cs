@@ -4,6 +4,7 @@ using PocketVault.Core.Vaults;
 using PocketVault.Sync;
 using System.Collections.ObjectModel;
 using System.IO;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -118,13 +119,13 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
             var saved = await _store.LoadAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             Address = saved!.Address.AbsoluteUri;
-            Message = "Endereço do servidor guardado.";
-            _status("✓ Endereço do servidor guardado");
+            Message = Loc.Get("ServerEndpoint_EnderecoDoServidorGuardado");
+            _status(Loc.Get("ServerEndpoint_EnderecoDoServidorGuardado2"));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException)
         {
-            Message = "Indica um endereço HTTPS válido do PocketVault Server.";
+            Message = Loc.Get("ServerEndpoint_IndicaUmEnderecoHTTPSValido");
         }
     }
 
@@ -136,43 +137,43 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
             await _register(InstallationName, TotpCode, cancellationToken);
             if (generation != Volatile.Read(ref _lifecycleGeneration)) return;
             TotpCode = "";
-            Message = "A sincronização ficou ligada nesta instalação.";
-            _status("✓ Sincronização ativada nesta instalação");
+            Message = Loc.Get("ServerEndpoint_ASincronizacaoFicouLigadaNesta");
+            _status(Loc.Get("ServerEndpoint_SincronizacaoAtivadaNestaInstalacao"));
         }
         catch (SyncAccountLinkRequiredException) when (generation == Volatile.Read(ref _lifecycleGeneration))
         {
-            Message = "Esta instalação ainda não está ligada à tua conta, ou a ligação expirou. Usa «Renovar agora», no aviso no topo da janela, e depois tenta outra vez.";
+            Message = Loc.Get("ServerEndpoint_EstaInstalacaoAindaNaoEsta");
         }
         catch (SyncAccountLinkRejectedException) when (generation == Volatile.Read(ref _lifecycleGeneration))
         {
-            Message = "O servidor já não aceita a ligação desta instalação à tua conta. Usa «Renovar agora», no aviso no topo da janela, e depois tenta outra vez.";
+            Message = Loc.Get("ServerEndpoint_OServidorJaNaoAceita");
         }
         catch (SyncRegistrationRejectedException) when (generation == Volatile.Read(ref _lifecycleGeneration))
         {
-            Message = "O código não foi aceite ou este cofre não está na tua conta. Confirma o código do autenticador (muda de 30 em 30 segundos) e tenta outra vez.";
+            Message = Loc.Get("ServerEndpoint_OCodigoNaoFoiAceite");
         }
         catch (SyncRegistrationDeviceLimitException) when (generation == Volatile.Read(ref _lifecycleGeneration))
         {
-            Message = "Esta conta já tem o máximo de instalações Desktop ligadas. Remove uma na página da conta (Web) e tenta novamente.";
+            Message = Loc.Get("ServerEndpoint_EstaContaJaTemO");
         }
         catch (SyncRegistrationLockedException) when (generation == Volatile.Read(ref _lifecycleGeneration))
         {
-            Message = "Demasiadas tentativas. Aguarda uns minutos e tenta outra vez.";
+            Message = Loc.Get("ServerEndpoint_DemasiadasTentativasAguardaUnsMinuto");
         }
         catch (SyncRegistrationOutcomeUnknownException) when (generation == Volatile.Read(ref _lifecycleGeneration))
         {
             // O código do autenticador é de uso único: se o pedido chegou ao servidor, já foi gasto e pode ter ficado uma instalação a meio.
-            Message = "A ligação falhou a meio e não sabemos se o servidor chegou a registar esta instalação. O código do autenticador pode já ter sido usado: espera pelo código seguinte (muda de 30 em 30 segundos) e tenta outra vez. Se aparecer o limite de instalações, remove a instalação em falta na página da conta (Web).";
+            Message = Loc.Get("ServerEndpoint_ALigacaoFalhouAMeio");
         }
         catch (SyncRegistrationNotSavedException) when (generation == Volatile.Read(ref _lifecycleGeneration))
         {
-            Message = "O servidor registou esta instalação, mas não foi possível guardar a ligação neste computador. O código do autenticador já foi usado: espera pelo código seguinte (muda de 30 em 30 segundos) e tenta outra vez. Se aparecer o limite de instalações, remove a instalação em falta na página da conta (Web).";
+            Message = Loc.Get("ServerEndpoint_OServidorRegistouEstaInstalacao");
         }
         catch (Exception exception) when (generation == Volatile.Read(ref _lifecycleGeneration)
             && (exception is SyncRegistrationProtocolException or SyncTransportException
                 or InvalidOperationException or VaultLockedException or IOException or UnauthorizedAccessException))
         {
-            Message = "Não foi possível ligar a sincronização. Confirma o endereço do servidor e a Internet e tenta outra vez.";
+            Message = Loc.Get("ServerEndpoint_NaoFoiPossivelLigarA");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         finally
@@ -185,8 +186,8 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
     {
         if (item is null) return;
         var confirmed = await _dialogs.ConfirmAsync(
-            "Vais descartar a alteração local deste conflito e manter a versão do servidor. Esta escolha não pode ser anulada.",
-            "Usar versão do servidor", "Usar versão do servidor");
+            Loc.Get("ServerEndpoint_VaisDescartarAAlteracaoLocal"),
+            Loc.Get("ServerEndpoint_UsarVersaoDoServidor"), Loc.Get("ServerEndpoint_UsarVersaoDoServidor"));
         if (!confirmed) return;
         try
         {
@@ -194,12 +195,12 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
             await _keepRemote(item.OperationId, cancellationToken);
             Conflicts.Remove(item);
             Changed(nameof(HasConflicts));
-            Message = "Mantiveste a versão do servidor para este conflito.";
-            _status("Conflito resolvido com a versão do servidor");
+            Message = Loc.Get("ServerEndpoint_MantivesteAVersaoDoServidor");
+            _status(Loc.Get("ServerEndpoint_ConflitoResolvidoComAVersao"));
         }
         catch (Exception exception) when (exception is VaultLockedException or InvalidOperationException or IOException)
         {
-            Message = "Não foi possível resolver este conflito. Atualiza a lista e tenta novamente.";
+            Message = Loc.Get("ServerEndpoint_NaoFoiPossivelResolverEste");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
     }
@@ -208,11 +209,11 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
     {
         if (item is null || !item.CanKeepLocal) return;
         var action = item.OperationKind == SyncOperationKind.Delete
-            ? $"Vais manter a eliminação local de {item.RecordType.ToLowerInvariant()}. Ela será publicada sobre a versão atual do servidor na próxima sincronização."
-            : $"Vais manter a alteração local de {item.RecordType.ToLowerInvariant()}. Ela será recifrada sobre a versão atual do servidor e enviada na próxima sincronização.";
+            ? Loc.Get("ServerEndpoint_VaisManterAEliminacaoLocal", item.RecordType.ToLowerInvariant())
+            : Loc.Get("ServerEndpoint_VaisManterAAlteracaoLocal", item.RecordType.ToLowerInvariant());
         var confirmed = await _dialogs.ConfirmAsync(
             action,
-            "Manter versão local", "Manter versão local");
+            Loc.Get("ServerEndpoint_ManterVersaoLocal"), Loc.Get("ServerEndpoint_ManterVersaoLocal"));
         if (!confirmed) return;
         try
         {
@@ -227,13 +228,13 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
             await resolver(item.OperationId, cancellationToken);
             Conflicts.Remove(item);
             Changed(nameof(HasConflicts));
-            Message = "Mantiveste a versão local; sincroniza novamente para a publicar.";
-            _status("Conflito resolvido com a versão local");
+            Message = Loc.Get("ServerEndpoint_MantivesteAVersaoLocalSincroniza");
+            _status(Loc.Get("ServerEndpoint_ConflitoResolvidoComAVersao2"));
         }
         catch (Exception exception) when (exception is VaultLockedException or VaultConcurrencyException
             or InvalidOperationException or IOException)
         {
-            Message = "Não foi possível manter a versão local. Atualiza a lista e tenta novamente.";
+            Message = Loc.Get("ServerEndpoint_NaoFoiPossivelManterA");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
     }
@@ -242,8 +243,8 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
     {
         if (item is null || !item.CanKeepBoth) return;
         var confirmed = await _dialogs.ConfirmAsync(
-            $"Vais manter a versão do servidor e criar uma cópia local de {item.RecordType.ToLowerInvariant()} com nova identidade. As duas versões serão preservadas e a cópia será enviada na próxima sincronização.",
-            "Manter ambas as versões", "Manter ambas");
+            Loc.Get("ServerEndpoint_VaisManterAVersaoDo", item.RecordType.ToLowerInvariant()),
+            Loc.Get("ServerEndpoint_ManterAmbasAsVersoes"), Loc.Get("Settings_ManterAmbas"));
         if (!confirmed) return;
         try
         {
@@ -258,13 +259,13 @@ public sealed class ServerEndpointViewModel : ObservableViewModel
             await resolver(item.OperationId, cancellationToken);
             Conflicts.Remove(item);
             Changed(nameof(HasConflicts));
-            Message = "Mantiveste ambas as versões; sincroniza novamente para publicar a cópia local.";
-            _status("Conflito resolvido mantendo ambas as versões");
+            Message = Loc.Get("ServerEndpoint_MantivesteAmbasAsVersoesSincroniza");
+            _status(Loc.Get("ServerEndpoint_ConflitoResolvidoMantendoAmbasAs"));
         }
         catch (Exception exception) when (exception is VaultLockedException or VaultConcurrencyException
             or InvalidOperationException or IOException)
         {
-            Message = "Não foi possível manter ambas as versões. Atualiza a lista e tenta novamente.";
+            Message = Loc.Get("ServerEndpoint_NaoFoiPossivelManterAmbas");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
     }
@@ -281,16 +282,16 @@ public sealed class SyncConflictItem(SyncConflict conflict)
         && conflict.OperationKind is SyncOperationKind.Create or SyncOperationKind.Update;
     public string RecordType { get; } = conflict.RecordType switch
     {
-        VaultRecordType.Entry => "Palavra-passe",
-        VaultRecordType.Note => "Nota",
-        VaultRecordType.Document => "Documento",
-        _ => "Registo"
+        VaultRecordType.Entry => Loc.Get("EntryEditor_PalavraPasse"),
+        VaultRecordType.Note => Loc.Get("ServerEndpoint_Nota"),
+        VaultRecordType.Document => Loc.Get("ServerEndpoint_Documento"),
+        _ => Loc.Get("ServerEndpoint_Registo")
     };
     public string Operation { get; } = conflict.OperationKind switch
     {
-        SyncOperationKind.Create => "criar",
-        SyncOperationKind.Update => "editar",
-        SyncOperationKind.Delete => "apagar",
-        _ => "alterar"
+        SyncOperationKind.Create => Loc.Get("ServerEndpoint_Criar"),
+        SyncOperationKind.Update => Loc.Get("ServerEndpoint_Editar"),
+        SyncOperationKind.Delete => Loc.Get("DocumentsTransfer_Apagar"),
+        _ => Loc.Get("ServerEndpoint_Alterar")
     };
 }

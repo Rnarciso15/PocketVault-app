@@ -119,6 +119,6 @@ public sealed class SkeletonTests
         foreach (var view in new[] { "FavoritesView", "CategoriesView", "BackupsView", "NotesView", "DocumentsView", "EntryEditorView", "UpdatePopover", "SharingView" })
             Assert.Contains("p:SkeletonRows", await File.ReadAllTextAsync(Path.Combine(root, view + ".xaml")));
         foreach (var view in new[] { "FavoritesView", "CategoriesView", "BackupsView" })
-            Assert.DoesNotContain("A carregar palavras-passe…", await File.ReadAllTextAsync(Path.Combine(root, view + ".xaml")));
+            Assert.DoesNotContain("A carregar passwords…", await File.ReadAllTextAsync(Path.Combine(root, view + ".xaml")));
     }
 }

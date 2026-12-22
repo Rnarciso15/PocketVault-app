@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 // Validação visual de 2026-11-25: contratos de marcação, texto e CSS dos defeitos corrigidos nesta ronda. Lê só os
 // ficheiros do repositório (sem browser); o comportamento corre nos testes de vault-page, família e tutorial.
+import { expandAccountPanels } from "./account-markup.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,7 +29,7 @@ const declaration = (bodies, property) => {
 };
 
 test("/account tem uma só ação primária: «Voltar ao cofre»; «Rever os primeiros passos» é secundária", () => {
-    const page = razor("Account.razor");
+    const page = expandAccountPanels(razor("Account.razor"));
     const authenticated = page.slice(page.indexOf("data-account-authenticated"));
     const links = [...authenticated.matchAll(/<a class="([^"]*account-signin[^"]*)"[^>]*>([^<]*)</g)].map(match => ({ classes: match[1], text: match[2] }));
     const primaries = links.filter(link => !link.classes.includes("account-signin--secondary"));
@@ -54,7 +55,7 @@ test("alvos de toque: pesquisa, barra do editor de notas, título da nota e «Vo
     assert.equal(declaration(ruleBody(drawer, ".pv-note-editor__identity input"), "min-height"), "44px");
     const account = css("account.css");
     assert.equal(declaration(ruleBody(account, ".account-textlink"), "min-height"), "var(--pv-size-target)");
-    assert.match(razor("AcademicSetup.razor"), /<a class="account-textlink" href="\/login">Voltar a entrar<\/a>/);
+    assert.match(razor("AcademicSetup.razor"), /<a class="pv-textbutton" href="\/login"[^>]*>Voltar a entrar<\/a>/);
     assert.equal(declaration(ruleBody(account, ".account-links a"), "min-width"), "var(--pv-size-target)");
 });
 

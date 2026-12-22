@@ -38,6 +38,8 @@ for (const form of forms) {
       category: get('category') || 'experience', rating: optionalNumber(data.get('rating')), comment: get('comment'),
       usageContext: get('usageContext') || null, ratings: { usability: optionalNumber(data.get('usability')) },
       guidanceNeeded: get('guidanceNeeded') || null, improvementPriority: get('improvementPriority') || null,
+      usageDuration: get('usageDuration') || null, recommendation: optionalNumber(data.get('recommendation')),
+      areaEase: areaEase(data), painPoints: painPoints(data),
       submissionToken, website: get('website')
     };
     button.disabled = true;
@@ -110,6 +112,17 @@ function clearFieldError(form, name) {
   if (element) { element.textContent = ''; element.hidden = true; }
 }
 // Validação no cliente: espelha o servidor, que continua a ser a autoridade.
+// Facilidade por área («install:4,account:5»): só as áreas respondidas.
+function areaEase(data) {
+  const parts = ['install', 'account', 'import', 'extension', 'web'].map(area => [area, String(data.get('ease-' + area) || '')]).filter(([, value]) => /^[1-5]$/.test(value));
+  return parts.length ? parts.map(([area, value]) => area + ':' + value).join(',') : null;
+}
+// «Nada» não se mistura com outras escolhas.
+function painPoints(data) {
+  const values = data.getAll('painPoints').map(String);
+  if (values.length === 0) return null;
+  return values.includes('none') ? 'none' : values.join(',');
+}
 function validateFeedback(form, get, status) {
   const problems = [];
   if (!/^[1-5]$/.test(get('rating'))) problems.push('rating');

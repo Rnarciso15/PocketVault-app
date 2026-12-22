@@ -7,6 +7,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Import;
 using PocketVault.Core.Vaults;
 using PocketVault.Application.Import;
+using PocketVault.App.Localization;
 namespace PocketVault.App.Presentation;
 
 /// <summary>Uma linha saltada por já existir, com a decisão do utilizador. Carrega o número do registo (a segunda passagem encontra a linha por ele), nunca a password.</summary>
@@ -17,7 +18,7 @@ public sealed class ImportConflictItem(int recordNumber, string host, string use
  public string Host { get; } = host;
  public string Username { get; } = username;
  public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
- public string Label => string.IsNullOrEmpty(Username) ? $"Linha {RecordNumber}: {Host}" : $"Linha {RecordNumber}: {Host} · {Username}";
+ public string Label => string.IsNullOrEmpty(Username) ? Loc.Get("Import_Linha01", RecordNumber, Host) : Loc.Get("Import_Linha012", RecordNumber, Host, Username);
 }
 
 /// <summary>
@@ -63,6 +64,7 @@ public sealed partial class ImportViewModel : ObservableViewModel
   CancelCommand = new RelayCommand(_ => _cancellation?.Cancel(), _ => IsImporting);
   ResolveConflictsCommand = new AsyncRelayCommand(_ => ResolveConflictsAsync(), _ => !IsBusy && Conflicts.Any(item => item.IsSelected), confirm: _ => ConfirmResolveAsync());
   InitializeSteps();
+  InitializePreview();
  }
 
  public string? SelectedFileName { get => _selectedFileName; private set { Set(ref _selectedFileName, value); Changed(nameof(HasFile)); NotifyCommands(); } }
@@ -104,17 +106,17 @@ public sealed partial class ImportViewModel : ObservableViewModel
  public void AcceptDroppedFiles(string[]? paths)
  {
   if (IsBusy || paths is null || paths.Length == 0) return;
-  if (paths.Length > 1) { LoadError = "Larga um ficheiro de cada vez."; return; }
+  if (paths.Length > 1) { LoadError = Loc.Get("Import_LargaUmFicheiroDeCada"); return; }
   var dropped = paths[0];
   if (!string.Equals(Path.GetExtension(dropped), ".csv", StringComparison.OrdinalIgnoreCase))
   {
-   LoadError = "Só são aceites ficheiros CSV exportados do Google Password Manager, do iCloud, do Bitwarden ou do KeePassXC.";
+   LoadError = Loc.Get("Import_SoSaoAceitesFicheirosCSV2");
    return;
   }
-  if (!File.Exists(dropped)) { LoadError = "Esse ficheiro já não está disponível."; return; }
+  if (!File.Exists(dropped)) { LoadError = Loc.Get("Import_EsseFicheiroJaNaoEsta"); return; }
   _path = dropped;
   SelectedFileName = Path.GetFileName(dropped);
-  ClearResult();
+  ClearResult(); ClearPreview();
  }
 
  /// <summary>Um resultado antigo ao lado de um ficheiro novo lê-se como sendo desse ficheiro.</summary>
@@ -134,13 +136,14 @@ public sealed partial class ImportViewModel : ObservableViewModel
   if (string.IsNullOrWhiteSpace(chosen)) return;
   _path = chosen;
   SelectedFileName = Path.GetFileName(chosen);
-  ClearResult();
+  ClearResult(); ClearPreview();
  }
 
  private async Task ImportAsync()
  {
-  if (!_unlocked()) { _status("O cofre foi bloqueado. Desbloqueia-o e tenta outra vez."); return; }
-  if (!BeginBusy()) { _status("Há outra operação em curso. Tenta daqui a um instante."); return; }
+  if (!_unlocked()) { _status(Loc.Get("Import_OCofreFoiBloqueadoDesbloqueia")); return; }
+  if (!BeginBusy()) { _status(Loc.Get("Import_HaOutraOperacaoEmCurso")); return; }
+  CancelPreview();
   var generation = ++_generation;
   var path = _path;
   using var cancellation = new CancellationTokenSource();
@@ -150,24 +153,24 @@ public sealed partial class ImportViewModel : ObservableViewModel
    var session = _session();
    if (session is null || path is null)
    {
-    LoadError = "O cofre não está aberto. Desbloqueia-o e escolhe outra vez o ficheiro.";
+    LoadError = Loc.Get("Import_OCofreNaoEstaAberto");
     _status(LoadError);
     return;
    }
    ClearResult();
-   IsImporting = true; ProgressPercent = 0; ProgressText = "A preparar…";
+   IsImporting = true; ProgressPercent = 0; ProgressText = Loc.Get("Import_APreparar");
 
    // Before the first write, always. A bad import is then undoable, and the backup takes
    // its own coordinator operation, so it must not run inside the import's session gate.
    await _backups.CreateAsync(cancellation.Token);
    if (generation != _generation || !_unlocked()) return;
 
-   ProgressText = "A ler o ficheiro…";
+   ProgressText = Loc.Get("Import_ALerOFicheiro");
    var progress = new Progress<ImportProgress>(value =>
    {
     if (generation != _generation || !_unlocked()) return;
     ProgressPercent = value.Percent;
-    ProgressText = $"A importar… {value.Processed} linhas lidas";
+    ProgressText = Loc.Get("Import_AImportar0LinhasLidas", value.Processed);
    });
 
    var report = await _importer.ImportAsync(session, path, progress, CsvVaultImporter.DefaultBatchSize, cancellation.Token);
@@ -202,7 +205,7 @@ public sealed partial class ImportViewModel : ObservableViewModel
    {
     Outcome = ImportOutcome.Cancelled;
     ResultSucceeded = false;
-    ResultSummary = "Importação cancelada. Nenhuma palavra-passe foi importada.";
+    ResultSummary = Loc.Get("Import_ImportacaoCanceladaNenhumaPalavraPas");
     NotifyResultPresentation();
     _status(ResultSummary);
    }
@@ -213,17 +216,17 @@ public sealed partial class ImportViewModel : ObservableViewModel
    catch (InvalidDataException ex) when (generation == _generation && _unlocked())
   {
    // Safe to surface: by construction these messages name record numbers and limits only.
-   LoadError = ex.Message; Outcome = ImportOutcome.Failed; _status("Não foi possível importar este ficheiro.");
+   LoadError = Loc.Tr(ex.Message); Outcome = ImportOutcome.Failed; _status(Loc.Get("Import_NaoFoiPossivelImportarEste"));
   }
    catch (Exception ex) when (generation == _generation && _unlocked() && (ex is IOException or UnauthorizedAccessException))
   {
-   LoadError = "Não foi possível ler o ficheiro. Confirma que ainda existe e que não está aberto noutra aplicação.";
+   LoadError = Loc.Get("Import_NaoFoiPossivelLerO");
    Outcome = ImportOutcome.Failed;
    _status(LoadError);
   }
    catch (VaultFormatException) when (generation == _generation && _unlocked())
   {
-   LoadError = "A importação foi interrompida por uma linha que o cofre não aceita.";
+   LoadError = Loc.Get("Import_AImportacaoFoiInterrompidaPor");
    Outcome = ImportOutcome.Failed;
    _status(LoadError);
   }
@@ -233,7 +236,7 @@ public sealed partial class ImportViewModel : ObservableViewModel
    // Last resort. Anything that escapes here reaches AsyncRelayCommand, which swallows
    // every exception, and the user is left pressing a button that does nothing and says
    // nothing. A sanitised message is the minimum; it names no path and no field value.
-   LoadError = "A importação falhou por uma razão inesperada. Nada foi escrito no cofre.";
+   LoadError = Loc.Get("Import_AImportacaoFalhouPorUma");
    _status(LoadError);
   }
   finally
@@ -247,27 +250,26 @@ public sealed partial class ImportViewModel : ObservableViewModel
 
  private async Task<bool> ConfirmResolveAsync()
  {
-  if (!_unlocked()) { _status("Desbloqueia o cofre antes de aplicar."); return false; }
+  if (!_unlocked()) { _status(Loc.Get("Import_DesbloqueiaOCofreAntesDe")); return false; }
   var chosen = Conflicts.Count(item => item.IsSelected);
-  if (chosen == 0) { _status("Escolhe primeiro que linhas queres."); return false; }
+  if (chosen == 0) { _status(Loc.Get("Import_EscolhePrimeiroQueLinhasQueres")); return false; }
   if (_path is null || !File.Exists(_path))
   {
-   LoadError = "O ficheiro já não está onde estava. Escolhe-o outra vez para poderes aplicar estas palavras-passe.";
+   LoadError = Loc.Get("Import_OFicheiroJaNaoEsta");
    _status(LoadError);
    return false;
   }
   try
   {
    var confirmed = await _dialogs.ConfirmAsync(
-    $"Vais atualizar {chosen} palavra(s)-passe com a que está em “{SelectedFileName}”. " +
-    "A palavra-passe que lá está agora perde-se. Continuar?",
-    confirmLabel: "Substituir");
-   if (!confirmed) _status("Nada foi alterado.");
+    Loc.Get("Import_VaisAtualizar0PalavraS", chosen, SelectedFileName),
+    confirmLabel: Loc.Get("Notes_Substituir"));
+   if (!confirmed) _status(Loc.Get("Import_NadaFoiAlterado"));
    return confirmed;
   }
   catch (Exception ex) when (ex is InvalidOperationException or NullReferenceException or ObjectDisposedException)
   {
-   LoadError = "Não foi possível mostrar a confirmação.";
+   LoadError = Loc.Get("Import_NaoFoiPossivelMostrarA");
    _status(LoadError);
    return false;
   }
@@ -279,8 +281,8 @@ public sealed partial class ImportViewModel : ObservableViewModel
  /// </summary>
  private async Task ResolveConflictsAsync()
  {
-  if (!_unlocked()) { _status("O cofre foi bloqueado. Desbloqueia-o e tenta outra vez."); return; }
-  if (!BeginBusy()) { _status("Há outra operação em curso. Tenta daqui a um instante."); return; }
+  if (!_unlocked()) { _status(Loc.Get("Import_OCofreFoiBloqueadoDesbloqueia")); return; }
+  if (!BeginBusy()) { _status(Loc.Get("Import_HaOutraOperacaoEmCurso")); return; }
   var generation = ++_generation;
   var path = _path;
   using var cancellation = new CancellationTokenSource();
@@ -288,7 +290,7 @@ public sealed partial class ImportViewModel : ObservableViewModel
   try
   {
    var session = _session();
-   if (session is null || path is null) { LoadError = "O cofre não está aberto."; _status(LoadError); return; }
+   if (session is null || path is null) { LoadError = Loc.Get("Import_OCofreNaoEstaAberto2"); _status(LoadError); return; }
    var chosen = Conflicts.Where(item => item.IsSelected).Select(item => item.RecordNumber).ToHashSet();
 
    var result = await _importer.ApplyChosenRowsAsync(session, path, chosen, cancellation.Token);
@@ -307,21 +309,21 @@ public sealed partial class ImportViewModel : ObservableViewModel
    {
     if (generation == _generation && _unlocked())
     {
-     LoadError = "Aplicação cancelada. As alterações já guardadas no cofre foram preservadas.";
-     _status("Aplicação de palavras-passe cancelada.");
+     LoadError = Loc.Get("Import_AplicacaoCanceladaAsAlteracoesJa");
+     _status(Loc.Get("Import_AplicacaoDePalavrasPasseCancelada"));
     }
    }
    catch (VaultLockedException) when (generation != _generation) { }
    catch (VaultLockedException) when (generation == _generation) { await _lock(); }
-   catch (InvalidDataException ex) when (generation == _generation && _unlocked()) { LoadError = ex.Message; _status(LoadError); }
+   catch (InvalidDataException ex) when (generation == _generation && _unlocked()) { LoadError = Loc.Tr(ex.Message); _status(LoadError); }
    catch (Exception ex) when (generation == _generation && _unlocked() && (ex is IOException or UnauthorizedAccessException))
   {
-   LoadError = "Não foi possível ler o ficheiro. Confirma que ainda existe e que não está aberto noutra aplicação.";
+   LoadError = Loc.Get("Import_NaoFoiPossivelLerO");
    _status(LoadError);
   }
    catch (Exception) when (generation == _generation && _unlocked())
   {
-   LoadError = "Não foi possível aplicar estas palavras-passe. O cofre não ficou a meio.";
+   LoadError = Loc.Get("Import_NaoFoiPossivelAplicarEstas");
    _status(LoadError);
   }
   finally
@@ -333,9 +335,9 @@ public sealed partial class ImportViewModel : ObservableViewModel
 
  private static string Describe(ImportConflictResolution result)
  {
-  var parts = new List<string> { $"Substituídas {result.Applied}" };
-  if (result.Unchanged > 0) parts.Add($"{result.Unchanged} já tinham a mesma palavra-passe");
-  if (result.Missing > 0) parts.Add($"{result.Missing} não foram encontradas");
+  var parts = new List<string> { Loc.Get("Import_Substituidas0", result.Applied) };
+  if (result.Unchanged > 0) parts.Add(Loc.Get("Import_0JaTinhamAMesma", result.Unchanged));
+  if (result.Missing > 0) parts.Add(Loc.Get("Import_0NaoForamEncontradas", result.Missing));
   return string.Join(", ", parts) + ".";
  }
 
@@ -343,24 +345,19 @@ public sealed partial class ImportViewModel : ObservableViewModel
  private void ShowRejections(ImportReport report)
  {
   foreach (var rejection in report.Rejections.Take(MaximumListedRejections))
-   Rejections.Add(rejection.Reason switch
-   {
-    ImportRejectionReason.EmptyName => $"Linha {rejection.RecordNumber}: sem nome, URL ou utilizador que permitisse identificá-la.",
-    ImportRejectionReason.NotALogin => $"Linha {rejection.RecordNumber}: não é um início de sessão (nota, cartão ou identidade); não foi importada.",
-    _ => $"Linha {rejection.RecordNumber}: {EntriesWorkspaceViewModel.DescribeLimit(new LoginEntryLimitViolation(rejection.Field!.Value, rejection.Limit, rejection.Actual))}"
-   });
+   Rejections.Add(DescribeRejection(rejection));
   if (report.Rejections.Count > MaximumListedRejections)
-   Rejections.Add($"e mais {report.Rejections.Count - MaximumListedRejections} linhas.");
+   Rejections.Add(Loc.Get("Import_EMais0Linhas", report.Rejections.Count - MaximumListedRejections));
   Changed(nameof(HasRejections));
  }
 
  private static string Describe(ImportReport report)
  {
-  if (report.Cancelled) return $"Importação cancelada. {ImportedBeforeCancelling(report.Imported)}";
-  var parts = new List<string> { $"importadas {report.Imported}" };
-  if (report.SkippedDuplicates > 0) parts.Add($"saltadas {report.SkippedDuplicates} duplicadas");
-  if (report.Rejected > 0) parts.Add($"{report.Rejected} linhas ignoradas");
-  if (report.CarriedTotp > 0) parts.Add($"{report.CarriedTotp} com TOTP guardado nas notas");
+  if (report.Cancelled) return Loc.Get("Import_ImportacaoCancelada0", ImportedBeforeCancelling(report.Imported));
+  var parts = new List<string> { Loc.Get("Import_Importadas0", report.Imported) };
+  if (report.SkippedDuplicates > 0) parts.Add(Loc.Get("Import_Saltadas0Duplicadas", report.SkippedDuplicates));
+  if (report.Rejected > 0) parts.Add(Loc.Get("Import_0LinhasIgnoradas", report.Rejected));
+  if (report.CarriedTotp > 0) parts.Add(Loc.Get("ImportSteps_0ComTOTPGuardadoNas", report.CarriedTotp));
   var summary = string.Join(", ", parts);
   return $"{char.ToUpperInvariant(summary[0])}{summary[1..]}";
  }
@@ -368,9 +365,9 @@ public sealed partial class ImportViewModel : ObservableViewModel
  /// <summary>O que ficou no cofre antes de cancelar, dito com o número real.</summary>
  internal static string ImportedBeforeCancelling(int imported) => imported switch
  {
-  0 => "Nenhuma palavra-passe foi importada.",
-  1 => "Foi importada 1 palavra-passe antes do cancelamento.",
-  _ => $"Foram importadas {imported} palavras-passe antes do cancelamento."
+  0 => Loc.Get("Import_NenhumaPalavraPasseFoiImportada"),
+  1 => Loc.Get("Import_FoiImportada1PalavraPasse"),
+  _ => Loc.Get("Import_ForamImportadas0PalavrasPasse", imported)
  };
 
  private bool BeginBusy() { if (!_unlocked() || Interlocked.CompareExchange(ref _busy, 1, 0) != 0) return false; Changed(nameof(IsBusy)); NotifyCommands(); return true; }
@@ -381,7 +378,7 @@ public sealed partial class ImportViewModel : ObservableViewModel
  {
    _cancellation?.Cancel();
    ++_generation;
-  _path = null; SelectedFileName = null; ClearResult();
+  _path = null; SelectedFileName = null; ClearResult(); ClearPreview();
   IsImporting = false; ProgressPercent = 0; ProgressText = "";
   IsRejectionsExpanded = false; Step = ImportStep.Origin; Source = ImportSource.Google;
   NotifyCommands();

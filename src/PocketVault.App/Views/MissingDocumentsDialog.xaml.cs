@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 using System.Windows;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Views;
 
@@ -23,24 +24,24 @@ public partial class MissingDocumentsDialog
     {
         InitializeComponent();
         Items.ItemsSource = missing;
-        Heading.Text = missing.Count == 1 ? "Falta 1 documento" : $"Faltam {missing.Count} documentos";
+        Heading.Text = missing.Count == 1 ? Loc.Get("MissingDocuments_Falta1Documento") : Loc.Get("MissingDocuments_Faltam0Documentos", missing.Count);
         Subheading.Text = subheading;
 
         CloseButton.Visibility = decide ? Visibility.Collapsed : Visibility.Visible;
         CancelButton.Visibility = decide ? Visibility.Visible : Visibility.Collapsed;
         PartialButton.Visibility = decide ? Visibility.Visible : Visibility.Collapsed;
-        Title = decide ? "Restauro incompleto" : "Documentos em falta";
+        Title = decide ? Loc.Get("MissingDocuments_RestauroIncompleto") : Loc.Get("MissingDocuments_DocumentosEmFalta");
     }
 
     /// <summary>True se o utilizador escolheu explicitamente o restauro parcial.</summary>
     public bool WantsPartial { get; private set; }
 
     public static MissingDocumentsDialog ToDecide(IReadOnlyList<MissingDocument> missing) =>
-        new(missing, decide: true, "Estes documentos não vêm neste backup. O resto pode ser restaurado sem eles.");
+        new(missing, decide: true, Loc.Get("MissingDocuments_EstesDocumentosNaoVemNeste"));
 
     public static MissingDocumentsDialog ToRead(IReadOnlyList<MissingDocument> missing, Guid backupId, DateTimeOffset restoredUtc) =>
         new(missing, decide: false,
-            $"Restauro de {restoredUtc.ToLocalTime():dd/MM/yyyy HH:mm}, do backup {backupId:N}. O aviso desaparece quando os ficheiros aparecerem ou os documentos forem apagados.");
+            Loc.Get("MissingDocuments_RestauroDe0DdMM", restoredUtc.ToLocalTime(), backupId));
 
     private void Partial_Click(object sender, RoutedEventArgs e)
     {

@@ -3,17 +3,19 @@
 // Eliminação da conta (RGPD art. 17, ADR-0080): painel de confirmação forte. Pede a password da conta, o código do
 // Authenticator (ou um código de recuperação) e a frase escrita. Os valores são lidos e apagados dos campos antes do
 // pedido e nunca guardados. Só usa textContent: nada aqui interpreta HTML.
+import { setButtonBusy } from "../ui/busy-button.js";
+import { t, tf } from "../i18n/i18n.js";
 export const DELETE_ACCOUNT_PHRASE = "ELIMINAR A MINHA CONTA";
 
 const MESSAGES = Object.freeze({
-    phrase: "Escreve exatamente a frase de confirmação.",
-    password: "Escreve a palavra-passe da conta.",
-    factor: "Escreve o código do Authenticator ou, em alternativa, um código de recuperação (não os dois).",
-    working: "A eliminar a conta…",
-    rejected: "Não foi possível confirmar. Verifica a palavra-passe, o código e a frase e tenta novamente.",
-    locked: "Demasiadas tentativas. Aguarda alguns minutos antes de tentar novamente.",
-    unavailable: "O serviço não está disponível neste momento e nada foi apagado. Tenta novamente daqui a pouco.",
-    failed: "Não foi possível eliminar a conta. Nada foi apagado. Tenta novamente."
+    phrase: t("Escreve exatamente a frase de confirmação."),
+    password: t("Escreve a password da conta."),
+    factor: t("Escreve o código do Authenticator ou um de recuperação, não os dois."),
+    working: t("A eliminar a conta…"),
+    rejected: t("Não foi possível confirmar. Verifica a password, o código e a frase e tenta novamente."),
+    locked: t("Tentativas a mais. Espera uns minutos."),
+    unavailable: t("Serviço indisponível. Nada foi apagado. Tenta daqui a pouco."),
+    failed: t("Não foi possível eliminar a conta. Nada foi apagado.")
 });
 
 export function createAccountDeletionPanel(root, dependencies = {}) {
@@ -34,8 +36,9 @@ export function createAccountDeletionPanel(root, dependencies = {}) {
     function say(message) {
         if (elements.status) elements.status.textContent = message;
     }
-    function setBusy(value) {
+    function setBusy(value, label = "") {
         busy = value;
+        setButtonBusy(elements.submit, value, label);
         for (const control of [elements.open, elements.password, elements.totp, elements.recovery, elements.phrase, elements.submit, elements.cancel])
             if (control) control.disabled = value || disposed;
         elements.form?.setAttribute?.("aria-busy", String(value));
@@ -64,7 +67,7 @@ export function createAccountDeletionPanel(root, dependencies = {}) {
     }
     function cancel() {
         if (busy || disposed) return;
-        close("Eliminação cancelada. A conta não foi alterada.");
+        close(t("Eliminação cancelada. A conta não foi alterada."));
         elements.open?.focus?.();
     }
     function phraseMatches(value) {
@@ -82,7 +85,7 @@ export function createAccountDeletionPanel(root, dependencies = {}) {
         const g = ++generation;
         // Lidos acima; apagados dos campos antes de qualquer espera (nada fica no DOM durante o pedido).
         clearFields();
-        setBusy(true);
+        setBusy(true, t("A eliminar a conta…"));
         setState("working");
         say(MESSAGES.working);
         try {

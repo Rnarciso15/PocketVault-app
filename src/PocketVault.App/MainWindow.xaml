@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (c) 2026 Rodrigo Narciso -->
-<ui:FluentWindow x:Class="PocketVault.App.MainWindow"
+<ui:FluentWindow xmlns:loc="clr-namespace:PocketVault.App.Localization" x:Class="PocketVault.App.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
  xmlns:p="clr-namespace:PocketVault.App.Presentation"
  xmlns:views="clr-namespace:PocketVault.App.Views"
- Title="PocketVault" Icon="Assets/PocketVault.MultiSize.ico" Width="1180" Height="720" MinWidth="780" MinHeight="440"
+ Title="{loc:T Main_PocketVault}" Icon="Assets/PocketVault.MultiSize.ico" Width="1180" Height="720" MinWidth="780" MinHeight="440"
  ExtendsContentIntoTitleBar="True" WindowBackdropType="None" Background="{StaticResource Pv.Bg}" Foreground="{StaticResource Pv.Text1}"
  FontFamily="{StaticResource Pv.Font.Ui}">
  <ui:FluentWindow.Resources>
@@ -165,7 +165,7 @@
           AutomationProperties.HelpText="{Binding Updates.StatusMessage}">
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
     <p:PvIcon Data="{StaticResource PvIcon.Refresh}" Size="15" Foreground="{StaticResource Pv.Text2}"/>
-    <TextBlock Text="Atualizar" Style="{StaticResource Pv.Text.BodyStrong}" Margin="7,0,6,0"/>
+    <TextBlock Text="{loc:T Main_Atualizar}" Style="{StaticResource Pv.Text.BodyStrong}" Margin="7,0,6,0"/>
     <Border Width="16" Height="16" CornerRadius="8" Background="{StaticResource Pv.Accent}"
             Visibility="{Binding Updates.HasUpdate, Converter={StaticResource BooleanToVisibilityConverter}}">
      <TextBlock Text="1" Style="{StaticResource Pv.Text.SectionLabel}" Foreground="{StaticResource Pv.Bg}" HorizontalAlignment="Center"
@@ -184,54 +184,60 @@
    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
    <Border Style="{StaticResource Shell.Sidebar}">
-    <DockPanel x:Name="Sidebar">
+    <Grid>
+    <!-- A barra do item selecionado é uma só e desliza com mola (Presentation/NavIndicator); sem hit-testing nem automação. -->
+    <Canvas x:Name="NavIndicatorLayer" Panel.ZIndex="1" IsHitTestVisible="False" Focusable="False">
+     <Border x:Name="NavIndicatorBar" Width="2" Height="16" CornerRadius="1" Background="{StaticResource Pv.Accent}"/>
+    </Canvas>
+    <DockPanel x:Name="Sidebar" p:NavIndicator.UsesOverlay="True">
      <StackPanel DockPanel.Dock="Top" Style="{StaticResource Shell.Brand}">
       <Image x:Name="BrandLogo" Source="/PocketVault.App;component/Assets/PocketVault-48.png"
              Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Center" Focusable="False"/>
-      <TextBlock Text="PocketVault" Style="{StaticResource Pv.Text.BodyStrong}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+      <TextBlock Text="{loc:T Main_PocketVault}" Style="{StaticResource Pv.Text.BodyStrong}" Margin="10,0,0,0" VerticalAlignment="Center"/>
      </StackPanel>
 
      <StackPanel DockPanel.Dock="Bottom">
-      <Button Style="{StaticResource Pv.NavItem}" Content="Segurança" p:Ui.Icon="{StaticResource PvIcon.Shield}" p:Ui.IsSelected="{Binding SecuritySelected}"
-              Command="{Binding NavigateCommand}" CommandParameter="Segurança" AutomationProperties.Name="Segurança"/>
-      <Button Style="{StaticResource Pv.NavItem}" Content="Definições" p:Ui.Icon="{StaticResource PvIcon.Sliders}" p:Ui.IsSelected="{Binding SettingsSelected}"
-              Command="{Binding NavigateCommand}" CommandParameter="Atalhos" AutomationProperties.Name="Definições"/>
+      <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Nav_Security}" p:Ui.Icon="{StaticResource PvIcon.Shield}" p:Ui.IsSelected="{Binding SecuritySelected}"
+              Command="{Binding NavigateCommand}" CommandParameter="Segurança" AutomationProperties.Name="{loc:T Nav_Security}"/>
+      <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Main_Definicoes}" p:Ui.Icon="{StaticResource PvIcon.Sliders}" p:Ui.IsSelected="{Binding SettingsSelected}"
+              Command="{Binding NavigateCommand}" CommandParameter="Atalhos" AutomationProperties.Name="{loc:T Main_Definicoes}"/>
       <Border Style="{StaticResource Shell.FooterDivider}"/>
-      <Button Style="{StaticResource Shell.LockButton}" Content="Bloquear" p:Ui.Icon="{StaticResource PvIcon.Lock}" Command="{Binding LockCommand}"
-              AutomationProperties.Name="Bloquear o cofre"
-              ToolTip="{Binding Security.Minutes, StringFormat=Bloqueia sozinho após {0} min · Ctrl L}"/>
+      <Button Style="{StaticResource Shell.LockButton}" Content="{loc:T Main_Bloquear}" p:Ui.Icon="{StaticResource PvIcon.Lock}" Command="{Binding LockCommand}"
+              AutomationProperties.Name="{loc:T Main_BloquearOCofre}"
+              ToolTip="{loc:F Main_BloqueiaSozinhoApos0Min, Security.Minutes}"/>
      </StackPanel>
 
      <StackPanel>
       <StackPanel Style="{StaticResource Shell.NavGroup}">
-       <TextBlock Text="COFRE" Style="{StaticResource Shell.NavGroupLabel}"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Palavras-passe" p:Ui.Icon="{StaticResource PvIcon.Key}" p:Ui.IsSelected="{Binding EntriesSelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Entradas" AutomationProperties.Name="Palavras-passe"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Favoritos" p:Ui.Icon="{StaticResource PvIcon.Star}" p:Ui.IsSelected="{Binding FavoritesOnlySelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Favoritos" AutomationProperties.Name="Favoritos"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Pastas" p:Ui.Icon="{StaticResource PvIcon.Folder}" p:Ui.IsSelected="{Binding CategoriesSelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Categorias" AutomationProperties.Name="Pastas"/>
+       <TextBlock Text="{loc:T Main_COFRE}" Style="{StaticResource Shell.NavGroupLabel}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Main_PalavrasPasse}" p:Ui.Icon="{StaticResource PvIcon.Key}" p:Ui.IsSelected="{Binding EntriesSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Entradas" AutomationProperties.Name="{loc:T Main_PalavrasPasse}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Main_Favoritos}" p:Ui.Icon="{StaticResource PvIcon.Star}" p:Ui.IsSelected="{Binding FavoritesOnlySelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Favoritos" AutomationProperties.Name="{loc:T Main_Favoritos}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Nav_Folders}" p:Ui.Icon="{StaticResource PvIcon.Folder}" p:Ui.IsSelected="{Binding CategoriesSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Categorias" AutomationProperties.Name="{loc:T Nav_Folders}"/>
       </StackPanel>
       <Border Style="{StaticResource Shell.NavGroupDivider}"/>
       <StackPanel Style="{StaticResource Shell.NavGroup}">
-       <TextBlock Text="CONTEÚDO" Style="{StaticResource Shell.NavGroupLabel}"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Notas" p:Ui.Icon="{StaticResource PvIcon.Note}" p:Ui.IsSelected="{Binding NotesSelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Notas" AutomationProperties.Name="Notas"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Documentos" p:Ui.Icon="{StaticResource PvIcon.Doc}" p:Ui.IsSelected="{Binding DocumentsSelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Documentos" AutomationProperties.Name="Documentos"/>
+       <TextBlock Text="{loc:T Main_CONTEUDO}" Style="{StaticResource Shell.NavGroupLabel}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Nav_Notes}" p:Ui.Icon="{StaticResource PvIcon.Note}" p:Ui.IsSelected="{Binding NotesSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Notas" AutomationProperties.Name="{loc:T Nav_Notes}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Nav_Documents}" p:Ui.Icon="{StaticResource PvIcon.Doc}" p:Ui.IsSelected="{Binding DocumentsSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Documentos" AutomationProperties.Name="{loc:T Nav_Documents}"/>
       </StackPanel>
       <Border Style="{StaticResource Shell.NavGroupDivider}"/>
       <StackPanel Style="{StaticResource Shell.NavGroup}">
-       <TextBlock Text="FERRAMENTAS" Style="{StaticResource Shell.NavGroupLabel}"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Gerador" p:Ui.Icon="{StaticResource PvIcon.Dice}" p:Ui.IsSelected="{Binding GeneratorSelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Gerador" AutomationProperties.Name="Gerador"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Importar" p:Ui.Icon="{StaticResource PvIcon.Import}" p:Ui.IsSelected="{Binding ImportSelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Importar" AutomationProperties.Name="Importar"/>
-       <Button Style="{StaticResource Pv.NavItem}" Content="Backups" p:Ui.Icon="{StaticResource PvIcon.Archive}" p:Ui.IsSelected="{Binding BackupsSelected}"
-               Command="{Binding NavigateCommand}" CommandParameter="Backups" AutomationProperties.Name="Backups"/>
+       <TextBlock Text="{loc:T Main_FERRAMENTAS}" Style="{StaticResource Shell.NavGroupLabel}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Main_Gerador}" p:Ui.Icon="{StaticResource PvIcon.Dice}" p:Ui.IsSelected="{Binding GeneratorSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Gerador" AutomationProperties.Name="{loc:T Main_Gerador}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Main_Importar}" p:Ui.Icon="{StaticResource PvIcon.Import}" p:Ui.IsSelected="{Binding ImportSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Importar" AutomationProperties.Name="{loc:T Main_Importar}"/>
+       <Button Style="{StaticResource Pv.NavItem}" Content="{loc:T Main_Backups}" p:Ui.Icon="{StaticResource PvIcon.Archive}" p:Ui.IsSelected="{Binding BackupsSelected}"
+               Command="{Binding NavigateCommand}" CommandParameter="Backups" AutomationProperties.Name="{loc:T Main_Backups}"/>
       </StackPanel>
      </StackPanel>
     </DockPanel>
+    </Grid>
    </Border>
 
    <Grid Grid.Column="1">
@@ -254,25 +260,25 @@
                             DataContext="{Binding ConnectionRenewal}"
                             Header="{Binding Title}"
                             Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
-                            AutomationProperties.Name="Aviso: ligação à conta"
+                            AutomationProperties.Name="{loc:T Main_AvisoLigacaoAConta}"
                             AutomationProperties.LiveSetting="Polite">
      <StackPanel>
       <TextBlock Text="{Binding Message}"/>
       <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
        <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="{Binding ActionLabel}" Command="{Binding RenewCommand}"
-               AutomationProperties.Name="Renovar a ligação à conta PocketVault" Margin="0,0,8,0"/>
-       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Cancelar" Command="{Binding CancelCommand}"
+               AutomationProperties.Name="{loc:T Main_RenovarALigacaoAConta}" Margin="0,0,8,0"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Main_Cancelar}" Command="{Binding CancelCommand}"
                Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
-               AutomationProperties.Name="Cancelar a renovação da ligação"/>
+               AutomationProperties.Name="{loc:T Main_CancelarARenovacaoDaLigacao}"/>
       </StackPanel>
      </StackPanel>
     </HeaderedContentControl>
     <!-- Primeira utilização: três passos num cofre ainda vazio. Desaparece sozinha quando já não é precisa. -->
     <HeaderedContentControl x:Name="FirstStepsNotice" Style="{StaticResource Shell.RestoreNotice}"
                             DataContext="{Binding FirstSteps}"
-                            Header="Primeiros passos"
+                            Header="{loc:T Main_PrimeirosPassos}"
                             Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
-                            AutomationProperties.Name="Primeiros passos">
+                            AutomationProperties.Name="{loc:T Main_PrimeirosPassos}">
      <StackPanel>
       <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
        <ItemsControl.ItemTemplate>
@@ -285,31 +291,33 @@
        </ItemsControl.ItemTemplate>
       </ItemsControl>
       <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Adicionar palavra-passe" Command="{Binding AddEntryCommand}" Margin="0,0,8,0"
-               AutomationProperties.Name="Adicionar a primeira palavra-passe"/>
-       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Importar" Command="{Binding ImportCommand}" Margin="0,0,8,0"
-               AutomationProperties.Name="Importar palavras-passe de outro gestor"/>
-       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Guardar o kit" Command="{Binding GoToKitCommand}"
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="{loc:T Main_AdicionarPalavraPasse}" Command="{Binding AddEntryCommand}" Margin="0,0,8,0"
+               AutomationProperties.Name="{loc:T Main_AdicionarAPrimeiraPalavraPasse}"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Main_Importar}" Command="{Binding ImportCommand}" Margin="0,0,8,0"
+               AutomationProperties.Name="{loc:T Main_ImportarPalavrasPasseDeOutro}"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Main_GuardarOKit}" Command="{Binding GoToKitCommand}" Margin="0,0,8,0"
                Visibility="{Binding KitPending, Converter={StaticResource BooleanToVisibilityConverter}}"
-               AutomationProperties.Name="Abrir Segurança para guardar o kit de recuperação"/>
+               AutomationProperties.Name="{loc:T Main_AbrirSegurancaParaGuardarO}"/>
+       <Button Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" Content="{loc:T Main_FecharNota}" Command="{Binding DismissCommand}"
+               AutomationProperties.AutomationId="FirstStepsDismiss" AutomationProperties.Name="{loc:T Main_FecharNotaDescricao}"/>
       </StackPanel>
      </StackPanel>
     </HeaderedContentControl>
     <!-- Cofre que já existia e ainda não tem kit de recuperação: aviso discreto, nunca bloqueia o desbloqueio nem o uso. -->
     <HeaderedContentControl x:Name="RecoveryKitReminder" Style="{StaticResource Shell.RestoreNotice}"
                             DataContext="{Binding RecoveryKit}"
-                            Header="Este cofre ainda não tem kit de recuperação"
+                            Header="{loc:T Main_EsteCofreAindaNaoTem}"
                             Visibility="{Binding ShowReminder, Converter={StaticResource BooleanToVisibilityConverter}}"
-                            AutomationProperties.Name="Aviso: cofre sem kit de recuperação"
+                            AutomationProperties.Name="{loc:T Main_AvisoCofreSemKitDe}"
                             AutomationProperties.LiveSetting="Polite">
      <StackPanel>
-      <TextBlock Text="Se esqueceres a palavra-passe principal, só o kit permite voltar a abrir o cofre. Podes criá-lo agora ou mais tarde, em Segurança."/>
+      <TextBlock Text="{loc:T Main_SeEsqueceresAPalavraPasse}"/>
       <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="Criar kit" Margin="0,0,8,0"
+       <Button Style="{StaticResource Pv.Button.Primary}" p:Ui.Size="Sm" Content="{loc:T Main_CriarKit}" Margin="0,0,8,0"
                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" CommandParameter="Segurança"
-               AutomationProperties.Name="Abrir Segurança para criar o kit de recuperação"/>
-       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Agora não" Click="RecoveryKitReminderDismiss_Click"
-               AutomationProperties.Name="Esconder o aviso até ao próximo desbloqueio"/>
+               AutomationProperties.Name="{loc:T Main_AbrirSegurancaParaCriarO}"/>
+       <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Main_AgoraNao}" Click="RecoveryKitReminderDismiss_Click"
+               AutomationProperties.Name="{loc:T Main_EsconderOAvisoAteAo}"/>
       </StackPanel>
      </StackPanel>
     </HeaderedContentControl>
@@ -319,8 +327,8 @@
                             AutomationProperties.LiveSetting="Polite">
      <StackPanel>
       <TextBlock Text="{Binding RestoreHealth.Detail}"/>
-      <Button Style="{StaticResource Pv.Button.Link}" Content="Ver documentos em falta" Foreground="{StaticResource Pv.Accent}" Command="{Binding RestoreHealth.ShowMissingCommand}"
-              AutomationProperties.Name="Ver documentos em falta" Margin="0,2,0,-6"/>
+      <Button Style="{StaticResource Pv.Button.Link}" Content="{loc:T Main_VerDocumentosEmFalta}" Foreground="{StaticResource Pv.Accent}" Command="{Binding RestoreHealth.ShowMissingCommand}"
+              AutomationProperties.Name="{loc:T Main_VerDocumentosEmFalta}" Margin="0,2,0,-6"/>
      </StackPanel>
     </HeaderedContentControl>
     </StackPanel>
@@ -352,27 +360,35 @@
   <!-- O convite aparece uma vez por computador e nunca antes de haver resposta: até alguém carregar em «Integrar», o PocketVault não escreve nada nesta máquina. -->
   <Border Panel.ZIndex="5" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24" MaxWidth="760"
           Background="{StaticResource Pv.Surface1}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1"
-          CornerRadius="{StaticResource Pv.Radius.Card}" Padding="16,12"
-          Visibility="{Binding Windows.ShowOffer, Converter={StaticResource BooleanToVisibilityConverter}}">
+          CornerRadius="{StaticResource Pv.Radius.Card}" Padding="16,12">
+   <!-- Só depois de escolher o idioma: o primeiro ecrã mostra apenas os dois cartões. -->
+   <Border.Style>
+    <Style TargetType="Border">
+     <Setter Property="Visibility" Value="{Binding Windows.ShowOffer, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+     <Style.Triggers>
+      <DataTrigger Binding="{Binding ShowLanguageStep}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+     </Style.Triggers>
+    </Style>
+   </Border.Style>
    <DockPanel>
     <p:PvIcon DockPanel.Dock="Left" Data="{StaticResource PvIcon.Search}" Size="20" Foreground="{StaticResource Pv.Accent}" VerticalAlignment="Top" Margin="0,2,12,0"/>
     <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
-     <Button Content="Integrar" Style="{StaticResource Pv.Button.Primary}" Command="{Binding Windows.IntegrateCommand}"/>
-     <Button Content="Agora não" Style="{StaticResource Pv.Button.Secondary}" Margin="8,0,0,0" Command="{Binding Windows.DismissCommand}"
-             ToolTip="Fecha o convite até à próxima vez que abrires o PocketVault. Não escreve nada."/>
-     <Button Content="Não perguntar aqui" Style="{StaticResource Pv.Button.Ghost}" Margin="8,0,0,0" Command="{Binding Windows.NeverAskCommand}"
-             ToolTip="Guarda a preferência num pequeno ficheiro neste computador, para não voltar a perguntar."/>
+     <Button Content="{loc:T Main_Integrar}" Style="{StaticResource Pv.Button.Primary}" Command="{Binding Windows.IntegrateCommand}"/>
+     <Button Content="{loc:T Main_AgoraNao}" Style="{StaticResource Pv.Button.Secondary}" Margin="8,0,0,0" Command="{Binding Windows.DismissCommand}"
+             ToolTip="{loc:T Main_FechaOConviteAteA}"/>
+     <Button Content="{loc:T Main_NaoPerguntarAqui}" Style="{StaticResource Pv.Button.Ghost}" Margin="8,0,0,0" Command="{Binding Windows.NeverAskCommand}"
+             ToolTip="{loc:T Main_GuardaAPreferenciaNumPequeno}"/>
     </WrapPanel>
     <StackPanel MaxWidth="380" VerticalAlignment="Center">
-     <TextBlock Text="Integrar com o Windows neste computador" Style="{StaticResource Pv.Text.BodyStrong}"/>
+     <TextBlock Text="{loc:T Main_IntegrarComOWindowsNeste}" Style="{StaticResource Pv.Text.BodyStrong}"/>
      <TextBlock Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"
-                Text="Cria um atalho no Menu Iniciar para encontrares o PocketVault na pesquisa. Fica só neste computador e podes removê-lo quando quiseres."/>
+                Text="{loc:T Main_CriaUmAtalhoNoMenu}"/>
     </StackPanel>
    </DockPanel>
   </Border>
 
   <!-- O editor deixou de ser uma janela. -->
-  <Grid x:Name="EditorLayer" Panel.ZIndex="10" Background="{StaticResource Pv.Scrim}"
+  <Grid x:Name="EditorLayer" Panel.ZIndex="10" Background="{StaticResource Pv.Scrim.Editor}"
         KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
         IsVisibleChanged="EditorLayer_IsVisibleChanged"
         Visibility="{Binding Workspace.ShowEditor, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -382,7 +398,7 @@
      <DockPanel Margin="28,0,16,0">
       <!-- Sem cruz da janela, tem de haver uma aqui. Fecha pelo mesmo caminho do Esc: um rascunho por guardar pergunta antes. -->
       <Button x:Name="EditorClose" DockPanel.Dock="Right" Click="EditorClose_Click" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Icon="{StaticResource PvIcon.X}"
-              VerticalAlignment="Center" ToolTip="Fechar (Esc)" AutomationProperties.Name="Fechar editor"/>
+              VerticalAlignment="Center" ToolTip="{loc:T Main_FecharEsc}" AutomationProperties.Name="{loc:T Main_FecharEditor}"/>
       <TextBlock Text="{Binding EditorHeading}" Style="{StaticResource Pv.Text.Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      </DockPanel>
      <views:EntryEditorView x:Name="EditorView" Grid.Row="1"/>
@@ -391,7 +407,7 @@
   </Grid>
 
   <!-- Passo obrigatório do kit de recuperação num cofre novo (ADR-0057, adenda 2026-12-05): sem botão de fechar nem Esc. -->
-  <views:RecoveryKitSetupView x:Name="RecoveryKitSetupLayer" Panel.ZIndex="12" DataContext="{Binding RecoveryKit}"
+  <views:RecoveryKitSetupView x:Name="RecoveryKitSetupLayer" Panel.ZIndex="12" DataContext="{Binding RecoveryKit}" IsVisibleChanged="RecoveryKitSetupLayer_IsVisibleChanged"
         Visibility="{Binding DataContext.ShowRecoveryKitSetup, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
   <!-- Paleta de comandos (Ctrl+K): pesquisa e ações só com o teclado. Fecha com Esc e ao bloquear. -->
@@ -400,14 +416,14 @@
         MouseLeftButtonDown="PaletteScrim_MouseDown">
    <Border Background="{StaticResource Pv.Surface1}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"
            Width="560" MaxHeight="440" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,96,0,0" Padding="12"
-           AutomationProperties.Name="Paleta de comandos" AutomationProperties.AutomationId="PocketVault.CommandPalette"
+           AutomationProperties.Name="{loc:T Main_PaletaDeComandos}" AutomationProperties.AutomationId="PocketVault.CommandPalette"
            MouseLeftButtonDown="PalettePanel_MouseDown">
     <DockPanel>
      <TextBox x:Name="PaletteInput" DockPanel.Dock="Top" Style="{StaticResource Pv.TextBox}" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
-              AutomationProperties.Name="Pesquisar palavras-passe ou escrever um comando" KeyDown="PaletteInput_KeyDown"/>
+              AutomationProperties.Name="{loc:T Main_PesquisarPalavrasPasseOuEscrever}" KeyDown="PaletteInput_KeyDown"/>
      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" Style="{StaticResource Pv.Text.Caption}" Margin="4,8,0,0" AutomationProperties.LiveSetting="Polite"/>
      <ListBox x:Name="PaletteList" ItemsSource="{Binding Results}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" Background="Transparent" BorderThickness="0"
-              Margin="0,8,0,0" Focusable="False" MouseUp="PaletteList_MouseUp" AutomationProperties.Name="Resultados">
+              Margin="0,8,0,0" Focusable="False" MouseUp="PaletteList_MouseUp" AutomationProperties.Name="{loc:T Main_Resultados}">
       <ListBox.ItemTemplate>
        <DataTemplate>
         <DockPanel Margin="4,4" AutomationProperties.Name="{Binding AutomationText}">
@@ -421,28 +437,28 @@
    </Border>
   </Grid>
 
-  <!-- Janela de anulação ao eliminar uma palavra-passe: a eliminação só chega ao cofre quando acaba. -->
+  <!-- Janela de anulação ao eliminar uma password: a eliminação só chega ao cofre quando acaba. -->
   <Border x:Name="UndoHost" Panel.ZIndex="16" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="224,0,24,84" MaxWidth="560"
           Background="{StaticResource Pv.Surface3}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"
           DataContext="{Binding Workspace}" Padding="16,10"
           Visibility="{Binding HasPendingDelete, Converter={StaticResource BooleanToVisibilityConverter}}"
-          AutomationProperties.Name="Eliminação com possibilidade de anular" AutomationProperties.LiveSetting="Polite">
+          AutomationProperties.Name="{loc:T Main_EliminacaoComPossibilidadeDeAnular}" AutomationProperties.LiveSetting="Polite">
    <DockPanel>
-    <Button DockPanel.Dock="Right" Style="{StaticResource Pv.Button.Link}" Content="Anular" Command="{Binding UndoDeleteCommand}" Margin="16,0,0,0"
-            AutomationProperties.Name="Anular a eliminação"/>
+    <Button DockPanel.Dock="Right" Style="{StaticResource Pv.Button.Link}" Content="{loc:T Main_Anular}" Command="{Binding UndoDeleteCommand}" Margin="16,0,0,0"
+            AutomationProperties.Name="{loc:T Main_AnularAEliminacao}"/>
     <TextBlock Text="{Binding PendingDeleteText}" Style="{StaticResource Pv.Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center"/>
    </DockPanel>
   </Border>
 
   <!-- Aviso breve: por cima do editor, para que uma validação do editor se leia com ele aberto. -->
-  <Border x:Name="ToastHost" Panel.ZIndex="15" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="224,0,24,24" MaxWidth="560"
+  <Border x:Name="ToastHost" Panel.ZIndex="15" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="224,0,24,24" MaxWidth="560"
           Background="{StaticResource Pv.Surface3}" BorderBrush="{StaticResource Pv.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Pv.Radius.Card}"
           IsHitTestVisible="False" DataContext="{Binding Toasts}"
           Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
    <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <DockPanel Margin="16,12">
-     <p:PvIcon DockPanel.Dock="Left" Size="18" VerticalAlignment="Top" Margin="0,1,10,0">
+     <p:PvIcon x:Name="ToastIcon" DockPanel.Dock="Left" Size="18" VerticalAlignment="Top" Margin="0,1,10,0">
       <p:PvIcon.Style>
        <Style TargetType="p:PvIcon">
         <Setter Property="Data" Value="{StaticResource PvIcon.Check}"/>

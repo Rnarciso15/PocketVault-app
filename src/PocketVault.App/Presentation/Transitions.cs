@@ -154,7 +154,7 @@ public static class Transitions
     /// Um grupo escala + deslocação por elemento, criado uma vez e reutilizado. Os valores de base
     /// são sempre os neutros (1 e 0): a animação só existe enquanto corre.
     /// </summary>
-    private static (ScaleTransform Scale, TranslateTransform Translate) TransformsOf(FrameworkElement element)
+    internal static (ScaleTransform Scale, TranslateTransform Translate) TransformsOf(FrameworkElement element)
     {
         if (element.RenderTransform is TransformGroup { Children: [ScaleTransform existingScale, TranslateTransform existingTranslate] })
             return (existingScale, existingTranslate);

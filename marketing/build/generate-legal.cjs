@@ -11,7 +11,7 @@ const { terms, cookies } = require('./legal-terms-cookies.cjs');
 const root = path.resolve(__dirname, '..');
 const repo = path.resolve(root, '..');
 const UPDATED = process.env.LEGAL_UPDATED || '2026-12-05';
-const ORIGIN = 'https://pocketvault.pt';
+const ORIGIN = 'https://www.pocketvault.pt';
 
 const docs = {
   privacy: { content: privacy, pt: { url: '/privacidade/', dir: 'privacidade' }, en: { url: '/privacy/', dir: 'privacy' }, md: 'politica-de-privacidade', mdEn: 'privacy-policy' },
@@ -22,11 +22,11 @@ const ui = {
   pt: { lang: 'pt-PT', skip: 'Saltar para o conteúdo', updated: 'Última atualização', toc: 'Neste documento', back: '← Voltar ao PocketVault', home: '/', switchLabel: 'EN',
     cookiesBtn: 'Preferências de cookies', nav: 'Informação legal', links: ['Política de privacidade', 'Termos e condições', 'Política de cookies', 'Suporte'], support: '/support/index.html',
     crumbs: [['/guide/index.html', 'Primeiros passos'], ['/trust/index.html', 'Confiança e segurança'], ['/feedback/index.html', 'Feedback'], ['/support/index.html', 'Suporte']],
-    crumbLabel: 'Navegação de apoio', meta: 'PocketVault · Documento legal', note: 'Projeto académico gratuito e orientado para código aberto. Este texto não substitui aconselhamento jurídico.' },
+    crumbLabel: 'Navegação de apoio', meta: 'PocketVault · Documento legal', note: 'Projeto gratuito e de código aberto. Este texto não substitui aconselhamento jurídico.' },
   en: { lang: 'en', skip: 'Skip to content', updated: 'Last updated', toc: 'In this document', back: '← Back to PocketVault', home: '/en/', switchLabel: 'PT',
     cookiesBtn: 'Cookie preferences', nav: 'Legal information', links: ['Privacy policy', 'Terms and conditions', 'Cookie policy', 'Support'], support: '/en/support/index.html',
     crumbs: [['/en/guide/index.html', 'Getting started'], ['/en/trust/index.html', 'Trust and security'], ['/en/feedback/index.html', 'Feedback'], ['/en/support/index.html', 'Support']],
-    crumbLabel: 'Supporting navigation', meta: 'PocketVault · Legal document', note: 'Free academic project oriented towards open source. This text is not legal advice.' }
+    crumbLabel: 'Supporting navigation', meta: 'PocketVault · Legal document', note: 'Free and open source project. This text is not legal advice.' }
 };
 const csp = "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -134,7 +134,7 @@ function main() {
   const sm = path.join(root, 'sitemap.xml');
   let xml = fs.readFileSync(sm, 'utf8');
   for (const key of Object.keys(docs)) for (const lang of ['pt', 'en']) {
-    const loc = `<url><loc>https://pocketvault.pt${docs[key][lang].url}</loc></url>`;
+    const loc = `<url><loc>https://www.pocketvault.pt${docs[key][lang].url}</loc></url>`;
     if (!xml.includes(loc)) xml = xml.replace('</urlset>', `${loc}\n</urlset>`);
   }
   fs.writeFileSync(sm, xml);

@@ -1,18 +1,36 @@
 @page "/account/setup"
 
 <PageTitle>Concluir a conta - PocketVault</PageTitle>
-<section class="account-page" data-academic-onboarding aria-labelledby="academic-setup-title">
-    <section class="account-card">
-        <header class="account-heading">
-            <img class="account-mark" src="/images/pocketvault-primary-blue.png" alt="" width="56" height="56" />
-            <h1 id="academic-setup-title">Concluir a conta</h1>
-            <p>Confirma o email para concluir a conta. Não há pagamentos nem planos: o PocketVault é gratuito.</p>
-        </header>
-        <p data-onboarding-status role="status" aria-live="polite">A consultar o estado da conta…</p>
-        <button class="pv-button" type="button" data-onboarding-confirm-email hidden>Confirmar este endereço de email</button>
-        <button class="pv-button" type="button" data-onboarding-resend hidden>Reenviar email de confirmação</button>
-        <button class="pv-button" type="button" data-onboarding-refresh>Verificar novamente</button>
-        <a class="pv-button" data-onboarding-continue href="/account" hidden>Continuar para a conta</a>
-        <a class="account-textlink" href="/login">Voltar a entrar</a>
+<main class="pv-page">
+    <section class="pv-gate pv-auth" data-academic-onboarding aria-labelledby="academic-setup-title">
+        <aside class="pv-auth__brand" aria-label="Sobre o PocketVault">
+            <p class="pv-access-eyebrow">PocketVault Web</p>
+            <p class="pv-auth__headline">As tuas passwords, <span>só para ti.</span></p>
+            <ul class="pv-auth__benefits">
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4" /></svg>
+                    <div><strong>Cifrado neste dispositivo</strong><p>O cofre é cifrado neste browser. O servidor só guarda dados cifrados.</p></div>
+                </li>
+            </ul>
+        </aside>
+        <div class="pv-auth__main">
+            <div class="pv-auth__lang">
+                <div class="pv-lang" role="group" aria-label="Idioma" data-account-language>
+                    <button type="button" class="pv-lang__option" lang="pt-PT" data-account-lang="pt-PT" aria-label="Português" aria-pressed="true"><img src="/images/flags/pt.svg" alt="" width="20" height="15" />PT</button>
+                    <button type="button" class="pv-lang__option" lang="en" data-account-lang="en" aria-label="English" aria-pressed="false"><img src="/images/flags/gb.svg" alt="" width="20" height="15" />EN</button>
+                </div>
+            </div>
+            <img class="pv-gate__logo" src="/images/pocketvault-primary-blue.png" alt="" />
+            <h1 class="pv-gate__title" id="academic-setup-title" tabindex="-1">Concluir a conta</h1>
+            <p class="pv-gate__lead">Confirma o email para concluir a conta.</p>
+            <div class="pv-form">
+                <p class="pv-gate__status" data-onboarding-status role="status" aria-live="polite">A consultar o estado da conta…</p>
+                <button class="pv-button pv-button--primary" type="button" data-onboarding-confirm-email hidden><span class="pv-spinner" aria-hidden="true"></span><span>Confirmar este endereço de email</span></button>
+                <button class="pv-button" type="button" data-onboarding-resend hidden><span class="pv-spinner" aria-hidden="true"></span><span>Reenviar email de confirmação</span></button>
+                <button class="pv-button" type="button" data-onboarding-refresh><span class="pv-spinner" aria-hidden="true"></span><span>Verificar novamente</span></button>
+                <a class="pv-button pv-button--primary" data-onboarding-continue href="/vault" hidden>Continuar: criar a password principal</a>
+            </div>
+            <a class="pv-textbutton" href="/login" data-enhance-nav="false">Voltar a entrar</a>
+        </div>
     </section>
-</section>
+</main>

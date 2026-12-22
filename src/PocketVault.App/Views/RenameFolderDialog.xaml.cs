@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 using System.Windows;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Views;
 
@@ -24,8 +25,8 @@ public partial class RenameFolderDialog : Wpf.Ui.Controls.FluentWindow
         NameBox.MaxLength = LoginEntryLimits.Category;
         NameBox.Text = currentName;
         Note.Text = entryCount == 1
-            ? "A palavra-passe desta pasta passa a usar o novo nome."
-            : $"As {entryCount} palavras-passe desta pasta passam a usar o novo nome.";
+            ? Loc.Get("RenameFolder_APalavraPasseDestaPasta")
+            : Loc.Get("RenameFolder_As0PalavrasPasseDesta", entryCount);
         PocketVault.App.DialogPlacement.KeepOnScreen(this);
         Loaded += (_, _) => { NameBox.Focus(); NameBox.SelectAll(); };
     }

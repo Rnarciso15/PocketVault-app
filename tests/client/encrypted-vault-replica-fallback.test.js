@@ -172,8 +172,8 @@ test("the vault page uses the replica rule for a missing vault and shows a clear
     const { readFile } = await import("node:fs/promises");
     const source = await readFile(new URL("../../src/PocketVault.Web/Client/security/vault-page.js", import.meta.url), "utf8");
     assert.ok(source.includes("deps.isSnapshotMissing ?? isReplicaSnapshotMissing"));
-    assert.ok(source.includes('error?.name === "EncryptedReplicaFallbackError" ? LARGE_VAULT_READ_FAILED'));
-    assert.match(source, /const LARGE_VAULT_READ_FAILED = "O cofre é grande e não foi possível lê-lo por partes agora\./);
+    assert.ok(source.includes('error?.name === "EncryptedReplicaFallbackError" ? t(LARGE_VAULT_READ_FAILED)'));
+    assert.match(source, /const LARGE_VAULT_READ_FAILED = "Não foi possível ler o cofre agora\./);
 });
 
 test("a busy replica (503 replica-busy) is retried after Retry-After and a persistent one ends as unavailable", async () => {

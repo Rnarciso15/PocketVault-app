@@ -22,7 +22,7 @@ public sealed partial class SqlServerAuthStore : IAuthStore, IAccountIdentitySto
         EF.CompileAsyncQuery((AuthDbContext db, byte[] digest, CancellationToken cancellationToken) =>
             db.WebSessions.Where(s => s.TokenHash == digest && s.RevokedUtc == null && s.ExpiresUtc > DateTimeOffset.UtcNow
                     && db.Accounts.Any(a => a.AccountId == s.AccountId && a.Status == AccountStatus.Active))
-                .Select(s => new AuthSession(s.AccountId, s.ExpiresUtc)).SingleOrDefault());
+                .Select(s => new AuthSession(s.AccountId, s.ExpiresUtc, s.CreatedUtc)).SingleOrDefault());
 
     public SqlServerAuthStore(string connectionString)
     {
@@ -406,7 +406,7 @@ public sealed partial class SqlServerAuthStore : IAuthStore, IAccountIdentitySto
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             db.Entry(row).State = EntityState.Detached;
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires));
+            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires, now));
         }
         finally { CryptographicOperations.ZeroMemory(raw); CryptographicOperations.ZeroMemory(digest); }
     }

@@ -14,7 +14,7 @@ public sealed class EntriesListPresentationTests
         await using var fixture = new PresentationFixture();
         await fixture.UnlockAsync();
 
-        Assert.Equal("Palavras-passe", fixture.Shell.Favorites.Title);
+        Assert.Equal("Passwords", fixture.Shell.Favorites.Title);
         Assert.Equal(2, fixture.Shell.Favorites.TotalCount);
 
         await fixture.Shell.NavigateAsync("Favoritos");
@@ -78,7 +78,7 @@ public sealed class EntriesListPresentationTests
 
         Assert.Equal("C", row.Initial);
         Assert.Equal("Conta de exemplo, utilizador.demo, favorito", row.AccessibleName);
-        Assert.DoesNotContain(row.GetType().GetProperties(), property => property.Name.Contains("Palavra-passe", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(row.GetType().GetProperties(), property => property.Name.Contains("Password", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

@@ -8,7 +8,12 @@
 // Sem estilos inline, sem imagens e sem dados do cofre (CSP intacta). O armazenamento chega por injeção, vindo do
 // ponto de entrada, porque o módulo da página nunca lhe toca. O estado «concluído/saltado» e a escolha dos logos são
 // conveniências locais do browser: se o armazenamento recusar, o assistente nunca bloqueia o uso e o passo explica-o.
-import guide from "../../../../design-system/onboarding/guide.pt-PT.json" with { type: "json" };
+import guidePt from "../../../../design-system/onboarding/guide.pt-PT.json" with { type: "json" };
+import guideEn from "../../../../design-system/onboarding/guide.en.json" with { type: "json" };
+import { isEnglish } from "../i18n/i18n.js";
+
+// O guia partilhado tem uma versão por idioma; a Web escolhe a do idioma da interface ao carregar.
+const guide = isEnglish() ? guideEn : guidePt;
 
 export const ONBOARDING_STORAGE_KEY = "pocketvault.onboarding.v1";
 /** «on» quando o utilizador ligou os logos dos sites; ausente ou «off» = desligado (omissão). */

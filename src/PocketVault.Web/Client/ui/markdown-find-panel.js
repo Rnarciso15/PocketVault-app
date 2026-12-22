@@ -5,6 +5,7 @@
 // O painel não conhece o DOM do editor: fala com um «anfitrião» { getState, apply, select, focusEditor, highlight,
 // clearHighlight }. `apply` é um único commit (um passo de desfazer); `select` muda a seleção do modelo sem roubar o
 // foco ao painel. A contagem («3 de 12») vai para um elemento role=status/aria-live. Tudo por textContent/atributos.
+import { t, tf } from "../i18n/i18n.js";
 import { MAX_MATCHES, findMatches, replaceAll, replaceOne } from "./markdown-search.js";
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
@@ -69,7 +70,7 @@ export function createFindPanel({
         if (!match) return;
         const state = host.getState();
         const next = replaceOne(state.value, match, replaceInput.value);
-        if (!next) { announce("Esta ocorrência atravessa formatação: altere-a diretamente no texto."); return; }
+        if (!next) { announce(t("Esta ocorrência atravessa formatação: altere-a diretamente no texto.")); return; }
         host.apply(next);
         search(next.selectionEnd);
     }

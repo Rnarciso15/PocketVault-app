@@ -63,7 +63,7 @@ public sealed class RestorePresentationTests
                 ? new BackupIntegrityException("entrada", 7, new PocketVault.Core.Cryptography.VaultAuthenticationException())
                 : new FullBackupFormatException("A base de dados do backup não passa na verificação de integridade.")
         };
-        var dialogs = new FeaturePresentationTests.TestDialogs { Confirm = true, MasterPassword = "synthetic-palavra-passe" };
+        var dialogs = new FeaturePresentationTests.TestDialogs { Confirm = true, MasterPassword = "synthetic-password" };
         var locks = 0;
         var page = Page(restore, dialogs, () => { locks++; return Task.CompletedTask; });
 

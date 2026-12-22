@@ -10,6 +10,7 @@ using PocketVault.Core.Vaults;
 using PocketVault.Core.Lifecycle;
 using PocketVault.Application.Security;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 namespace PocketVault.App;
 
 public sealed partial class ShellViewModel
@@ -62,7 +63,7 @@ public sealed partial class ShellViewModel
         {
             if (!await _totp.VerifyAsync(session, SecondFactorCode))
             {
-                SecondFactorError = "Código errado ou fora do tempo. Tenta o próximo.";
+                SecondFactorError = Loc.Get("ShellSecondFactor_CodigoErradoOuForaDo");
                 SecondFactorCode = "";
                 return;
             }
@@ -82,13 +83,13 @@ public sealed partial class ShellViewModel
             await CancelSecondFactorAsync();
             if (verified)
             {
-                const string message = "O código foi confirmado, mas não foi possível abrir o cofre. Tenta novamente.";
+                string message = Loc.Get("ShellSecondFactor_OCodigoFoiConfirmadoMas");
                 Status = message;
                 UnlockError = message;
             }
             else
             {
-                const string message = "Não foi possível verificar o código.";
+                string message = Loc.Get("ShellSecondFactor_NaoFoiPossivelVerificarO");
                 Status = message;
                 UnlockError = message;
             }

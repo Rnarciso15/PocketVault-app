@@ -9,6 +9,11 @@ public partial class SettingsView : System.Windows.Controls.UserControl
     {
         InitializeComponent();
         // Instalado pela Microsoft Store, o Windows gere o Menu Iniciar, os atalhos e o arranque: a secção não se aplica.
+#if POCKETVAULT_PORTABLE
+        // Canal Portable (ADR-0104): sem integração com o Windows do computador anfitrião.
+        WindowsSection.Visibility = System.Windows.Visibility.Collapsed;
+#else
         if (PocketVault.Infrastructure.Windows.PackagedApp.IsPackaged) WindowsSection.Visibility = System.Windows.Visibility.Collapsed;
+#endif
     }
 }

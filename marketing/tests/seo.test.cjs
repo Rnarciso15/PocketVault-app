@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const origin = 'https://pocketvault.pt';
+const origin = 'https://www.pocketvault.pt';
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const pages = [];
 (function walk(dir) {

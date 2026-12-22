@@ -34,15 +34,17 @@ public sealed class EnhancedNavigationTests
     }
 
     [Fact]
-    public async Task The_Link_From_Vault_To_Settings_Forces_A_Full_Reload()
+    public async Task The_Vault_Opens_Settings_In_Place_And_Does_Not_Load_Blazor()
     {
         await using var factory = CreateFactory();
         using var client = factory.CreateClient();
 
         var page = await client.GetStringAsync("/vault");
 
-        Assert.Matches("""<a class="pv-rail__item" href="/account"[^>]*data-enhance-nav="false"[^>]*>""", page);
-        Assert.Matches("""<a href="/account"[^>]*data-enhance-nav="false"[^>]*>""", page);
+        Assert.Contains("data-vault-panel-open=\"settings\"", page);
+        Assert.Contains("data-vault-panel-open=\"profile\"", page);
+        // Sem o Blazor não há navegação melhorada a repor o HTML do servidor por cima do cofre aberto.
+        Assert.DoesNotContain("_framework/blazor", page);
     }
 
     [Fact]

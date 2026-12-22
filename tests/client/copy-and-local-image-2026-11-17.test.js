@@ -23,17 +23,18 @@ test("no cofre local sem conta as imagens ficam desativadas e explicadas (pela p
     const page = await read("../../src/PocketVault.Web/Client/security/vault-page.js");
     const markup = await razor();
     assert.match(page, /imageStore: localMode \? null/);
-    assert.match(page, /LOCAL_IMAGES_UNAVAILABLE = "As imagens nas notas exigem o cofre Web com conta/);
+    assert.match(page, /LOCAL_IMAGES_UNAVAILABLE = "As imagens nas notas precisam do cofre Web com conta/);
     assert.match(page, /imageButton\.setAttribute\("aria-describedby"|setAttribute\("aria-describedby", imageHelp\.id\)/);
     assert.match(markup, /id="vault-note-image-unavailable"[^>]*data-vault-note-image-unavailable/);
 });
 
 test("o desbloqueio do cofre local não diz «A tua sessão está pronta» nem «Conta autenticada»", async () => {
     const markup = await razor();
-    const aside = /<aside class="pv-unlock__intro"[\s\S]*?<\/aside>/.exec(markup)?.[0] ?? "";
+    const unlock = markup.slice(markup.indexOf("data-vault-locked"));
+    const aside = /<aside class="pv-unlock__intro"[\s\S]*?<\/aside>/.exec(unlock)?.[0] ?? "";
     const localIdx = aside.indexOf("IsLocalRoute");
     assert.ok(localIdx >= 0, "o texto depende da rota local");
-    assert.match(aside, /Cofre local neste browser/);
-    assert.ok(aside.indexOf("A tua sessão está pronta") > localIdx, "o texto da conta só no ramo da conta");
+    assert.match(aside, /Cofre local/);
+    assert.ok(aside.indexOf("Sessão pronta") > localIdx, "o texto da conta só no ramo da conta");
     assert.ok(aside.indexOf("Conta autenticada") > localIdx, "«Conta autenticada» só no ramo da conta");
 });

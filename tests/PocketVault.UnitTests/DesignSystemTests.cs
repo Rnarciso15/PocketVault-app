@@ -90,7 +90,7 @@ public sealed class DesignSystemTests
         WpfTestHost.Run(() =>
         {
             var box = new PasswordBox { Style = Style("Pv.PasswordBox") };
-            Ui.SetPlaceholder(box, "Palavra-passe principal");
+            Ui.SetPlaceholder(box, "Password principal");
             Layout(box, new Size(300, 60));
             Assert.False(Ui.GetHasText(box));
 

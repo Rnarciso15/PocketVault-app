@@ -6,6 +6,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Lifecycle;
 using PocketVault.Core.Documents;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -146,7 +147,7 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
         catch (Exception exception) when (IsExpected(exception))
         {
             if (generation == Volatile.Read(ref _generation) && _unlocked())
-                _status("Não foi possível ler a lista de documentos.");
+                _status(Loc.Get("Documents_NaoFoiPossivelLerA"));
         }
         Changed(nameof(IsActivated));
     }
@@ -200,17 +201,17 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
 
     private async Task ImportAsync(CancellationToken cancellationToken)
     {
-        var path = _picker.PickToImport("Escolher ficheiro para guardar no cofre");
+        var path = _picker.PickToImport(Loc.Get("Documents_EscolherFicheiroParaGuardarNo"));
         if (string.IsNullOrEmpty(path)) return;
         if (!await EnsureActivatedAsync(cancellationToken)) return;
 
-        await RunAsync("importar", async token =>
+        await RunAsync(Loc.Get("Documents_Importar"), async token =>
         {
-            var document = await _gateway.ImportAsync(path, Progress("A guardar"), token);
+            var document = await _gateway.ImportAsync(path, Progress(Loc.Get("Documents_AGuardar")), token);
             await RefreshAsync(token);
             token.ThrowIfCancellationRequested();
             Selected = Items.FirstOrDefault(item => item.DocumentId == document.DocumentId);
-            _status($"✓ «{document.FileName}» guardado no cofre");
+            _status(Loc.Get("Documents_0GuardadoNoCofre", document.FileName));
         }, cancellationToken);
     }
 
@@ -220,34 +221,34 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
         if (!item.IsUsable) { _status(UnusableReason(item)); return; }
 
         if (!await _dialogs.ConfirmAsync(
-            $"«{item.FileName}» vai ser gravado em claro, fora do PocketVault. A partir daí deixa de estar protegido pelo cofre.",
-            title: "Exportar para fora do cofre?", confirmLabel: "Escolher destino")) return;
+            Loc.Get("Documents_0VaiSerGravadoEm", item.FileName),
+            title: Loc.Get("Documents_ExportarParaForaDoCofre"), confirmLabel: Loc.Get("Documents_EscolherDestino"))) return;
         cancellationToken.ThrowIfCancellationRequested();
 
         var destination = _picker.PickExportDestination(item.FileName);
         if (string.IsNullOrEmpty(destination)) return;
 
-        await RunAsync("exportar", async token =>
+        await RunAsync(Loc.Get("Documents_Exportar2"), async token =>
         {
             var overwrite = false;
             while (true)
             {
                 try
                 {
-                    await _gateway.ExportAsync(item.Document, destination, overwrite, Progress("A exportar"), token);
-                    _status($"✓ «{item.FileName}» exportado");
+                    await _gateway.ExportAsync(item.Document, destination, overwrite, Progress(Loc.Get("Documents_AExportar2")), token);
+                    _status(Loc.Get("Documents_0Exportado", item.FileName));
                     return;
                 }
                 catch (DocumentExportConflictException)
                 {
-                    if (await _dialogs.ConfirmAsync($"Já existe um ficheiro em «{destination}».",
-                        title: "Substituir o ficheiro?", confirmLabel: "Substituir"))
+                    if (await _dialogs.ConfirmAsync(Loc.Get("Documents_JaExisteUmFicheiroEm", destination),
+                        title: Loc.Get("Documents_SubstituirOFicheiro"), confirmLabel: Loc.Get("Notes_Substituir")))
                     {
                         overwrite = true;
                         continue;
                     }
                     var other = _picker.PickExportDestination(Path.GetFileName(destination));
-                    if (string.IsNullOrEmpty(other)) { _status("Exportação cancelada."); return; }
+                    if (string.IsNullOrEmpty(other)) { _status(Loc.Get("Documents_ExportacaoCancelada")); return; }
                     destination = other;
                 }
             }
@@ -267,8 +268,8 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
         if (refusal != ShellExecuteRefusal.None)
         {
             await _dialogs.InformAsync(
-                $"«{item.FileName}» não é aberto pelo PocketVault. {ShellExecutePolicy.Explain(refusal)} Podes exportá-lo e decidir a partir daí.",
-                title: "Este ficheiro não se abre daqui");
+                Loc.Get("Documents_0NaoEAbertoPelo", item.FileName, ShellExecuteExplanation.For(refusal)),
+                title: Loc.Get("Documents_EsteFicheiroNaoSeAbre"));
             return;
         }
 
@@ -277,32 +278,32 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
         if (decision == OpenOutsideDecision.Cancel) return;
         if (decision == OpenOutsideDecision.Export) { await ExportAsync(cancellationToken); return; }
 
-        await RunAsync("abrir", async token =>
+        await RunAsync(Loc.Get("Documents_Abrir"), async token =>
         {
             var opening = await _gateway.OpenOutsideAsync(item.Document, token);
             NotifyOpenings();
-            _status($"«{opening.DocumentName}» aberto fora do cofre. A cópia temporária é apagada quando o programa a largar.");
+            _status(Loc.Get("Documents_0AbertoForaDoCofre", opening.DocumentName));
         }, cancellationToken);
     }
 
     private async Task ReplaceAsync(CancellationToken cancellationToken)
     {
         if (Selected is not { } item) return;
-        var path = _picker.PickToImport($"Escolher o novo conteúdo de «{item.FileName}»");
+        var path = _picker.PickToImport(Loc.Get("Documents_EscolherONovoConteudoDe", item.FileName));
         if (string.IsNullOrEmpty(path)) return;
 
         if (!await _dialogs.ConfirmAsync(
-            $"O conteúdo de «{item.FileName}» passa a ser o do ficheiro escolhido. As ligações e o nome ficam.",
-            title: "Substituir o conteúdo?", confirmLabel: "Substituir conteúdo")) return;
+            Loc.Get("Documents_OConteudoDe0Passa", item.FileName),
+            title: Loc.Get("Documents_SubstituirOConteudo2"), confirmLabel: Loc.Get("Documents_SubstituirConteudo"))) return;
         cancellationToken.ThrowIfCancellationRequested();
 
-        await RunAsync("substituir", async token =>
+        await RunAsync(Loc.Get("Documents_Substituir"), async token =>
         {
-            var updated = await _gateway.ReplaceAsync(item.Document, path, Progress("A substituir"), token);
+            var updated = await _gateway.ReplaceAsync(item.Document, path, Progress(Loc.Get("Documents_ASubstituir")), token);
             await RefreshAsync(token);
             token.ThrowIfCancellationRequested();
             Selected = Items.FirstOrDefault(entry => entry.DocumentId == updated.DocumentId);
-            _status($"✓ Conteúdo de «{updated.FileName}» substituído");
+            _status(Loc.Get("Documents_ConteudoDe0Substituido", updated.FileName));
         }, cancellationToken);
     }
 
@@ -323,7 +324,7 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
         if (Selected is not { } item) return;
         var description = string.IsNullOrWhiteSpace(EditedDescription) ? null : EditedDescription.Trim();
         var candidate = (_metadataBase ?? item.Document) with { FileName = EditedFileName.Trim(), Description = description };
-        await RunAsync("guardar os detalhes", async token =>
+        await RunAsync(Loc.Get("Documents_GuardarOsDetalhes"), async token =>
         {
             var updated = await _gateway.UpdateAsync(candidate, token);
             IsEditingMetadata = false;
@@ -331,7 +332,7 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
             await RefreshAsync(token);
             token.ThrowIfCancellationRequested();
             Selected = Items.FirstOrDefault(entry => entry.DocumentId == updated.DocumentId);
-            _status("✓ Detalhes do documento atualizados");
+            _status(Loc.Get("Documents_DetalhesDoDocumentoAtualizados"));
         }, cancellationToken);
     }
 
@@ -350,11 +351,11 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
         // Mais forte quando o documento está ligado a entradas: apagá-lo não apaga as entradas,
         // mas tira-o de todas elas, e isso é uma consequência que não se vê a partir da lista.
         return item.LinkCount == 0
-            ? _dialogs.ConfirmAsync($"«{item.FileName}» é apagado do cofre. Esta ação não se desfaz.",
-                title: "Apagar documento?", confirmLabel: "Apagar")
+            ? _dialogs.ConfirmAsync(Loc.Get("Documents_0EApagadoDoCofre", item.FileName),
+                title: Loc.Get("Documents_ApagarDocumento2"), confirmLabel: Loc.Get("Documents_Apagar"))
             : _dialogs.ConfirmAsync(
-                $"«{item.FileName}» está associado a {item.LinkCount} palavra(s)-passe. Apagá-lo remove-o de todas elas. As palavras-passe ficam.",
-                title: "Apagar um documento associado?", confirmLabel: "Apagar mesmo assim");
+                Loc.Get("Documents_0EstaAssociadoA1", item.FileName, item.LinkCount),
+                title: Loc.Get("Documents_ApagarUmDocumentoAssociado"), confirmLabel: Loc.Get("Documents_ApagarMesmoAssim"));
     }
 
     private void Project()
@@ -393,13 +394,13 @@ public sealed partial class DocumentsViewModel : ObservableViewModel
         try { await work(cancellationToken); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            if (_unlocked()) _status($"Operação de {what} cancelada.");
+            if (_unlocked()) _status(Loc.Get("Documents_OperacaoDe0Cancelada", what));
         }
-        catch (VaultLockedException) { _status("O cofre foi bloqueado."); }
+        catch (VaultLockedException) { _status(Loc.Get("Documents_OCofreFoiBloqueado")); }
         catch (DocumentTooLargeException tooLarge) { _status(tooLarge.Message); }
         catch (DocumentInconsistencyException inconsistency) { _status(inconsistency.Message); }
-        catch (VaultConcurrencyException) { _status("O documento mudou entretanto. Atualiza a lista e tenta de novo."); }
-        catch (Exception exception) when (IsExpected(exception)) { _status($"Não foi possível {what} o documento."); }
+        catch (VaultConcurrencyException) { _status(Loc.Get("Documents_ODocumentoMudouEntretantoAtualiza")); }
+        catch (Exception exception) when (IsExpected(exception)) { _status(Loc.Get("Documents_NaoFoiPossivel0O", what)); }
         finally { IsBusy = false; }
     }
 

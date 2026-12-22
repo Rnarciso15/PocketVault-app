@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using System.Reflection;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -21,14 +22,14 @@ public sealed record AppVersion(string Number, string? Build)
 {
     public static AppVersion Current { get; } = From(typeof(AppVersion).Assembly);
 
-    public string Title => $"PocketVault {Number}";
+    public string Title => Loc.Get("AppVersion_PocketVault0", Number);
     public bool HasBuild => Build is not null;
 
     public static AppVersion From(Assembly assembly)
     {
         var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         if (string.IsNullOrWhiteSpace(informational))
-            return new AppVersion(assembly.GetName().Version?.ToString(3) ?? "desconhecida", null);
+            return new AppVersion(assembly.GetName().Version?.ToString(3) ?? Loc.Get("AppVersion_Desconhecida"), null);
         return Parse(informational);
     }
 

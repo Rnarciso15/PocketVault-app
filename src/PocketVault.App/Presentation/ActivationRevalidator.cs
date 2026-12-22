@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 using System.Diagnostics;
 using PocketVault.Application.Accounts;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -32,7 +33,7 @@ public sealed class ActivationRevalidator(DesktopActivationService activation, F
         {
             DesktopRevalidationOutcome outcome;
             try { outcome = await activation.RevalidateAsync(force: false, CancellationToken.None).ConfigureAwait(true); }
-            catch (Exception exception) when (IsRecoverable(exception)) { Report("revalidar", exception); return; }
+            catch (Exception exception) when (IsRecoverable(exception)) { Report(Loc.Get("ActivationRevalidator_Revalidar"), exception); return; }
 
             if (outcome == DesktopRevalidationOutcome.NotActivated)
             {
@@ -43,7 +44,7 @@ public sealed class ActivationRevalidator(DesktopActivationService activation, F
             if (outcome != DesktopRevalidationOutcome.Revoked) return;
             await HandleRevokedAsync().ConfigureAwait(true);
         }
-        catch (Exception exception) when (IsRecoverable(exception)) { Report("revalidar", exception); }
+        catch (Exception exception) when (IsRecoverable(exception)) { Report(Loc.Get("ActivationRevalidator_Revalidar"), exception); }
         finally { _running = false; }
     }
 
@@ -70,7 +71,7 @@ public sealed class ActivationRevalidator(DesktopActivationService activation, F
         {
             await lockVault().ConfigureAwait(true);
         }
-        catch (Exception exception) when (IsRecoverable(exception)) { Report("bloquear", exception); }
+        catch (Exception exception) when (IsRecoverable(exception)) { Report(Loc.Get("ActivationRevalidator_Bloquear"), exception); }
 
         var activated = false;
         try
@@ -78,7 +79,7 @@ public sealed class ActivationRevalidator(DesktopActivationService activation, F
             hideWindow();
             activated = ask();
         }
-        catch (Exception exception) when (IsRecoverable(exception)) { Report("pedir ativação", exception); }
+        catch (Exception exception) when (IsRecoverable(exception)) { Report(Loc.Get("ActivationRevalidator_PedirAtivacao"), exception); }
 
         try
         {
@@ -86,14 +87,14 @@ public sealed class ActivationRevalidator(DesktopActivationService activation, F
             showWindow();
             await RefreshAfterRevalidationAsync().ConfigureAwait(true);
         }
-        catch (Exception exception) when (IsRecoverable(exception)) { Report("concluir", exception); }
+        catch (Exception exception) when (IsRecoverable(exception)) { Report(Loc.Get("ActivationRevalidator_Concluir"), exception); }
     }
 
     private async Task RefreshAfterRevalidationAsync()
     {
         if (afterRevalidation is null) return;
         try { await afterRevalidation().ConfigureAwait(true); }
-        catch (Exception exception) when (IsRecoverable(exception)) { Report("atualizar o aviso", exception); }
+        catch (Exception exception) when (IsRecoverable(exception)) { Report(Loc.Get("ActivationRevalidator_AtualizarOAviso"), exception); }
     }
 
     /// <summary>Tudo menos o que a runtime considera fatal. Sem token de cancelamento do chamador, um cancelamento aqui é um tempo-limite de rede.</summary>
@@ -103,7 +104,7 @@ public sealed class ActivationRevalidator(DesktopActivationService activation, F
 
     private void Report(string step, Exception exception)
     {
-        var message = $"Revalidação da ativação: falhou ao {step} ({exception.GetType().Name}).";
+        var message = Loc.Get("ActivationRevalidator_RevalidacaoDaAtivacaoFalhouAo", step, exception.GetType().Name);
         if (log is not null) log(message);
         else Trace.TraceWarning(message);
     }

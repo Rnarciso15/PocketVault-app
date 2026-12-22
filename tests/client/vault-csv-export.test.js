@@ -42,6 +42,6 @@ test("formato KeePassXC: grupo primeiro", () => {
 
 test("formato desconhecido é recusado e o nome do ficheiro não vem do utilizador", () => {
     assert.throws(() => buildVaultCsv(entries, "x"), RangeError);
-    assert.equal(exportCsvFileName("bitwarden"), "pocketvault-palavras-passe-bitwarden.csv");
-    assert.equal(exportCsvFileName("../x"), "pocketvault-palavras-passe-google.csv");
+    assert.equal(exportCsvFileName("bitwarden"), "pocketvault-passwords-bitwarden.csv");
+    assert.equal(exportCsvFileName("../x"), "pocketvault-passwords-google.csv");
 });

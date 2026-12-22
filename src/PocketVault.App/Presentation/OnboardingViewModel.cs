@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows.Input;
 using PocketVault.Application.Onboarding;
 using PocketVault.Application.Privacy;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -26,7 +27,7 @@ public sealed record OnboardingStep(string Id, string Title, string Body, string
 /// </summary>
 public sealed class OnboardingViewModel : ObservableViewModel
 {
-    public static IReadOnlyList<OnboardingStep> DefaultSteps { get; } = StepsFor(OnboardingMode.LocalVault);
+    public static IReadOnlyList<OnboardingStep> DefaultSteps => StepsFor(OnboardingMode.LocalVault);
 
     /// <summary>Passos do modo. Nenhum afirma ativação online, conta ou sincronização que a aplicação não tenha.</summary>
     public static IReadOnlyList<OnboardingStep> StepsFor(OnboardingMode mode, OnboardingGuide? guide = null)
@@ -49,7 +50,8 @@ public sealed class OnboardingViewModel : ObservableViewModel
     private readonly IOnboardingStateStore _store;
     private readonly ISiteLogosPreferenceStore _logos;
     private readonly Func<CancellationToken, Task<OnboardingMode>>? _modeProvider;
-    private readonly OnboardingGuide _guide;
+    private OnboardingGuide _guide;
+    private readonly bool _followsLanguage;
     private IOnboardingHost? _host;
     private IReadOnlyList<OnboardingStep> _steps;
     private int _index;
@@ -64,7 +66,9 @@ public sealed class OnboardingViewModel : ObservableViewModel
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _logos = logos ?? throw new ArgumentNullException(nameof(logos));
         _modeProvider = modeProvider;
+        _followsLanguage = guide is null;
         _guide = guide ?? OnboardingGuide.Default;
+        if (_followsLanguage) PocketVault.App.Localization.Loc.LanguageChanged += OnLanguageChanged;
         _steps = StepsFor(OnboardingMode.LocalVault, _guide);
         PrimaryCommand = new AsyncRelayCommand((_, token) => RunPrimaryAsync(token), _ => CanRunPrimary);
         NotNowCommand = new RelayCommand(_ => Advance(), _ => ShowNotNow);
@@ -223,8 +227,20 @@ public sealed class OnboardingViewModel : ObservableViewModel
         ReadCurrentValues();
     }
 
+    /// <summary>O idioma mudou (seletor do primeiro passo): troca o guia e relê todos os textos do passo atual.</summary>
+    private void OnLanguageChanged()
+    {
+        if (!_followsLanguage) return;
+        _guide = OnboardingGuide.Default;
+        _steps = StepsFor(OnboardingMode.LocalVault, _guide);
+        foreach (var name in new[] { nameof(Steps), nameof(Title), nameof(SkipLabel), nameof(PreviousLabel), nameof(NotNowLabel), nameof(MinutesLabel), nameof(ClipboardLabel) })
+            Changed(name);
+        NotifyStep();
+    }
+
     private void Close(OnboardingOutcome outcome)
     {
+        PocketVault.App.Localization.Loc.LanguageChanged -= OnLanguageChanged;
         try { _store.Save(outcome); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

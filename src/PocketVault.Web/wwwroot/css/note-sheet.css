@@ -1,0 +1,92 @@
+/* A «folha» do editor de notas (comportamento em Client/ui/note-sheet.js). Carregada depois de drawer.css, que tem o resto do
+   editor. O cofre é só escuro: o fundo do ecrã é --bg-app e a folha --surface-1, um tom acima. A largura e as margens seguem
+   a janela sem animação. Todo o movimento está no fim, só em prefers-reduced-motion: no-preference; nada em linha (CSP). */
+
+.pv-page[data-vault-note-editor="open"] .pv-note-editor-screen { background: var(--bg-app); }
+
+/* Barra de formatação, pasta, procura, folha e contagem partilham a mesma coluna centrada. A barra fica fora da zona que
+   rola, por isso está sempre visível no topo da folha. */
+.pv-note-editor-screen .pv-note-editor__toolbar-shell { box-sizing: border-box; width: min(100%, 60rem); align-self: center; }
+.pv-note-editor-screen .pv-note-editor__content > :is(.pv-note-editor__category, .pv-note-editor__content-label, .pv-note-editor__surface, .pv-note-editor__stats, .pv-folder-custom, .pv-note-find, .pv-conflict) {
+    box-sizing: border-box;
+    width: min(100%, 60rem);
+    align-self: center;
+}
+
+/* O conflito de gravação é uma faixa no topo, não no fim da página. */
+.pv-note-editor-screen .pv-note-editor__content > .pv-conflict { order: -1; }
+
+.pv-note-editor-screen .pv-note-editor__content > .pv-note-editor__surface {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-tile);
+    background: var(--surface-1);
+}
+
+/* Texto: a sans do sistema, 16 px, linha 1,6; margens que crescem com a janela; cursor padrão do sistema. */
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea) {
+    border: 0;
+    background: transparent;
+    padding: var(--space-6) clamp(var(--space-4), 5vw, 4.5rem);
+    font-size: 16px;
+    line-height: 1.6;
+    caret-color: auto;
+}
+
+.pv-note-editor-screen .pv-note-editor__surface > .pv-md-live { font-family: var(--font-ui); }
+.pv-note-editor-screen .pv-md-line { min-height: 1.6em; }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea):focus-visible { outline-offset: -2px; }
+
+/* O zoom do texto parte dos 16 px da folha. */
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-80 { font-size: calc(16px * 0.8); }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-90 { font-size: calc(16px * 0.9); }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-110 { font-size: calc(16px * 1.1); }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-120 { font-size: calc(16px * 1.2); }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-130 { font-size: calc(16px * 1.3); }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-140 { font-size: calc(16px * 1.4); }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-150 { font-size: calc(16px * 1.5); }
+.pv-note-editor-screen .pv-note-editor__surface > :is(.pv-md-live, textarea).pv-md-zoom-160 { font-size: calc(16px * 1.6); }
+
+/* Estado de guardar e faixa de erro. */
+.pv-note-editor-screen .pv-note-editor__status .pv-check { margin-inline-end: var(--space-2); vertical-align: -3px; }
+.pv-note-editor-screen .pv-note-editor__error:not(:empty) { background: var(--surface-2); color: var(--danger-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Abrir a nota: a folha (e a barra) sobe 16 px com fade. */
+    .pv-note-editor-screen[data-sheet="entering"] :is(.pv-note-editor__toolbar-shell, .pv-note-editor__surface) {
+        animation: pv-sheet-rise var(--motion-step) var(--motion-ease-slide) backwards;
+    }
+
+    /* Botões ativos com fade do fundo; atalho de teclado faz pulsar o botão uma vez. */
+    .pv-note-editor-screen .pv-note-editor__toolbar-shell :is(button, select) { transition: background-color var(--motion-search-fade), border-color var(--motion-search-fade); }
+    .pv-note-editor-screen .pv-note-editor__toolbar-shell [data-pulse] { animation: pv-sheet-pulse var(--motion-layer-in) var(--motion-ease-enter); }
+
+    .pv-note-editor-screen .pv-note-editor__status .pv-check path { animation: pv-check-draw var(--motion-check) var(--motion-ease-enter) backwards; }
+    .pv-note-editor-screen .pv-note-editor__error:not(:empty),
+    .pv-note-editor-screen .pv-note-find:not([hidden]),
+    .pv-note-editor-screen .pv-conflict:not([hidden]) { animation: pv-sheet-drop var(--motion-layer-in) var(--motion-ease-slide) backwards; }
+
+    /* Modo de foco: o que se esconde desvanece em vez de desaparecer de repente. */
+    .pv-note-editor-screen :is(.pv-note-editor__back, .pv-note-editor__identity, .pv-note-editor__lock, .pv-note-editor__category, .pv-note-editor__stats) {
+        transition: opacity var(--motion-hover), display var(--motion-hover) allow-discrete;
+    }
+
+    .pv-note-editor-screen[data-focus-mode="on"] :is(.pv-note-editor__back, .pv-note-editor__identity, .pv-note-editor__lock, .pv-note-editor__category, .pv-note-editor__stats) { opacity: 0; }
+
+    @starting-style {
+        .pv-note-editor-screen:not([data-focus-mode]) :is(.pv-note-editor__back, .pv-note-editor__identity, .pv-note-editor__lock, .pv-note-editor__category, .pv-note-editor__stats) { opacity: 0; }
+    }
+
+    @keyframes pv-sheet-rise {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes pv-sheet-drop {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes pv-sheet-pulse {
+        50% { background-color: var(--accent-subtle); box-shadow: 0 0 0 2px var(--accent-border); }
+    }
+}

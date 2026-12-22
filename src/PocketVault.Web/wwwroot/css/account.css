@@ -209,11 +209,13 @@
 }
 
 .account-photo-preview img,
+.account-photo-preview canvas,
 .account-photo-preview span {
     grid-area: 1 / 1;
 }
 
-.account-photo-preview img {
+.account-photo-preview img,
+.account-photo-preview canvas {
     width: 100%;
     height: 100%;
     object-fit: cover;

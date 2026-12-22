@@ -8,10 +8,10 @@ module.exports = {
   terms: {
     pt: {
       title: 'Termos e condições',
-      lead: 'Condições de utilização do PocketVault, um projeto académico gratuito e orientado para código aberto.',
+      lead: 'Condições de utilização do PocketVault, um projeto gratuito e de código aberto (AGPL-3.0).',
       sections: [
         { id: 'quem', h: 'Quem somos e o que é o PocketVault', html: `
-<p>O PocketVault é um gestor de passwords para Windows com cofre cifrado local e, opcionalmente, um serviço alojado para sincronizar. É um <strong>projeto académico, gratuito e orientado para código aberto</strong> mantido por <strong>Rodrigo Narciso</strong>, pessoa singular, em Portugal. Contacto: ${mail}. Estes termos aplicam-se ao software, ao site e ao serviço alojado; a <a href="/privacidade/">Política de privacidade</a> e a <a href="/cookies/">Política de cookies</a> fazem parte deles.</p>` },
+<p>O PocketVault é um gestor de passwords para Windows com cofre cifrado local e, opcionalmente, um serviço alojado para sincronizar. É um <strong>projeto gratuito e de código aberto (AGPL-3.0)</strong> mantido por <strong>Rodrigo Narciso</strong>, pessoa singular, em Portugal. Contacto: ${mail}. Estes termos aplicam-se ao software, ao site e ao serviço alojado; a <a href="/privacidade/">Política de privacidade</a> e a <a href="/cookies/">Política de cookies</a> fazem parte deles.</p>` },
         { id: 'gratuito', h: 'Serviço gratuito, sem planos nem pagamentos', html: `
 <p>O PocketVault é gratuito. Não há subscrições, planos, licenças pagas, funcionalidades premium nem pagamentos. As quotas de armazenamento do serviço alojado são <strong>limites técnicos</strong>, iguais para todas as contas, e podem ser ajustadas para proteger o serviço.</p>` },
         { id: 'licenca', h: 'Licença do software (AGPL-3.0-only)', html: `
@@ -27,7 +27,7 @@ module.exports = {
         { id: 'partilha', h: 'Partilha segura entre contas', html: `
 <p>Se estiver ativa, a partilha segura permite enviar credenciais e notas a outra conta individual. <strong>Revogar uma partilha não apaga cópias que o destinatário já tenha obtido</strong>; partilha apenas com quem confias. Não existem grupos, famílias, organizações nem equipas.</p>` },
         { id: 'estado', h: 'Estado do produto e disponibilidade', html: `
-<p>O PocketVault está em fase académica e beta, <strong>sem auditoria externa independente</strong>. O serviço é prestado «tal como está», sem garantia de disponibilidade contínua; pode ser interrompido, alterado ou descontinuado, com aviso razoável quando possível. Faz cópias de segurança do que não podes perder.</p>` },
+<p>O PocketVault é um projeto gratuito e de código aberto, <strong>sem auditoria externa independente</strong>. O serviço é prestado «tal como está», sem garantia de disponibilidade contínua; pode ser interrompido, alterado ou descontinuado, com aviso razoável quando possível. Faz cópias de segurança do que não podes perder.</p>` },
         { id: 'responsabilidade', h: 'Responsabilidade', html: `
 <p>Na medida permitida pela lei, e dado tratar-se de um serviço gratuito, o autor não responde por danos indiretos nem por perdas de dados resultantes de perda de passwords, de falhas do teu dispositivo ou de ausência de cópias de segurança. <strong>Nada nestes termos exclui ou limita a responsabilidade que não possa ser excluída ou limitada por lei, nem os direitos que a lei reconhece aos consumidores.</strong></p>` },
         { id: 'donativos', h: 'Apoio voluntário', html: `
@@ -44,10 +44,10 @@ module.exports = {
     },
     en: {
       title: 'Terms and conditions',
-      lead: 'Terms of use for PocketVault, a free academic project oriented towards open source.',
+      lead: 'Terms of use for PocketVault, a free and open source project (AGPL-3.0).',
       sections: [
         { id: 'who', h: 'Who we are and what PocketVault is', html: `
-<p>PocketVault is a Windows password manager with a local encrypted vault and, optionally, a hosted service for syncing. It is a <strong>free academic project oriented towards open source</strong> maintained by <strong>Rodrigo Narciso</strong>, an individual, in Portugal. Contact: ${mail}. These terms apply to the software, the website and the hosted service; the <a href="/privacy/">Privacy policy</a> and the <a href="/en/cookies/">Cookie policy</a> are part of them.</p>` },
+<p>PocketVault is a Windows password manager with a local encrypted vault and, optionally, a hosted service for syncing. It is a <strong>free and open source project (AGPL-3.0)</strong> maintained by <strong>Rodrigo Narciso</strong>, an individual, in Portugal. Contact: ${mail}. These terms apply to the software, the website and the hosted service; the <a href="/privacy/">Privacy policy</a> and the <a href="/en/cookies/">Cookie policy</a> are part of them.</p>` },
         { id: 'free', h: 'Free service, no plans or payments', html: `
 <p>PocketVault is free. There are no subscriptions, plans, paid licences, premium features or payments. Storage quotas on the hosted service are <strong>technical limits</strong>, the same for every account, and may be adjusted to protect the service.</p>` },
         { id: 'licence', h: 'Software licence (AGPL-3.0-only)', html: `
@@ -63,7 +63,7 @@ module.exports = {
         { id: 'sharing', h: 'Secure sharing between accounts', html: `
 <p>When enabled, secure sharing lets you send credentials and notes to another individual account. <strong>Revoking a share does not erase copies the recipient has already obtained</strong>; share only with people you trust. There are no groups, families, organisations or teams.</p>` },
         { id: 'status', h: 'Product status and availability', html: `
-<p>PocketVault is an academic beta, <strong>without independent external audit</strong>. The service is provided «as is», with no guarantee of continuous availability; it may be interrupted, changed or discontinued, with reasonable notice where possible. Back up anything you cannot lose.</p>` },
+<p>PocketVault is a free and open source project, <strong>without independent external audit</strong>. The service is provided «as is», with no guarantee of continuous availability; it may be interrupted, changed or discontinued, with reasonable notice where possible. Back up anything you cannot lose.</p>` },
         { id: 'liability', h: 'Liability', html: `
 <p>To the extent permitted by law, and because the service is free, the author is not liable for indirect damages or for data loss caused by lost passwords, device failures or missing backups. <strong>Nothing in these terms excludes or limits liability that cannot be excluded or limited by law, nor the rights the law gives consumers.</strong></p>` },
         { id: 'donations', h: 'Voluntary support', html: `

@@ -3,6 +3,7 @@
 using System.IO;
 using System.Reflection;
 using System.Text.Json;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -18,7 +19,9 @@ public sealed record OnboardingGuideStep(string Id, string Title, string Body, s
 public sealed class OnboardingGuide
 {
     public const string ResourceName = "PocketVault.Onboarding.guide.pt-PT.json";
-    private static readonly Lazy<OnboardingGuide> Embedded = new(LoadEmbedded);
+    public const string EnglishResourceName = "PocketVault.Onboarding.guide.en.json";
+    private static readonly Lazy<OnboardingGuide> Embedded = new(() => LoadEmbedded());
+    private static readonly Lazy<OnboardingGuide> EmbeddedEnglish = new(() => LoadEmbedded(EnglishResourceName));
 
     private readonly JsonElement _ui;
 
@@ -27,7 +30,11 @@ public sealed class OnboardingGuide
         Version = version; Steps = steps; DesktopModes = modes; _ui = ui;
     }
 
-    public static OnboardingGuide Default => Embedded.Value;
+    /// <summary>O guia no idioma atual da interface (ADR-0107).</summary>
+    public static OnboardingGuide Default => For(PocketVault.App.Localization.Loc.Language);
+
+    public static OnboardingGuide For(PocketVault.App.Localization.AppLanguage language) =>
+        language == PocketVault.App.Localization.AppLanguage.English ? EmbeddedEnglish.Value : Embedded.Value;
 
     public int Version { get; }
     public IReadOnlyList<OnboardingGuideStep> Steps { get; }
@@ -50,9 +57,9 @@ public sealed class OnboardingGuide
     public string Seconds(int value) => Ui("values", "seconds").Replace("{n}", value.ToString(), StringComparison.Ordinal);
     public string Currently(string value) => Ui("values", "currently").Replace("{value}", value, StringComparison.Ordinal);
 
-    public static OnboardingGuide LoadEmbedded()
+    public static OnboardingGuide LoadEmbedded(string resourceName = ResourceName)
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName)
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
             ?? throw new InvalidOperationException("O guia do tutorial não está incorporado.");
         using var reader = new StreamReader(stream);
         return Parse(reader.ReadToEnd());

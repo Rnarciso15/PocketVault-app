@@ -3,7 +3,7 @@
   "name": "PocketVault",
   "description": "__MSG_extDescription__",
   "default_locale": "pt_PT",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0MVAkUFK/bRU6qvoMrF5bkZhRVUmKz7UtaQdhA/0qO746IvCcb9rsj2YDAERCvmRsq2voY+vxQqyUPSNRTZx7YqcSRLEPaIppDgcLw1PoO7pGcph+70YbXlfi3UQfwJBaxWCQ+/p7Eojp8wYMbNO18agqdi9nrDsO0x/HS4SbqG7djZ15/cT/+7iYpMeRzXqh4nnqyJRUCZRh/idtjGQ1Ab6VMG/+mntMR09b1Vm+HTzenuahf+CZIlJLi4z8IdTTavztUYFOpi+ejL31egIbSp2+lNyP8g5boWa6iVvKkVgKnjg8oh2kYZ/D8kSf4YV2ukbtZov4StxMjCvEFTPoQIDAQAB",
   "icons": { "16": "assets/icons/icon-16.png", "32": "assets/icons/icon-32.png", "48": "assets/icons/icon-48.png", "128": "assets/icons/icon-128.png" },

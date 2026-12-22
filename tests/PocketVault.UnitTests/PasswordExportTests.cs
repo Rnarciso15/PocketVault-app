@@ -10,7 +10,7 @@ using PocketVault.Core.Vaults;
 
 namespace PocketVault.UnitTests;
 
-/// <summary>Exportar palavras-passe: formato CSV legível por outros gestores, com a password principal pedida outra vez. Só dados sintéticos.</summary>
+/// <summary>Exportar passwords: formato CSV legível por outros gestores, com a password principal pedida outra vez. Só dados sintéticos.</summary>
 public sealed class PasswordExportTests
 {
     [Theory]

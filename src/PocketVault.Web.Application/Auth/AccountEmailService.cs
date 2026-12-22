@@ -18,7 +18,8 @@ public sealed class AccountEmailService(
     ILogger<AccountEmailService>? logger = null,
     AccountEmailOptions? options = null)
 {
-    public Task RequestVerificationAsync(string? email, CancellationToken ct) => SafelyAsync(async () => { await RequestVerificationCoreAsync(email, ct).ConfigureAwait(false); return true; }, ct);
+    public Task RequestVerificationAsync(string? email, CancellationToken ct) => RequestVerificationAsync(email, EmailLanguage.PortuguesePortugal, ct);
+    public Task RequestVerificationAsync(string? email, EmailLanguage language, CancellationToken ct) => SafelyAsync(async () => { await RequestVerificationCoreAsync(email, language, ct).ConfigureAwait(false); return true; }, ct);
     public Task RequestPasswordResetAsync(string? email, CancellationToken ct) => RequestPasswordResetAsync(email, EmailLanguage.PortuguesePortugal, ct);
     public Task RequestPasswordResetAsync(string? email, EmailLanguage language, CancellationToken ct) => SafelyAsync(async () =>
     {
@@ -64,12 +65,12 @@ public sealed class AccountEmailService(
     private readonly AccountEmailOptions _options = options ?? new();
     private readonly Uri _origin = ValidateOrigin(publicOrigin);
 
-    private async Task RequestVerificationCoreAsync(string? email, CancellationToken ct)
+    private async Task RequestVerificationCoreAsync(string? email, EmailLanguage language, CancellationToken ct)
     {
         var account = await FindAsync(email, ct).ConfigureAwait(false);
         if (account is null || account.EmailNormalized is null
             || await identities.HasCurrentEmailProofAsync(account.AccountId, ct).ConfigureAwait(false)) return;
-        await IssueAsync(account, "verify", null, AccountEmailKind.Verify, ct).ConfigureAwait(false);
+        await IssueAsync(account, "verify", null, AccountEmailKind.Verify, ct, language: language).ConfigureAwait(false);
     }
 
     private async Task RequestPasswordResetCoreAsync(string? email, EmailLanguage language, CancellationToken ct)

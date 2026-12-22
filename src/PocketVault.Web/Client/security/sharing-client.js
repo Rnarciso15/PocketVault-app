@@ -85,7 +85,7 @@ export function createSharingClient({ session, fetchImpl = globalThis.fetch.bind
 
     /**
      * Garante a identidade desta conta com a sessão do cofre desbloqueada: cria-a (e protege-a) na primeira utilização, ou recupera-a
-     * do blob cifrado (novo dispositivo, reinstalação, mudança da palavra-passe). Devolve "ready" ou "unrecoverable" — nunca substitui
+     * do blob cifrado (novo dispositivo, reinstalação, mudança da password). Devolve "ready" ou "unrecoverable" — nunca substitui
      * uma identidade existente em silêncio (rodar é uma ação explícita, `rotateIdentity`).
      */
     async function ensureIdentity() {

@@ -38,6 +38,33 @@ public sealed class PvIcon : FrameworkElement
     public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(
         nameof(StrokeThickness), typeof(double), typeof(PvIcon), new FrameworkPropertyMetadata(1.6, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// <summary>Fração do traço que está desenhada (0 a 1). 1 é o ícone completo; a animação do visto de sucesso (<see cref="Choreography.DrawCheck"/>) leva-a de 0 a 1.</summary>
+    public static readonly DependencyProperty DrawProperty = DependencyProperty.Register(
+        nameof(Draw), typeof(double), typeof(PvIcon), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public double Draw { get => (double)GetValue(DrawProperty); set => SetValue(DrawProperty, value); }
+
+    /// <summary>O comprimento do traço de uma geometria (soma dos segmentos depois de achatada), em unidades da grelha de 24.</summary>
+    public static double PathLength(Geometry geometry)
+    {
+        var length = 0.0;
+        foreach (var figure in geometry.GetFlattenedPathGeometry().Figures)
+        {
+            var previous = figure.StartPoint;
+            foreach (var segment in figure.Segments)
+            {
+                IEnumerable<System.Windows.Point> points = segment switch
+                {
+                    PolyLineSegment poly => poly.Points,
+                    LineSegment line => new[] { line.Point },
+                    _ => Array.Empty<System.Windows.Point>()
+                };
+                foreach (var point in points) { length += (point - previous).Length; previous = point; }
+            }
+        }
+        return length;
+    }
+
     static PvIcon()
     {
         FocusableProperty.OverrideMetadata(typeof(PvIcon), new FrameworkPropertyMetadata(false));
@@ -55,7 +82,16 @@ public sealed class PvIcon : FrameworkElement
     protected override void OnRender(DrawingContext drawingContext)
     {
         if (Data is null) return;
+        var drawn = Math.Clamp(Draw, 0, 1);
+        if (drawn <= 0) return;
         var pen = new Pen(Foreground, StrokeThickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        if (drawn < 1)
+        {
+            // Os traços do tracejado medem-se em múltiplos da espessura: um traço com o comprimento já desenhado e uma pausa maior do que o resto.
+            var total = PathLength(Data);
+            pen.DashStyle = new DashStyle([drawn * total / StrokeThickness, total / StrokeThickness + 4], 0);
+            pen.DashCap = PenLineCap.Round;
+        }
         if (pen.CanFreeze) pen.Freeze();
         var x = (RenderSize.Width - Size) / 2;
         var y = (RenderSize.Height - Size) / 2;

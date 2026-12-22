@@ -157,7 +157,7 @@ public sealed class WindowMinimumSizeTests(ITestOutputHelper output)
         var page = (FrameworkElement)window.FindName("FavoritesPage");
         var actions = (FrameworkElement)page.FindName("PasswordActions");
         var actionsNatural = Natural(actions, new Size(double.PositiveInfinity, double.PositiveInfinity));
-        if (actionsNatural.Width > actions.ActualWidth + 0.5) cuts.Add($"ações da palavra-passe precisam de {actionsNatural.Width:0} px e têm {actions.ActualWidth:0}");
+        if (actionsNatural.Width > actions.ActualWidth + 0.5) cuts.Add($"ações da password precisam de {actionsNatural.Width:0} px e têm {actions.ActualWidth:0}");
 
         var header = (Grid)page.FindName("DetailHeader");
         // O nome quebra linha; o que não pode acontecer é ficar sem espaço para uma palavra curta.

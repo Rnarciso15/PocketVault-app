@@ -57,7 +57,7 @@ public sealed class FirstStepsTests
     {
         await using var fixture = new PresentationFixture();
         await fixture.UnlockAsync();
-        // O fixture traz entradas: a lista não aparece num cofre que já tem palavras-passe.
+        // O fixture traz entradas: a lista não aparece num cofre que já tem passwords.
         Assert.False(fixture.Shell.FirstSteps.IsVisible);
         Assert.True(fixture.Shell.FirstSteps.Steps[2].IsDone);
     }

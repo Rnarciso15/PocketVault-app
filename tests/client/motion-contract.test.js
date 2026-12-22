@@ -96,11 +96,11 @@ test("propriedades que não são duração/atraso (timing-function, name, iterat
     assert.deepEqual(offendersOf("x.css", `.a { transition-property: color; animation-name: x; transition-timing-function: ease; animation-iteration-count: 1; }`), []);
 });
 
-test("só os indicadores de pendente rodam sem fim e todos têm exceção em movimento reduzido", () => {
+test("só os indicadores de pendente (spinner, skeleton, envelope à espera) animam sem fim e todos têm exceção em movimento reduzido", () => {
     for (const sheet of sheets) {
         const css = read(sheet);
         const infinite = motionDeclarations(css).filter(item => item.value.includes("infinite"));
-        for (const item of infinite) assert.match(item.value, /^(?:pv-spin|pv-skeleton-shimmer)\b/, `${sheet}: animação infinita não permitida (${item.value})`);
+        for (const item of infinite) assert.match(item.value, /^(?:pv-spin|pv-skeleton-shimmer|pv-envelope-pulse)\b/, `${sheet}: animação infinita não permitida (${item.value})`);
         if (infinite.length > 0) {
             const reduced = motionDeclarations(css).filter(item => item.context.includes("prefers-reduced-motion: reduce") && item.value === "none");
             assert.ok(reduced.length > 0, `${sheet}: o spinner precisa de animation: none em prefers-reduced-motion: reduce`);
@@ -134,7 +134,10 @@ test("as curvas e a escala do diálogo vêm dos tokens, e nenhuma duração é l
     assert.match(rootBlock, /--motion-ease-exit:\s*var\(--pv-motion-easing-exit\)/);
     assert.match(rootBlock, /--motion-scale-dialog:\s*var\(--pv-motion-scale-dialog\)/);
     assert.match(rootBlock, /--shadow-drawer:\s*var\(--pv-shadow-drawer\)/);
-    const literal = [...rootBlock.matchAll(/--motion-[a-z-]+:\s*([^;]+);/g)].filter(([, value]) => /^\d/.test(value.trim()) && value.trim() !== "0ms");
+    // O atraso da cascata (20 ms), o período do pulso do envelope (1,8 s) e o fade da pesquisa (100 ms, decisão de produto) não existem
+    // em --pv-motion-*; são as únicas durações literais permitidas aqui, todas com 0 ms em movimento reduzido (ver motion-pack.test.js).
+    const literalAllowed = new Set(["--motion-stagger", "--motion-pulse", "--motion-search-fade"]);
+    const literal = [...rootBlock.matchAll(/(--motion-[a-z-]+):\s*([^;]+);/g)].filter(([, name, value]) => !literalAllowed.has(name) && /^\d/.test(value.trim()) && value.trim() !== "0ms");
     assert.deepEqual(literal.map(match => match[0]), [], "--motion-* só aponta para --pv-motion-*");
     const script = stripComments(readClient("ui/motion.js"));
     assert.doesNotMatch(script, /\b\d+(?:\.\d+)?\s*ms\b/, "motion.js não escreve durações");

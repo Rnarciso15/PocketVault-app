@@ -85,7 +85,7 @@ test('pt-PT informal por «tu»: nenhum texto do guia usa formas de cortesia nem
     const all = JSON.stringify(ONBOARDING_GUIDE);
     assert.doesNotMatch(all, /\b(você|Confirme|Tente|Escreva|Inicie|Clique|Entradas?|sync\b|encript|credenciais)/i);
     assert.doesNotMatch(all, /\b(deve|pode)\s+\w+ar\b.*\bsi\b/);
-    assert.match(all, /passwords?|palavra-passe/);
+    assert.match(all, /passwords?/);
 });
 
 test('mostra o passo 1 de 6, com «Saltar o tutorial» sempre presente e como primeiro botão a seguir ao texto', () => {

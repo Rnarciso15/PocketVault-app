@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 using System.IO;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -16,16 +17,16 @@ public sealed class FeedbackLinkViewModel
     internal const string SupportPath = "/support/index.html?origem=desktop";
     private readonly string _path;
     private readonly string _unavailableMessage;
-    internal const string DefaultUnavailableMessage = "Configura um endereço HTTPS válido do servidor nas definições para abrires o formulário de feedback.";
+    internal static string DefaultUnavailableMessage => Loc.Get("FeedbackLink_ConfiguraUmEnderecoHTTPSValido");
     private readonly IDesktopServerEndpointStore _endpoints;
     private readonly IExternalUriLauncher _launcher;
     private readonly Action<string> _status;
 
     public FeedbackLinkViewModel(IDesktopServerEndpointStore endpoints, IExternalUriLauncher launcher, Action<string> status,
-        string path = FeedbackPath, string unavailableMessage = DefaultUnavailableMessage)
+        string path = FeedbackPath, string? unavailableMessage = null)
     {
         _path = path;
-        _unavailableMessage = unavailableMessage;
+        _unavailableMessage = unavailableMessage ?? DefaultUnavailableMessage;
         _endpoints = endpoints ?? throw new ArgumentNullException(nameof(endpoints));
         _launcher = launcher ?? throw new ArgumentNullException(nameof(launcher));
         _status = status ?? throw new ArgumentNullException(nameof(status));

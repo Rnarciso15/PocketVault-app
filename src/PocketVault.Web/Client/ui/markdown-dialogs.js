@@ -3,6 +3,7 @@
 // Diálogos do editor de notas: mapa de atalhos (Ctrl+/) e ligação (Ctrl+K).
 // <dialog> nativo com showModal (foco preso no diálogo, Esc fecha) quando existe; tudo com createElement/textContent,
 // sem HTML inserido nem estilos em linha. Ao fechar, o diálogo sai do DOM e o foco volta a quem o abriu (onClose).
+import { t, tf } from "../i18n/i18n.js";
 import { SHORTCUTS } from "./markdown-shortcuts.js";
 import { mountImageDropZone } from "./image-drop-zone.js";
 import { MAX_IMAGE_BYTES } from "./markdown-images.js";
@@ -47,7 +48,7 @@ function button(doc, text, type = "button", primary = false) {
 
 /// Mapa de atalhos: uma tabela com «Atalho | Ação». O botão Fechar é o primeiro elemento focável.
 export function openShortcutsDialog(doc, { container, onClose = () => {} }) {
-    const shell = createDialog(doc, container, "Atalhos de teclado do editor", "pv-md-shortcuts");
+    const shell = createDialog(doc, container, t("Atalhos de teclado do editor"), "pv-md-shortcuts");
     const close = button(doc, "Fechar");
     const table = doc.createElement("table");
     table.className = "pv-md-shortcuts__table";
@@ -66,7 +67,7 @@ export function openShortcutsDialog(doc, { container, onClose = () => {} }) {
         table.append(row);
     }
     const note = doc.createElement("p");
-    note.textContent = "No Mac, Cmd faz de Ctrl. Nenhum atalho usa Ctrl+Alt com letras ou números (AltGr escreve carateres em PT).";
+    note.textContent = t("No Mac, Cmd faz de Ctrl.");
     shell.dialog.append(close, table, note);
     const finish = () => shell.close(onClose);
     close.addEventListener("click", finish);
@@ -124,7 +125,7 @@ export function openConfirmDialog(doc, { container, title, message, option = nul
 
 /// Diálogo de ligação: texto + URL validado por `validate(url) -> url | null`; URL vazio remove a ligação.
 export function openLinkDialog(doc, { container, text = "", url = "", validate, onSubmit, onClose = () => {} }) {
-    const shell = createDialog(doc, container, url ? "Editar ligação" : "Inserir ligação", "pv-md-link-dialog");
+    const shell = createDialog(doc, container, url ? "Editar ligação" : t("Inserir ligação"), "pv-md-link-dialog");
     const form = doc.createElement("form");
     form.setAttribute("method", "dialog");
     const field = (labelText, value, type, suffix) => {
@@ -141,7 +142,7 @@ export function openLinkDialog(doc, { container, text = "", url = "", validate, 
         form.append(label, input);
         return input;
     };
-    const textInput = field("Texto a mostrar", text, "text", "text");
+    const textInput = field(t("Texto a mostrar"), text, "text", "text");
     const urlInput = field("Endereço (http, https ou mailto; vazio remove a ligação)", url, "url", "url");
     const error = doc.createElement("p");
     error.className = "pv-feedback";
@@ -185,13 +186,13 @@ export function openLinkDialog(doc, { container, text = "", url = "", validate, 
 export function openImageDialog(doc, { container, file = null, onSubmit, onClose = () => {} }) {
     const shell = createDialog(doc, container, "Inserir imagem", "pv-md-image");
     const intro = doc.createElement("p");
-    intro.textContent = "A imagem é cifrada e guardada nos teus documentos. A nota só guarda a referência.";
+    intro.textContent = t("A imagem é cifrada e guardada nos teus documentos. A nota só guarda a referência.");
     const host = doc.createElement("div");
     const close = button(doc, "Fechar");
     const finish = () => shell.close(onClose);
     const zone = mountImageDropZone(doc, host, {
         types: ["image/png", "image/jpeg", "image/webp", "image/gif"], maxBytes: MAX_IMAGE_BYTES, shape: "rect", previewSize: 480, minSide: 16, maxSide: 16000,
-        title: "Larga uma imagem aqui ou escolhe do dispositivo", previewLabel: "Pré-visualização da imagem a inserir", confirmLabel: "Inserir imagem", initialFile: file,
+        title: t("Larga uma imagem aqui ou escolhe do dispositivo"), previewLabel: t("Pré-visualização da imagem a inserir"), confirmLabel: "Inserir imagem", initialFile: file,
         onConfirm: async chosen => { await onSubmit(chosen); finish(); }
     });
     shell.dialog.append(intro, host, close);

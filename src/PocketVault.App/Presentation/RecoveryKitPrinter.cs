@@ -32,6 +32,7 @@ public sealed class WpfRecoveryKitPrinter : IRecoveryKitPrinter
         try
         {
             var dialog = new PrintDialog();
+            NativeDialogLanguage.Apply();
             if (dialog.ShowDialog() != true) return Task.FromResult(new RecoveryKitPrintResult(RecoveryKitPrintOutcome.Cancelled));
             var flow = Build(document, dialog.PrintableAreaWidth, dialog.PrintableAreaHeight);
             dialog.PrintDocument(((IDocumentPaginatorSource)flow).DocumentPaginator, "PocketVault");

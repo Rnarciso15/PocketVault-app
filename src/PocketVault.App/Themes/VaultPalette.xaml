@@ -68,6 +68,8 @@
     <SolidColorBrush x:Key="Pv.Star" Color="{StaticResource Pv.Warning.Color}"/>
     <!-- O escurecimento sob diálogos e camadas. É o único fundo translúcido da aplicação. -->
     <SolidColorBrush x:Key="Pv.Scrim" Color="{StaticResource PvDs.Color.Surface.Scrim}"/>
+    <!-- Véu do editor de entradas (folha): preto a 40 % (MotionPolicy.EditorScrimOpacity), com fade na abertura. -->
+    <SolidColorBrush x:Key="Pv.Scrim.Editor" Color="#000000" Opacity="0.4"/>
     <SolidColorBrush x:Key="Pv.ScrimNested" Color="{StaticResource PvDs.Color.Surface.Scrim}" Opacity="0.83"/>
     <!-- O puxador em repouso a 65 % (a translucidez vem na cor do token color.scroll.thumb): 3,42:1 sobre a página,
          3,25:1 sobre a superfície 1 e 3,07:1 sobre a superfície 2 (a 38 % eram 2,05:1, 2,01:1 e 1,94:1).

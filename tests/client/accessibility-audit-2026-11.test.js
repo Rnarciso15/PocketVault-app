@@ -29,7 +29,7 @@ test("botões de alternar têm nome constante; o estado vai só em aria-pressed"
     for (const source of [vaultPage, visibility, vaultEntry])
         assert.doesNotMatch(code(source),/Esconder a password|Esconder \$\{|"Mostrar como (lista|mosaicos)"/, "o nome do botão não pode mudar com o estado");
     assert.doesNotMatch(vaultPage, /Reveal[^\n]*setAttribute\("aria-label"|reveal\.setAttribute\("aria-label"/);
-    assert.match(visibility, /const name = `Mostrar \$\{label\}`;/);
+    assert.match(visibility, /const name = `\$\{t\("Mostrar"\)\} \$\{label\}`;/);
     assert.match(vaultEntry, /aria-label", "Vista em lista"/);
 });
 
@@ -45,7 +45,7 @@ test("a lista vazia deixa de ser um listbox sem opções", () => {
 });
 
 test("a password mascarada tem nome acessível e não é lida como doze pontos", () => {
-    assert.match(vaultPage, /setAttribute\("role", "img"\);\s+e\.passwordDisplay\.setAttribute\("aria-label", "Palavra-passe oculta"\)/);
+    assert.match(vaultPage, /setAttribute\("role", "img"\);\s+e\.passwordDisplay\.setAttribute\("aria-label", "Password oculta"\)/);
     assert.equal((vaultPage.match(/markVisibleSecret|markMaskedSecret\(/g) ?? []).length >= 4, true);
 });
 

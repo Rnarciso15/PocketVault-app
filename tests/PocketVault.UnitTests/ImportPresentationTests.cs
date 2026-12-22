@@ -209,7 +209,7 @@ public sealed class ImportPresentationTests : IDisposable
         Assert.True(fixture.Shell.ImportSelected);
         Assert.False(fixture.Shell.ShowBackupPage);
         Assert.False(fixture.Shell.ShowFavoritesPage);
-        Assert.Equal("Importar palavras-passe", fixture.Shell.SectionTitle);
+        Assert.Equal("Importar passwords", fixture.Shell.SectionTitle);
     }
 
     [Fact]
@@ -459,7 +459,7 @@ public sealed class ImportPresentationTests : IDisposable
         // Gravar uma password igual queimava uma revisão e dizia que algo mudou quando nada
         // mudou.
         Assert.Equal(before, fixture.Vault.Items.Single(entry => entry.Username == "user.a").Revision);
-        Assert.Contains("já tinham a mesma palavra-passe", fixture.Shell.ImportPage.ResultSummary);
+        Assert.Contains("já tinham a mesma password", fixture.Shell.ImportPage.ResultSummary);
     }
 
     private string NewDirectory()

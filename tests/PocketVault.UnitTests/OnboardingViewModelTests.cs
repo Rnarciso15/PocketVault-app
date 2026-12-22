@@ -102,7 +102,7 @@ public sealed class OnboardingViewModelTests
             new[] { step.Title, step.Body, step.Foot }.Concat(step.Notes.Values)));
 
         Assert.DoesNotMatch(@"(?i)\b(você|confirme|tente|escreva|inicie|clique|entradas?|sync|encript\w*|credenciais)\b", all);
-        Assert.Contains("palavra-passe", all, StringComparison.Ordinal);
+        Assert.Contains("password", all, StringComparison.Ordinal);
         Assert.Equal(["local"], OnboardingGuide.Default.DesktopModes);
         foreach (var step in OnboardingGuide.Default.Steps)
             foreach (var mode in OnboardingGuide.Default.DesktopModes) Assert.True(step.Notes.ContainsKey(mode), $"{step.Id} sem nota para {mode}");

@@ -19,11 +19,11 @@ public sealed class EntryEditorRedesignTests
         await fixture.UnlockAsync();
 
         await fixture.Shell.Workspace.NewEntryAsync();
-        Assert.Equal("Nova palavra-passe", fixture.Shell.Workspace.EditorHeading);
+        Assert.Equal("Nova password", fixture.Shell.Workspace.EditorHeading);
         fixture.Shell.Workspace.CloseEditor();
 
         await fixture.Shell.Favorites.EditCommand.ExecuteAsync(fixture.Shell.Favorites.Items[0]);
-        Assert.Equal("Editar palavra-passe", fixture.Shell.Workspace.EditorHeading);
+        Assert.Equal("Editar password", fixture.Shell.Workspace.EditorHeading);
         Assert.Empty(fixture.Shell.Workspace.Draft.Password);
     }
 

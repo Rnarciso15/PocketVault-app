@@ -15,7 +15,7 @@ public sealed class ProductionMigrationRehearsalTests
 {
     private static readonly string[] Pending =
     [
-        "20261117000100_AccountCreatedUtc", "20261124000100_FamilyAvatarsAndRegistrationNames", "20261124000200_FeedbackEvaluationAndInvitations", "20261203000100_EndHistoricFamilyGroups", "20261204000100_AccountSharing", "20261204000200_AccountShareAcceptance", "20261204000300_SharingIdentityWrappedPrivate", "20261204000400_ShareEnvelopeFormat2", "20261204000500_ShareSenderBlocks", "20261212000100_FeedbackQuestionnaireOptions", "20261216000100_VaultChangesRetention", "20261216000200_ExternalIdentities"
+        "20261117000100_AccountCreatedUtc", "20261124000100_FamilyAvatarsAndRegistrationNames", "20261124000200_FeedbackEvaluationAndInvitations", "20261203000100_EndHistoricFamilyGroups", "20261204000100_AccountSharing", "20261204000200_AccountShareAcceptance", "20261204000300_SharingIdentityWrappedPrivate", "20261204000400_ShareEnvelopeFormat2", "20261204000500_ShareSenderBlocks", "20261212000100_FeedbackQuestionnaireOptions", "20261216000100_VaultChangesRetention", "20261216000200_ExternalIdentities", "20261218000100_FeedbackExtendedQuestions"
     ];
 
     [Theory]

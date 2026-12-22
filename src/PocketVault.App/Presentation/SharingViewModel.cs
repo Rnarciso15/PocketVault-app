@@ -3,6 +3,7 @@
 using System.Collections.ObjectModel;
 using PocketVault.Application.Accounts;
 using PocketVault.Application.Sharing;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -32,7 +33,7 @@ public sealed class SharingViewModel : ObservableViewModel
     private readonly IUiDialogService _dialogs;
     private readonly Func<bool> _isUnlocked;
     private DesktopAccountStatus _status = new(DesktopAccountState.NotLinked, null, null);
-    private string _message = "A partilha direta entre contas é opcional e exige a conta ligada.";
+    private string _message = Loc.Get("Sharing_APartilhaDiretaEntreContas");
     private string _ownCode = "";
     private string _contactCode = "";
     private ContactInfo? _contact;
@@ -53,13 +54,13 @@ public sealed class SharingViewModel : ObservableViewModel
         DeclineCommand = new AsyncRelayCommand((p, ct) => Run(() => _sharing.DeclineAsync(((ReceivedShareRow)p!).ShareId, ct), ct), _ => CanUse);
         RevokeCommand = new AsyncRelayCommand((p, ct) => Run(() => _sharing.RevokeAsync(((SentShareRow)p!).ShareId, ct), ct), _ => CanUse);
         BlockCommand = new AsyncRelayCommand((p, ct) => Run(() => _sharing.BlockSenderAsync(((ReceivedShareRow)p!).SenderId, ct), ct), _ => CanUse,
-            confirm: _ => _dialogs.ConfirmAsync("Bloquear este remetente apaga os convites dele que estão pendentes e impede novas partilhas. Continuar?", "Bloquear remetente", "Bloquear"));
+            confirm: _ => _dialogs.ConfirmAsync(Loc.Get("Sharing_BloquearEsteRemetenteApagaOs"), Loc.Get("Sharing_BloquearRemetente"), Loc.Get("Main_Bloquear")));
         UnblockCommand = new AsyncRelayCommand((p, ct) => Run(() => _sharing.UnblockSenderAsync(((BlockedSenderRow)p!).AccountId, ct), ct), _ => CanUse);
         ViewCommand = new AsyncRelayCommand((p, ct) => ViewAsync(p as ReceivedShareRow, ct), _ => CanUse);
         HideCommand = new AsyncRelayCommand(_ => { Viewed = null; return Task.CompletedTask; });
         VerifySenderCommand = new AsyncRelayCommand((p, ct) => VerifySenderAsync(p as ReceivedShareRow, ct), _ => CanUse);
         RotateCommand = new AsyncRelayCommand((_, ct) => RotateAsync(ct), _ => !IsBusy && _isUnlocked() && _identityUnrecoverable,
-            confirm: _ => _dialogs.ConfirmAsync("Criar uma nova identidade revoga as partilhas que enviaste e obriga os contactos a verificar-te de novo. Continuar?", "Nova identidade de partilha", "Criar"));
+            confirm: _ => _dialogs.ConfirmAsync(Loc.Get("Sharing_CriarUmaNovaIdentidadeRevoga"), Loc.Get("Sharing_NovaIdentidadeDePartilha"), Loc.Get("Sharing_Criar")));
     }
 
     public AsyncRelayCommand RefreshCommand { get; }
@@ -98,9 +99,9 @@ public sealed class SharingViewModel : ObservableViewModel
     public bool ContactChanged => Contact is { Trust: ContactTrust.Changed };
     public string ContactStatus => Contact?.Trust switch
     {
-        ContactTrust.Verified => "Identidade verificada.",
-        ContactTrust.Changed => "A identidade desta pessoa mudou desde a última verificação. Novas partilhas ficam bloqueadas até verificares de novo o número de segurança por outro canal.",
-        ContactTrust.Unverified => "Antes da primeira partilha tens de verificar a identidade desta pessoa. O servidor não prova quem ela é.",
+        ContactTrust.Verified => Loc.Get("Sharing_IdentidadeVerificada"),
+        ContactTrust.Changed => Loc.Get("Sharing_AIdentidadeDestaPessoaMudou"),
+        ContactTrust.Unverified => Loc.Get("Sharing_AntesDaPrimeiraPartilhaTens"),
         _ => ""
     };
     public bool ConfirmChecked { get => _confirmChecked; set => Set(ref _confirmChecked, value); }
@@ -117,31 +118,31 @@ public sealed class SharingViewModel : ObservableViewModel
         try { await work().ConfigureAwait(true); return true; }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (SharingException error) { Message = Describe(error.Code); return false; }
-        catch (AccountCredentialRejectedException) { Message = "A ligação da conta expirou. Liga de novo a conta."; return false; }
-        catch (AccountGatewayUnavailableException) { Message = "O serviço não está disponível. Tenta de novo mais tarde."; return false; }
-        catch (PocketVault.Core.Vaults.VaultLockedException) { Message = "O cofre está bloqueado."; return false; }
+        catch (AccountCredentialRejectedException) { Message = Loc.Get("Sharing_ALigacaoDaContaExpirou"); return false; }
+        catch (AccountGatewayUnavailableException) { Message = Loc.Get("Sharing_OServicoNaoEstaDisponivel"); return false; }
+        catch (PocketVault.Core.Vaults.VaultLockedException) { Message = Loc.Get("Sharing_OCofreEstaBloqueado"); return false; }
         finally { IsBusy = false; NotifyCommands(); }
     }
 
     private static string Describe(string code) => code switch
     {
-        "sharing-disabled" => "A partilha entre contas não está ativa neste servidor.",
-        "invalid-code" => "O código de contacto não é válido.",
-        "self" => "Esse código é o teu. Escolhe outra pessoa.",
-        "contact-unavailable" => "Não foi possível encontrar essa pessoa.",
-        "identity-mismatch" => "A identidade devolvida não corresponde ao código. Não foi confiada.",
-        "contact-unverified" => "Verifica primeiro a identidade desta pessoa.",
-        "identity-changed" => "A identidade desta pessoa mudou: verifica-a de novo antes de continuar.",
-        "keys-outdated" => "As chaves mudaram desde o envio. Pede uma nova partilha.",
-        "share-expired" => "Esta partilha expirou.",
-        "share-invalid" => "Esta partilha não pôde ser aberta com segurança.",
-        "storage-quota-exceeded" => "Sem espaço na quota da tua conta.",
-        "sent-limit-reached" => "Atingiste o limite de partilhas ativas enviadas.",
-        "recipient-unavailable" => "Esta pessoa não pode receber partilhas neste momento.",
-        "account-not-linked" => "Liga primeiro a conta.",
-        "identity-unavailable" => "A identidade de partilha não está disponível.",
-        "key-version-conflict" => "A identidade mudou noutro dispositivo. Atualiza e tenta de novo.",
-        _ => "Não foi possível concluir a ação."
+        "sharing-disabled" => Loc.Get("Sharing_APartilhaEntreContasNao"),
+        "invalid-code" => Loc.Get("Sharing_OCodigoDeContactoNao"),
+        "self" => Loc.Get("Sharing_EsseCodigoEOTeu"),
+        "contact-unavailable" => Loc.Get("Sharing_NaoFoiPossivelEncontrarEssa"),
+        "identity-mismatch" => Loc.Get("Sharing_AIdentidadeDevolvidaNaoCorresponde"),
+        "contact-unverified" => Loc.Get("Sharing_VerificaPrimeiroAIdentidadeDesta"),
+        "identity-changed" => Loc.Get("Sharing_AIdentidadeDestaPessoaMudou2"),
+        "keys-outdated" => Loc.Get("Sharing_AsChavesMudaramDesdeO"),
+        "share-expired" => Loc.Get("Sharing_EstaPartilhaExpirou"),
+        "share-invalid" => Loc.Get("Sharing_EstaPartilhaNaoPodeSer"),
+        "storage-quota-exceeded" => Loc.Get("Sharing_SemEspacoNaQuotaDa"),
+        "sent-limit-reached" => Loc.Get("Sharing_AtingisteOLimiteDePartilhas"),
+        "recipient-unavailable" => Loc.Get("Sharing_EstaPessoaNaoPodeReceber"),
+        "account-not-linked" => Loc.Get("Sharing_LigaPrimeiroAConta"),
+        "identity-unavailable" => Loc.Get("Sharing_AIdentidadeDePartilhaNao"),
+        "key-version-conflict" => Loc.Get("Sharing_AIdentidadeMudouNoutroDispositivo"),
+        _ => Loc.Get("Sharing_NaoFoiPossivelConcluirA")
     };
 
     private void NotifyCommands()
@@ -163,22 +164,22 @@ public sealed class SharingViewModel : ObservableViewModel
         await GuardAsync(async () =>
         {
             Status = await _accounts.LoadAsync(ct).ConfigureAwait(true);
-            if (NeedsConsent) { Message = "Autoriza a partilha entre contas neste dispositivo para a usar."; return; }
+            if (NeedsConsent) { Message = Loc.Get("Sharing_AutorizaAPartilhaEntreContas"); return; }
             var state = await _sharing.EnsureIdentityAsync(ct).ConfigureAwait(true);
             _identityUnrecoverable = state == SharingIdentityState.Unrecoverable;
             Changed(nameof(NeedsRotation));
-            if (_identityUnrecoverable) { Message = "Não foi possível recuperar a identidade de partilha neste cofre. Podes criar uma nova; as partilhas enviadas com a anterior serão revogadas."; return; }
+            if (_identityUnrecoverable) { Message = Loc.Get("Sharing_NaoFoiPossivelRecuperarA"); return; }
             OwnCode = _sharing.OwnContactCode();
             await LoadListsAsync(ct).ConfigureAwait(true);
-            Message = "Partilha pronta. Só partilhas diretas entre contas individuais; sem grupos.";
+            Message = Loc.Get("Sharing_PartilhaProntaSoPartilhasDiretas");
         }, ct).ConfigureAwait(true);
     }
 
     private async Task LoadListsAsync(CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        string StateOf(bool revoked, DateTimeOffset? expires, bool accepted) => revoked ? "Revogada" : expires <= now ? "Expirada" : accepted ? "Aceite" : "Pendente";
-        string Expiry(DateTimeOffset? expires) => expires is { } e ? e.ToLocalTime().ToString("d", System.Globalization.CultureInfo.GetCultureInfo("pt-PT")) : "sem expiração";
+        string StateOf(bool revoked, DateTimeOffset? expires, bool accepted) => revoked ? Loc.Get("Sharing_Revogada") : expires <= now ? Loc.Get("Sharing_Expirada") : accepted ? Loc.Get("Sharing_Aceite") : Loc.Get("Sharing_Pendente");
+        string Expiry(DateTimeOffset? expires) => expires is { } e ? e.ToLocalTime().ToString("d", System.Globalization.CultureInfo.GetCultureInfo("pt-PT")) : Loc.Get("Sharing_SemExpiracao");
         var received = await _sharing.ListReceivedAsync(ct).ConfigureAwait(true);
         var sent = await _sharing.ListSentAsync(ct).ConfigureAwait(true);
         var blocked = await _sharing.ListBlockedAsync(ct).ConfigureAwait(true);
@@ -186,14 +187,14 @@ public sealed class SharingViewModel : ObservableViewModel
         foreach (var share in received)
         {
             var state = StateOf(false, share.ExpiresUtc, share.AcceptedUtc is not null);
-            Received.Add(new ReceivedShareRow(share, $"Conta {Short(share.Envelope.OwnerAccountId)}", state, Expiry(share.ExpiresUtc), state == "Pendente", state == "Aceite"));
+            Received.Add(new ReceivedShareRow(share, Loc.Get("Sharing_Conta0", Short(share.Envelope.OwnerAccountId)), state, Expiry(share.ExpiresUtc), state == "Pendente", state == "Aceite"));
         }
         foreach (var share in sent)
         {
             var state = StateOf(share.State == "revoked", share.ExpiresUtc, share.AcceptedUtc is not null);
-            Sent.Add(new SentShareRow(share, $"Conta {Short(share.RecipientAccountId)}", state, Expiry(share.ExpiresUtc), state is "Pendente" or "Aceite"));
+            Sent.Add(new SentShareRow(share, Loc.Get("Sharing_Conta0", Short(share.RecipientAccountId)), state, Expiry(share.ExpiresUtc), state is "Pendente" or "Aceite"));
         }
-        foreach (var id in blocked) Blocked.Add(new BlockedSenderRow(id, $"Conta {Short(id)}"));
+        foreach (var id in blocked) Blocked.Add(new BlockedSenderRow(id, Loc.Get("Sharing_Conta0", Short(id))));
     }
 
     private async Task Run(Func<Task<bool>> action, CancellationToken ct)
@@ -207,7 +208,7 @@ public sealed class SharingViewModel : ObservableViewModel
         {
             var current = await _accounts.LoadAsync(ct).ConfigureAwait(true);
             Status = await _accounts.LinkWithSharingAsync(Environment.MachineName, current.Profile?.CanWriteProfilePhoto == true, ct).ConfigureAwait(true);
-            Message = Status.State == DesktopAccountState.Online ? "Partilha autorizada neste dispositivo." : "Não foi possível autorizar a partilha.";
+            Message = Status.State == DesktopAccountState.Online ? Loc.Get("Sharing_PartilhaAutorizadaNesteDispositivo") : Loc.Get("Sharing_NaoFoiPossivelAutorizarA");
         }, ct).ConfigureAwait(true);
         if (IsLinked && !NeedsConsent) await RefreshAsync(ct).ConfigureAwait(true);
     }
@@ -233,13 +234,13 @@ public sealed class SharingViewModel : ObservableViewModel
     {
         if (Contact is null) return;
         var entry = _selectedEntry();
-        if (entry is null) { Message = "Seleciona primeiro a credencial a partilhar (em Entradas)."; return; }
+        if (entry is null) { Message = Loc.Get("Sharing_SelecionaPrimeiroACredencialA"); return; }
         var contact = Contact;
-        if (!await _dialogs.ConfirmAsync($"Vais partilhar «{entry.Name}» (utilizador e palavra-passe) com a conta {Short(contact.Identity.AccountId)}. A pessoa poderá ver e usar a credencial. Podes revogar a partilha, mas não podes apagar cópias que a pessoa já tenha feito.", "Partilhar credencial", "Partilhar").ConfigureAwait(true)) return;
+        if (!await _dialogs.ConfirmAsync(Loc.Get("Sharing_VaisPartilhar0UtilizadorE", entry.Name, Short(contact.Identity.AccountId)), Loc.Get("Sharing_PartilharCredencial"), Loc.Get("Sharing_Partilhar")).ConfigureAwait(true)) return;
         await GuardAsync(async () =>
         {
             await _sharing.ShareCredentialAsync(entry, contact, 30, ct).ConfigureAwait(true);
-            Message = "Partilha enviada (expira em 30 dias). Fica pendente até a pessoa a aceitar.";
+            Message = Loc.Get("Sharing_PartilhaEnviadaExpiraEm30");
             await LoadListsAsync(ct).ConfigureAwait(true);
         }, ct).ConfigureAwait(true);
     }
@@ -250,7 +251,7 @@ public sealed class SharingViewModel : ObservableViewModel
         await GuardAsync(async () =>
         {
             var sender = await _sharing.LookupSenderAsync(row.SenderId, ct).ConfigureAwait(true);
-            if (sender.Trust != ContactTrust.Verified) { Message = sender.Trust == ContactTrust.Changed ? Describe("identity-changed") : "Verifica o remetente antes de aceitar (número de segurança ou código)."; Contact = sender; return; }
+            if (sender.Trust != ContactTrust.Verified) { Message = sender.Trust == ContactTrust.Changed ? Describe("identity-changed") : Loc.Get("Sharing_VerificaORemetenteAntesDe"); Contact = sender; return; }
             await _sharing.AcceptAsync(row.ShareId, ct).ConfigureAwait(true);
             await LoadListsAsync(ct).ConfigureAwait(true);
         }, ct).ConfigureAwait(true);
@@ -259,7 +260,7 @@ public sealed class SharingViewModel : ObservableViewModel
     private async Task VerifySenderAsync(ReceivedShareRow? row, CancellationToken ct)
     {
         if (row is null) return;
-        await GuardAsync(async () => { Contact = await _sharing.LookupSenderAsync(row.SenderId, ct).ConfigureAwait(true); ConfirmChecked = false; Message = "Compara o número de segurança com a pessoa, por outro canal."; }, ct).ConfigureAwait(true);
+        await GuardAsync(async () => { Contact = await _sharing.LookupSenderAsync(row.SenderId, ct).ConfigureAwait(true); ConfirmChecked = false; Message = Loc.Get("Sharing_ComparaONumeroDeSeguranca"); }, ct).ConfigureAwait(true);
     }
 
     private async Task ViewAsync(ReceivedShareRow? row, CancellationToken ct)
@@ -284,7 +285,7 @@ public sealed class SharingViewModel : ObservableViewModel
         Viewed = null; Contact = null; ConfirmChecked = false; ContactCode = ""; OwnCode = "";
         Received.Clear(); Sent.Clear(); Blocked.Clear();
         _identityUnrecoverable = false;
-        Message = "A partilha direta entre contas é opcional e exige a conta ligada.";
+        Message = Loc.Get("Sharing_APartilhaDiretaEntreContas");
         NotifyCommands();
     }
 }

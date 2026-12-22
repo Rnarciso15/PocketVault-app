@@ -12,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PocketVault.Web.Application.Auth;
+using PocketVault.Web.Auth;
 
 namespace PocketVault.Web.IntegrationTests;
 
@@ -48,6 +49,64 @@ public sealed class ExtensionOAuthHardeningHttpTests
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.StartsWith("/login?returnUrl=", response.Headers.Location?.OriginalString, StringComparison.Ordinal);
+    }
+
+    // O Chrome aplica form-action também ao redirecionamento que segue o POST: sem a origem do redirect_uri, o código nunca
+    // chega à extensão. A exceção fica só nas páginas de autorização.
+    [Theory]
+    [InlineData("/connect/authorize", "form-action 'self' https://abcdefghijklmnopabcdefghijklmnop.chromiumapp.org")]
+    [InlineData("/connect/authorize/authenticate", "form-action 'self' https://abcdefghijklmnopabcdefghijklmnop.chromiumapp.org")]
+    [InlineData("/connect/authorize/consent", "form-action 'self' https://abcdefghijklmnopabcdefghijklmnop.chromiumapp.org")]
+    [InlineData("/connect/authorized-apps", "form-action 'self'")]
+    [InlineData("/login", "form-action 'self'")]
+    public async Task Only_the_authorization_pages_may_submit_a_form_that_ends_at_the_extension(string path, string expected)
+    {
+        var store = new OAuthStore();
+        await using var factory = Factory(store);
+        using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false, AllowAutoRedirect = false });
+
+        using var response = await client.GetAsync(path);
+
+        var directives = response.Headers.GetValues("Content-Security-Policy").Single().Split(';', StringSplitOptions.TrimEntries);
+        Assert.Contains(expected, directives);
+    }
+
+    // Toda a sessão Web nasce de um segundo fator; logo a seguir ao login não se volta a pedir o código.
+    [Theory]
+    [InlineData(1, "Autorizar aplicação")]
+    [InlineData(6, "Código do autenticador")]
+    [InlineData(null, "Código do autenticador")]
+    public async Task A_recent_sign_in_is_not_asked_for_the_second_factor_again(int? minutesSinceSignIn, string expected)
+    {
+        var store = new OAuthStore(consentRequired: true);
+        await using var factory = Factory(store, signedInMinutesAgo: minutesSinceSignIn);
+
+        using var response = await AuthorizeWithSession(factory);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(expected, WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()), StringComparison.Ordinal);
+        Assert.Equal(minutesSinceSignIn == 1 ? SessionAccount : null, store.AuthenticatedAccount);
+    }
+
+    [Fact]
+    public async Task A_recent_sign_in_with_previous_consent_goes_straight_back_to_the_extension()
+    {
+        var store = new OAuthStore(consentRequired: false);
+        await using var factory = Factory(store, signedInMinutesAgo: 1);
+
+        using var response = await AuthorizeWithSession(factory);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("https://abcdefghijklmnopabcdefghijklmnop.chromiumapp.org/?code=synthetic-code&state=synthetic-state-123",
+            response.Headers.Location?.OriginalString);
+    }
+
+    private static async Task<HttpResponseMessage> AuthorizeWithSession(WebApplicationFactory<Program> factory)
+    {
+        using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false, AllowAutoRedirect = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, AuthorizePath);
+        request.Headers.Add("Cookie", WebAuthKeys.SessionCookie + "=synthetic-session");
+        return await client.SendAsync(request);
     }
 
     [Fact]
@@ -164,6 +223,9 @@ public sealed class ExtensionOAuthHardeningHttpTests
         await store.CancellationObserved.Task.WaitAsync(TimeSpan.FromSeconds(2));
     }
 
+    private const string AuthorizePath = "/connect/authorize?response_type=code&client_id=pocketvault-extension&redirect_uri=https%3A%2F%2Fabcdefghijklmnopabcdefghijklmnop.chromiumapp.org%2F&scope=vault.read&state=synthetic-state-123&code_challenge=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ&code_challenge_method=S256";
+    private static readonly Guid SessionAccount = Guid.Parse("7b0f1c1e-3d0a-4c63-9b0d-5f1d2a9c4e11");
+
     private static HttpClient Client(WebApplicationFactory<Program> factory) =>
         factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
 
@@ -180,7 +242,7 @@ public sealed class ExtensionOAuthHardeningHttpTests
         }
     }
 
-    private static WebApplicationFactory<Program> Factory(OAuthStore store, bool shortenOAuthTimeout = false) =>
+    private static WebApplicationFactory<Program> Factory(OAuthStore store, bool shortenOAuthTimeout = false, int? signedInMinutesAgo = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             IsolatedWebTestHost.Configure(builder);
@@ -194,6 +256,8 @@ public sealed class ExtensionOAuthHardeningHttpTests
             }));
             builder.ConfigureTestServices(services =>
             {
+                services.RemoveAll<IAuthStore>();
+                services.AddSingleton<IAuthStore>(new SessionStore(signedInMinutesAgo));
                 services.RemoveAll<IExtensionAuthStore>();
                 services.AddSingleton<IExtensionAuthStore>(store);
                 services.AddTransient<IStartupFilter>(_ => new FixedRemoteIpStartupFilter(IPAddress.Parse("192.0.2.10")));
@@ -216,8 +280,21 @@ public sealed class ExtensionOAuthHardeningHttpTests
         };
     }
 
-    private sealed class OAuthStore(bool barrierForFirstTwoExchanges = false, bool blockUntilCancelled = false) : IExtensionAuthStore
+    private sealed class SessionStore(int? signedInMinutesAgo) : IAuthStore
     {
+        public Task<AuthSession?> ResolveSessionAsync(string token, CancellationToken ct) => Task.FromResult<AuthSession?>(
+            token != "synthetic-session" ? null : new AuthSession(SessionAccount, DateTimeOffset.UtcNow.AddHours(1),
+                signedInMinutesAgo is { } minutes ? DateTimeOffset.UtcNow.AddMinutes(-minutes) : null));
+        public Task<(string Token, AuthSession Session)?> CreateSessionAsync(Guid accountId, CancellationToken ct) => throw new NotSupportedException();
+        public Task RevokeSessionAsync(string token, CancellationToken ct) => throw new NotSupportedException();
+        public Task<int> RevokeOtherSessionsAsync(Guid accountId, string currentToken, CancellationToken ct) => throw new NotSupportedException();
+        public Task<bool> HasOwnerAccessAsync(Guid accountId, Guid vaultId, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    private sealed class OAuthStore(bool barrierForFirstTwoExchanges = false, bool blockUntilCancelled = false, bool consentRequired = true) : IExtensionAuthStore
+    {
+        private static readonly Guid TransactionId = Guid.Parse("2a6d9c0b-8f1e-4b7a-a3c5-6e9f0d1b2c34");
+        public Guid? AuthenticatedAccount { get; private set; }
         private readonly TaskCompletionSource _twoExchanges = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _exchangeCalls;
         private int _revokeCalls;
@@ -250,11 +327,18 @@ public sealed class ExtensionOAuthHardeningHttpTests
             return Task.CompletedTask;
         }
 
-        public Task<Guid> StartTransactionAsync(ExtensionAuthorizationRequest request, TimeSpan lifetime, CancellationToken ct) => throw new NotSupportedException();
-        public Task<ExtensionAuthTransaction?> GetTransactionAsync(Guid id, CancellationToken ct) => throw new NotSupportedException();
-        public Task<bool> AuthenticateTransactionAsync(Guid id, Guid accountId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Guid> StartTransactionAsync(ExtensionAuthorizationRequest request, TimeSpan lifetime, CancellationToken ct) => Task.FromResult(TransactionId);
+        public Task<ExtensionAuthTransaction?> GetTransactionAsync(Guid id, CancellationToken ct) => Task.FromResult<ExtensionAuthTransaction?>(
+            new(id, DateTimeOffset.UtcNow.AddMinutes(5), AuthenticatedAccount, consentRequired,
+                "https://abcdefghijklmnopabcdefghijklmnop.chromiumapp.org/", "synthetic-state-123", ExtensionAuthOptions.ReadScope, "pocketvault-extension"));
+        public Task<bool> AuthenticateTransactionAsync(Guid id, Guid accountId, CancellationToken ct)
+        {
+            AuthenticatedAccount = accountId;
+            return Task.FromResult(true);
+        }
         public Task<(bool Success, bool ConsentRequired, ExtensionCode? Code)> CompleteConsentAsync(Guid id, bool consent, string scope, TimeSpan codeLifetime, CancellationToken ct) => throw new NotSupportedException();
-        public Task<ExtensionCode?> IssueCodeAsync(Guid id, TimeSpan codeLifetime, CancellationToken ct) => throw new NotSupportedException();
+        public Task<ExtensionCode?> IssueCodeAsync(Guid id, TimeSpan codeLifetime, CancellationToken ct) =>
+            Task.FromResult<ExtensionCode?>(new("synthetic-code", DateTimeOffset.UtcNow.Add(codeLifetime)));
         public Task<ExtensionTokenSession?> ResolveTokenAsync(string token, CancellationToken ct) => Task.FromResult<ExtensionTokenSession?>(
             token == "synthetic-access-token" ? new(Guid.NewGuid(), Guid.NewGuid(), "pocketvault-extension", ExtensionAuthOptions.ReadScope, DateTimeOffset.UtcNow.AddMinutes(5)) : null);
         public Task<IReadOnlyList<Guid>> ListVaultsAsync(Guid accountId, CancellationToken ct) => throw new NotSupportedException();

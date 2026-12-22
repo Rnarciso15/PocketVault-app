@@ -122,7 +122,7 @@ public sealed class FavoritesPresentationTests
         await using var fixture = new PresentationFixture();
         await fixture.UnlockAsync(); await fixture.Shell.NavigateAsync("Favoritos");
         var card = Assert.Single(fixture.Shell.Favorites.Items);
-        Assert.DoesNotContain(card.GetType().GetProperties(), property => property.Name.Contains("Palavra-passe", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(card.GetType().GetProperties(), property => property.Name.Contains("Password", StringComparison.OrdinalIgnoreCase));
         await fixture.Shell.Favorites.CopyUsernameCommand.ExecuteAsync(card);
         Assert.Equal(1, fixture.Clipboard.Copies);
         Assert.Equal(card.Username.Length, fixture.Clipboard.LastLength);

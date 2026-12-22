@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using System.Windows.Input;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -82,34 +83,34 @@ public static class NoteShortcuts
     /// </summary>
     public static IReadOnlyList<NoteShortcutEntry> Map { get; } =
     [
-        new("Ctrl+B", "Negrito"),
-        new("Ctrl+I", "Itálico"),
-        new("Ctrl+Shift+X", "Riscado"),
-        new("Ctrl+E", "Código em linha"),
-        new("Ctrl+K", "Inserir ou editar ligação"),
-        new("Ctrl+Shift+1 a 6", "Título 1 a 6 («Texto» no menu «Estilo de parágrafo» volta ao parágrafo)"),
-        new("Ctrl+Shift+7", "Lista numerada"),
-        new("Ctrl+Shift+8", "Lista com pontos"),
-        new("Ctrl+Shift+9", "Lista de tarefas"),
-        new("Ctrl+Shift+.", "Citação"),
-        new("Ctrl+Enter", "Marcar ou desmarcar a tarefa"),
-        new("Tab / Shift+Tab", "Indentar lista; célula seguinte/anterior numa tabela"),
-        new("Enter (numa tabela)", "Mesma coluna na linha seguinte (na última, sai da tabela)"),
-        new("Ctrl+F", "Procurar"),
-        new("Ctrl+H", "Substituir"),
-        new("F3", "Ocorrência seguinte"),
-        new("Shift+F3", "Ocorrência anterior"),
-        new("Alt+Shift+↑", "Mover linha, item ou bloco para cima"),
-        new("Alt+Shift+↓", "Mover linha, item ou bloco para baixo"),
-        new("Ctrl+Shift+D", "Duplicar linha"),
-        new("Ctrl+Shift+V", "Colar como texto simples"),
-        new("Ctrl+Z / Ctrl+Y", "Anular / refazer"),
-        new("Ctrl+Shift+Z", "Refazer"),
-        new("Ctrl+roda do rato", "Ampliar ou reduzir o texto"),
-        new("Alt+Shift+M", "Ver Markdown (texto cru)"),
-        new("Esc", "Voltar à barra de formatação; fechar painéis e diálogos"),
-        new("Ctrl+S", "Guardar"),
-        new("Ctrl+/", "Este mapa de atalhos (no teclado PT: Ctrl+-, a tecla à esquerda do Shift direito)"),
+        new("Ctrl+B", Loc.Get("Notes_Negrito")),
+        new("Ctrl+I", Loc.Get("Notes_Italico")),
+        new("Ctrl+Shift+X", Loc.Get("Notes_Riscado")),
+        new("Ctrl+E", Loc.Get("Notes_CodigoEmLinha")),
+        new("Ctrl+K", Loc.Get("NoteShortcuts_InserirOuEditarLigacao")),
+        new("Ctrl+Shift+1 a 6", Loc.Get("NoteShortcuts_Titulo1A6Texto")),
+        new("Ctrl+Shift+7", Loc.Get("Notes_ListaNumerada")),
+        new("Ctrl+Shift+8", Loc.Get("Notes_ListaComPontos")),
+        new("Ctrl+Shift+9", Loc.Get("Notes_ListaDeTarefas")),
+        new("Ctrl+Shift+.", Loc.Get("Notes_Citacao")),
+        new("Ctrl+Enter", Loc.Get("NoteShortcuts_MarcarOuDesmarcarATarefa")),
+        new("Tab / Shift+Tab", Loc.Get("NoteShortcuts_IndentarListaCelulaSeguinteAnterior")),
+        new(Loc.Get("NoteShortcuts_EnterNumaTabela"), Loc.Get("NoteShortcuts_MesmaColunaNaLinhaSeguinte")),
+        new("Ctrl+F", Loc.Get("Sharing_Procurar")),
+        new("Ctrl+H", Loc.Get("Notes_Substituir")),
+        new("F3", Loc.Get("Notes_OcorrenciaSeguinte")),
+        new("Shift+F3", Loc.Get("Notes_OcorrenciaAnterior")),
+        new("Alt+Shift+↑", Loc.Get("NoteShortcuts_MoverLinhaItemOuBloco")),
+        new("Alt+Shift+↓", Loc.Get("NoteShortcuts_MoverLinhaItemOuBloco2")),
+        new("Ctrl+Shift+D", Loc.Get("NoteShortcuts_DuplicarLinha")),
+        new("Ctrl+Shift+V", Loc.Get("NoteShortcuts_ColarComoTextoSimples")),
+        new("Ctrl+Z / Ctrl+Y", Loc.Get("NoteShortcuts_AnularRefazer")),
+        new("Ctrl+Shift+Z", Loc.Get("Notes_Refazer")),
+        new(Loc.Get("NoteShortcuts_CtrlRodaDoRato"), Loc.Get("NoteShortcuts_AmpliarOuReduzirOTexto")),
+        new("Alt+Shift+M", Loc.Get("NoteShortcuts_VerMarkdownTextoCru")),
+        new("Esc", Loc.Get("NoteShortcuts_VoltarABarraDeFormatacao")),
+        new("Ctrl+S", Loc.Get("DraftDecision_Guardar")),
+        new("Ctrl+/", Loc.Get("NoteShortcuts_EsteMapaDeAtalhosNo")),
     ];
 
     /// <summary>A ação para uma tecla com modificadores, ou <c>null</c> se não for um atalho do editor.</summary>

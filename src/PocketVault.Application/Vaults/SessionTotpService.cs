@@ -18,7 +18,7 @@ public sealed class SessionTotpService : IVaultTotpService
 
     /// <summary>
     /// Esquece a confirmação do segundo fator. A confiança vive só em memória do processo e não expira por tempo
-    /// (ADR-0110, substitui a janela de cinco horas da ADR-0011): bloquear com a palavra-passe não a perde; fechar a aplicação,
+    /// (ADR-0110, substitui a janela de cinco horas da ADR-0011): bloquear com a password não a perde; fechar a aplicação,
     /// desativar o TOTP ou a revogação explícita, sim.
     /// </summary>
     public void RevokeVerification()

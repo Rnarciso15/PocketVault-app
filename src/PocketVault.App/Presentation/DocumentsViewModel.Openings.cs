@@ -5,6 +5,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Lifecycle;
 using PocketVault.Core.Documents;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -20,8 +21,8 @@ public sealed partial class DocumentsViewModel
         var sweep = _gateway.SweepTemporaryOpenings();
         NotifyOpenings();
         _status(sweep.IsClean
-            ? "✓ Não há cópias temporárias por apagar."
-            : $"Ainda há {sweep.StillInUse} cópia(s) temporária(s) em uso. Fecha o programa que as abriu e tenta outra vez.");
+            ? Loc.Get("DocumentsOpenings_NaoHaCopiasTemporariasPor")
+            : Loc.Get("DocumentsOpenings_AindaHa0CopiaS", sweep.StillInUse));
         return Task.CompletedTask;
     }
 

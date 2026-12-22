@@ -76,7 +76,7 @@ public sealed class SupportLinkViewModelTests
             Assert.All(found, value => Assert.Equal(url, value));
         }
         // A Web usa a constante, não um literal.
-        var account = File.ReadAllText(Path.Combine(root, "src", "PocketVault.Web", "Components", "Pages", "Account.razor"));
+        var account = File.ReadAllText(Path.Combine(root, "src", "PocketVault.Web", "Components", "Account", "AccountPanels.razor"));
         Assert.Contains("ProjectLinks.SupportUrl", account);
         Assert.DoesNotContain("buymeacoffee.com", account);
     }

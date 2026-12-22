@@ -1028,7 +1028,7 @@ public sealed class WpfDesignSystemAuditTests
     {
         var animating = new Regex(@"BeginAnimation|ApplyAnimationClock|new\s+Storyboard|Storyboard\.Begin|RepeatBehavior|DoubleAnimation|ThicknessAnimation|ColorAnimation");
         // Os ficheiros que animam têm de perguntar à política; nenhum outro pode animar.
-        var allowed = new[] { "MotionPolicy.cs", "Transitions.cs", "Spinner.cs", "DigitCodeBox.xaml.cs", "SwitchMotion.cs", "Skeleton.cs" };
+        var allowed = new[] { "MotionPolicy.cs", "Transitions.cs", "Spinner.cs", "DigitCodeBox.xaml.cs", "SwitchMotion.cs", "Skeleton.cs", "Choreography.cs", "NavIndicator.cs", "InteractionMotion.cs" };
 
         var sources = Directory.EnumerateFiles(AppRoot(), "*.cs", SearchOption.AllDirectories).Where(NotBuildOutput).ToList();
         var offenders = sources.Where(file => animating.IsMatch(File.ReadAllText(file)) && !allowed.Contains(Path.GetFileName(file)))

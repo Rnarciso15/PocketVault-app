@@ -231,9 +231,11 @@ public sealed class SqlServerFeedbackStoreTests : IAsyncLifetime
     public async Task Internal_questionnaire_answers_round_trip_without_publication_rights()
     {
         var receipt = await Submit(new("experience", "", Rating: 4, ConsentToPublish: true, Ratings: new(Usability: 5),
-            UsageContext: "multiple", GuidanceNeeded: "recovery", ImprovementPriority: "instructions"));
+            UsageContext: "multiple", GuidanceNeeded: "recovery", ImprovementPriority: "instructions",
+            AreaEase: "install:4,import:2", PainPoints: "sync,speed", UsageDuration: "week", Recommendation: 9));
         var entry = Assert.IsType<FeedbackEntry>(await _store.FindAsync(receipt.Id, Ct));
         Assert.Equal(("multiple", "recovery", "instructions"), (entry.UsageContext, entry.GuidanceNeeded, entry.ImprovementPriority));
+        Assert.Equal(("install:4,import:2", "sync,speed", "week", 9), (entry.AreaEase, entry.PainPoints, entry.UsageDuration, entry.Recommendation));
         Assert.Equal(5, entry.Ratings.Usability);
         Assert.Null(receipt.WithdrawalToken);
         Assert.False(await _store.SetPublishedAsync(receipt.Id, true, Mutation("publish"), Ct));

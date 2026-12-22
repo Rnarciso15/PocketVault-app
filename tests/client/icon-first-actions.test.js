@@ -139,12 +139,31 @@ async function stylesheets() {
     return all;
 }
 
+// Duas folhas usam translate/scale individuais (motion-pack.css e site-footer.css, esta gerada de design-system/components/legal/legal.css
+// para o diálogo legal). A isenção é só para o que está dentro de @media (prefers-reduced-motion: no-preference): os blocos são retirados
+// e o resto da folha cumpre a mesma regra que todas as outras.
+const individualTransformAllowed = new Set(["motion-pack.css", "site-footer.css"]);
+function withoutNoPreference(css) {
+    let result = css;
+    for (let start; (start = result.indexOf("@media (prefers-reduced-motion: no-preference)")) >= 0;) {
+        let depth = 0, end = result.indexOf("{", start);
+        for (; end < result.length; end++) {
+            if (result[end] === "{") depth++;
+            else if (result[end] === "}" && --depth === 0) break;
+        }
+        assert.equal(depth, 0, "bloco por fechar");
+        result = result.slice(0, start) + result.slice(end + 1);
+    }
+    return result;
+}
+
 test("no stylesheet scales or loops an animation other than the spinner", async () => {
     for (const [name, css] of await stylesheets()) {
         assert.doesNotMatch(css, /scale\(/, `${name} usa scale(`);
-        assert.doesNotMatch(css, /(^|[;{\s])(translate|rotate|scale)\s*:/m, `${name} usa propriedade de transformação individual`);
+        const checked = individualTransformAllowed.has(String(name)) ? withoutNoPreference(css) : css;
+        assert.doesNotMatch(checked, /(^|[;{\s])(translate|rotate|scale)\s*:/m, `${name} usa propriedade de transformação individual`);
         for (const m of css.matchAll(/animation(?:-iteration-count)?\s*:[^;}]*infinite[^;}]*/g)) {
-            assert.match(m[0], /pv-spin|pv-skeleton-shimmer/, `${name}: animação infinita fora do spinner: ${m[0]}`);
+            assert.match(m[0], /pv-spin|pv-skeleton-shimmer|pv-envelope-pulse/, `${name}: animação infinita fora do spinner: ${m[0]}`);
         }
     }
 });

@@ -21,8 +21,8 @@ public sealed class FoldersPageTests
 
         Assert.Equal(new[] { "Casa", "Compras", "Pessoal", "Trabalho", "Sem pasta" }, workspace.FolderRows.Select(row => row.Name));
         Assert.Equal(4, workspace.FolderCount);
-        Assert.Equal("5 palavras-passe", workspace.FolderRows[0].Subtitle);
-        Assert.Equal("1 palavra-passe", workspace.FolderRows.Single(row => row.Name == "Compras").Subtitle);
+        Assert.Equal("5 passwords", workspace.FolderRows[0].Subtitle);
+        Assert.Equal("1 password", workspace.FolderRows.Single(row => row.Name == "Compras").Subtitle);
         var unfiled = workspace.FolderRows[^1];
         Assert.True(unfiled.IsUnfiled);
         Assert.False(unfiled.CanRename);
@@ -82,7 +82,7 @@ public sealed class FoldersPageTests
 
         await shell.NavigateAsync("Entradas");
         Assert.False(favorites.IsFolderPage);
-        Assert.Equal("Palavras-passe", favorites.Title);
+        Assert.Equal("Passwords", favorites.Title);
         Assert.Equal(13, favorites.TotalCount);
         Assert.True(shell.EntriesSelected);
         Assert.False(shell.CategoriesSelected);

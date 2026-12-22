@@ -87,3 +87,15 @@
 .legal-dialog-content a { color: var(--pv-color-text-link); text-decoration: underline; text-underline-offset: 3px; }
 .legal-dialog-content a:focus-visible { outline: var(--pv-stroke-focus) solid var(--pv-color-focus-ring); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .legal-dialog[data-ui] .legal-dialog-close { transition: none; } }
+/* Diálogo legal: sobe de baixo ao abrir e desce ao fechar (150 a 250 ms), só com transições CSS sobre o <dialog> nativo;
+   o foco, o Esc e o regresso ao gatilho continuam a ser os do navegador. Sem movimento (reduce) abre e fecha sem deslizar. */
+@media (prefers-reduced-motion: no-preference) {
+  .legal-dialog[data-ui] { opacity: 0; translate: 0 24px; transition: opacity var(--motion-hover) var(--pv-motion-easing-exit), translate var(--motion-hover) var(--pv-motion-easing-exit), overlay var(--motion-hover) allow-discrete, display var(--motion-hover) allow-discrete; }
+  .legal-dialog[data-ui][open] { opacity: 1; translate: 0 0; transition-duration: var(--pv-motion-duration-base); transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .legal-dialog[data-ui]::backdrop { opacity: 0; transition: opacity var(--motion-hover) var(--pv-motion-easing-exit), overlay var(--motion-hover) allow-discrete, display var(--motion-hover) allow-discrete; }
+  .legal-dialog[data-ui][open]::backdrop { opacity: 1; transition-duration: var(--pv-motion-duration-base); }
+  @starting-style {
+    .legal-dialog[data-ui][open] { opacity: 0; translate: 0 24px; }
+    .legal-dialog[data-ui][open]::backdrop { opacity: 0; }
+  }
+}

@@ -25,6 +25,7 @@ using PocketVault.Infrastructure.Security;
 using PocketVault.Infrastructure.Windows;
 using PocketVault.Infrastructure.Updates;
 using PocketVault.Sync;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App;
 
@@ -50,6 +51,14 @@ internal static class CompositionRoot
     public static PocketVault.Application.Onboarding.IOnboardingStateStore OnboardingState() =>
         new PocketVault.Infrastructure.Onboarding.JsonOnboardingStateFile(AppDataVaultPaths.ResolveUnderRoot("config", "onboarding.json"));
     /// <summary>A escolha «mostrar os logos dos sites» (só a definição, por dispositivo, desligada por omissão).</summary>
+    /// <summary>Idioma da interface (ADR-0107): <c>config\language.json</c> sob a raiz de dados; nunca no Registry.</summary>
+    public static PocketVault.Application.Localization.ILanguagePreferenceStore LanguagePreference() =>
+        new PocketVault.Infrastructure.Localization.JsonLanguagePreferenceFile(AppDataVaultPaths.ResolveUnderRoot("config", "language.json"));
+
+    /// <summary>A opção «Reduzir animações»: <c>config\motion.json</c> sob a raiz de dados; nunca no Registry.</summary>
+    public static PocketVault.App.Presentation.IMotionPreferenceStore MotionPreference() =>
+        new PocketVault.App.Presentation.JsonMotionPreferenceFile(AppDataVaultPaths.ResolveUnderRoot("config", "motion.json"));
+
     public static PocketVault.Application.Privacy.ISiteLogosPreferenceStore SiteLogosPreference() =>
         new PocketVault.Infrastructure.Privacy.JsonSiteLogosPreferenceFile(AppDataVaultPaths.ResolveUnderRoot("config", "site-logos.json"));
 
@@ -162,7 +171,12 @@ internal static class CompositionRoot
             new WindowsExternalUriLauncher(), new WindowsCsvFilePicker(), new WindowsDocumentFilePicker(),
             // O ícone tem de ficar no computador, não na pen: é o que faz a entrada da pesquisa
             // manter nome e marca com a pen desligada.
+#if POCKETVAULT_PORTABLE
+            // Canal Portable (ADR-0104): nunca cria atalhos nem estado no computador anfitrião; nunca convida a integrar.
+            new StorePackagedWindowsIntegration(),
+#else
             PackagedApp.IsPackaged ? new StorePackagedWindowsIntegration() : new WindowsIntegration(openIconStream),
+#endif
             restoreHealth, restore, documents, AppVersion.Current, serverEndpoints, syncRuntime.CreateAsync,
             syncRuntime.RegisterAsync, syncConflicts.ReadAsync, syncConflicts.KeepRemoteAsync,
             entrySyncConflicts.KeepLocalAsync, noteSyncConflicts.KeepLocalAsync, documentSyncConflicts.KeepLocalAsync,
@@ -184,7 +198,7 @@ internal static class CompositionRoot
             TimeSpan.FromSeconds(8),
             new PocketVault.Application.Export.PasswordExportService(entries, recoveryKit),
             new WindowsCsvExportPicker(),
-            new Presentation.ScreenShareViewModel(new PocketVault.Infrastructure.Privacy.JsonScreenShareProtectionFile(AppDataVaultPaths.ResolveUnderRoot("config", "screen-share.json"))),
+            new Presentation.ScreenShareViewModel(),
             // Verificação de passwords expostas (ADR-0113): só envia 5 caracteres do hash, e só quando o utilizador a pede.
             new PocketVault.Application.Security.PwnedPasswordChecker(new PocketVault.Sync.PwnedRangeClient()));
     }

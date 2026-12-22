@@ -207,7 +207,7 @@ public sealed class FoldersRenderTests
 
                 Assert.Equal("Trabalho", name.Text);
                 Assert.Equal(LoginEntryLimits.Category, name.MaxLength);
-                Assert.Equal("As 18 palavras-passe desta pasta passam a usar o novo nome.", note.Text);
+                Assert.Equal("As 18 passwords desta pasta passam a usar o novo nome.", note.Text);
                 // O nome de sempre não é resposta: Enter com ele não faz nada.
                 Assert.False(save.IsEnabled);
 
@@ -221,7 +221,7 @@ public sealed class FoldersRenderTests
                 DesignSystemTests.Render((FrameworkElement)dialog.FindName("Body"), "PastaRenomear", new Size(480, 260), 1.5);
 
                 var single = new RenameFolderDialog("Casa", 1);
-                Assert.Equal("A palavra-passe desta pasta passa a usar o novo nome.", ((TextBlock)single.FindName("Note")).Text);
+                Assert.Equal("A password desta pasta passa a usar o novo nome.", ((TextBlock)single.FindName("Note")).Text);
                 single.Close();
             }
             finally { dialog.Close(); }

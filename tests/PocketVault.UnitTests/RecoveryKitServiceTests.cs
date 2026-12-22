@@ -16,8 +16,8 @@ namespace PocketVault.UnitTests;
 
 public sealed class RecoveryKitServiceTests : IAsyncLifetime
 {
-    private static readonly byte[] Password = "synthetic-current-palavra-passe"u8.ToArray();
-    private static readonly byte[] NewPassword = "synthetic-replacement-palavra-passe"u8.ToArray();
+    private static readonly byte[] Password = "synthetic-current-password"u8.ToArray();
+    private static readonly byte[] NewPassword = "synthetic-replacement-password"u8.ToArray();
     private readonly string _root = Path.Combine(Path.GetTempPath(), "PocketVault-recovery-service", Guid.NewGuid().ToString("N"));
     private string DatabasePath => Path.Combine(_root, "vault.db");
 
@@ -28,7 +28,7 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
         await vault.CreateAsync(Password);
         using var access = await vault.OpenAsync(Password);
         await vault.CreateEntryAsync(access,
-            new LoginEntry(Guid.NewGuid(), "Synthetic account", "synthetic-user", "synthetic-palavra-passe", "", "", null, [], false, 0));
+            new LoginEntry(Guid.NewGuid(), "Synthetic account", "synthetic-user", "synthetic-password", "", "", null, [], false, 0));
     }
 
     public Task DisposeAsync() => TestDirectory.DeleteAsync(_root);
@@ -212,12 +212,12 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
     {
         var (vm, sessions, repository) = await BuildViewModelAsync();
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         Assert.True(vm.IsShowingCode, vm.Message);
         var code = vm.RecoveryCode;
 
-        vm.Confirmation = code; vm.Acknowledged = true; vm.Password = "synthetic-current-palavra-passe";
+        vm.Confirmation = code; vm.Acknowledged = true; vm.Password = "synthetic-current-password";
         await vm.ConfirmCommand.ExecuteAsync(null);
 
         Assert.True(vm.HasKit, vm.Message);
@@ -229,18 +229,18 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
     {
         var (vm, sessions, repository) = await BuildViewModelAsync();
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         var code = vm.RecoveryCode;
 
-        vm.Confirmation = code; vm.Acknowledged = true; vm.Password = "synthetic-wrong-palavra-passe";
+        vm.Confirmation = code; vm.Acknowledged = true; vm.Password = "synthetic-wrong-password";
         await vm.ConfirmCommand.ExecuteAsync(null);
         Assert.False(vm.HasKit);
-        Assert.True(vm.IsShowingCode, "Uma palavra-passe errada não pode deitar fora o código já mostrado.");
+        Assert.True(vm.IsShowingCode, "Uma password errada não pode deitar fora o código já mostrado.");
         Assert.Equal(code, vm.RecoveryCode);
         Assert.Null((await repository.ReadAsync()).Kit);
 
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.ConfirmCommand.ExecuteAsync(null);
         Assert.True(vm.HasKit, vm.Message);
     }
@@ -250,13 +250,13 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
     {
         var (vm, sessions, repository) = await BuildViewModelAsync();
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         Assert.Equal("", vm.Password);                       // a password não fica guardada depois de gerar
         vm.Confirmation = vm.RecoveryCode; vm.Acknowledged = true;
 
         Assert.False(vm.ConfirmCommand.CanExecute(null));    // antes: o botão estava ativo e a falha deitava o código fora
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         Assert.True(vm.ConfirmCommand.CanExecute(null));
         Assert.Null((await repository.ReadAsync()).Kit);
     }
@@ -267,11 +267,11 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
         var clock = new TestClock();
         var (vm, sessions, repository) = await BuildViewModelAsync(clock);
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         clock.Advance(TimeSpan.FromMinutes(11));
 
-        vm.Confirmation = vm.RecoveryCode; vm.Acknowledged = true; vm.Password = "synthetic-current-palavra-passe";
+        vm.Confirmation = vm.RecoveryCode; vm.Acknowledged = true; vm.Password = "synthetic-current-password";
         await vm.ConfirmCommand.ExecuteAsync(null);
 
         Assert.False(vm.HasKit);
@@ -294,7 +294,7 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
         var vault = new VaultService(repository, derivation, crypto);
         var security = new VaultSecurityService(repository, derivation, crypto, new MfaKeyDerivationService(), new RecoveryKeyService());
         var mfa = new MfaVaultService(vault, repository, derivation, security, new RecoveryKeyService());
-        var pw = "synthetic-app-like-palavra-passe"u8.ToArray();
+        var pw = "synthetic-app-like-password"u8.ToArray();
         await mfa.CreateWithRecoveryAsync(pw);
 
         var sessions = new VaultSessionManager(vault);
@@ -307,10 +307,10 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
             new RecoveryKitMigrationService(repository, new SqliteBackupService(dbPath, backupDirectory), restore), new TestClock());
         var vm = new RecoveryKitViewModel(service, () => sessions.Current, _ => { });
 
-        vm.Password = "synthetic-app-like-palavra-passe";
+        vm.Password = "synthetic-app-like-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         Assert.True(vm.IsShowingCode, vm.Message);
-        vm.Confirmation = vm.RecoveryCode; vm.Acknowledged = true; vm.Password = "synthetic-app-like-palavra-passe";
+        vm.Confirmation = vm.RecoveryCode; vm.Acknowledged = true; vm.Password = "synthetic-app-like-password";
         await vm.ConfirmCommand.ExecuteAsync(null);
 
         Assert.True(vm.HasKit, vm.Message + " | " + vm.LastFailure);
@@ -350,7 +350,7 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
     {
         var (vm, sessions, _) = await BuildViewModelAsync();
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         var first = vm.VerificationPositions.ToArray();
         Assert.Equal(3, first.Length);
@@ -363,7 +363,7 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
         var seen = new HashSet<string> { vm.VerificationPrompt };
         for (var i = 0; i < 40; i++)
         {
-            EnterGroups(vm, vm.RecoveryCode, correct: false); vm.Acknowledged = true; vm.Password = "synthetic-current-palavra-passe";
+            EnterGroups(vm, vm.RecoveryCode, correct: false); vm.Acknowledged = true; vm.Password = "synthetic-current-password";
             await vm.ConfirmCommand.ExecuteAsync(null);
             seen.Add(vm.VerificationPrompt);
         }
@@ -375,11 +375,11 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
     {
         var (vm, sessions, repository) = await BuildViewModelAsync();
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         var code = vm.RecoveryCode;
         var asked = vm.VerificationPositions.ToArray();
-        EnterGroups(vm, code, correct: false); vm.Acknowledged = true; vm.Password = "synthetic-current-palavra-passe";
+        EnterGroups(vm, code, correct: false); vm.Acknowledged = true; vm.Password = "synthetic-current-password";
         await vm.ConfirmCommand.ExecuteAsync(null);
 
         Assert.False(vm.HasKit);
@@ -394,9 +394,9 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
     {
         var (vm, sessions, repository) = await BuildViewModelAsync();
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
-        vm.Acknowledged = true; vm.Password = "synthetic-current-palavra-passe";
+        vm.Acknowledged = true; vm.Password = "synthetic-current-password";
         Assert.False(vm.ConfirmCommand.CanExecute(null));      // faltam os grupos
         vm.GroupInput1 = GroupOf(vm.RecoveryCode, vm.VerificationPositions[0]).ToLowerInvariant();
         vm.GroupInput2 = GroupOf(vm.RecoveryCode, vm.VerificationPositions[1]);
@@ -418,7 +418,7 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
         var (vm, sessions, _) = await BuildViewModelAsync(printer: printer);
         await using var _ = sessions;
         Assert.False(vm.PrintCommand.CanExecute(null));        // sem código gerado não há o que imprimir
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         Assert.Empty(printer.Documents);                       // nunca imprime sozinho
         Assert.True(vm.PrintCommand.CanExecute(null));
@@ -440,7 +440,7 @@ public sealed class RecoveryKitServiceTests : IAsyncLifetime
         var printer = new FakePrinter(RecoveryKitPrintOutcome.Cancelled);
         var (vm, sessions, _) = await BuildViewModelAsync(printer: printer);
         await using var _ = sessions;
-        vm.Password = "synthetic-current-palavra-passe";
+        vm.Password = "synthetic-current-password";
         await vm.PrepareCommand.ExecuteAsync(null);
         await vm.PrintCommand.ExecuteAsync(null);
         Assert.Contains("Nada foi impresso", vm.PrintMessage);

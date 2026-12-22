@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (c) 2026 Rodrigo Narciso -->
-<UserControl x:Class="PocketVault.App.Views.ImportView" x:Name="Root"
+<UserControl xmlns:loc="clr-namespace:PocketVault.App.Localization" x:Class="PocketVault.App.Views.ImportView" x:Name="Root"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:p="clr-namespace:PocketVault.App.Presentation"
@@ -84,43 +84,43 @@
  <Grid Style="{StaticResource Import.Pane}">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
-  <TextBlock Text="Importar" Style="{StaticResource Import.Title}"/>
+  <TextBlock Text="{loc:T Main_Importar}" Style="{StaticResource Import.Title}"/>
 
   <ItemsControl Grid.Row="1" ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource Import.StepTemplate}" Focusable="False" Margin="0,0,0,16"
-                AutomationProperties.Name="Passos da importação">
+                AutomationProperties.Name="{loc:T Import_PassosDaImportacao}">
    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
   </ItemsControl>
 
   <ScrollViewer x:Name="StepScroller" Grid.Row="2" Style="{StaticResource Pv.ScrollViewer}" Focusable="False" HorizontalScrollBarVisibility="Disabled">
    <Grid Margin="0,0,0,20">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="620"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <Grid>
 
     <StackPanel x:Name="OriginStep" Visibility="{Binding IsOriginStep, Converter={StaticResource BooleanToVisibilityConverter}}">
-     <TextBlock Text="De onde vêm as tuas palavras-passe?" Style="{StaticResource Import.StepTitle}"/>
-     <StackPanel Margin="0,16,0,0" AutomationProperties.Name="Origem das palavras-passe">
-      <RadioButton x:Name="GoogleSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsGoogleSource}" AutomationProperties.Name="Google Password Manager, Chrome e Android">
+     <TextBlock Text="{loc:T Import_DeOndeVemAsTuas}" Style="{StaticResource Import.StepTitle}"/>
+     <StackPanel Margin="0,16,0,0" AutomationProperties.Name="{loc:T Import_OrigemDasPalavrasPasse}">
+      <RadioButton x:Name="GoogleSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsGoogleSource}" AutomationProperties.Name="{loc:T Import_GooglePasswordManagerChromeE}">
        <StackPanel>
-        <TextBlock Text="Google Password Manager" Style="{StaticResource Pv.Text.BodyStrong}"/>
-        <TextBlock Text="Chrome e Android" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
+        <TextBlock Text="{loc:T Import_GooglePasswordManager}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+        <TextBlock Text="{loc:T Import_ChromeEAndroid}" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
        </StackPanel>
       </RadioButton>
-      <RadioButton x:Name="AppleSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsAppleSource}" Margin="0,8,0,0" AutomationProperties.Name="Palavras-passe da Apple, iPhone, iPad e Mac">
+      <RadioButton x:Name="AppleSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsAppleSource}" Margin="0,8,0,0" AutomationProperties.Name="{loc:T Import_PalavrasPasseDaAppleIPhone}">
        <StackPanel>
-        <TextBlock Text="Palavras-passe da Apple" Style="{StaticResource Pv.Text.BodyStrong}"/>
-        <TextBlock Text="iPhone, iPad e Mac (iCloud)" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
+        <TextBlock Text="{loc:T Import_PalavrasPasseDaApple}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+        <TextBlock Text="{loc:T Import_IPhoneIPadEMacICloud}" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
        </StackPanel>
       </RadioButton>
-      <RadioButton x:Name="BitwardenSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsBitwardenSource}" Margin="0,8,0,0" AutomationProperties.Name="Bitwarden, exportação em CSV">
+      <RadioButton x:Name="BitwardenSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsBitwardenSource}" Margin="0,8,0,0" AutomationProperties.Name="{loc:T Import_BitwardenExportacaoEmCSV}">
        <StackPanel>
-        <TextBlock Text="Bitwarden" Style="{StaticResource Pv.Text.BodyStrong}"/>
-        <TextBlock Text="Exportação em CSV" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
+        <TextBlock Text="{loc:T Backups_Bitwarden}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+        <TextBlock Text="{loc:T Import_ExportacaoEmCSV}" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
        </StackPanel>
       </RadioButton>
-      <RadioButton x:Name="KeePassSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsKeePassSource}" Margin="0,8,0,0" AutomationProperties.Name="KeePassXC, exportação em CSV">
+      <RadioButton x:Name="KeePassSource" GroupName="ImportSource" Style="{StaticResource Pv.RadioCard}" IsChecked="{Binding IsKeePassSource}" Margin="0,8,0,0" AutomationProperties.Name="{loc:T Import_KeePassXCExportacaoEmCSV}">
        <StackPanel>
-        <TextBlock Text="KeePassXC" Style="{StaticResource Pv.Text.BodyStrong}"/>
-        <TextBlock Text="Exportação em CSV" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
+        <TextBlock Text="{loc:T Backups_KeePassXC}" Style="{StaticResource Pv.Text.BodyStrong}"/>
+        <TextBlock Text="{loc:T Import_ExportacaoEmCSV}" Style="{StaticResource Pv.Text.Secondary}" Margin="0,2,0,0"/>
        </StackPanel>
       </RadioButton>
      </StackPanel>
@@ -129,7 +129,7 @@
     </StackPanel>
 
     <StackPanel x:Name="FileStep" Visibility="{Binding IsFileStep, Converter={StaticResource BooleanToVisibilityConverter}}">
-     <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="Não foi possível usar este ficheiro" Margin="0,0,0,16"
+     <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="{loc:T Import_NaoFoiPossivelUsarEste}" Margin="0,0,0,16"
                              Visibility="{Binding HasLoadError, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive">
       <TextBlock Text="{Binding LoadError}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
      </HeaderedContentControl>
@@ -140,9 +140,9 @@
       <Rectangle x:Name="DropZoneOutline" Stroke="{StaticResource Pv.BorderStrong}" StrokeThickness="1" StrokeDashArray="4 3" RadiusX="10" RadiusY="10" Fill="{StaticResource Pv.Surface1}"/>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16">
        <p:PvIcon Data="{StaticResource PvIcon.Import}" Size="24" Foreground="{StaticResource Pv.Text3}" HorizontalAlignment="Center"/>
-       <TextBlock Text="Arrasta o ficheiro CSV para aqui" Style="{StaticResource Pv.Text}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-       <Button x:Name="ChooseFileButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="Escolher ficheiro" HorizontalAlignment="Center" Margin="0,10,0,0"
-               Command="{Binding ChooseFileCommand}" AutomationProperties.Name="Escolher ficheiro CSV"/>
+       <TextBlock Text="{loc:T Import_ArrastaOFicheiroCSVPara}" Style="{StaticResource Pv.Text}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+       <Button x:Name="ChooseFileButton" Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T Import_EscolherFicheiro}" HorizontalAlignment="Center" Margin="0,10,0,0"
+               Command="{Binding ChooseFileCommand}" AutomationProperties.Name="{loc:T Import_EscolherFicheiroCSV}"/>
       </StackPanel>
      </Grid>
 
@@ -152,50 +152,97 @@
        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <p:PvIcon Data="{StaticResource PvIcon.Doc}" Size="18" Foreground="{StaticResource Pv.Text2}" VerticalAlignment="Center"/>
        <TextBlock Grid.Column="1" Text="{Binding SelectedFileName}" Style="{StaticResource Pv.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0"
-                  ToolTip="{Binding SelectedFileName}" AutomationProperties.Name="{Binding SelectedFileName, StringFormat=Ficheiro escolhido: {0}}"/>
+                  ToolTip="{Binding SelectedFileName}" AutomationProperties.Name="{loc:F Import_FicheiroEscolhido0, SelectedFileName}"/>
        <p:PvIcon Grid.Column="2" Data="{StaticResource PvIcon.Check}" Size="16" StrokeThickness="2" Foreground="{StaticResource Pv.Success}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-       <Button Grid.Column="3" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" Content="Trocar" Command="{Binding ChooseFileCommand}" AutomationProperties.Name="Trocar o ficheiro"/>
+       <Button Grid.Column="3" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Size="Sm" Content="{loc:T Import_Trocar}" Command="{Binding ChooseFileCommand}" AutomationProperties.Name="{loc:T Import_TrocarOFicheiro}"/>
       </Grid>
      </Border>
 
      <Grid Margin="0,14,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <p:PvIcon Data="{StaticResource PvIcon.Shield}" Size="16" Foreground="{StaticResource Pv.Text3}" VerticalAlignment="Top" Margin="0,1,8,0"/>
-      <TextBlock Grid.Column="1" Text="O ficheiro é lido uma vez. Não é copiado para o PocketVault e o caminho não fica guardado." Style="{StaticResource Pv.Text.Secondary}"
+      <TextBlock Grid.Column="1" Text="{loc:T Import_OFicheiroELidoUma}" Style="{StaticResource Pv.Text.Secondary}"
                  Foreground="{StaticResource Pv.Text3}" TextWrapping="Wrap"/>
      </Grid>
     </StackPanel>
 
     <StackPanel x:Name="ConfirmStep" Visibility="{Binding IsConfirmStep, Converter={StaticResource BooleanToVisibilityConverter}}">
      <StackPanel Visibility="{Binding IsImporting, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-      <TextBlock Text="Pronto para importar" Style="{StaticResource Import.StepTitle}"/>
+      <TextBlock Text="{loc:T Import_ProntoParaImportar}" Style="{StaticResource Import.StepTitle}"/>
       <TextBlock Text="{Binding SelectedFileName}" Style="{StaticResource Pv.Text}" Foreground="{StaticResource Pv.Text2}" TextWrapping="Wrap" Margin="0,4,0,0"/>
       <StackPanel Margin="0,18,0,0">
        <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <p:PvIcon Data="{StaticResource PvIcon.Archive}" Size="18" Foreground="{StaticResource Pv.Text2}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,1,0,0"/>
-        <TextBlock Grid.Column="1" Text="Antes de escrever, é feito um backup do cofre." Style="{StaticResource Import.Point}"/>
+        <TextBlock Grid.Column="1" Text="{loc:T Import_AntesDeEscreverEFeito}" Style="{StaticResource Import.Point}"/>
        </Grid>
        <Grid Margin="0,12,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <p:PvIcon Data="{StaticResource PvIcon.Shield}" Size="18" Foreground="{StaticResource Pv.Text2}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,1,0,0"/>
-        <TextBlock Grid.Column="1" Text="Nada do que já está no cofre é apagado ou substituído." Style="{StaticResource Import.Point}"/>
+        <TextBlock Grid.Column="1" Text="{loc:T Import_NadaDoQueJaEsta}" Style="{StaticResource Import.Point}"/>
        </Grid>
        <Grid Margin="0,12,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <p:PvIcon Data="{StaticResource PvIcon.Copy}" Size="18" Foreground="{StaticResource Pv.Text2}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,1,0,0"/>
-        <TextBlock Grid.Column="1" Text="Palavras-passe repetidas (mesmo site e utilizador) são saltadas. No fim podes escolher substituí-las." Style="{StaticResource Import.Point}"/>
+        <TextBlock Grid.Column="1" Text="{loc:T Import_PalavrasPasseRepetidasMesmoSite}" Style="{StaticResource Import.Point}"/>
        </Grid>
       </StackPanel>
-      <!-- Pré-visualizar as linhas antes de importar não existe hoje: fica desenhado e marcado, sem comportamento. -->
-      <Grid Margin="0,20,0,0">
-       <Rectangle Stroke="{StaticResource Pv.Warning}" StrokeThickness="1" StrokeDashArray="4 3" RadiusX="8" RadiusY="8"/>
-       <Grid Margin="14,10">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBlock Text="Pré-visualizar as linhas antes de importar" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
-        <ContentControl Grid.Column="1" Style="{StaticResource Pv.FutureTag}" VerticalAlignment="Center"/>
-       </Grid>
-      </Grid>
+      <!-- Pré-visualização: só lê o ficheiro (nada é escrito nem copiado antes de «Importar passwords»); nunca mostra passwords. -->
+      <StackPanel Margin="0,20,0,0" x:Name="PreviewBlock" AutomationProperties.Name="{loc:T ImportPreview_Titulo}">
+       <TextBlock Text="{loc:T ImportPreview_Titulo}" Style="{StaticResource Pv.Text.Subtitle}"/>
+       <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding IsPreviewing, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <p:BusyIndicator IsActive="{Binding IsPreviewing}" Size="16" Foreground="{StaticResource Pv.Accent}" VerticalAlignment="Center"/>
+        <TextBlock Text="{loc:T ImportPreview_ALer}" Style="{StaticResource Pv.Text.Secondary}" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+       </StackPanel>
+       <TextBlock Text="{Binding PreviewError}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,8,0,0"
+                  Visibility="{Binding HasPreviewError, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Polite"/>
+       <StackPanel Visibility="{Binding HasPreviewResult, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <TextBlock x:Name="PreviewSummaryText" Text="{Binding PreviewSummary}" Style="{StaticResource Pv.Text}" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
+        <StackPanel Orientation="Horizontal" Margin="0,10,0,0" AutomationProperties.Name="{loc:T ImportPreview_Filtrar}">
+         <RadioButton Style="{StaticResource Pv.RadioCard}" GroupName="ImportPreviewFilter" Content="{Binding AllFilterLabel}" IsChecked="{Binding IsAllFilter}" Margin="0,0,16,0"/>
+         <RadioButton Style="{StaticResource Pv.RadioCard}" GroupName="ImportPreviewFilter" Content="{Binding NewFilterLabel}" IsChecked="{Binding IsNewFilter}" Margin="0,0,16,0"/>
+         <RadioButton Style="{StaticResource Pv.RadioCard}" GroupName="ImportPreviewFilter" Content="{Binding DuplicateFilterLabel}" IsChecked="{Binding IsDuplicateFilter}" Margin="0,0,16,0"/>
+         <RadioButton Style="{StaticResource Pv.RadioCard}" GroupName="ImportPreviewFilter" Content="{Binding InvalidFilterLabel}" IsChecked="{Binding IsInvalidFilter}"/>
+        </StackPanel>
+        <Border Background="{StaticResource Pv.Surface1}" CornerRadius="{StaticResource Pv.Radius.Dialog}" Margin="0,10,0,0" Padding="4">
+         <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Grid Margin="12,6">
+           <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+           <TextBlock Text="{loc:T ImportPreview_ColEstado}" Style="{StaticResource Pv.Text.Secondary}"/>
+           <TextBlock Grid.Column="1" Text="{loc:T ImportPreview_ColNome}" Style="{StaticResource Pv.Text.Secondary}"/>
+           <TextBlock Grid.Column="2" Text="{loc:T ImportPreview_ColUtilizador}" Style="{StaticResource Pv.Text.Secondary}"/>
+           <TextBlock Grid.Column="3" Text="{loc:T ImportPreview_ColSite}" Style="{StaticResource Pv.Text.Secondary}"/>
+          </Grid>
+          <ListBox x:Name="PreviewList" Grid.Row="1" ItemsSource="{Binding PreviewRows}" MaxHeight="260" BorderThickness="0" Background="Transparent"
+                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
+                   AutomationProperties.Name="{loc:T ImportPreview_Lista}">
+           <!-- As primeiras 10 linhas entram em cascata (20 ms entre linhas); as restantes aparecem logo. Sem movimento aparecem todas já. -->
+           <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+             <Setter Property="p:ListCascade.IsEnabled" Value="True"/>
+            </Style>
+           </ListBox.ItemContainerStyle>
+           <ListBox.ItemTemplate>
+            <DataTemplate>
+             <Grid AutomationProperties.Name="{Binding AccessibleName}" MinHeight="28">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding StatusLabel}" Style="{StaticResource Pv.Text}" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Pv.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="{Binding Name}"/>
+              <TextBlock Grid.Column="2" Text="{Binding Username}" Style="{StaticResource Pv.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="{Binding Username}"/>
+              <TextBlock Grid.Column="3" Text="{Binding Detail}" Style="{StaticResource Pv.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Detail}"/>
+             </Grid>
+            </DataTemplate>
+           </ListBox.ItemTemplate>
+          </ListBox>
+         </Grid>
+        </Border>
+        <TextBlock Text="{Binding PreviewListNote}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0"
+                   Visibility="{Binding HasPreviewTruncation, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+        <Button Style="{StaticResource Pv.Button.Secondary}" p:Ui.Size="Sm" Content="{loc:T ImportPreview_MostrarMais}" Command="{Binding ShowMorePreviewCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                Visibility="{Binding CanShowMorePreview, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="{loc:T ImportPreview_MostrarMaisLinhas}"/>
+       </StackPanel>
+      </StackPanel>
      </StackPanel>
 
      <Border Background="{StaticResource Pv.Surface1}" CornerRadius="{StaticResource Pv.Radius.Dialog}" Padding="20"
@@ -205,17 +252,17 @@
         <p:BusyIndicator IsActive="{Binding IsImporting}" Size="18" Foreground="{StaticResource Pv.Accent}" VerticalAlignment="Center"/>
         <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Pv.Text.BodyStrong}" Margin="10,0,0,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
        </StackPanel>
-       <ProgressBar Style="{StaticResource Pv.ProgressBar}" Value="{Binding ProgressPercent, Mode=OneWay}" Margin="0,12,0,0" AutomationProperties.Name="Progresso da importação"/>
-       <TextBlock Text="Podes cancelar: o que já entrou fica, e o backup feito antes continua disponível." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+       <ProgressBar Style="{StaticResource Pv.ProgressBar}" Value="{Binding ProgressPercent, Mode=OneWay}" Margin="0,12,0,0" AutomationProperties.Name="{loc:T Import_ProgressoDaImportacao}"/>
+       <TextBlock Text="{loc:T Import_PodesCancelarOQueJa}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,12,0,0"/>
       </StackPanel>
      </Border>
     </StackPanel>
 
     <StackPanel x:Name="ResultStep" Visibility="{Binding IsResultStep, Converter={StaticResource BooleanToVisibilityConverter}}">
-     <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Warning" Header="Apaga agora o ficheiro CSV">
-      <TextBlock Text="Tem todas as palavras-passe em texto simples. Apaga-o e esvazia a reciclagem." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
+     <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Warning" Header="{loc:T Import_ApagaAgoraOFicheiroCSV}">
+      <TextBlock Text="{loc:T Import_TemTodasAsPalavrasPasse}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
      </HeaderedContentControl>
-     <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="Não foi possível" Margin="0,12,0,0"
+     <HeaderedContentControl Style="{StaticResource Pv.Notice}" p:Ui.Kind="Error" Header="{loc:T Import_NaoFoiPossivel}" Margin="0,12,0,0"
                              Visibility="{Binding HasLoadError, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive">
       <TextBlock Text="{Binding LoadError}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap"/>
      </HeaderedContentControl>
@@ -229,7 +276,7 @@
          <Style.Triggers><DataTrigger Binding="{Binding ResultSucceeded}" Value="False"><Setter Property="Background" Value="{StaticResource Pv.WarningSubtle}"/></DataTrigger></Style.Triggers>
         </Style>
        </Border.Style>
-       <p:PvIcon Size="20" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+       <p:PvIcon x:Name="ResultCheck" Size="20" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center">
         <p:PvIcon.Style>
          <Style TargetType="p:PvIcon">
           <Setter Property="Data" Value="{StaticResource PvIcon.Check}"/>
@@ -252,8 +299,8 @@
 
      <StackPanel Margin="0,24,0,0" Visibility="{Binding HasConflicts, Converter={StaticResource BooleanToVisibilityConverter}}">
       <TextBlock Text="{Binding ConflictsHeading}" Style="{StaticResource Pv.Text.Subtitle}"/>
-      <TextBlock Text="Ficou a que já estava no cofre. Marca as que queres trocar pela palavra-passe do ficheiro." Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-      <ItemsControl ItemsSource="{Binding Conflicts}" Margin="-12,8,-12,0" Focusable="False" AutomationProperties.Name="Palavras-passe repetidas">
+      <TextBlock Text="{loc:T Import_FicouAQueJaEstava}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+      <ItemsControl ItemsSource="{Binding Conflicts}" Margin="-12,8,-12,0" Focusable="False" AutomationProperties.Name="{loc:T Import_PalavrasPasseRepetidas}">
        <ItemsControl.ItemTemplate>
         <DataTemplate>
          <CheckBox IsChecked="{Binding IsSelected}" MinHeight="40" Padding="12,0" FocusVisualStyle="{StaticResource Pv.FocusVisual.Inset}" AutomationProperties.Name="{Binding Label}">
@@ -275,16 +322,16 @@
       </ItemsControl>
       <WrapPanel Margin="0,10,0,0">
        <Button Style="{StaticResource Pv.Button.Secondary}" Command="{Binding ResolveConflictsCommand}" p:Ui.IsBusy="{Binding ResolveConflictsCommand.IsBusyVisible}"
-               AutomationProperties.Name="Substituir pelas palavras-passe do ficheiro" Margin="0,0,12,0">
-        <views:BusyButtonContent Text="{Binding ResolveLabel}" BusyText="A substituir…" IsBusy="{Binding ResolveConflictsCommand.IsBusyVisible}"/>
+               AutomationProperties.Name="{loc:T Import_SubstituirPelasPalavrasPasseDo}" Margin="0,0,12,0">
+        <views:BusyButtonContent Text="{Binding ResolveLabel}" BusyText="{loc:T Import_ASubstituir}" IsBusy="{Binding ResolveConflictsCommand.IsBusyVisible}"/>
        </Button>
-       <TextBlock Text="Só enquanto o ficheiro CSV existir." Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" VerticalAlignment="Center"/>
+       <TextBlock Text="{loc:T Import_SoEnquantoOFicheiroCSV}" Style="{StaticResource Pv.Text.Secondary}" Foreground="{StaticResource Pv.Text3}" VerticalAlignment="Center"/>
       </WrapPanel>
      </StackPanel>
 
      <StackPanel Margin="0,20,0,0" Visibility="{Binding HasRejections, Converter={StaticResource BooleanToVisibilityConverter}}">
       <ToggleButton Style="{StaticResource Pv.Disclosure}" Content="{Binding RejectionsHeading}" IsChecked="{Binding IsRejectionsExpanded}"/>
-      <ItemsControl ItemsSource="{Binding Rejections}" Margin="0,4,0,0" Focusable="False" AutomationProperties.Name="Linhas não importadas"
+      <ItemsControl ItemsSource="{Binding Rejections}" Margin="0,4,0,0" Focusable="False" AutomationProperties.Name="{loc:T Import_LinhasNaoImportadas}"
                     Visibility="{Binding IsRejectionsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
        <ItemsControl.ItemTemplate>
         <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Pv.Text.Secondary}" TextWrapping="Wrap" Margin="0,2"/></DataTemplate>
@@ -292,30 +339,30 @@
       </ItemsControl>
      </StackPanel>
 
-     <Button x:Name="StartOverButton" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Icon="{StaticResource PvIcon.Import}" Content="Importar outro ficheiro" HorizontalAlignment="Left" Margin="-12,20,0,0"
+     <Button x:Name="StartOverButton" Style="{StaticResource Pv.Button.Ghost}" p:Ui.Icon="{StaticResource PvIcon.Import}" Content="{loc:T Import_ImportarOutroFicheiro}" HorizontalAlignment="Left" Margin="-12,20,0,0"
              Command="{Binding StartOverCommand}"/>
     </StackPanel>
    </Grid>
    </Grid>
   </ScrollViewer>
 
-  <!-- A coluna do rodapé é a do conteúdo: até 620 px, encostada à esquerda. -->
+  <!-- A coluna do rodapé é a do conteúdo: toda a largura. -->
   <Grid Grid.Row="3" Visibility="{Binding ShowFooter, Converter={StaticResource BooleanToVisibilityConverter}}">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="620"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
   <Border Style="{StaticResource Import.Footer}">
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <Button x:Name="BackButton" Style="{StaticResource Pv.Button.Ghost}" Content="Voltar" Command="{Binding BackCommand}"
+    <Button x:Name="BackButton" Style="{StaticResource Pv.Button.Ghost}" Content="{loc:T Import_Voltar}" Command="{Binding BackCommand}"
             Visibility="{Binding IsOriginStep, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
-    <Button x:Name="ContinueButton" Grid.Column="2" Style="{StaticResource Pv.Button.Primary}" p:Ui.Icon="{StaticResource PvIcon.ArrowRight}" Content="Continuar"
+    <Button x:Name="ContinueButton" Grid.Column="2" Style="{StaticResource Pv.Button.Primary}" p:Ui.Icon="{StaticResource PvIcon.ArrowRight}" Content="{loc:T Import_Continuar}"
             Command="{Binding ContinueCommand}" Visibility="{Binding IsConfirmStep, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
     <Grid Grid.Column="2" Visibility="{Binding IsConfirmStep, Converter={StaticResource BooleanToVisibilityConverter}}">
      <Button x:Name="ImportButton" Style="{StaticResource Pv.Button.Primary}" p:Ui.Icon="{StaticResource PvIcon.Import}" Command="{Binding ImportCommand}"
-             AutomationProperties.Name="Importar palavras-passe" Visibility="{Binding IsImporting, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-      <views:BusyButtonContent Text="Importar palavras-passe" BusyText="A importar…" IsBusy="{Binding ImportCommand.IsBusyVisible}"/>
+             AutomationProperties.Name="{loc:T Import_ImportarPalavrasPasse}" Visibility="{Binding IsImporting, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+      <views:BusyButtonContent Text="{loc:T Import_ImportarPalavrasPasse}" BusyText="{loc:T Import_AImportar}" IsBusy="{Binding ImportCommand.IsBusyVisible}"/>
      </Button>
-     <Button x:Name="CancelImportButton" Style="{StaticResource Pv.Button.Secondary}" Content="Cancelar importação" Command="{Binding CancelCommand}"
-             AutomationProperties.Name="Cancelar importação" Visibility="{Binding IsImporting, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+     <Button x:Name="CancelImportButton" Style="{StaticResource Pv.Button.Secondary}" Content="{loc:T Import_CancelarImportacao}" Command="{Binding CancelCommand}"
+             AutomationProperties.Name="{loc:T Import_CancelarImportacao}" Visibility="{Binding IsImporting, Converter={StaticResource BooleanToVisibilityConverter}}"/>
     </Grid>
    </Grid>
   </Border>

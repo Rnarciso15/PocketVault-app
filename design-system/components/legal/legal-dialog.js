@@ -106,7 +106,7 @@ export function mountLegalDialog({ document: doc = globalThis.document, origin =
         body.replaceChildren(title, make("p", "legal-updated", document.updated), copy);
         body.scrollTop = 0;
         dialog.setAttribute("aria-labelledby", title.id);
-        dialog.dataset.legalDocument = name;
+        dialog.dataset.legalShown = name; // nunca «legalDocument»: o ouvinte global trata [data-legal-document] como gatilho e reabria o diálogo ao fechar
     };
 
     const onClosed = () => {

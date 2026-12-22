@@ -2,9 +2,11 @@
 // Copyright (c) 2026 Rodrigo Narciso
 // Diálogo de exportação: aviso de ficheiro sem cifra, formato e repetição da password principal.
 // A password só existe no campo e na chamada de `verify`; é apagada ao fechar. O bloqueio do cofre fecha o diálogo.
+import { setButtonBusy } from "./busy-button.js";
+import { t, tf } from "../i18n/i18n.js";
 
 const FORMATS = Object.freeze([
-    ["google", "Google / genérico", "name, url, username, password, note"],
+    ["google", t("Google / genérico"), "name, url, username, password, note"],
     ["bitwarden", "Bitwarden", "com pastas"],
     ["keepass", "KeePassXC", "com grupos"]
 ]);
@@ -24,10 +26,10 @@ export function createExportDialog(doc) {
             const form = doc.createElement("form");
             const title = doc.createElement("h2");
             title.id = "pv-export-title";
-            title.textContent = "Exportar as palavras-passe";
+            title.textContent = t("Exportar as passwords");
             const warning = doc.createElement("p");
             warning.id = "pv-export-warning";
-            warning.textContent = "O ficheiro CSV não é cifrado: quem o abrir lê todas as tuas palavras-passe. Não o abras numa folha de cálculo, guarda-o num sítio de confiança e apaga-o depois de importar no outro gestor.";
+            warning.textContent = t("O ficheiro CSV não é cifrado: quem o abrir lê as tuas passwords. Guarda-o num sítio de confiança e apaga-o depois de importar.");
             const group = doc.createElement("fieldset");
             const legend = doc.createElement("legend");
             legend.textContent = "Formato";
@@ -90,13 +92,13 @@ export function createExportDialog(doc) {
                 if (!password.value) { password.focus(); return; }
                 const typed = password.value;
                 password.value = "";
-                submit.disabled = true;
+                setButtonBusy(submit, true, t("A confirmar…"));
                 let ok = false;
                 try { ok = (await verify(typed)) === true; } catch { ok = false; }
                 if (finished) return;
-                submit.disabled = false;
+                setButtonBusy(submit, false);
                 if (!ok) {
-                    error.textContent = "Password principal incorreta. Nada foi exportado.";
+                    error.textContent = t("Password principal incorreta. Nada foi exportado.");
                     error.hidden = false;
                     password.focus();
                     return;

@@ -19,6 +19,10 @@ public sealed class CsvVaultImporter
 {
     public const int DefaultBatchSize = 200;
 
+    private const string UnrecognisedFormatMessage =
+        "Não reconheço o formato deste ficheiro. O PocketVault importa exportações CSV do Google Password " +
+        "Manager, das Passwords da Apple (iCloud), do Bitwarden e do KeePassXC. Exporta de novo a partir de uma dessas aplicações.";
+
     private readonly SessionVaultService _entries;
     private readonly IImportFileOpener _files;
     public CsvVaultImporter(SessionVaultService entries, IImportFileOpener files)
@@ -43,9 +47,7 @@ public sealed class CsvVaultImporter
         state.Length = stream.Length;
 
         if (!records.TryReadRecord() || !ImportColumnMap.TryDetect(records.Current, out var map))
-            throw new InvalidDataException(
-                "Não reconheço o formato deste ficheiro. O PocketVault importa exportações CSV do Google Password " +
-                "Manager, das Palavras-passe da Apple (iCloud), do Bitwarden e do KeePassXC. Exporta de novo a partir de uma dessas aplicações.");
+            throw new InvalidDataException(UnrecognisedFormatMessage);
 
         var written = new LastValue();
         var cancelled = false;
@@ -69,6 +71,75 @@ public sealed class CsvVaultImporter
         cancelled |= state.StoppedByCancellation && cancellationToken.IsCancellationRequested;
 
         return new ImportReport(map.Format, written.Value, duplicates, rejections.Count, state.CarriedTotp, cancelled, rejections);
+    }
+
+    /// <summary>Máximo de linhas guardadas na pré-visualização por estado (novas, duplicadas, inválidas); as contagens são sempre exatas.</summary>
+    public const int PreviewRowsPerStatus = 500;
+
+    /// <summary>
+    /// Lê o ficheiro e diz o que <see cref="ImportAsync"/> faria, sem escrever no cofre nem criar backup.
+    /// </summary>
+    /// <remarks>
+    /// Usa o mesmo mapeamento e a mesma regra de duplicados (site + utilizador, contra o cofre e contra linhas anteriores
+    /// do ficheiro). Só lê o cofre (projeções sem password). Das linhas guarda nome, utilizador e site; a password nunca
+    /// sai do mapeamento. O ficheiro é aberto só para leitura, uma vez, em fluxo.
+    /// </remarks>
+    public async Task<ImportPreview> PreviewAsync(IVaultSession session, string csvPath, int rowsPerStatus = PreviewRowsPerStatus, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentException.ThrowIfNullOrWhiteSpace(csvPath);
+        ArgumentOutOfRangeException.ThrowIfNegative(rowsPerStatus);
+
+        await using var stream = _files.OpenRead(csvPath);
+        using var text = new StreamReader(stream, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
+        using var records = new CsvRecordReader(text);
+        if (!records.TryReadRecord() || !ImportColumnMap.TryDetect(records.Current, out var map))
+            throw new InvalidDataException(UnrecognisedFormatMessage);
+
+        var seen = new HashSet<(string Host, string Username)>();
+        foreach (var projection in await _entries.ReadSessionProjectionsAsync(session, cancellationToken).ConfigureAwait(false))
+            if (projection.Host is not null) seen.Add(Key(projection.Host, projection.Username));
+
+        var rows = new List<ImportPreviewRow>();
+        int fresh = 0, duplicated = 0, invalid = 0, carriedTotp = 0, keptNew = 0, keptDuplicate = 0, keptInvalid = 0;
+        var truncated = false;
+
+        void Keep(ref int kept, ImportPreviewRow row)
+        {
+            if (kept < rowsPerStatus) { kept++; rows.Add(row); }
+            else truncated = true;
+        }
+
+        while (records.TryReadRecord())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var outcome = ImportRowMapper.Map(map, records.Current, records.RecordNumber);
+            if (outcome.CarriedTotp) carriedTotp++;
+
+            if (outcome.Rejection is not null || outcome.Entry is null)
+            {
+                invalid++;
+                Keep(ref keptInvalid, new ImportPreviewRow(records.RecordNumber, ImportPreviewStatus.Invalid, "", "", "", outcome.Rejection));
+                continue;
+            }
+
+            var entry = outcome.Entry;
+            var host = WebsiteAddress.Host(entry.Url);
+            // Igual ao ImportAsync: sem site resolvível não há chave e a linha entra sempre.
+            if (host is not null && !seen.Add(Key(host, entry.Username)))
+            {
+                duplicated++;
+                Keep(ref keptDuplicate, new ImportPreviewRow(records.RecordNumber, ImportPreviewStatus.Duplicate, entry.Name, entry.Username, host, null));
+            }
+            else
+            {
+                fresh++;
+                Keep(ref keptNew, new ImportPreviewRow(records.RecordNumber, ImportPreviewStatus.New, entry.Name, entry.Username, host ?? "", null));
+            }
+        }
+
+        rows.Sort((a, b) => a.RecordNumber.CompareTo(b.RecordNumber));
+        return new ImportPreview(map.Format, fresh, duplicated, invalid, carriedTotp, rows, truncated);
     }
 
     /// <summary>

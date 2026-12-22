@@ -135,6 +135,22 @@
     /* Interruptor (pv-switch): ~200 ms, curva suave com ligeiro desaceleramento final. */
     --motion-switch: var(--pv-motion-duration-attention);
     --motion-ease-switch: cubic-bezier(0.32, 0.72, 0, 1);
+    /* Pacote de animações discretas (150 a 250 ms): deslize lateral dos passos, folhas, cascata, abanar e visto.
+       Uma curva curta para tudo o que desliza; a mola só nos indicadores (passos e barra lateral). */
+    --motion-ease-slide: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --motion-ease-spring: var(--pv-motion-easing-elastic);
+    --motion-step: calc(var(--pv-motion-duration-attention) + 20ms);
+    --motion-step-indicator: calc(var(--pv-motion-duration-attention) + 120ms);
+    --motion-sheet-out: var(--pv-motion-duration-fast);
+    --motion-stagger: 20ms;
+    --motion-shake: var(--pv-motion-duration-base);
+    --motion-check: calc(var(--pv-motion-duration-attention) + 100ms);
+    --motion-pulse: 1800ms;
+    /* Pesquisa (100 ms), fade cruzado (120 ms), salto da estrela (mola) e progresso do envio: 0 ms com movimento reduzido. */
+    --motion-search-fade: 100ms;
+    --motion-crossfade: var(--pv-motion-duration-exit);
+    --motion-pop: var(--pv-motion-duration-attention);
+    --motion-progress: var(--pv-motion-duration-fast);
     /* Skeleton: brilho a deslizar, um ciclo de ~1,4 s. */
     --motion-skeleton: calc(var(--pv-motion-duration-slower) * 2.5);
     --shadow-drawer: var(--pv-shadow-drawer);
@@ -164,6 +180,17 @@
         --motion-layer-in: 0ms;
         --motion-layer-out: 0ms;
         --motion-switch: 0ms;
+        --motion-step: 0ms;
+        --motion-step-indicator: 0ms;
+        --motion-sheet-out: 0ms;
+        --motion-stagger: 0ms;
+        --motion-shake: 0ms;
+        --motion-check: 0ms;
+        --motion-pulse: 0ms;
+        --motion-search-fade: 0ms;
+        --motion-crossfade: 0ms;
+        --motion-pop: 0ms;
+        --motion-progress: 0ms;
     }
 }
 
@@ -189,4 +216,91 @@
     --warning: #7B4D00;
     --danger-text: #A21630;
     --info: #1F63D1;
+}
+
+/* Cofre em tema claro (segue o sistema ou a escolha nas Definições). Os diálogos estão no body, por isso é no <html>. */
+html[data-theme="light"] {
+    color-scheme: light;
+    --pv-color-accent-control-on: #1768C9;
+    --pv-color-accent-fill: #1768C9;
+    --pv-color-accent-fill-hover: #0F55A8;
+    --pv-color-accent-subtle: #E6EFFD;
+    --pv-color-accent-subtle-border: #A6C4F0;
+    --pv-color-accent-text: #1459B8;
+    --pv-color-focus-ring: #1F63D1;
+    --pv-color-border-control: #687C97;
+    --pv-color-border-default: #C9D5E5;
+    --pv-color-border-header: #C9D5E5;
+    --pv-color-border-hover: #465C77;
+    --pv-color-border-strong: #A6B7CB;
+    --pv-color-border-subtle: #D8E1ED;
+    --pv-color-surface-app-base: #F4F7FB;
+    --pv-color-surface-app-sidebar: #FFFFFF;
+    --pv-color-surface-app-level-1: #FFFFFF;
+    --pv-color-surface-app-level-2: #EDF2F8;
+    --pv-color-surface-app-level-3: #E2EAF4;
+    --pv-color-surface-page: #F4F7FB;
+    --pv-color-surface-primary: #FFFFFF;
+    --pv-color-surface-raised: #EDF2F8;
+    --pv-color-surface-field: #FFFFFF;
+    --pv-color-surface-selected: #DCE8FB;
+    --pv-color-surface-draft: #E6EFFD;
+    --pv-color-text-primary: #14253D;
+    --pv-color-text-secondary: #465C77;
+    --pv-color-text-tertiary: #526985;
+    --pv-color-text-footer: #465C77;
+    --pv-color-text-link: #1459B8;
+    --pv-color-text-link-hover: #0F55A8;
+    --pv-color-text-emphasis: #1459B8;
+    --pv-color-text-draft: #14253D;
+    --pv-color-status-success: #147846;
+    --pv-color-status-success-subtle: #E4F4EC;
+    --pv-color-status-warning: #7B4D00;
+    --pv-color-status-warning-subtle: #FFF4DB;
+    --pv-color-status-warning-border: #E3C47A;
+    --pv-color-status-danger: #A21630;
+    --pv-color-status-danger-subtle: #FDECEF;
+    --pv-color-status-info: #1F63D1;
+    --pv-color-status-info-subtle: #E6EFFD;
+    --pv-color-alpha-blue-14: rgb(31 99 209 / 0.12);
+    --pv-color-alpha-white-055: rgb(20 37 61 / 0.05);
+    --pv-color-alpha-scroll-thumb: #687C97;
+    --pv-color-scroll-thumb: #687C97;
+    --pv-color-surface-scrim: rgb(20 37 61 / 0.4);
+    --text-disabled: #687C97;
+    --accent-border: rgb(20 89 184 / 0.35);
+    --focus-glow: rgb(31 99 209 / 0.16);
+    --danger-border: rgb(162 22 48 / 0.35);
+    --danger-subtle: rgb(162 22 48 / 0.08);
+    --inner-highlight: rgb(255 255 255 / 0.6);
+    --shadow-color: rgb(20 37 61 / 0.14);
+    --scrim: rgb(20 37 61 / 0.4);
+    --hue-1: #1459B8;
+    --hue-2: #10703F;
+    --hue-3: #B01E3A;
+    --hue-4: #0B6391;
+    --hue-5: #835500;
+    --hue-6: #0B6E66;
+    --hue-7: #A5460C;
+    --hue-8: #8A2BB5;
+}
+
+/* «Animações reduzidas» escolhidas no cofre: o mesmo que a preferência do sistema. */
+html[data-motion="reduced"], html[data-motion="reduced"] :is(.pv-page, .account-page) {
+    --motion-hover: 0ms;
+    --motion-enter: 0ms;
+    --motion-layer-in: 0ms;
+    --motion-layer-out: 0ms;
+    --motion-switch: 0ms;
+    --motion-step: 0ms;
+    --motion-step-indicator: 0ms;
+    --motion-sheet-out: 0ms;
+    --motion-stagger: 0ms;
+    --motion-shake: 0ms;
+    --motion-check: 0ms;
+    --motion-pulse: 0ms;
+    --motion-search-fade: 0ms;
+    --motion-crossfade: 0ms;
+    --motion-pop: 0ms;
+    --motion-progress: 0ms;
 }

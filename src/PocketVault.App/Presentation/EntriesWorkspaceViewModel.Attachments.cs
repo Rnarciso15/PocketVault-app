@@ -5,6 +5,7 @@ using System.IO;
 using PocketVault.Core.Cryptography;
 using PocketVault.Core.Documents;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -34,7 +35,7 @@ public sealed partial class EntriesWorkspaceViewModel
     public bool ShowAttachmentSkeleton => AttachmentLoading.IsVisible && Attachments.Count == 0;
     public bool HasAttachments => Attachments.Count != 0;
     public bool HasAvailableAttachments => AvailableAttachments.Count != 0;
-    public string AttachmentGuidance => _selectedEntry is null ? "Guarda a palavra-passe antes de adicionar anexos." : HasAttachments ? "Remover a associação mantém o ficheiro no cofre." : "Ainda não há anexos. Adiciona um ficheiro ou escolhe um documento do cofre.";
+    public string AttachmentGuidance => _selectedEntry is null ? Loc.Get("EntriesWorkspaceAttachments_GuardaAPalavraPasseAntes") : HasAttachments ? Loc.Get("EntriesWorkspaceAttachments_RemoverAAssociacaoMantemO") : Loc.Get("EntriesWorkspaceAttachments_AindaNaoHaAnexosAdiciona");
     public string AttachmentStatus { get => _attachmentStatus; private set => Set(ref _attachmentStatus, value); }
     public AsyncRelayCommand ImportAttachmentCommand { get; private set; } = null!;
     public AsyncRelayCommand ChooseExistingAttachmentCommand { get; private set; } = null!;
@@ -57,7 +58,7 @@ public sealed partial class EntriesWorkspaceViewModel
             foreach (var item in documents.Where(item => !item.Document.Links.Contains(context.EntryId))) AvailableAttachments.Add(item);
             ExistingAttachment = null;
             NotifyAttachments();
-            SetAttachmentStatus(AvailableAttachments.Count == 0 ? "Não há outros documentos para associar." : "Escolhe o documento e confirma a associação.");
+            SetAttachmentStatus(AvailableAttachments.Count == 0 ? Loc.Get("EntriesWorkspaceAttachments_NaoHaOutrosDocumentosPara") : Loc.Get("EntriesWorkspaceAttachments_EscolheODocumentoEConfirma"));
         }), _ => CanManageAttachments);
         LinkAttachmentCommand = new(_ => RunAttachmentAsync(async context =>
         {
@@ -66,13 +67,13 @@ public sealed partial class EntriesWorkspaceViewModel
             await _attachmentGateway.LinkToEntryAsync(item.Document, context.EntryId, context.Token);
             if (!IsCurrent(context)) return;
             AvailableAttachments.Clear(); ExistingAttachment = null;
-            if (await LoadAttachmentsAsync(context)) SetAttachmentStatus("✓ Documento associado à palavra-passe.");
+            if (await LoadAttachmentsAsync(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_DocumentoAssociadoAPalavraPasse"));
         }), _ => CanManageAttachments && ExistingAttachment is not null);
         UnlinkAttachmentCommand = new(item => RunAttachmentAsync(async context =>
         {
             if (item is not DocumentListItem attachment || !Attachments.Contains(attachment)) return;
             await _attachmentGateway.UnlinkFromEntryAsync(attachment.Document, context.EntryId, context.Token);
-            if (await LoadAttachmentsAsync(context)) SetAttachmentStatus("✓ Associação removida. O ficheiro continua no cofre.");
+            if (await LoadAttachmentsAsync(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_AssociacaoRemovidaOFicheiroContinua"));
         }), _ => CanManageAttachments);
         OpenAttachmentCommand = new(item => RunAttachmentAsync(context => OpenAttachmentAsync(context, item as DocumentListItem)), _ => CanManageAttachments);
         ExportAttachmentCommand = new(item => RunAttachmentAsync(context => ExportAttachmentAsync(context, item as DocumentListItem)), _ => CanManageAttachments);
@@ -118,10 +119,10 @@ public sealed partial class EntriesWorkspaceViewModel
             NotifyAttachments();
             return true;
         }
-        catch (OperationCanceledException) { if (IsCurrent(context)) SetAttachmentStatus("Leitura dos anexos cancelada."); }
+        catch (OperationCanceledException) { if (IsCurrent(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_LeituraDosAnexosCancelada")); }
         catch (VaultLockedException) { }
         catch (Exception exception) when (IsAttachmentFailure(exception))
-        { if (IsCurrent(context)) SetAttachmentStatus("Não foi possível carregar os anexos. Tenta abrir a palavra-passe novamente."); }
+        { if (IsCurrent(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_NaoFoiPossivelCarregarOs")); }
         finally { if (IsCurrent(context)) IsAttachmentLoading = false; }
         return false;
     }
@@ -136,34 +137,34 @@ public sealed partial class EntriesWorkspaceViewModel
         }
         IsAttachmentBusy = true;
         try { await operation(context); }
-        catch (OperationCanceledException) { if (IsCurrent(context)) SetAttachmentStatus("Operação de anexo cancelada."); }
+        catch (OperationCanceledException) { if (IsCurrent(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_OperacaoDeAnexoCancelada")); }
         catch (VaultLockedException) { }
         catch (VaultConcurrencyException)
         {
             if (!IsCurrent(context)) return;
             AvailableAttachments.Clear(); ExistingAttachment = null;
             var refreshed = await LoadAttachmentsAsync(context);
-            if (IsCurrent(context)) SetAttachmentStatus(refreshed ? "O documento mudou entretanto. A lista foi atualizada; escolhe o documento de novo e tenta novamente." : "O documento mudou entretanto e não foi possível atualizar a lista. Abre a palavra-passe novamente.");
+            if (IsCurrent(context)) SetAttachmentStatus(refreshed ? Loc.Get("EntriesWorkspaceAttachments_ODocumentoMudouEntretantoA") : Loc.Get("EntriesWorkspaceAttachments_ODocumentoMudouEntretantoE"));
         }
         catch (Exception exception) when (IsAttachmentFailure(exception))
-        { if (IsCurrent(context)) SetAttachmentStatus("Não foi possível concluir a operação de anexo."); }
+        { if (IsCurrent(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_NaoFoiPossivelConcluirA")); }
         finally { if (IsCurrent(context)) IsAttachmentBusy = false; }
     }
 
     private async Task ImportAttachmentAsync(AttachmentContext context)
     {
-        var path = _attachmentPicker.PickToImport("Escolher ficheiro para anexar à palavra-passe");
+        var path = _attachmentPicker.PickToImport(Loc.Get("EntriesWorkspaceAttachments_EscolherFicheiroParaAnexarA"));
         if (string.IsNullOrEmpty(path) || !IsCurrent(context)) return;
         if (!_attachmentGateway.IsActivated)
         {
-            if (!await _dialogs.ConfirmAsync("Guardar documentos atualiza o formato deste cofre. Versões antigas do PocketVault poderão deixar de o abrir. É uma alteração única.", "Ativar documentos neste cofre?", "Ativar documentos") || !IsCurrent(context)) return;
-            var password = await _dialogs.RequestMasterPasswordAsync("A atualização do formato precisa da palavra-passe principal deste cofre.");
+            if (!await _dialogs.ConfirmAsync(Loc.Get("DocumentsTransfer_GuardarDocumentosAtualizaOFormato"), Loc.Get("DocumentsTransfer_AtivarDocumentosNesteCofre"), Loc.Get("DocumentsTransfer_AtivarDocumentos")) || !IsCurrent(context)) return;
+            var password = await _dialogs.RequestMasterPasswordAsync(Loc.Get("DocumentsTransfer_AAtualizacaoDoFormatoPrecisa"));
             if (string.IsNullOrEmpty(password) || !IsCurrent(context)) return;
             await _attachmentGateway.ActivateAsync(password, context.Token);
             if (!IsCurrent(context)) return;
         }
-        await _attachmentGateway.ImportForEntryAsync(context.EntryId, path, AttachmentProgress(context, "A guardar"), context.Token);
-        if (await LoadAttachmentsAsync(context)) SetAttachmentStatus("✓ Ficheiro anexado à palavra-passe.");
+        await _attachmentGateway.ImportForEntryAsync(context.EntryId, path, AttachmentProgress(context, Loc.Get("Documents_AGuardar")), context.Token);
+        if (await LoadAttachmentsAsync(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_FicheiroAnexadoAPalavraPasse"));
     }
 
     private bool CheckAttachment(AttachmentContext context, DocumentListItem? item)
@@ -172,9 +173,9 @@ public sealed partial class EntriesWorkspaceViewModel
         if (item.IsUsable) return true;
         SetAttachmentStatus(item.Availability switch
         {
-            DocumentAvailability.Missing => "O ficheiro não está neste dispositivo. Recupera-o de uma cópia de segurança.",
-            DocumentAvailability.Truncated => "O ficheiro está incompleto. Recupera-o de uma cópia de segurança.",
-            _ => "O ficheiro não pôde ser lido."
+            DocumentAvailability.Missing => Loc.Get("EntriesWorkspaceAttachments_OFicheiroNaoEstaNeste"),
+            DocumentAvailability.Truncated => Loc.Get("EntriesWorkspaceAttachments_OFicheiroEstaIncompletoRecupera"),
+            _ => Loc.Get("EntriesWorkspaceAttachments_OFicheiroNaoPodeSer")
         });
         return false;
     }
@@ -185,20 +186,20 @@ public sealed partial class EntriesWorkspaceViewModel
         var refusal = ShellExecutePolicy.Classify(item!.FileName);
         if (refusal != ShellExecuteRefusal.None)
         {
-            await _dialogs.InformAsync($"Este ficheiro não se abre daqui. {ShellExecutePolicy.Explain(refusal)} Podes guardar uma cópia e decidir a partir daí.", "Este ficheiro não se abre daqui");
+            await _dialogs.InformAsync(Loc.Get("EntriesWorkspaceAttachments_EsteFicheiroNaoSeAbre", ShellExecuteExplanation.For(refusal)), Loc.Get("Documents_EsteFicheiroNaoSeAbre"));
             return;
         }
         var decision = await _dialogs.AskAboutOpeningOutsideAsync(item.FileName);
         if (!IsCurrent(context) || decision == OpenOutsideDecision.Cancel) return;
         if (decision == OpenOutsideDecision.Export) { await ExportAttachmentAsync(context, item); return; }
         await _attachmentGateway.OpenOutsideAsync(item.Document, context.Token);
-        if (IsCurrent(context)) SetAttachmentStatus("Ficheiro aberto fora do cofre. A cópia temporária é apagada quando o programa a largar.");
+        if (IsCurrent(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_FicheiroAbertoForaDoCofre"));
     }
 
     private async Task ExportAttachmentAsync(AttachmentContext context, DocumentListItem? item)
     {
         if (!CheckAttachment(context, item)) return;
-        if (!await _dialogs.ConfirmAsync("A cópia vai ser gravada em claro, fora do PocketVault. A partir daí deixa de estar protegida pelo cofre.", "Guardar uma cópia fora do cofre?", "Escolher destino") || !IsCurrent(context)) return;
+        if (!await _dialogs.ConfirmAsync(Loc.Get("EntriesWorkspaceAttachments_ACopiaVaiSerGravada"), Loc.Get("EntriesWorkspaceAttachments_GuardarUmaCopiaForaDo"), Loc.Get("Documents_EscolherDestino")) || !IsCurrent(context)) return;
         var destination = _attachmentPicker.PickExportDestination(item!.FileName);
         if (string.IsNullOrEmpty(destination) || !IsCurrent(context)) return;
         var overwrite = false;
@@ -206,17 +207,17 @@ public sealed partial class EntriesWorkspaceViewModel
         {
             try
             {
-                await _attachmentGateway.ExportAsync(item.Document, destination, overwrite, AttachmentProgress(context, "A exportar"), context.Token);
-                if (IsCurrent(context)) SetAttachmentStatus("✓ Cópia guardada fora do cofre.");
+                await _attachmentGateway.ExportAsync(item.Document, destination, overwrite, AttachmentProgress(context, Loc.Get("Documents_AExportar2")), context.Token);
+                if (IsCurrent(context)) SetAttachmentStatus(Loc.Get("EntriesWorkspaceAttachments_CopiaGuardadaForaDoCofre"));
                 return;
             }
             catch (DocumentExportConflictException)
             {
-                overwrite = await _dialogs.ConfirmAsync("Já existe um ficheiro nesse destino.", "Substituir o ficheiro?", "Substituir");
+                overwrite = await _dialogs.ConfirmAsync(Loc.Get("EntriesWorkspaceAttachments_JaExisteUmFicheiroNesse"), Loc.Get("Documents_SubstituirOFicheiro"), Loc.Get("Notes_Substituir"));
                 if (!IsCurrent(context)) return;
                 if (overwrite) continue;
                 destination = _attachmentPicker.PickExportDestination(item.FileName);
-                if (string.IsNullOrEmpty(destination)) { SetAttachmentStatus("Exportação cancelada."); return; }
+                if (string.IsNullOrEmpty(destination)) { SetAttachmentStatus(Loc.Get("Documents_ExportacaoCancelada")); return; }
             }
         }
     }

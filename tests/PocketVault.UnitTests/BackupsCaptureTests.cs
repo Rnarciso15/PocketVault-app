@@ -86,7 +86,7 @@ public sealed class BackupsCaptureTests
             {
                 WpfTestHost.Pump(fixture.UnlockAsync());
                 fixture.Shell.Workspace.PwnedChecker = new PocketVault.Application.Security.PwnedPasswordChecker(new NullRange());
-                WpfTestHost.Pump(fixture.Shell.NavigateAsync("Palavras-passe"));
+                WpfTestHost.Pump(fixture.Shell.NavigateAsync("Passwords"));
                 WpfTestHost.Pump(fixture.Shell.Workspace.NewEntryAsync());
                 fixture.Shell.Workspace.Draft.Name = "Exemplo"; fixture.Shell.Workspace.Draft.Password = "password";
                 window.Show(); window.UpdateLayout(); WpfTestHost.Settle();

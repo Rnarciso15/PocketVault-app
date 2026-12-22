@@ -228,21 +228,21 @@ internal static class AccountAuthEndpoints
             AppendSessionCookie(context, signedIn.Value.Token, signedIn.Value.Session);
             var identity = await identities.FindByAccountIdAsync(signedIn.Value.Session.AccountId, ct);
             if (identity?.EmailNormalized is not null)
-                await emails.RequestVerificationAsync(identity.EmailNormalized, ct);
+                await emails.RequestVerificationAsync(identity.EmailNormalized, RequestLanguage(context, request.Language), ct);
             context.Response.Headers.CacheControl = "no-store";
             return Results.NoContent();
         }).RequirePocketVaultAntiforgery().RequireRateLimiting("auth");
 
         // Só a sessão identifica a conta: o corpo é ignorado. Um email enviado por um anónimo fazia trabalho diferente
         // (transação e outbox) consoante a conta existisse, um oráculo temporal; sem email no pedido não há o que distinguir.
-        app.MapPost("/api/auth/email/verification/resend", async (HttpContext context,
+        app.MapPost("/api/auth/email/verification/resend", async (EmailVerificationResendRequest? request, HttpContext context,
             IAccountIdentityStore identities, AccountEmailService emails, AccountRequestThrottle throttle, CancellationToken ct) =>
         {
             var accountId = WebAuthKeys.IsWebCookie(context) ? context.Items[WebAuthKeys.AuthenticatedAccountId] as Guid? : null;
             var identity = accountId is Guid id ? await identities.FindByAccountIdAsync(id, ct) : null;
             // Limite por conta além do arrefecimento de 1 minuto do armazenamento; excedido, descarta com o mesmo 202.
             if (identity?.EmailNormalized is { } email && throttle.TryAcquireVerificationResend(identity.AccountId))
-                await emails.RequestVerificationAsync(email, ct);
+                await emails.RequestVerificationAsync(email, RequestLanguage(context, request?.Language), ct);
             context.Response.Headers.CacheControl = "no-store";
             return Results.Accepted();
         }).RequirePocketVaultAntiforgery().RequireRateLimiting("auth");
@@ -416,17 +416,25 @@ internal static class AccountAuthEndpoints
         context.Response.Cookies.Append(WebAuthKeys.SessionCookie, token, WebAuthKeys.SessionCookieOptions(session.ExpiresUtc));
 
     private static EmailLanguage ParseEmailLanguage(string? language) => EmailLanguages.FromLocale(language);
+    /// <summary>Idioma pedido pelo browser (corpo ou, na falta dele, o primeiro Accept-Language). Nada disto é guardado.</summary>
+    private static EmailLanguage RequestLanguage(HttpContext context, string? explicitLanguage)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitLanguage)) return ParseEmailLanguage(explicitLanguage);
+        var first = context.Request.Headers.AcceptLanguage.ToString().Split(',', ';')[0];
+        return ParseEmailLanguage(first);
+    }
 }
 
 internal sealed record AccountRegistrationRequest(string? Email, string? Password, string? BootstrapCode = null,
     string? CurrentTotpCode = null, string? RecoveryCode = null, string? InviteCode = null, bool? Academic = null, string? FirstName = null, string? LastName = null);
 internal sealed record ProfileNameRequest(string? FirstName, string? LastName);
-internal sealed record AccountRegistrationConfirmRequest(Guid RegistrationId, Guid EnrollmentId, string? Code);
+internal sealed record AccountRegistrationConfirmRequest(Guid RegistrationId, Guid EnrollmentId, string? Code, string? Language = null);
 internal sealed record PasswordLoginRequest(string? Email, string? Password);
 internal sealed record AccountTotpLoginRequest(Guid ChallengeId, string? Code);
 internal sealed record AccountRecoveryLoginRequest(Guid ChallengeId, string? Code);
 internal sealed record AccountRecoveryCodesRequest(string? TotpCode);
 internal sealed record EmailChangeRequest(string? CurrentPassword, string? NewEmail, string? TotpCode, string? RecoveryCode);
 internal sealed record EmailTokenRequest(string? Token);
+internal sealed record EmailVerificationResendRequest(string? Language);
 internal sealed record PasswordResetRequest(string? Email, string? Language);
 internal sealed record PasswordResetCompletionRequest(string? Token, string? NewPassword, string? Language);

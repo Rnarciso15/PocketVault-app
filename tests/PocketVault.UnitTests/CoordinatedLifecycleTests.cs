@@ -166,7 +166,7 @@ public sealed class CoordinatedLifecycleTests
         Assert.Equal(1, inner.MaximumConcurrent);
     }
 
-    private static LoginEntry Entry() => new(Guid.Empty, "Synthetic", "synthetic-user", "synthetic-palavra-passe", "", "", null, [], false, 0);
+    private static LoginEntry Entry() => new(Guid.Empty, "Synthetic", "synthetic-user", "synthetic-password", "", "", null, [], false, 0);
 
     private static VaultAccess CreateAccess()
     {

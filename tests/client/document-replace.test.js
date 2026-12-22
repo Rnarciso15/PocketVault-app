@@ -90,7 +90,7 @@ test("substituir envia o conteúdo novo antes do update e nunca toca no registo 
     assert.doesNotMatch(body, /\.abort\(/);
     assert.doesNotMatch(body, /newContentId|committed/);
     // finishDocumentEdit mostra o aviso visível com noticeDocument(message, true)
-    assert.match(body, /finishDocumentEdit\(replaced, "Conteúdo substituído\."\)/);
+    assert.match(body, /finishDocumentEdit\(replaced, t\("Conteúdo substituído\."\)\)/);
     assert.match(body, /replacingDocument/);
     // o documento mostrado só muda no ramo de sucesso
     assert.equal(body.split("finishDocumentEdit(").length - 1, 1);
@@ -120,14 +120,14 @@ test("guardas após os awaits, aviso pós-commit, F2/edição bloqueados e simet
     // os awaits depois do envio (cifra e update) são guardados; não há consulta fresca antes do update
     assert.equal(body.split("if (!applicable()) { stale(); return; }").length - 1, 2);
     const afterUpdate = body.slice(body.indexOf("await documentsClient.update("), body.indexOf("} catch (error)"));
-    assert.match(afterUpdate, /if \(applicable\(\)\) \{ finishDocumentEdit\(replaced, "Conteúdo substituído\."\); return; \}/);
+    assert.match(afterUpdate, /if \(applicable\(\)\) \{ finishDocumentEdit\(replaced, t\("Conteúdo substituído\."\)\); return; \}/);
     assert.equal(body.split("finishDocumentEdit(").length - 1, 1);
     const merge = afterUpdate.slice(afterUpdate.indexOf("return; }") );
     assert.match(merge, /documents = byFileName\(/);
     assert.match(merge, /renderList\(/);
-    assert.match(merge, /documentNoticeShow\("Conteúdo substituído\."\)/);
+    assert.match(merge, /documentNoticeShow\(t\("Conteúdo substituído\."\)\)/);
     assert.doesNotMatch(merge, /showDocument\(|selectedDocument =|closeDrawer|clearDrawer/);
-    assert.match(body, /documentNoticeShow\("O conteúdo foi enviado, mas o documento mudou entretanto\./);
+    assert.match(body, /documentNoticeShow\(t\("O documento mudou entretanto\./);
     assert.match(body, /e\.documentEdit\.disabled = true/);
     assert.match(body, /e\.newButton\.disabled = true/);
     assert.match(body, /replaceController/);

@@ -136,6 +136,21 @@
     [data-busy] > .pv-spinner { animation: none; }
 }
 
+/* Variante para qualquer botão de ação (padrão único de «a decorrer»): o anel herda a cor do texto do botão. */
+.pv-spinner--inline {
+    flex: 0 0 auto;
+    border-color: var(--border-strong);
+    border-top-color: currentColor;
+}
+
+[data-busy]:not(.pv-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+}
+
+
 .pv-iconbutton {
     position: relative;
     display: inline-flex;

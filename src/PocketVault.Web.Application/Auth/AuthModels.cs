@@ -6,7 +6,7 @@ public enum AccountStatus : short { Active = 1, Disabled = 2 }
 public enum VaultRole : short { Owner = 1, Member = 2 }
 public enum EncryptedVaultRecordType : short { VaultEntry = 1, VaultNote = 2, VaultDocument = 3 }
 
-public sealed record AuthSession(Guid AccountId, DateTimeOffset ExpiresUtc);
+public sealed record AuthSession(Guid AccountId, DateTimeOffset ExpiresUtc, DateTimeOffset? CreatedUtc = null);
 public sealed record DesktopClientSession(Guid ClientId, Guid AccountId, Guid VaultId, DateTimeOffset ExpiresUtc);
 public sealed record DesktopClientSummary(Guid ClientId, Guid VaultId, string DisplayName, DateTimeOffset CreatedUtc,
     DateTimeOffset ExpiresUtc, DateTimeOffset? RevokedUtc);

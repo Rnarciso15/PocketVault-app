@@ -29,7 +29,7 @@ public sealed class EntryDetailPresentationTests
         Assert.True(detail.HasValidWebsite);
         Assert.Equal("Pessoal", detail.Folder);
         Assert.True(detail.IsFavorite);
-        Assert.DoesNotContain(typeof(EntryDetail).GetProperties(), property => property.Name.Contains("Palavra-passe", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(typeof(EntryDetail).GetProperties(), property => property.Name.Contains("Password", StringComparison.OrdinalIgnoreCase));
         Assert.False(fixture.Shell.Favorites.IsPasswordRevealed);
         Assert.Empty(fixture.Shell.Favorites.RevealedPassword);
     }
@@ -104,7 +104,7 @@ public sealed class EntryDetailPresentationTests
         Assert.True(fixture.Shell.Favorites.IsPasswordCopied);
         var toast = fixture.Shell.Toasts.Current;
         Assert.NotNull(toast);
-        Assert.Equal("Palavra-passe copiada", toast.Title);
+        Assert.Equal("Password copiada", toast.Title);
         Assert.Equal("limpa em 30 s", toast.Detail);
         Assert.True(toast.ShowsProgress);
         Assert.False(fixture.Shell.Favorites.IsPasswordRevealed);

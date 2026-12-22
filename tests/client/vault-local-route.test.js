@@ -14,8 +14,8 @@ test("local vault route advertises browser-profile persistence and no public nav
     assert.ok(markup.includes('@page "/vault-local"'));
     assert.ok(markup.includes('data-vault-local="@(IsLocalRoute ? "true" : "false")"'));
     assert.ok(markup.includes("data-vault-local-banner"));
-    assert.match(markup, /perfil deste browser/i);
-    assert.match(markup, /não existe cópia de segurança/i);
+    assert.match(markup, /neste browser/i);
+    assert.match(markup, /sem cópia de segurança/i);
     assert.doesNotMatch(markup, /href="\/vault-local"/);
 });
 

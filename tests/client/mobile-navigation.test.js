@@ -17,7 +17,7 @@ test("labels collapse below 480px while the existing accessible names remain in 
     assert.match(shellCss, /@media\s*\(max-width:\s*480px\)[\s\S]*?\.pv-rail__label\s*\{\s*display:\s*none;/);
 
     const vault = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Vault.razor", import.meta.url), "utf8");
-    for (const label of ["Palavras-passe", "Favoritos", "Pastas", "Notas", "Documentos", "Conta e definições", "Ajuda", "Bloquear"])
+    for (const label of ["Passwords", "Favoritos", "Pastas", "Notas", "Documentos", "Conta e definições", "Ajuda", "Bloquear"])
         assert.ok(vault.includes(`aria-label="${label}"`), `Missing accessible navigation name: ${label}`);
 });
 
@@ -62,8 +62,8 @@ test("bottom rail and fullscreen drawer clear lateral safe areas", async () => {
 test("a barra inferior mostra ícones da barra lateral com rótulo visível, alvo mínimo e separador ativo reforçado", async () => {
     const vault = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Vault.razor", import.meta.url), "utf8");
     const nav = vault.slice(vault.indexOf('<nav class="pv-mobile-nav"'), vault.indexOf("</nav>", vault.indexOf('<nav class="pv-mobile-nav"')));
-    // Mesmos ícones da barra lateral: grid (Palavras-passe), star (Favoritos) e more (Mais), com o rótulo em texto.
-    assert.match(nav, /data-vault-mobile-nav="entries"><span data-pv-icon="key" aria-hidden="true"><\/span><span class="pv-mobile-nav__label">Palavras-passe<\/span>/);
+    // Mesmos ícones da barra lateral: grid (Passwords), star (Favoritos) e more (Mais), com o rótulo em texto.
+    assert.match(nav, /data-vault-mobile-nav="entries"><span data-pv-icon="key" aria-hidden="true"><\/span><span class="pv-mobile-nav__label">Passwords<\/span>/);
     assert.match(nav, /data-vault-mobile-nav="favorites"><span data-pv-icon="star" aria-hidden="true"><\/span><span class="pv-mobile-nav__label">Favoritos<\/span>/);
     assert.match(nav, /<summary><span data-pv-icon="more" aria-hidden="true"><\/span><span class="pv-mobile-nav__label">Mais<\/span><\/summary>/);
     assert.match(vault, /data-vault-nav="entries"[^>]*><span data-pv-icon="key"/);
@@ -110,7 +110,7 @@ test("o favorito é uma estrela interativa com aria-pressed, alvo mínimo e tran
 test("o menu Mais mostra um ícone da barra lateral em cada item", async () => {
     const vault = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Vault.razor", import.meta.url), "utf8");
     const menu = vault.slice(vault.indexOf('<div class="pv-mobile-menu">'), vault.indexOf("</details>", vault.indexOf('<div class="pv-mobile-menu">')));
-    for (const [icon, label] of [["folder", "Pastas"], ["note", "Notas"], ["document", "Documentos"], ["account", "Conta e definições"], ["check", "Primeiros passos"], ["help", "Ajuda"], ["chat", "Avaliar o PocketVault"], ["lock", "Bloquear"]])
+    for (const [icon, label] of [["folder", "Pastas"], ["note", "Notas"], ["document", "Documentos"], ["account", "Conta e definições"], ["check", "Primeiros passos"], ["help", "Ajuda"], ["pencil", "Avaliar o PocketVault"], ["lock", "Bloquear"]])
         assert.match(menu, new RegExp(`<span data-pv-icon="${icon}" aria-hidden="true"></span>${label}<`), label);
 });
 

@@ -2,6 +2,8 @@
 // Copyright (c) 2026 Rodrigo Narciso
 using System.ComponentModel;
 using System.Windows;
+using PocketVault.App.Localization;
+using PocketVault.App.Presentation;
 
 namespace PocketVault.App.Views;
 
@@ -9,6 +11,7 @@ public partial class RecoveryKitSetupView : System.Windows.Controls.UserControl
 {
     private Presentation.RecoveryKitViewModel? _viewModel;
     private bool _confirming;
+    private int _shownStep;
 
     public RecoveryKitSetupView()
     {
@@ -23,7 +26,7 @@ public partial class RecoveryKitSetupView : System.Windows.Controls.UserControl
         };
         IsVisibleChanged += (_, _) =>
         {
-            if (!IsVisible) { ClearPasswordBoxes(); return; }
+            if (!IsVisible) { ClearPasswordBoxes(); _shownStep = 0; return; }
             Dispatcher.BeginInvoke(new Action(() => CurrentPassword.Focus()), System.Windows.Threading.DispatcherPriority.Input);
         };
     }
@@ -59,13 +62,19 @@ public partial class RecoveryKitSetupView : System.Windows.Controls.UserControl
     {
         if (_viewModel is null) return;
         var step = Step;
-        StepLabel.Text = $"Passo {step} de 3";
-        StepTitle.Text = step switch { 1 => "Cria o kit de recuperação", 2 => "Guarda o código", _ => "Confirma o código" };
+        StepLabel.Text = Loc.Get("RecoveryKit_Passo0De3", step);
+        StepTitle.Text = step switch { 1 => Loc.Get("RecoveryKitSetup_CriaOKitDeRecuperacao2"), 2 => Loc.Get("RecoveryKit_GuardaOCodigo"), _ => Loc.Get("RecoveryKit_ConfirmaOCodigo") };
         Intro.Visibility = step == 1 ? Visibility.Visible : Visibility.Collapsed;
         Step1.Visibility = step == 1 ? Visibility.Visible : Visibility.Collapsed;
         Step2.Visibility = step == 2 ? Visibility.Visible : Visibility.Collapsed;
         Step3.Visibility = step == 3 ? Visibility.Visible : Visibility.Collapsed;
-        NextButton.Content = step switch { 1 => "Criar código", 2 => "Continuar", _ => "Ativar kit" };
+        // Deslize lateral entre passos (220 ms, sentido conforme avançar/recuar); Refresh corre muitas vezes, só uma mudança real anima.
+        if (step != _shownStep)
+        {
+            Choreography.StepIn(step == 1 ? Step1 : step == 2 ? Step2 : Step3, _shownStep, step);
+            _shownStep = step;
+        }
+        NextButton.Content = step switch { 1 => Loc.Get("RecoveryKit_CriarCodigo"), 2 => Loc.Get("Import_Continuar"), _ => Loc.Get("RecoveryKit_AtivarKit") };
         System.Windows.Automation.AutomationProperties.SetName(NextButton, (string)NextButton.Content);
         NextButton.IsEnabled = step switch
         {

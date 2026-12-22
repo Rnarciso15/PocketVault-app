@@ -4,22 +4,24 @@
 // restritiva). Todo o texto de contas alheias entra por textContent. As credenciais recebidas só existem em memória enquanto o painel
 // está aberto e são limpas ao bloquear o cofre. Funcionalidade desligada por omissão no servidor (PocketVault:Sharing:Enabled).
 import { LOCK_EVENT } from "./password-visibility.js";
+import { withBusyButton } from "./busy-button.js";
 
 const TEXT = {
     pt: {
         share: "Partilhar", shareTitle: "Partilhar credencial", overview: "Partilhas", close: "Fechar", cancel: "Cancelar", working: "A processar…",
+        tabReceived: "Recebidas", tabSent: "Enviadas",
         contactCode: "Código de contacto da pessoa", contactCodeHelp: "Pede à pessoa o código de contacto dela (em Partilhas) por um canal que já conheces: em pessoa, por chamada ou numa mensagem que reconheças.",
         find: "Procurar", safetyNumber: "Número de segurança", safetyHelp: "Compara estes 60 dígitos com a pessoa, por outro canal (em pessoa ou por chamada). Têm de ser exatamente iguais nos dois lados.",
         verifyCheck: "Comparei o número de segurança com a pessoa e é igual", confirmIdentity: "Confirmar identidade", stateUnverified: "Por verificar", stateVerified: "Verificada", stateChanged: "Identidade alterada",
         changedBlock: "A identidade criptográfica desta pessoa mudou desde a última verificação. Pode ser uma reinstalação ou rotação legítima, mas também uma tentativa de substituição. Novas partilhas estão bloqueadas até verificares de novo o número de segurança por outro canal.",
         unverifiedBlock: "Antes da primeira partilha tens de verificar a identidade desta pessoa. O servidor não prova quem ela é.",
         validity: "Validade", noExpiry: "Sem expiração", days7: "7 dias", days30: "30 dias",
-        shareSummary: (name, who) => `Vais partilhar «${name}» (utilizador e palavra-passe) com a conta ${who}. A pessoa poderá ver e usar a credencial. Podes revogar a partilha, mas não podes apagar cópias que a pessoa já tenha feito.`,
+        shareSummary: (name, who) => `Vais partilhar «${name}» (utilizador e password) com a conta ${who}. A pessoa poderá ver e usar a credencial. Podes revogar a partilha, mas não podes apagar cópias que a pessoa já tenha feito.`,
         shareNow: "Partilhar agora", shared: "Partilha enviada. Fica pendente até a pessoa a aceitar.",
         myCode: "O meu código de contacto", copy: "Copiar", copied: "Copiado", received: "Partilhados comigo", sent: "Partilhados por mim", pending: "Convites pendentes",
         none: "Nada por aqui.", from: "De", to: "Para", account: "Conta", status: "Estado", expires: "Expira", noExpiryShort: "sem expiração",
         statePending: "Pendente", stateAccepted: "Aceite", stateRevoked: "Revogada", stateExpired: "Expirada", accept: "Aceitar", decline: "Rejeitar", revoke: "Revogar", verifySender: "Verificar remetente",
-        view: "Ver credencial", hide: "Ocultar", username: "Utilizador", password: "Palavra-passe", website: "Website", notes: "Notas", reveal: "Mostrar", copyField: "Copiar",
+        view: "Ver credencial", hide: "Ocultar", username: "Utilizador", password: "Password", website: "Website", notes: "Notas", reveal: "Mostrar", copyField: "Copiar",
         revokeHonesty: "A revogação impede novos acessos através do PocketVault. Não apaga o que a pessoa já tenha copiado.",
         pasteCode: "Código de contacto do remetente", verifyByCode: "Verificar pelo código", block: "Bloquear remetente", unblock: "Desbloquear", blocked: "Remetentes bloqueados",
         blockConfirm: "Bloquear este remetente apaga os convites dele que estão pendentes e impede novas partilhas. Continuar?",
@@ -35,6 +37,7 @@ const TEXT = {
     },
     en: {
         share: "Share", shareTitle: "Share credential", overview: "Sharing", close: "Close", cancel: "Cancel", working: "Working…",
+        tabReceived: "Received", tabSent: "Sent",
         contactCode: "The person's contact code", contactCodeHelp: "Ask the person for their contact code (under Sharing) through a channel you already know: in person, by phone or in a message you recognise.",
         find: "Find", safetyNumber: "Safety number", safetyHelp: "Compare these 60 digits with the person over another channel (in person or by phone). They must be exactly the same on both sides.",
         verifyCheck: "I compared the safety number with the person and it matches", confirmIdentity: "Confirm identity", stateUnverified: "Not verified", stateVerified: "Verified", stateChanged: "Identity changed",
@@ -120,7 +123,7 @@ export function createSharingUi({ doc, client, root = doc.body, clipboard = glob
         const box = h("input", { type: "checkbox", id: "pv-share-verify" });
         const confirm = h("button", { type: "button", class: "pv-button pv-button--primary", disabled: true, text: t.confirmIdentity });
         box.addEventListener("change", () => { confirm.disabled = !box.checked; });
-        confirm.addEventListener("click", async () => { confirm.disabled = true; await client.confirmContact(contact.identity); onVerified(); });
+        confirm.addEventListener("click", () => void withBusyButton(confirm, t.working, async () => { await client.confirmContact(contact.identity); onVerified(); }));
         return h("div", { class: "pv-share__verify" },
             h("p", { class: contact.state === "changed" ? "pv-share__alert" : "pv-share__help", role: contact.state === "changed" ? "alert" : undefined, text: contact.state === "changed" ? t.changedBlock : t.unverifiedBlock }),
             safetyBlock(contact),
@@ -133,11 +136,10 @@ export function createSharingUi({ doc, client, root = doc.body, clipboard = glob
         const input = h("input", { type: "text", id: "pv-share-sender-code", autocomplete: "off", spellcheck: "false", "aria-label": t.pasteCode, placeholder: t.pasteCode });
         const out = h("div", { "aria-live": "polite" });
         const go = h("button", { type: "button", class: "pv-button", text: t.verifyByCode });
-        go.addEventListener("click", async () => {
-            go.disabled = true;
+        go.addEventListener("click", () => void withBusyButton(go, t.working, async () => {
             try { await client.verifySenderByCode(senderAccountId, input.value); onVerified(); }
-            catch (error) { go.disabled = false; out.replaceChildren(status(message(error), "is-error")); }
-        });
+            catch (error) { out.replaceChildren(status(message(error), "is-error")); }
+        }));
         return h("div", { class: "pv-share__verify" }, input, go, out);
     }
 
@@ -170,21 +172,21 @@ export function createSharingUi({ doc, client, root = doc.body, clipboard = glob
                 const validity = h("select", { id: "pv-share-validity" },
                     h("option", { value: "", text: t.noExpiry }), h("option", { value: "7", text: t.days7 }), h("option", { value: "30", text: t.days30 }));
                 const go = h("button", { type: "button", class: "pv-button pv-button--primary", text: t.shareNow });
-                go.addEventListener("click", async () => {
-                    go.disabled = true; feedback.replaceChildren(status(t.working));
+                go.addEventListener("click", () => void withBusyButton(go, t.working, async () => {
+                    feedback.replaceChildren(status(t.working));
                     try {
                         await client.shareCredential({ entry, contact, expiresInDays: validity.value ? Number(validity.value) : null });
                         area.replaceChildren(); feedback.replaceChildren(status(t.shared, "is-ok"));
-                    } catch (error) { go.disabled = false; feedback.replaceChildren(status(message(error), "is-error")); }
-                });
+                    } catch (error) { feedback.replaceChildren(status(message(error), "is-error")); }
+                }));
                 area.append(safetyBlock(contact), h("label", { for: "pv-share-validity", text: t.validity }), validity,
                     h("p", { class: "pv-share__help", text: t.shareSummary(entry.name ?? "", short(contact.identity.accountId) + "…") }), go);
             };
-            find.addEventListener("click", async () => {
+            find.addEventListener("click", () => void withBusyButton(find, t.working, async () => {
                 feedback.replaceChildren(status(t.working)); area.replaceChildren();
                 try { const contact = await client.lookupContact(input.value); feedback.replaceChildren(); render(contact); }
                 catch (error) { feedback.replaceChildren(status(message(error), "is-error")); }
-            });
+            }));
             input.focus();
         });
     }
@@ -227,17 +229,27 @@ export function createSharingUi({ doc, client, root = doc.body, clipboard = glob
             const feedback = h("div", { "aria-live": "polite" });
             const codeBox = h("p", { class: "pv-share__code", "aria-label": t.myCode });
             const list = h("div", { class: "pv-share__lists" });
-            body.append(h("h3", { text: t.myCode }), codeBox, feedback, list);
+            // Separadores «Recebidas» e «Enviadas»: a escolha mantém-se quando a lista se atualiza.
+            let tab = "received";
+            const tabs = h("div", { class: "pv-tabs", role: "group", "aria-label": t.overview });
+            const showTab = () => {
+                for (const button of tabs.children) button.setAttribute("aria-pressed", String(button.getAttribute("data-share-tab") === tab));
+                for (const section of list.children) { const of = section.getAttribute("data-share-panel"); if (of) section.hidden = of !== tab; }
+            };
+            tabs.append(...[["received", t.tabReceived], ["sent", t.tabSent]].map(([name, label]) =>
+                h("button", { type: "button", "data-share-tab": name, "aria-pressed": String(name === tab), text: label, onclick: () => { tab = name; showTab(); } })));
+            body.append(h("h3", { text: t.myCode }), codeBox, feedback, tabs, list);
 
             const refresh = async () => {
                 try {
                     const [received, sent, blocked] = await Promise.all([client.listReceived(), client.listSent(), client.listBlocked()]);
                     list.replaceChildren(receivedSection(received), sentSection(sent), blockedSection(blocked));
+                    showTab();
                 } catch (error) { feedback.replaceChildren(status(message(error), "is-error")); }
             };
             const act = (promise) => promise.then(refresh).catch(error => feedback.replaceChildren(status(message(error), "is-error")));
 
-            const sentSection = sent => h("section", { "aria-labelledby": "pv-share-sent" }, h("h3", { id: "pv-share-sent", text: t.sent }),
+            const sentSection = sent => h("section", { "aria-labelledby": "pv-share-sent", "data-share-panel": "sent" }, h("h3", { id: "pv-share-sent", text: t.sent }),
                 sent.length === 0 ? h("p", { class: "pv-share__help", text: t.none }) : h("ul", { class: "pv-share__list" }, sent.map(share => {
                     const state = stateOf(share);
                     return h("li", {}, h("span", { text: `${t.to} ${t.account} ${short(share.recipientAccountId)}…` }), h("span", { class: `pv-chip is-${state}`, text: stateLabel(state) }),
@@ -245,7 +257,7 @@ export function createSharingUi({ doc, client, root = doc.body, clipboard = glob
                         state === "pending" || state === "accepted" ? h("button", { type: "button", class: "pv-button", text: t.revoke, onclick: () => act(client.revoke(share.shareId)) }) : null);
                 })), h("p", { class: "pv-share__help", text: t.revokeHonesty }));
 
-            const blockedSection = blocked => blocked.length === 0 ? h("span") : h("section", { "aria-labelledby": "pv-share-blocked" }, h("h3", { id: "pv-share-blocked", text: t.blocked }),
+            const blockedSection = blocked => blocked.length === 0 ? h("span") : h("section", { "aria-labelledby": "pv-share-blocked", "data-share-panel": "received" }, h("h3", { id: "pv-share-blocked", text: t.blocked }),
                 h("ul", { class: "pv-share__list" }, blocked.map(item => h("li", {}, h("span", { text: `${t.account} ${short(item.accountId)}…` }),
                     h("button", { type: "button", class: "pv-button", text: t.unblock, onclick: () => act(client.unblockSender(item.accountId)) })))));
 
@@ -277,7 +289,7 @@ export function createSharingUi({ doc, client, root = doc.body, clipboard = glob
                     return h("li", {}, h("span", { text: `${t.from} ${t.account} ${short(share.ownerAccountId)}…` }), h("span", { class: `pv-chip is-${state}`, text: stateLabel(state) }),
                         h("span", { class: "pv-share__meta", text: `${t.expires}: ${expiry(share)}` }), buttons, detail);
                 };
-                return h("section", { "aria-labelledby": "pv-share-recv" }, h("h3", { id: "pv-share-recv", text: t.received }),
+                return h("section", { "aria-labelledby": "pv-share-recv", "data-share-panel": "received" }, h("h3", { id: "pv-share-recv", text: t.received }),
                     h("h4", { text: t.pending }), pending.length === 0 ? h("p", { class: "pv-share__help", text: t.none }) : h("ul", { class: "pv-share__list" }, pending.map(row)),
                     others.length === 0 ? null : h("ul", { class: "pv-share__list" }, others.map(row)));
             };

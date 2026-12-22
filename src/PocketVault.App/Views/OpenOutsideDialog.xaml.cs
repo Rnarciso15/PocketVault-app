@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using PocketVault.App.Localization;
 namespace PocketVault.App.Views;
 
 /// <summary>O aviso do texto em claro que sai do cofre, com as três saídas possíveis.</summary>
@@ -13,7 +14,7 @@ public partial class OpenOutsideDialog : Wpf.Ui.Controls.FluentWindow
     public OpenOutsideDialog(string fileName)
     {
         InitializeComponent();
-        Heading.Text = $"Abrir «{fileName}» fora do PocketVault?";
+        Heading.Text = Loc.Get("OpenOutside_Abrir0ForaDoPocketVault", fileName);
         PocketVault.App.DialogPlacement.KeepOnScreen(this);
     }
 

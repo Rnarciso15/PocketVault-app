@@ -113,7 +113,7 @@ public sealed class ImportPageTests : IDisposable
 
         await ImportAsync(fixture, WriteCsv());
         Assert.Equal(ImportStep.Result, page.Step);
-        Assert.Equal("0 palavras-passe importadas", page.ResultTitle);
+        Assert.Equal("0 passwords importadas", page.ResultTitle);
         Assert.StartsWith("de 0 linhas", page.ResultDetail);
         Assert.Equal(before, fixture.Vault.Items.Count);
     }
@@ -132,7 +132,7 @@ public sealed class ImportPageTests : IDisposable
             "Conta B bis,https://b.example.invalid,user.b,synthetic-new-b,"));
 
         Assert.Equal(ImportStep.Result, page.Step);
-        Assert.Equal("2 palavras-passe importadas", page.ResultTitle);
+        Assert.Equal("2 passwords importadas", page.ResultTitle);
         Assert.Contains("2 repetidas saltadas", page.ResultDetail);
         Assert.Equal("Repetidas (2)", page.ConflictsHeading);
         Assert.Equal("Substituir as marcadas (0)", page.ResolveLabel);
@@ -223,9 +223,9 @@ public sealed class ImportPageTests : IDisposable
         Assert.Equal(237, page.TotalInFile);
         Assert.Equal(before + 237, fixture.Vault.Items.Count);
         Assert.Equal("Importação cancelada", page.ResultTitle);
-        Assert.StartsWith("Foram importadas 237 palavras-passe antes do cancelamento. Essas ficam no cofre.", page.ResultDetail);
+        Assert.StartsWith("Foram importadas 237 passwords antes do cancelamento. Essas ficam no cofre.", page.ResultDetail);
         Assert.Contains("237 linhas lidas", page.ResultDetail);
-        Assert.DoesNotContain("palavras-passe importadas", page.ResultTitle);
+        Assert.DoesNotContain("passwords importadas", page.ResultTitle);
         Assert.StartsWith("Importação cancelada.", page.ResultSummary);
         // O aviso breve também não pode parecer um sucesso.
         Assert.Equal(ToastKind.Warning, ToastClassifier.Classify(page.ResultSummary)!.Kind);
@@ -249,7 +249,7 @@ public sealed class ImportPageTests : IDisposable
         Assert.Equal(0, page.Imported);
         Assert.Equal(before, fixture.Vault.Items.Count);
         Assert.Equal("Importação cancelada", page.ResultTitle);
-        Assert.StartsWith("Nenhuma palavra-passe foi importada.", page.ResultDetail);
+        Assert.StartsWith("Nenhuma password foi importada.", page.ResultDetail);
     }
 
     /// <summary>Cancelado durante o backup antes da escrita: um cancelamento, não «falhou por uma razão inesperada».</summary>
@@ -269,7 +269,7 @@ public sealed class ImportPageTests : IDisposable
         Assert.Equal(before, fixture.Vault.Items.Count);
         Assert.Equal(ImportStep.Result, page.Step);
         Assert.Equal("Importação cancelada", page.ResultTitle);
-        Assert.Equal("Importação cancelada. Nenhuma palavra-passe foi importada.", page.ResultSummary);
+        Assert.Equal("Importação cancelada. Nenhuma password foi importada.", page.ResultSummary);
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public sealed class ImportPageTests : IDisposable
         await ImportAsync(fixture, WriteCsv("Conta,https://a.example.invalid,user.a,synthetic-a,"));
         Assert.Equal(ImportOutcome.Completed, page.Outcome);
         Assert.True(page.ResultSucceeded);
-        Assert.Equal("1 palavra-passe importada", page.ResultTitle);
+        Assert.Equal("1 password importada", page.ResultTitle);
 
         page.StartOverCommand.Execute(null);
         fixture.Backups.FailCreate = true;
@@ -420,6 +420,59 @@ public sealed class ImportPageTests : IDisposable
     {
         WindowLayout.Apply(content, 1180, 720);
         BackupsPageTests.Layout(content, new Size(1180, 720));
+    }
+
+    [Fact]
+    public async Task TheConfirmStepPreviewsTheRowsWithoutPasswordsAndWithoutWriting()
+    {
+        await using var fixture = new PresentationFixture();
+        await fixture.UnlockAsync();
+        var page = fixture.Shell.ImportPage;
+        var before = fixture.Vault.Items.Count;
+        fixture.Picker.NextPath = WriteCsv(
+            "Conta A,https://a.example.invalid,user.a,synthetic-secret-a,",
+            "Conta A2,https://a.example.invalid,user.a,synthetic-secret-b,",
+            ",,,synthetic-secret-c,");
+        page.ChooseFileCommand.Execute(null);
+        page.ContinueCommand.Execute(null);
+        page.ContinueCommand.Execute(null);
+        await page.PreviewTask;
+
+        Assert.Equal(ImportStep.Confirm, page.Step);
+        Assert.True(page.HasPreviewResult);
+        Assert.Equal((1, 1, 1), (page.PreviewNewCount, page.PreviewDuplicateCount, page.PreviewInvalidCount));
+        Assert.Equal(3, page.PreviewRows.Count);
+        var shown = string.Join("|", page.PreviewRows.Select(r => $"{r.StatusLabel} {r.Name} {r.Username} {r.Detail} {r.AccessibleName}")) + page.PreviewSummary;
+        Assert.DoesNotContain("synthetic-secret", shown);
+        Assert.Equal(before, fixture.Vault.Items.Count);
+
+        page.IsDuplicateFilter = true;
+        Assert.Single(page.PreviewRows);
+        Assert.Equal("Conta A2", page.PreviewRows[0].Name);
+
+        // Importar continua a funcionar depois da pré-visualização.
+        await page.ImportCommand.ExecuteAsync();
+        Assert.Equal(1, page.Imported);
+    }
+
+    [Fact]
+    public async Task ThePreviewListShowsMoreRowsOnRequest()
+    {
+        await using var fixture = new PresentationFixture();
+        await fixture.UnlockAsync();
+        var page = fixture.Shell.ImportPage;
+        fixture.Picker.NextPath = WriteCsv(Enumerable.Range(0, 250).Select(i => $"Conta {i},https://h{i}.example.invalid,user,synthetic-{i},").ToArray());
+        page.ChooseFileCommand.Execute(null);
+        page.ContinueCommand.Execute(null);
+        page.ContinueCommand.Execute(null);
+        await page.PreviewTask;
+
+        Assert.Equal(100, page.PreviewRows.Count);
+        Assert.True(page.CanShowMorePreview);
+        page.ShowMorePreviewCommand.Execute(null);
+        page.ShowMorePreviewCommand.Execute(null);
+        Assert.Equal(250, page.PreviewRows.Count);
+        Assert.False(page.CanShowMorePreview);
     }
 
     private static async Task ImportAsync(PresentationFixture fixture, string path)

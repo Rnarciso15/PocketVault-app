@@ -91,7 +91,7 @@ public sealed partial class SqlServerAuthStore
             db.WebSessions.Add(new WebSessionRow { TokenHash = digest, AccountId = user.AccountId, CreatedUtc = account.Now, ExpiresUtc = expires });
             await SqlServerStoreFailures.SaveChangesAsync(db, cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(user.AccountId, expires));
+            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(user.AccountId, expires, account.Now));
         }
         finally { CryptographicOperations.ZeroMemory(raw); CryptographicOperations.ZeroMemory(digest); }
     }
@@ -113,7 +113,7 @@ public sealed partial class SqlServerAuthStore
             db.WebSessions.Add(new WebSessionRow { TokenHash = digest, AccountId = accountId, CreatedUtc = now, ExpiresUtc = expires });
             await SqlServerStoreFailures.SaveChangesAsync(db, cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires));
+            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires, now));
         }
         finally { CryptographicOperations.ZeroMemory(raw); CryptographicOperations.ZeroMemory(digest); }
     }
@@ -174,7 +174,7 @@ public sealed partial class SqlServerAuthStore
             db.WebSessions.Add(new WebSessionRow { TokenHash = digest, AccountId = accountId, CreatedUtc = now, ExpiresUtc = expires });
             await SqlServerStoreFailures.SaveChangesAsync(db, cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires));
+            return (Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires, now));
         }
         finally { CryptographicOperations.ZeroMemory(raw); CryptographicOperations.ZeroMemory(digest); }
     }

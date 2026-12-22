@@ -4,6 +4,7 @@ using System.IO;
 using PocketVault.Core.Cryptography;
 using System.Collections.ObjectModel;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -44,10 +45,10 @@ public sealed class RestoreHealthViewModel : ObservableViewModel
     public int MissingCount => _health?.MissingDocuments.Count ?? 0;
 
     public string Headline => MissingCount == 1
-        ? "Restauro incompleto: falta 1 documento."
-        : $"Restauro incompleto: faltam {MissingCount} documentos.";
+        ? Loc.Get("RestoreHealth_RestauroIncompletoFalta1Documento")
+        : Loc.Get("RestoreHealth_RestauroIncompletoFaltam0Documentos", MissingCount);
 
-    public string Detail => "Os ficheiros destes documentos não vieram no backup restaurado.";
+    public string Detail => Loc.Get("RestoreHealth_OsFicheirosDestesDocumentosNao");
 
     public AsyncRelayCommand ShowMissingCommand { get; }
 
@@ -65,7 +66,7 @@ public sealed class RestoreHealthViewModel : ObservableViewModel
         catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or VaultFormatException)
         {
             if (generation != Volatile.Read(ref _generation)) return;
-            _status("Não foi possível verificar o estado do último restauro.");
+            _status(Loc.Get("RestoreHealth_NaoFoiPossivelVerificarO"));
         }
     }
 

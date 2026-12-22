@@ -7,6 +7,7 @@ using PocketVault.Application.Recovery;
 using PocketVault.Core.Cryptography;
 using PocketVault.Core.Recovery;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -78,8 +79,7 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
     public bool CanPrint => _printer is not null;
 
     /// <summary>Aviso mostrado ao lado do botão: imprimir é opcional e o que acontece depois do diálogo já não é da aplicação.</summary>
-    public const string PrintWarning = "Imprimir envia o código para a fila de impressão do Windows. Usa uma impressora tua e local; evita impressoras partilhadas ou na nuvem, e não guardes a impressão em PDF.";
-
+    public static string PrintWarning => Loc.Get("RecoveryKit_ImprimirEnviaOCodigoPara");
     // Verificação curta mas real: três dos 13 grupos do código, sorteados com CSPRNG a cada tentativa. A ativação continua a
     // passar pelo mesmo percurso criptográfico (ConfirmPreparationAsync com o código completo, que o cofre verifica).
     private const int GroupCount = 13;
@@ -90,7 +90,7 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
 
     /// <summary>Os grupos pedidos agora, por ordem crescente e a partir de 1 (nunca inclui o prefixo PVKR1).</summary>
     public IReadOnlyList<int> VerificationPositions => _positions;
-    public string VerificationPrompt => _positions.Length == 0 ? "" : $"Para confirmar que o copiaste bem, escreve os grupos {_positions[0]}, {_positions[1]} e {_positions[2]} (de {GroupCount}).";
+    public string VerificationPrompt => _positions.Length == 0 ? "" : Loc.Get("RecoveryKit_ParaConfirmarQueOCopiaste", _positions[0], _positions[1], _positions[2], GroupCount);
     public string GroupInput1 { get => _groupInputs[0]; set => SetGroup(0, value); }
     public string GroupInput2 { get => _groupInputs[1]; set => SetGroup(1, value); }
     public string GroupInput3 { get => _groupInputs[2]; set => SetGroup(2, value); }
@@ -180,7 +180,7 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
     public async Task RefreshAsync()
     {
         try { HasKit = (await _service.ReadStateAsync()).Kit is not null; }
-        catch (Exception ex) when (ex is not OperationCanceledException) { Message = "Não foi possível ler o estado do kit."; }
+        catch (Exception ex) when (ex is not OperationCanceledException) { Message = Loc.Get("RecoveryKit_NaoFoiPossivelLerO"); }
         NotifyCommands();
     }
 
@@ -201,7 +201,7 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
         // Se a marca não puder ser gravada, o passo continua obrigatório nesta sessão; só não regressa depois de fechar a aplicação.
         try { _requirement?.MarkPending(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         IsSetupRequired = true;
-        Message = "Antes de usares o cofre, cria e guarda o kit de recuperação.";
+        Message = Loc.Get("RecoveryKit_AntesDeUsaresOCofre");
         NotifyCommands();
     }
 
@@ -219,12 +219,12 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
             _preparation = await _service.BeginPreparationAsync(_session() ?? throw new VaultLockedException(), password);
             RecoveryCode = _preparation.RecoveryCode;
             DrawPositions();
-            Message = "Guarda este código fora do PocketVault. Depois confirma-o para ativar o kit.";
+            Message = Loc.Get("RecoveryKit_GuardaEsteCodigoForaDo");
             Changed(nameof(IsPreparing)); Changed(nameof(IsShowingCode));
-            _status("O código de recuperação está visível apenas durante esta preparação.");
+            _status(Loc.Get("RecoveryKit_OCodigoDeRecuperacaoEsta"));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
-        { Message = "Não foi possível preparar o kit. Confirma a palavra-passe e se o cofre é local."; ClearPreparation(); }
+        { Message = Loc.Get("RecoveryKit_NaoFoiPossivelPrepararO"); ClearPreparation(); }
         finally { if (password is not null) CryptographicOperations.ZeroMemory(password); Password = ""; }
         NotifyCommands();
     }
@@ -241,20 +241,20 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
             {
                 // Não diz qual dos grupos falhou nem qual é o certo; as posições mudam para não se poder ir tentando um a um.
                 DrawPositions();
-                Message = "Os grupos não coincidem com o código. Confirma que o copiaste sem erros e escreve os novos grupos pedidos.";
+                Message = Loc.Get("RecoveryKit_OsGruposNaoCoincidemCom");
                 return;
             }
             var proof = useGroups ? preparation.RecoveryCode : Confirmation;
             var confirmed = await _service.ConfirmPreparationAsync(preparation, GetAccessSession(), proof.AsMemory(), password);
-            if (!confirmed) { Message = "O código não coincide. Introduz o código apresentado."; return; }
-            HasKit = true; Message = "Kit de recuperação ativado. Guarda-o fora deste dispositivo.";
+            if (!confirmed) { Message = Loc.Get("RecoveryKit_OCodigoNaoCoincideIntroduz"); return; }
+            HasKit = true; Message = Loc.Get("RecoveryKit_KitDeRecuperacaoAtivadoGuarda");
             SafeClear(); IsSetupRequired = false;
             ClearPreparation();
         }
         catch (VaultLockedException) when (_session()?.IsUnlocked == true)
         {
             // A preparação caducou (10 minutos): já não pode ser confirmada e o código mostrado nunca chegou a ser ativado.
-            Message = "O tempo para confirmar este código acabou. Gera um código novo e descarta o anterior: nunca foi ativado.";
+            Message = Loc.Get("RecoveryKit_OTempoParaConfirmarEste");
             ClearPreparation();
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -262,7 +262,7 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
             LastFailure = ex.GetType().Name;
             // Password errada, falha de disco ou outra causa recuperável: o código mostrado continua válido e o cofre manteve o estado
             // anterior. Deitá-lo fora obrigava a gerar outro e deixava um ficheiro já guardado com um código que nunca seria ativado.
-            Message = "Não foi possível ativar o kit. O cofre manteve o estado anterior. Confirma a palavra-passe principal e tenta outra vez, ou gera outro código. (Diagnóstico: " + LastFailure + ")";
+            Message = Loc.Get("RecoveryKit_NaoFoiPossivelAtivarO") + LastFailure + ")";
         }
         finally { if (password is not null) CryptographicOperations.ZeroMemory(password); Password = ""; }
         NotifyCommands();
@@ -276,13 +276,13 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
         try
         {
             _recovery = await _service.BeginRecoveryAsync(InputCode.AsMemory());
-            InputCode = ""; Message = "Define uma nova palavra-passe principal. A recuperação não abre o cofre nesta sessão.";
+            InputCode = ""; Message = Loc.Get("RecoveryKit_DefineUmaNovaPalavraPasse");
             Changed(nameof(IsRecovering));
             Changed(nameof(IsSettingNewPassword));
             Changed(nameof(ShowRecoveryCodeEntry));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
-        { InputCode = ""; Message = "Não foi possível recuperar. Confirma o código e usa uma cópia compatível do cofre."; }
+        { InputCode = ""; Message = Loc.Get("RecoveryKit_NaoFoiPossivelRecuperarConfirma"); }
         NotifyCommands();
     }
 
@@ -291,16 +291,16 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
         byte[]? password = null;
         try
         {
-            if (NewPassword != NewPasswordConfirmation) { Message = "As palavras-passe não coincidem."; return; }
+            if (NewPassword != NewPasswordConfirmation) { Message = Loc.Get("RecoveryKit_AsPalavrasPasseNaoCoincidem"); return; }
             password = Encoding.UTF8.GetBytes(NewPassword);
             _preparation = await _service.PrepareCompletionAsync(_recovery ?? throw new VaultLockedException(), password);
             RecoveryCode = _preparation.RecoveryCode;
-            Message = "Guarda o novo código fora do PocketVault e confirma-o para concluir.";
+            Message = Loc.Get("RecoveryKit_GuardaONovoCodigoFora");
             Changed(nameof(IsShowingCode));
             Changed(nameof(IsSettingNewPassword));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
-        { Message = "Não foi possível preparar a nova palavra-passe."; ClearRecovery(); }
+        { Message = Loc.Get("RecoveryKit_NaoFoiPossivelPrepararA"); ClearRecovery(); }
         finally { if (password is not null) CryptographicOperations.ZeroMemory(password); NewPassword = ""; NewPasswordConfirmation = ""; }
         NotifyCommands();
     }
@@ -311,16 +311,16 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
         {
             var done = await _service.CompleteRecoveryAsync(_recovery ?? throw new VaultLockedException(),
                 _preparation ?? throw new VaultLockedException(), Confirmation.AsMemory());
-            if (!done) { Message = "O código não coincide. Introduz o código apresentado."; return; }
+            if (!done) { Message = Loc.Get("RecoveryKit_OCodigoNaoCoincideIntroduz"); return; }
             HasKit = true; SafeClear(); IsSetupRequired = false;
-            Message = "Palavra-passe e kit atualizados. Desbloqueia com a nova palavra-passe e volta a inscrever os fatores de segurança.";
+            Message = Loc.Get("Locked_PalavraPasseEKitAtualizados");
             ClearPreparation(); ClearRecovery();
             IsRecoveryComplete = true;
             Changed(nameof(IsRecoveryComplete));
             Changed(nameof(ShowRecoveryCodeEntry));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
-        { Message = "Não foi possível concluir a recuperação. O estado atual do cofre foi preservado."; ClearPreparation(); ClearRecovery(); }
+        { Message = Loc.Get("RecoveryKit_NaoFoiPossivelConcluirA"); ClearPreparation(); ClearRecovery(); }
         finally { NotifyCommands(); }
     }
 
@@ -356,19 +356,19 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
             {
                 case RecoveryKitFileOutcome.Saved:
                     SavedFileName = System.IO.Path.GetFileName(result.Path ?? "");
-                    FileMessage = "Ficheiro gravado e lido de volta com êxito. Confirma que o mantiveste fora deste computador; o PocketVault não consegue verificar onde ele está.";
+                    FileMessage = Loc.Get("RecoveryKit_FicheiroGravadoELidoDe");
                     break;
                 case RecoveryKitFileOutcome.Cancelled:
-                    FileMessage = "Não foi guardado nenhum ficheiro. Podes tentar de novo ou transcrever o código à mão.";
+                    FileMessage = Loc.Get("RecoveryKit_NaoFoiGuardadoNenhumFicheiro");
                     break;
                 default:
                     SavedFileName = "";
-                    FileMessage = result.Message ?? "Não foi possível guardar o ficheiro. Tenta outro local.";
+                    FileMessage = result.Message ?? Loc.Get("RecoveryKit_NaoFoiPossivelGuardarO");
                     break;
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
-        { SavedFileName = ""; FileMessage = "Não foi possível guardar o ficheiro. Tenta outro local ou transcreve o código à mão."; }
+        { SavedFileName = ""; FileMessage = Loc.Get("RecoveryKit_NaoFoiPossivelGuardarO2"); }
     }
 
     /// <summary>Imprime o kit pelo diálogo do Windows. Cancelar ou falhar não fecha o passo; nada é gravado pela aplicação.</summary>
@@ -380,13 +380,13 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
             var result = await _printer.PrintAsync(RecoveryKitDocument.Build(_preparation.RecoveryCode, _now()));
             PrintMessage = result.Outcome switch
             {
-                RecoveryKitPrintOutcome.Printed => "Enviado para a impressora. Guarda o papel fora deste computador e destrói qualquer cópia que não precises.",
-                RecoveryKitPrintOutcome.Cancelled => "Nada foi impresso. Podes tentar de novo ou guardar o código num ficheiro.",
-                _ => result.Message ?? "Não foi possível imprimir. Podes guardar o código num ficheiro ou escrevê-lo à mão.",
+                RecoveryKitPrintOutcome.Printed => Loc.Get("RecoveryKit_EnviadoParaAImpressoraGuarda"),
+                RecoveryKitPrintOutcome.Cancelled => Loc.Get("RecoveryKit_NadaFoiImpressoPodesTentar"),
+                _ => result.Message ?? Loc.Get("RecoveryKit_NaoFoiPossivelImprimirPodes"),
             };
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
-        { PrintMessage = "Não foi possível imprimir. Podes guardar o código num ficheiro ou escrevê-lo à mão."; }
+        { PrintMessage = Loc.Get("RecoveryKit_NaoFoiPossivelImprimirPodes"); }
     }
 
     /// <summary>Confirma que o código guardado ainda abre o kit ativo. Não altera o cofre nem substitui chaves.</summary>
@@ -398,11 +398,11 @@ public sealed class RecoveryKitViewModel : ObservableViewModel, IDisposable
             var session = _session() ?? throw new VaultLockedException();
             var ok = await _service.VerifyActiveKitAsync(session, VerifyCode.AsMemory());
             Message = ok
-                ? "O código corresponde ao kit ativo deste cofre. Não foi alterado nada."
-                : "O código não corresponde ao kit ativo. Confirma que copiaste o código completo; se perdeste o kit, renova-o abaixo.";
+                ? Loc.Get("RecoveryKit_OCodigoCorrespondeAoKit")
+                : Loc.Get("RecoveryKit_OCodigoNaoCorrespondeAo");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
-        { Message = "Não foi possível verificar o kit agora. O cofre não foi alterado."; }
+        { Message = Loc.Get("RecoveryKit_NaoFoiPossivelVerificarO"); }
         finally { VerifyCode = ""; IsVerifying = false; }
     }
     public void Dispose() => ClearSensitiveState();

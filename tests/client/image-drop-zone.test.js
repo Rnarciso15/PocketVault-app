@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 // Zona de carregar imagens (2026-11-25): validação no cliente, estados, teclado, arrastar e largar, pré-visualização em
 // canvas sem blob:/data: e contratos de CSS (só tokens, movimento só em no-preference, alvos de 44 px).
+import { expandAccountPanels } from "./account-markup.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -266,7 +267,7 @@ test("editor, ligação: botão, colar e largar passam pelo diálogo; sem conten
 
 // --- marcação, CSP e CSS --------------------------------------------------------------------------------------------
 test("/account já não usam o input de ficheiro nativo à vista; o CSS da zona está ligado", () => {
-    const razor = read("Components/Pages/Account.razor");
+    const razor = expandAccountPanels(read("Components/Pages/Account.razor"));
     assert.doesNotMatch(razor, /type="file"[^>]*data-account-photo-file|data-account-photo-save/);
     assert.match(razor, /data-account-photo-zone/);
     assert.match(read("Components/App.razor"), /css\/image-drop-zone\.css/);

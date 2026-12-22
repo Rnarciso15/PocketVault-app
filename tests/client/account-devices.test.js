@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+import { expandAccountPanels } from "./account-markup.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -39,7 +40,7 @@ test("removing an installation sends an antiforgery-protected DELETE for a valid
 });
 
 test("the account page exposes the device list and the configured installation limit (never a literal)", async () => {
-    const markup = await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8");
+    const markup = expandAccountPanels(await readFile(new URL("../../src/PocketVault.Web/Components/Pages/Account.razor", import.meta.url), "utf8"));
     assert.match(markup, /data-account-devices(?!-)/);
     assert.match(markup, /máximo @Beta\.MaxDesktopClientsPerAccount instalações Desktop/);
     assert.doesNotMatch(markup, /máximo \d+ instalações/);

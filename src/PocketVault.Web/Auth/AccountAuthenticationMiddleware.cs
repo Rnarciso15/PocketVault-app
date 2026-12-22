@@ -129,6 +129,7 @@ internal static class AccountAuthenticationMiddleware
                 {
                     context.Items[WebAuthKeys.AuthenticatedAccountId] = session.AccountId;
                     context.Items[WebAuthKeys.AuthenticationScheme] = AccountAuthenticationScheme.WebCookie;
+                    context.Items[WebAuthKeys.SessionCreatedUtc] = session.CreatedUtc;
                 }
             }
 
@@ -150,8 +151,24 @@ internal static class AccountAuthenticationMiddleware
                 && !await HasCurrentEmailProofAsync(context, accountId).ConfigureAwait(false)
                 && !IsAllowedWithoutEmailProof(context))
             {
+                // As páginas públicas (início, entrar, ajuda, legal…) nunca dependem da sessão: uma conta por confirmar
+                // não as bloqueia nem devolve um corpo vazio. A sessão fica de fora do pedido e a página abre como anónima.
+                if (IsPublicDocument(context))
+                {
+                    context.Items.Remove(WebAuthKeys.AuthenticatedAccountId);
+                    await next();
+                    return;
+                }
                 if (WebAuthKeys.IsWebCookie(context))
                 {
+                    // Uma página pedida pelo browser (não a API) leva ao ecrã que resolve o assunto, em vez de um 403 em branco.
+                    if (IsPageNavigation(context))
+                    {
+                        context.Response.StatusCode = StatusCodes.Status302Found;
+                        context.Response.Headers.Location = "/account/recovery";
+                        context.Response.Headers.CacheControl = "no-store";
+                        return;
+                    }
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     context.Response.Headers.CacheControl = "no-store";
                     return;
@@ -166,6 +183,19 @@ internal static class AccountAuthenticationMiddleware
                 var progress = await academicCoordinator.ReconcileAsync(onboardingAccount, context.RequestAborted).ConfigureAwait(false);
                 if (progress is { ActivatedUtc: null } && !IsAllowedDuringOnboarding(context))
                 {
+                    if (IsPublicDocument(context))
+                    {
+                        context.Items.Remove(WebAuthKeys.AuthenticatedAccountId);
+                        await next();
+                        return;
+                    }
+                    if (IsPageNavigation(context))
+                    {
+                        context.Response.StatusCode = StatusCodes.Status302Found;
+                        context.Response.Headers.Location = "/account/setup";
+                        context.Response.Headers.CacheControl = "no-store";
+                        return;
+                    }
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     context.Response.Headers.CacheControl = "no-store";
                     return;
@@ -197,6 +227,19 @@ internal static class AccountAuthenticationMiddleware
 
     private static Task<bool> HasCurrentEmailProofAsync(HttpContext context, Guid accountId) =>
         RequestEmailProof.HasCurrentAsync(context, accountId, context.RequestAborted);
+
+    /// <summary>Documento (não API) fora das áreas da conta e do cofre: pode abrir-se sem sessão válida.</summary>
+    private static bool IsPublicDocument(HttpContext context)
+    {
+        if (!IsPageNavigation(context)) return false;
+        var path = context.Request.Path;
+        return !(path.StartsWithSegments("/vault") || path.StartsWithSegments("/app") || path.StartsWithSegments("/account")
+            || path.StartsWithSegments("/admin") || path.StartsWithSegments("/api"));
+    }
+
+    private static bool IsPageNavigation(HttpContext context) =>
+        HttpMethods.IsGet(context.Request.Method) && !context.Request.Path.StartsWithSegments("/api")
+        && context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsAllowedDuringOnboarding(HttpContext context)
     {

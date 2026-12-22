@@ -770,7 +770,7 @@ public sealed class NotesEditorTests
     public void TheShortcutContractMatchesTheWebOneExactly()
     {
         var js = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "PocketVault.Web", "Client", "ui", "markdown-shortcuts.js"));
-        var web = Regex.Matches(js, "keys: \"(?<keys>[^\"]+)\", label: \"(?<label>[^\"]+)\"")
+        var web = Regex.Matches(js, "keys: (?:t\\()?\"(?<keys>[^\"]+)\"\\)?, label: (?:t\\()?\"(?<label>[^\"]+)\"\\)?")
             .Select(m => (m.Groups["keys"].Value, m.Groups["label"].Value)).ToArray();
         var desktop = NoteShortcuts.Map.Select(entry => (entry.Gesture, entry.Description)).ToArray();
         Assert.NotEmpty(web);

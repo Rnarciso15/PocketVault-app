@@ -46,6 +46,9 @@ internal sealed class FeedbackDbContext(DbContextOptions<FeedbackDbContext> opti
         submission.Property(x => x.UsageContext).HasColumnName("usage_context").HasMaxLength(24).IsUnicode(false);
         submission.Property(x => x.GuidanceNeeded).HasColumnName("guidance_needed").HasMaxLength(24).IsUnicode(false);
         submission.Property(x => x.ImprovementPriority).HasColumnName("improvement_priority").HasMaxLength(24).IsUnicode(false);
+        submission.Property(x => x.AreaEase).HasColumnName("area_ease").HasMaxLength(64).IsUnicode(false);
+        submission.Property(x => x.PainPoints).HasColumnName("pain_points").HasMaxLength(64).IsUnicode(false);
+        submission.Property(x => x.UsageDuration).HasColumnName("usage_duration").HasMaxLength(16).IsUnicode(false);
         submission.Property(x => x.Insecure).HasColumnName("answer_insecure").HasMaxLength(500);
         submission.Property(x => x.TwoFactor).HasColumnName("answer_twofactor").HasMaxLength(8).IsUnicode(false);
         submission.Property(x => x.TwoFactorWhy).HasColumnName("answer_twofactor_why").HasMaxLength(500);
@@ -98,6 +101,9 @@ internal sealed class FeedbackSubmissionRow
     public string? UsageContext { get; set; }
     public string? GuidanceNeeded { get; set; }
     public string? ImprovementPriority { get; set; }
+    public string? AreaEase { get; set; }
+    public string? PainPoints { get; set; }
+    public string? UsageDuration { get; set; }
     public string? Insecure { get; set; }
     public string? TwoFactor { get; set; }
     public string? TwoFactorWhy { get; set; }

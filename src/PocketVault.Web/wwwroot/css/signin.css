@@ -173,7 +173,31 @@
     position: absolute;
     top: 50%;
     right: 6px;
+    z-index: 1;
     transform: translateY(-50%);
+}
+
+/* Preenchimento automático (Chrome, Edge): o navegador pinta o campo com um fundo claro e deixava o olho cinzento claro
+   invisível por cima dele. O campo mantém o fundo e o texto do tema, e os botões nativos de revelar/credenciais saem do
+   caminho para não taparem o nosso. */
+.pv-field-input input:-webkit-autofill,
+.pv-field-input input:-webkit-autofill:where(:hover, :focus) {
+    -webkit-text-fill-color: var(--text-primary);
+    caret-color: var(--text-primary);
+    box-shadow: inset 0 0 0 100vmax var(--bg-app);
+}
+
+.pv-field-input input::-ms-reveal,
+.pv-field-input input::-ms-clear {
+    display: none;
+}
+
+.pv-field-input input::-webkit-credentials-auto-fill-button,
+.pv-field-input input::-webkit-contacts-auto-fill-button {
+    visibility: hidden;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
 }
 
 /* The entry form's password field carries two buttons (reveal, generate): the second sits further left, and

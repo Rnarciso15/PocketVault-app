@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using PocketVault.App.Presentation;
 
 using Brush = System.Windows.Media.Brush;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Views;
 
@@ -78,9 +79,9 @@ public partial class RevealablePasswordBox : System.Windows.Controls.UserControl
         SecretBox.IsHitTestVisible = false;
         RevealSurface.Visibility = Visibility.Visible;
         _isRevealed = true;
-        RevealButton.ToolTip = "Ocultar palavra-passe";
+        RevealButton.ToolTip = Loc.Get("RevealablePasswordBox_OcultarPalavraPasse");
         Ui.SetIcon(RevealButton, (Geometry)FindResource("PvIcon.EyeOff"));
-        System.Windows.Automation.AutomationProperties.SetName(RevealButton, "Ocultar palavra-passe");
+        System.Windows.Automation.AutomationProperties.SetName(RevealButton, Loc.Get("RevealablePasswordBox_OcultarPalavraPasse"));
         _hideTimer.Stop();
         _hideTimer.Start();
         SecretBox.Focus();
@@ -94,8 +95,8 @@ public partial class RevealablePasswordBox : System.Windows.Controls.UserControl
         SecretBox.Opacity = 1;
         SecretBox.IsHitTestVisible = true;
         _isRevealed = false;
-        RevealButton.ToolTip = "Mostrar durante 15 s";
+        RevealButton.ToolTip = Loc.Get("Favorites_MostrarDurante15S");
         Ui.SetIcon(RevealButton, (Geometry)FindResource("PvIcon.Eye"));
-        System.Windows.Automation.AutomationProperties.SetName(RevealButton, "Mostrar palavra-passe");
+        System.Windows.Automation.AutomationProperties.SetName(RevealButton, Loc.Get("Favorites_MostrarPalavraPasse"));
     }
 }

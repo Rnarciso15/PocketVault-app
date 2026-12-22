@@ -196,3 +196,7 @@
 
 /* WCAG 2.2 AA 2.5.8: alvos do índice das páginas legais com pelo menos 24 px (axe, 2026-12-16). */
 .legal-toc a { display: inline-block; min-block-size: var(--pv-size-target-min); padding-block: calc(var(--pv-space-1) / 2); }
+
+.survey-area { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; gap: var(--pv-space-2); min-block-size: var(--pv-size-target); }
+.survey-area select { inline-size: 100%; }
+.survey-scale { display: flex; flex-wrap: wrap; gap: var(--pv-space-1) var(--pv-space-3); }

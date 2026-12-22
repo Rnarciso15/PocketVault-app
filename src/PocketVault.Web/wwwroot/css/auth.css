@@ -59,7 +59,7 @@
     background: var(--border-subtle);
 }
 
-/* Indicador de passos do registo: uma lista ordenada com aria-current="step" e o texto «Passo n de 3». */
+/* Indicador de passos do registo: uma lista ordenada com aria-current="step" e o texto «Passo n de 4». */
 .pv-steps {
     display: grid;
     gap: var(--space-3);
@@ -67,7 +67,7 @@
 
 .pv-steps ol {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-2);
     margin: 0;
     padding: 0;
@@ -216,9 +216,13 @@
     padding: var(--space-8) var(--space-7);
 }
 
-/* A marca já está no cabeçalho da página e, em ecrã largo, no painel: o logótipo da coluna só serve ao ecrã estreito. */
-.pv-auth .pv-gate__logo {
-    display: none;
+/* A marca (o P azul) abre o cartão em qualquer largura, tal como no ecrã de desbloqueio: sem cadeados decorativos. */
+.pv-auth .pv-gate__logo,
+.pv-unlock .pv-gate__logo {
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 0 var(--space-6);
 }
 
 .pv-auth .pv-gate__title {

@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PocketVault.Core.Cryptography;
 using PocketVault.Core.Documents;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -68,10 +69,10 @@ public static class DocumentPreviewLoader
         if (!item.IsUsable)
             return new DocumentPreview(PreviewState.Unreadable, Message: Unusable(item));
         if (!IsPreviewable(item.MediaType))
-            return new DocumentPreview(PreviewState.Unsupported, Message: "Este tipo de ficheiro não se pré-visualiza aqui.");
+            return new DocumentPreview(PreviewState.Unsupported, Message: Loc.Get("DocumentPreview_EsteTipoDeFicheiroNao"));
         if (item.SizeBytes > MaximumPreviewBytes)
             return new DocumentPreview(PreviewState.TooLarge,
-                Message: $"A pré-visualização vai até {MaximumPreviewBytes / (1024 * 1024)} MB. Este documento tem {item.SizeBytes / (1024 * 1024)} MB.");
+                Message: Loc.Get("DocumentPreview_APreVisualizacaoVaiAte", MaximumPreviewBytes / (1024 * 1024), item.SizeBytes / (1024 * 1024)));
 
         // O array é nosso, tem o tamanho exato, e é zerado no fim. Um `MemoryStream` sem buffer
         // próprio cresceria por duplicação e deixaria cópias do conteúdo em claro espalhadas pelo
@@ -86,18 +87,18 @@ public static class DocumentPreviewLoader
             {
                 await gateway.ReadContentAsync(item.Document, destination, null, cancellationToken).ConfigureAwait(true);
                 if (destination.Position != item.SizeBytes)
-                    return new DocumentPreview(PreviewState.Unreadable, Message: "O conteúdo lido não tem o tamanho esperado.");
+                    return new DocumentPreview(PreviewState.Unreadable, Message: Loc.Get("DocumentPreview_OConteudoLidoNaoTem"));
             }
             cancellationToken.ThrowIfCancellationRequested();
             return Decode(buffer);
         }
         catch (OperationCanceledException) { throw; }
         catch (DocumentInconsistencyException inconsistency) { return new DocumentPreview(PreviewState.Unreadable, Message: inconsistency.Message); }
-        catch (VaultAuthenticationException) { return new DocumentPreview(PreviewState.Unreadable, Message: "O conteúdo deste documento não autentica."); }
-        catch (VaultFormatException) { return new DocumentPreview(PreviewState.Unreadable, Message: "O ficheiro deste documento não é legível."); }
+        catch (VaultAuthenticationException) { return new DocumentPreview(PreviewState.Unreadable, Message: Loc.Get("DocumentPreview_OConteudoDesteDocumentoNao")); }
+        catch (VaultFormatException) { return new DocumentPreview(PreviewState.Unreadable, Message: Loc.Get("DocumentPreview_OFicheiroDesteDocumentoNao")); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new DocumentPreview(PreviewState.Unreadable, Message: "Não foi possível ler o ficheiro deste documento.");
+            return new DocumentPreview(PreviewState.Unreadable, Message: Loc.Get("DocumentPreview_NaoFoiPossivelLerO"));
         }
         finally
         {
@@ -115,16 +116,16 @@ public static class DocumentPreviewLoader
             {
                 var decoder = BitmapDecoder.Create(probe, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None);
                 if (decoder.Frames.Count == 0)
-                    return new DocumentPreview(PreviewState.NotAnImage, Message: "Este ficheiro não contém nenhuma imagem.");
+                    return new DocumentPreview(PreviewState.NotAnImage, Message: Loc.Get("DocumentPreview_EsteFicheiroNaoContemNenhuma"));
                 width = decoder.Frames[0].PixelWidth;
                 height = decoder.Frames[0].PixelHeight;
             }
 
             if (width <= 0 || height <= 0)
-                return new DocumentPreview(PreviewState.NotAnImage, Message: "Este ficheiro não contém nenhuma imagem.");
+                return new DocumentPreview(PreviewState.NotAnImage, Message: Loc.Get("DocumentPreview_EsteFicheiroNaoContemNenhuma"));
             if ((long)width * height > MaximumPixels)
                 return new DocumentPreview(PreviewState.TooLarge,
-                    Message: $"A imagem declara {width}×{height} píxeis, acima do que se pré-visualiza.");
+                    Message: Loc.Get("DocumentPreview_AImagemDeclara01", width, height));
 
             var image = new BitmapImage();
             using (var source = new MemoryStream(bytes, writable: false))
@@ -142,17 +143,17 @@ public static class DocumentPreviewLoader
             image.Freeze();
             return new DocumentPreview(PreviewState.Ready, image);
         }
-        catch (NotSupportedException) { return new DocumentPreview(PreviewState.NotAnImage, Message: "Este ficheiro não é uma imagem que se saiba ler."); }
-        catch (FileFormatException) { return new DocumentPreview(PreviewState.NotAnImage, Message: "A imagem está danificada."); }
-        catch (ArgumentException) { return new DocumentPreview(PreviewState.NotAnImage, Message: "A imagem está danificada."); }
-        catch (OverflowException) { return new DocumentPreview(PreviewState.TooLarge, Message: "A imagem é grande de mais para se pré-visualizar."); }
-        catch (OutOfMemoryException) { return new DocumentPreview(PreviewState.TooLarge, Message: "A imagem é grande de mais para se pré-visualizar."); }
+        catch (NotSupportedException) { return new DocumentPreview(PreviewState.NotAnImage, Message: Loc.Get("DocumentPreview_EsteFicheiroNaoEUma")); }
+        catch (FileFormatException) { return new DocumentPreview(PreviewState.NotAnImage, Message: Loc.Get("DocumentPreview_AImagemEstaDanificada")); }
+        catch (ArgumentException) { return new DocumentPreview(PreviewState.NotAnImage, Message: Loc.Get("DocumentPreview_AImagemEstaDanificada")); }
+        catch (OverflowException) { return new DocumentPreview(PreviewState.TooLarge, Message: Loc.Get("DocumentPreview_AImagemEGrandeDe")); }
+        catch (OutOfMemoryException) { return new DocumentPreview(PreviewState.TooLarge, Message: Loc.Get("DocumentPreview_AImagemEGrandeDe")); }
     }
 
     private static string Unusable(DocumentListItem item) => item.Availability switch
     {
-        DocumentAvailability.Missing => "O ficheiro deste documento não está neste dispositivo.",
-        DocumentAvailability.Truncated => "O ficheiro deste documento está incompleto.",
-        _ => "O ficheiro deste documento não pôde ser lido."
+        DocumentAvailability.Missing => Loc.Get("DocumentPreview_OFicheiroDesteDocumentoNao2"),
+        DocumentAvailability.Truncated => Loc.Get("DocumentPreview_OFicheiroDesteDocumentoEsta"),
+        _ => Loc.Get("DocumentPreview_OFicheiroDesteDocumentoNao3")
     };
 }

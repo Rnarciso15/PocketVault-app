@@ -10,7 +10,7 @@ namespace PocketVault.Application.Export;
 /// <summary>Formato do CSV exportado; os três têm importador no PocketVault (ida e volta).</summary>
 public enum ExportFormat { Google, Bitwarden, KeePassXc }
 
-/// <summary>Exporta as palavras-passe para outro gestor, num ficheiro CSV que o destino do utilizador escolhe.</summary>
+/// <summary>Exporta as passwords para outro gestor, num ficheiro CSV que o destino do utilizador escolhe.</summary>
 public interface IPasswordExportService
 {
     /// <summary>Verdadeiro se a password dada é a principal do cofre desbloqueado. Não altera nada.</summary>
@@ -26,7 +26,7 @@ public interface IPasswordExportService
 
 /// <summary>
 /// Formato: <c>name,url,username,password,note</c>, o mesmo que o Google Password Manager exporta e que a generalidade dos
-/// gestores importa (o PocketVault também). O ficheiro NÃO é cifrado: quem o abre lê todas as palavras-passe. O serviço não
+/// gestores importa (o PocketVault também). O ficheiro NÃO é cifrado: quem o abre lê todas as passwords. O serviço não
 /// guarda o caminho, não regista conteúdo e não mantém cópia; o texto só existe no <see cref="Stream"/> recebido.
 /// </summary>
 public sealed class PasswordExportService : IPasswordExportService

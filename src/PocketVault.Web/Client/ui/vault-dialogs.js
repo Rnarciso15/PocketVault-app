@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 // O bloqueio cancela o diálogo e remove também o texto desencriptado que continha.
+import { t, tf } from "../i18n/i18n.js";
 const STILL = Object.freeze({ dialog() {}, leave(_element, done) { done?.(); } });
 
 export function createVaultDialogs(doc, motion = STILL) {
@@ -8,12 +9,14 @@ export function createVaultDialogs(doc, motion = STILL) {
     // Diálogos já decididos que ainda estão a sair: o bloqueio limpa-os sem esperar pela animação.
     const leaving = new Set();
 
-    function show(message, value, heading = "Confirmar eliminação", accept = "Apagar") {
+    function show(message, value, heading = t("Confirmar eliminação"), accept = "Apagar") {
         cancelActive?.(true, false);
         return new Promise(resolve => {
             const previous = doc.activeElement;
             const dialog = doc.createElement("dialog");
             dialog.className = "pv-vault-dialog";
+            // A entrada e a saída deste diálogo são feitas em JavaScript (motion.js): o CSS de diálogos nativos não lhe toca.
+            dialog.setAttribute("data-vault-motion", "script");
             dialog.setAttribute("aria-labelledby", "pv-vault-dialog-title");
             dialog.setAttribute("aria-describedby", "pv-vault-dialog-message");
             const form = doc.createElement("form");
@@ -30,7 +33,7 @@ export function createVaultDialogs(doc, motion = STILL) {
             input.required = true;
             const label = doc.createElement("label");
             label.htmlFor = input.id;
-            label.textContent = "Nome da pasta";
+            label.textContent = t("Nome da pasta");
             const actions = doc.createElement("div");
             actions.className = "pv-vault-dialog__actions";
             const cancel = doc.createElement("button");

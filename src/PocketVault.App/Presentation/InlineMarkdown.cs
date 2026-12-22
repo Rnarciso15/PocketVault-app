@@ -7,6 +7,7 @@ using System.Windows.Input;
 using PocketVault.Core.Notes;
 
 using FontFamily = System.Windows.Media.FontFamily;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -84,7 +85,7 @@ public static class InlineMarkdown
     {
         var link = new Hyperlink(new Run(inline.Text)) { Tag = inline.Url };
         link.SetResourceReference(TextElement.ForegroundProperty, "Pv.Accent");
-        link.ToolTip = $"{inline.Url}\nCtrl+clique para abrir";
+        link.ToolTip = Loc.Get("InlineMarkdown_OpenHint", inline.Url);
         link.Click += OnLinkClick;
         return link;
     }

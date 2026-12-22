@@ -11,7 +11,8 @@ public sealed record FeedbackRequest(string Category, string Comment, int? Ratin
     string ValueContext = "not-applicable", string? Plan = null, string? Version = null, string? Platform = null,
     string? Website = null, string? Insecure = null, string? TwoFactor = null, string? TwoFactorWhy = null,
     string? Language = null, string? LanguageWhy = null, string? SubmissionToken = null,
-    string? UsageContext = null, string? GuidanceNeeded = null, string? ImprovementPriority = null);
+    string? UsageContext = null, string? GuidanceNeeded = null, string? ImprovementPriority = null,
+    string? AreaEase = null, string? PainPoints = null, string? UsageDuration = null);
 
 public sealed record SupportRequest(string Email, string Subject, string Category, string Message,
     string? Name = null, string? Website = null, string? Locale = null);
@@ -23,7 +24,8 @@ public sealed record FeedbackEntry(Guid Id, string Kind, string Category, string
     string ContextSource = "self-reported", string PrivacyNoticeVersion = "feedback-v1",
     string? Insecure = null, string? TwoFactor = null, string? TwoFactorWhy = null,
     string? Language = null, string? LanguageWhy = null, string ForwardState = "none",
-    string? UsageContext = null, string? GuidanceNeeded = null, string? ImprovementPriority = null);
+    string? UsageContext = null, string? GuidanceNeeded = null, string? ImprovementPriority = null,
+    string? AreaEase = null, string? PainPoints = null, string? UsageDuration = null);
 
 /// <param name="SubmissionKeyHash">SHA-256 do identificador de uso único do formulário (idempotência); nunca o valor em claro.</param>
 /// <param name="ForwardPending">Verdadeiro quando o encaminhamento para o suporte ainda tem de ser entregue ao correio persistente.</param>

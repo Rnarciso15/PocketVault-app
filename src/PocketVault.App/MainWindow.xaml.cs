@@ -9,6 +9,7 @@ using PocketVault.App.Presentation;
 
 // WinForms também define estes nomes; os apelidos escolhem o WPF uma vez.
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App;
 
@@ -24,6 +25,10 @@ public partial class MainWindow : FluentWindow
     public MainWindow()
     {
         InitializeComponent();
+        _navIndicator = new NavIndicator(Sidebar, NavIndicatorBar);
+        Loaded += (_, _) => _navIndicator.Update(animate: false);
+        RecoveryKitSetupLayer.IsVisibleChanged += (_, _) => PlaceToast();
+        RecoveryKitSetupLayer.SizeChanged += (_, _) => PlaceToast();
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is ShellViewModel old) { Detach(old.Workspace); old.PropertyChanged -= OnShellPropertyChanged; old.Toasts.PropertyChanged -= OnToastsChanged; old.Notes.PropertyChanged -= OnNotesFocusModeChanged; old.OnboardingRequested -= OnOnboardingRequested; }
@@ -51,6 +56,35 @@ public partial class MainWindow : FluentWindow
         SizeChanged += (_, e) => WindowLayout.Apply(this, e.NewSize.Width, e.NewSize.Height);
     }
 
+
+    private NavIndicator? _navIndicator;
+    private bool _navIndicatorPending;
+
+    /// <summary>Os botões do menu lateral, de cima para baixo (o botão de bloquear não conta).</summary>
+    private IEnumerable<FrameworkElement> NavItems()
+    {
+        var style = TryFindResource("Pv.NavItem");
+        var found = new List<System.Windows.Controls.Button>();
+        void Walk(DependencyObject node)
+        {
+            foreach (var child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>())
+            {
+                if (child is System.Windows.Controls.Button button && ReferenceEquals(button.Style, style)) found.Add(button);
+                else Walk(child);
+            }
+        }
+        Walk(Sidebar);
+        // Ordem do menu (o grupo de baixo está declarado antes no XAML, mas aparece depois): a mesma lista que decide o sentido do deslize.
+        return found.OrderBy(button => MotionPolicy.NavigationOrder.ToList().IndexOf(button.CommandParameter as string ?? ""));
+    }
+
+    /// <summary>A barra do menu segue o item selecionado: agendada uma vez por rajada de notificações, depois de o layout assentar.</summary>
+    private void ScheduleNavIndicator()
+    {
+        if (_navIndicatorPending || _navIndicator is null) return;
+        _navIndicatorPending = true;
+        Dispatcher.BeginInvoke(new Action(() => { _navIndicatorPending = false; _navIndicator?.Update(animate: true); }), System.Windows.Threading.DispatcherPriority.Loaded);
+    }
 
     private bool _wasUnlocked;
     private Views.OnboardingWindow? _onboardingWindow;
@@ -86,6 +120,7 @@ public partial class MainWindow : FluentWindow
     private void OnShellPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(ShellViewModel.ShowNotesPage) or null) UpdateFocusMode();
+        if (e.PropertyName is null || e.PropertyName.EndsWith("Selected", StringComparison.Ordinal) || e.PropertyName == nameof(ShellViewModel.Section)) ScheduleNavIndicator();
         if (sender is not ShellViewModel shell) return;
         switch (e.PropertyName)
         {
@@ -94,7 +129,8 @@ public partial class MainWindow : FluentWindow
                 break;
             // A secção é notificada em muitas atualizações; só uma mudança real de página anima.
             case nameof(ShellViewModel.Section) when shell.IsUnlocked && shell.Section != _lastSection:
-                if (_lastSection is not null) Transitions.Enter(PageHost, Transitions.NavigationMs);
+                // Deslize lateral para o lado do sentido da navegação (a página antiga já saiu: nada atrasa o uso).
+                if (_lastSection is not null) Choreography.SlideIn(PageHost, MotionPolicy.SlideDirection(_lastSection, shell.Section));
                 _lastSection = shell.Section;
                 break;
         }
@@ -145,7 +181,37 @@ public partial class MainWindow : FluentWindow
     private void OnToastsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ToastPresenter.Current) && sender is ToastPresenter { Current: not null })
-            Transitions.Enter(ToastHost, Transitions.NoticeMs);
+        {
+            PlaceToast();
+            // Entra do canto inferior direito: sobe 16 px com fade (o texto de estado é o que já existia).
+            Choreography.ToastIn(ToastHost);
+            // Sucesso: o visto desenha-se junto ao texto; um aviso mantém o ícone parado. Sem movimento aparece já desenhado.
+            if (sender is ToastPresenter { Current.IsWarning: false }) Choreography.DrawCheck(ToastIcon);
+        }
+    }
+
+    /// <summary>
+    /// Com o passo obrigatório do kit aberto (uma modal sobre o cofre), o aviso breve fica logo por baixo do cartão da modal e
+    /// alinhado com ele, em vez de largado no canto do ecrã. Sem modal, volta à posição normal.
+    /// </summary>
+    private void PlaceToast()
+    {
+        var card = RecoveryKitSetupLayer.FindName("KitCard") as FrameworkElement;
+        if (RecoveryKitSetupLayer.IsVisible && card is { IsLoaded: true, ActualHeight: > 0 } && ToastHost.Parent is UIElement parent)
+        {
+            var bottom = card.TransformToAncestor(parent).Transform(new System.Windows.Point(0, card.ActualHeight)).Y;
+            ToastHost.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
+            ToastHost.VerticalAlignment = VerticalAlignment.Top;
+            ToastHost.Margin = new Thickness(24, bottom + 12, 24, 0);
+            ToastHost.MaxWidth = Math.Max(240, card.ActualWidth);
+        }
+        else
+        {
+            ToastHost.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
+            ToastHost.VerticalAlignment = VerticalAlignment.Bottom;
+            ToastHost.Margin = new Thickness(224, 0, 24, 24);
+            ToastHost.MaxWidth = 560;
+        }
     }
 
     /// <summary>
@@ -156,20 +222,27 @@ public partial class MainWindow : FluentWindow
     {
         if (unlocked == _wasUnlocked) return;
         _wasUnlocked = unlocked;
-        if (unlocked) Transitions.Enter(ContentLayer, Transitions.LayerMs);
+        if (unlocked)
+        {
+            Transitions.Enter(ContentLayer, Transitions.LayerMs, shiftY: 0);
+            // O cofre revela-se em cascata: os itens do menu entram um a um (20 ms entre eles, no máximo dez).
+            var navIndex = 0;
+            foreach (var item in NavItems()) Choreography.CascadeIn(item, navIndex++);
+            Dispatcher.BeginInvoke(new Action(() => _navIndicator?.Update(animate: false)), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
         else { _lastSection = null; Transitions.Enter(LockedLayer, Transitions.LockMs, shiftY: 0); (DataContext as ShellViewModel)?.Onboarding?.DismissForLock(); }
     }
 
     private void Attach(EntriesWorkspaceViewModel workspace)
     {
         _workspace = workspace;
-        workspace.EditorCompleted += CloseEditor;
+        workspace.EditorCompleted += CloseEditorWithMotion;
         workspace.Locked += CloseEditor;
     }
 
     private void Detach(EntriesWorkspaceViewModel workspace)
     {
-        workspace.EditorCompleted -= CloseEditor;
+        workspace.EditorCompleted -= CloseEditorWithMotion;
         workspace.Locked -= CloseEditor;
         if (ReferenceEquals(_workspace, workspace)) _workspace = null;
     }
@@ -177,14 +250,37 @@ public partial class MainWindow : FluentWindow
     /// <summary>Guardar e descartar terminam o editor pelo mesmo evento que a janela usava para fechar; aqui é só deixar de o mostrar.</summary>
     private void CloseEditor(object? sender, EventArgs e) => _workspace?.CloseEditor();
 
+    private bool _editorClosing;
+
+    /// <summary>
+    /// Guardar ou descartar fecha o editor a descer (160 ms). Bloquear continua a fechar de imediato (<see cref="CloseEditor"/>): com o
+    /// cofre bloqueado nenhum campo pode ficar à vista nem mais um instante.
+    /// </summary>
+    private void CloseEditorWithMotion(object? sender, EventArgs e)
+    {
+        if (_workspace is null || !_workspace.ShowEditor || _editorClosing) { _workspace?.CloseEditor(); return; }
+        _editorClosing = true;
+        var workspace = _workspace;
+        Choreography.SheetOut(EditorLayer, EditorDialog, () =>
+        {
+            _editorClosing = false;
+            workspace.CloseEditor();
+        });
+    }
+
+    private void RecoveryKitSetupLayer_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not true) return;
+        Choreography.SheetIn(RecoveryKitSetupLayer, RecoveryKitSetupLayer.FindName("KitCard") as FrameworkElement);
+    }
+
     private void EditorLayer_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         if (e.NewValue is not true || _workspace is null) return;
         // O que o Loaded da janela fazia. E o foco tem de entrar na camada: sem isto o
         // teclado fica no que está por baixo, que o utilizador já não consegue ver.
         if (!string.IsNullOrEmpty(_workspace.Draft.Password)) _workspace.PresentDraftPassword();
-        Transitions.Enter(EditorLayer, Transitions.DialogMs, shiftY: 0);
-        Transitions.Enter(EditorDialog, Transitions.DialogMs, shiftY: 0, scaleFrom: Transitions.DialogScale);
+        Choreography.SheetIn(EditorLayer, EditorDialog);
         Dispatcher.BeginInvoke(new Action(() => { if (!EditorView.FocusFirstField()) EditorLayer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)); }));
     }
 
@@ -209,7 +305,7 @@ public partial class MainWindow : FluentWindow
                 e.Handled = true;
                 try { await shell.Palette.RunSelectedAsync(); }
                 catch (OperationCanceledException) { }
-                catch { shell.SetStatus("Não foi possível executar o comando."); }
+                catch { shell.SetStatus(Loc.Get("Main_NaoFoiPossivelExecutarO")); }
                 break;
         }
     }
@@ -231,7 +327,7 @@ public partial class MainWindow : FluentWindow
         if (e.IsRepeat) return;
         try { await ExecuteShortcutAsync(e.Key, Keyboard.Modifiers, e.OriginalSource as FrameworkElement); }
         catch (OperationCanceledException) { }
-        catch { if (DataContext is ShellViewModel shell) shell.SetStatus("Não foi possível executar o atalho."); }
+        catch { if (DataContext is ShellViewModel shell) shell.SetStatus(Loc.Get("Main_NaoFoiPossivelExecutarO2")); }
     }
 
     /// <summary>Os atalhos que abrem outra página (gerador, nota nova, documento novo) e por isso não podem roubar teclas a quem escreve.</summary>

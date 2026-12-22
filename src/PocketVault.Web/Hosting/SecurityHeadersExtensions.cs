@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using PocketVault.Web.Application.Auth;
+
 namespace PocketVault.Web.Hosting;
 
 internal static class SecurityHeadersExtensions
@@ -35,7 +37,7 @@ internal static class SecurityHeadersExtensions
                     "base-uri 'self'; " +
                     "object-src 'none'; " +
                     "frame-ancestors 'none'; " +
-                    "form-action 'self'; " +
+                    "form-action 'self'" + ExtensionRedirectSources(context) + "; " +
                     (administrative || feedback ? "script-src 'self'; " : "script-src 'self' 'wasm-unsafe-eval'; ") +
                     "style-src 'self'; " +
                     "img-src 'self'; " +
@@ -45,6 +47,10 @@ internal static class SecurityHeadersExtensions
                     "connect-src 'self';";
 
                 headers["X-Content-Type-Options"] = "nosniff";
+                // Áreas da aplicação, da conta e da administração nunca entram nos resultados de pesquisa; só o site público
+                // (landing, suporte, legal) e a Ajuda são indexáveis. Cabeçalho em vez de robots.txt para que o noindex seja lido.
+                if (IsPrivateAppPath(context.Request.Path))
+                    headers["X-Robots-Tag"] = "noindex, nofollow, noarchive";
                 headers["X-Frame-Options"] = "DENY";
                 // Isolamento de origem (2026-11-18). A página de teste do Stripe (iframe de js.stripe.com) fica fora do COOP; o CORP
                 // só afeta carregamentos no-cors: pedidos CORS da extensão e navegações/descargas não são afetados.
@@ -60,4 +66,25 @@ internal static class SecurityHeadersExtensions
 
             await next();
         });
+
+    /// <summary>
+    /// O Chrome aplica <c>form-action</c> também ao redirecionamento que segue o POST. Só as páginas de autorização da extensão
+    /// terminam num <c>chromiumapp.org</c>, e só as origens configuradas e válidas entram na política.
+    /// </summary>
+    private static string ExtensionRedirectSources(HttpContext context)
+    {
+        if (!context.Request.Path.StartsWithSegments("/connect/authorize")) return string.Empty;
+        var options = context.RequestServices.GetService<ExtensionAuthOptions>();
+        if (options is null || !options.IsValid()) return string.Empty;
+        return string.Concat(options.RedirectUris.Select(uri => " " + new Uri(uri).GetLeftPart(UriPartial.Authority)));
+    }
+
+    private static readonly string[] PrivateAppPrefixes =
+    [
+        "/admin", "/api", "/connect", "/account", "/en/account", "/vault", "/app", "/entrar", "/criar-conta", "/login",
+        "/vault-demo", "/vault-local", "/status", "/Error", "/not-found", "/health"
+    ];
+
+    internal static bool IsPrivateAppPath(PathString path) =>
+        PrivateAppPrefixes.Any(prefix => path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase));
 }

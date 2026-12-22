@@ -10,10 +10,13 @@ const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'public-forms.js'), 'utf8');
 
 for (const file of ['feedback/index.html', 'en/feedback/index.html']) {
-  test(`${file}: cinco escolhas e um comentário opcional para avaliação interna`, () => {
+  test(`${file}: nove perguntas de escolha e um comentário opcional para avaliação interna`, () => {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const form = html.match(/<form[^>]*data-public-form="feedback"[\s\S]*?<\/form>/)[0];
-    assert.equal((form.match(/<fieldset /g) || []).length, 5);
+    assert.equal((form.match(/<fieldset /g) || []).length, 9);
+    for (const name of ['usageDuration', 'recommendation', 'painPoints', 'ease-install', 'ease-account', 'ease-import', 'ease-extension', 'ease-web'])
+      assert.match(form, new RegExp('name="' + name + '"'), name);
+    assert.equal((form.match(/name="recommendation"/g) || []).length, 11);
     assert.equal((form.match(/<textarea /g) || []).length, 1);
     assert.match(form, /<textarea id="comment" name="comment" maxlength="4000"/);
     assert.doesNotMatch(form, /<textarea[^>]*required|name="email"|name="consentToPublish|data-step/);
@@ -62,7 +65,7 @@ function harness({ responses, fields }) {
         : queue.shift();
       return next;
     },
-    FormData: class { constructor(source) { this.values = source.values; } get(name) { return this.values.get(name) ?? null; } has(name) { return this.values.has(name); } },
+    FormData: class { constructor(source) { this.values = source.values; } get(name) { const v = this.values.get(name); return Array.isArray(v) ? v[0] ?? null : v ?? null; } getAll(name) { const v = this.values.get(name); return v == null ? [] : Array.isArray(v) ? v : [v]; } has(name) { return this.values.has(name); } },
     document: {
       documentElement: { lang: 'pt-PT' },
       querySelectorAll: selector => selector === '[data-public-form]' ? [form] : [],
@@ -74,7 +77,7 @@ function harness({ responses, fields }) {
   return { form, handlers, requests, errors, panel, status, focused, submit: async () => { await new Promise(setImmediate); await handlers.submit({ preventDefault() {} }); } };
 }
 
-const valid = { category: 'experience', rating: '4', usageContext: 'desktop', usability: '5', guidanceNeeded: 'installation', improvementPriority: 'performance', comment: '', website: '' };
+const valid = { category: 'experience', rating: '4', usageContext: 'desktop', usability: '5', guidanceNeeded: 'installation', improvementPriority: 'performance', usageDuration: 'week', recommendation: '9', 'ease-install': '4', 'ease-import': '2', painPoints: ['sync', 'speed'], comment: '', website: '' };
 
 test('envio válido inclui o token de envio, as respostas novas e nenhum destinatário ou remetente', async () => {
   const h = harness({ fields: valid, responses: [{ ok: true, status: 200, json: async () => ({ id: 'synthetic-id', delivery: 'queued', duplicate: false }) }] });

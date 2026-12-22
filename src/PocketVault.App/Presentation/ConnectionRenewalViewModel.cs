@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows.Input;
 using PocketVault.Application.Accounts;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -44,23 +45,23 @@ public sealed class ConnectionRenewalViewModel : ObservableViewModel
     public bool IsExpired => _status.Kind == DesktopConnectionRenewalKind.Expired;
     public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) NotifyAll(); } }
     public bool CanRenew => IsVisible && !IsBusy;
-    public string ActionLabel => IsBusy ? "A aguardar o browser…" : "Renovar agora";
+    public string ActionLabel => IsBusy ? Loc.Get("ConnectionRenewal_AAguardarOBrowser") : Loc.Get("ConnectionRenewal_RenovarAgora");
 
     public string Title => _status.Kind switch
     {
         DesktopConnectionRenewalKind.ExpiringSoon => _status.DaysLeft <= 1
-            ? "A ligação à tua conta expira nas próximas 24 horas."
-            : $"A ligação à tua conta expira dentro de {_status.DaysLeft} dias.",
-        DesktopConnectionRenewalKind.Expired => "A ligação à tua conta expirou.",
+            ? Loc.Get("ConnectionRenewal_ALigacaoATuaConta")
+            : Loc.Get("ConnectionRenewal_ALigacaoATuaConta2", _status.DaysLeft),
+        DesktopConnectionRenewalKind.Expired => Loc.Get("ConnectionRenewal_ALigacaoATuaConta3"),
         _ => "",
     };
 
     public string Message => _detail ?? _status.Kind switch
     {
         DesktopConnectionRenewalKind.ExpiringSoon =>
-            "O PocketVault continua a funcionar, mesmo sem Internet. Renova a ligação quando puderes: abrimos o browser e confirmas lá, com o email, a palavra-passe e o código MFA.",
+            Loc.Get("ConnectionRenewal_OPocketVaultContinuaAFuncionar"),
         DesktopConnectionRenewalKind.Expired =>
-            "Continuas a abrir e a usar o cofre, mesmo sem Internet. Renova a ligação quando puderes: abrimos o browser e confirmas lá, com o email, a palavra-passe e o código MFA.",
+            Loc.Get("ConnectionRenewal_ContinuasAAbrirEA"),
         _ => "",
     };
 
@@ -83,7 +84,7 @@ public sealed class ConnectionRenewalViewModel : ObservableViewModel
         if (!CanRenew) return;
         if (!_isNetworkAvailable())
         {
-            Apply(_status, "Sem Internet neste momento. Não faz mal: o PocketVault continua a funcionar. Tenta renovar quando estiveres ligado.");
+            Apply(_status, Loc.Get("ConnectionRenewal_SemInternetNesteMomentoNao"));
             return;
         }
 
@@ -96,13 +97,13 @@ public sealed class ConnectionRenewalViewModel : ObservableViewModel
         catch (OperationCanceledException)
         {
             IsBusy = false;
-            Apply(_status, "Renovação cancelada. Quando quiseres, tenta outra vez.");
+            Apply(_status, Loc.Get("ConnectionRenewal_RenovacaoCanceladaQuandoQuiseresTent"));
             return;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             IsBusy = false;
-            Apply(_status, "Não foi possível guardar a renovação neste computador. Tenta outra vez.");
+            Apply(_status, Loc.Get("ConnectionRenewal_NaoFoiPossivelGuardarA"));
             return;
         }
         finally { _attempt = null; }
@@ -112,16 +113,16 @@ public sealed class ConnectionRenewalViewModel : ObservableViewModel
         {
             case DesktopRenewalAttempt.Renewed: await RefreshAsync(cancellationToken).ConfigureAwait(true); break;
             case DesktopRenewalAttempt.NoNetwork:
-                Apply(_status, "Não foi possível falar com o servidor. O PocketVault continua a funcionar; tenta outra vez mais tarde."); break;
+                Apply(_status, Loc.Get("ConnectionRenewal_NaoFoiPossivelFalarCom")); break;
             case DesktopRenewalAttempt.Cancelled:
-                Apply(_status, "Recusaste a ligação no browser. Quando quiseres, tenta outra vez."); break;
+                Apply(_status, Loc.Get("ConnectionRenewal_RecusasteALigacaoNoBrowser")); break;
             case DesktopRenewalAttempt.ServerNotConfigured:
-                Apply(_status, "O endereço do servidor não está configurado. Confirma-o nas definições e tenta outra vez."); break;
+                Apply(_status, Loc.Get("ConnectionRenewal_OEnderecoDoServidorNao")); break;
             case DesktopRenewalAttempt.DifferentAccount:
                 Apply(new(DesktopConnectionRenewalKind.None, null, 0), null);
                 ActivationLost?.Invoke(this, EventArgs.Empty);
                 break;
-            default: Apply(_status, "A conta não ficou ligada. Tenta outra vez."); break;
+            default: Apply(_status, Loc.Get("ConnectionRenewal_AContaNaoFicouLigada")); break;
         }
     }
 

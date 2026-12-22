@@ -18,7 +18,7 @@ public sealed class LocalVaultRouteTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("data-vault-local=\"true\"", page);
         Assert.Contains("data-vault-local-banner", page);
-        Assert.Contains("perfil deste browser", page, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("perfil do browser", page, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("A verificar o cofre local", page);
         Assert.Contains("Criar cofre local", page);
         Assert.Contains("data-vault-local-create-confirm", page);

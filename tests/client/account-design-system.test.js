@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 // /account segue o design system (redesenho de 2026-11-25): só tokens, movimento pelos tokens e desligado com movimento
 // reduzido, uma só ação primária e menos texto. Análise estática dos ficheiros: sem browser.
+import { expandAccountPanels } from "./account-markup.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -10,11 +11,11 @@ const web = new URL("../../src/PocketVault.Web/", import.meta.url);
 const read = path => readFileSync(new URL(path, web), "utf8").replace(/\r\n/g, "\n");
 const stripComments = text => text.replace(/\/\*[\s\S]*?\*\//g, "");
 const css = stripComments(read("wwwroot/css/account.css"));
-const razor = read("Components/Pages/Account.razor");
+const razor = expandAccountPanels(read("Components/Pages/Account.razor"));
 
 // Todas as definições de propriedades personalizadas: a folha, os nomes do cofre e os tokens oficiais.
 const definitions = new Map();
-for (const source of [css, stripComments(read("wwwroot/tokens.css")).replace(/\.admin-app\[data-theme="light"\]\s*\{[^}]*\}/, ""), readFileSync(new URL("../../design-system/generated/tokens.css", import.meta.url), "utf8")])
+for (const source of [css, stripComments(read("wwwroot/tokens.css")).replace(/\.admin-app\[data-theme="light"\]\s*\{[^}]*\}/, "").replace(/html\[data-(?:theme="light"|motion="reduced")\][^{]*\{[^}]*\}/g, ""), readFileSync(new URL("../../design-system/generated/tokens.css", import.meta.url), "utf8")])
     for (const match of source.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) definitions.set(match[1], match[2].trim()); // a última definição vence (o âmbito .account-page redefine o tipo)
 
 function resolvesToDesignSystem(name, seen = new Set()) {

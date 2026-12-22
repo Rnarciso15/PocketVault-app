@@ -97,7 +97,7 @@ public sealed class ShellSecondFactorTests
         Assert.False(fixture.Shell.IsLocked);
         Assert.False(fixture.Shell.IsAwaitingSecondFactor);
         Assert.Equal(1, fixture.Totp.Verifications);
-        Assert.DoesNotContain("palavra-passe", fixture.Shell.Status, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("password", fixture.Shell.Status, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

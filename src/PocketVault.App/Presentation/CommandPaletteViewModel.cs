@@ -3,17 +3,18 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
-/// <summary>Uma linha da paleta: uma ação do produto ou uma palavra-passe a abrir. Nunca transporta a palavra-passe.</summary>
+/// <summary>Uma linha da paleta: uma ação do produto ou uma password a abrir. Nunca transporta a password.</summary>
 public sealed record PaletteItem(string Title, string Hint, bool IsEntry, Func<Task> Run)
 {
     public string AutomationText => Hint.Length == 0 ? Title : $"{Title}. {Hint}";
 }
 
 /// <summary>
-/// Paleta de comandos (Ctrl+K, guia de qualidade §3): pesquisa palavras-passe pelo nome e executa as ações principais só com o
+/// Paleta de comandos (Ctrl+K, guia de qualidade §3): pesquisa passwords pelo nome e executa as ações principais só com o
 /// teclado. Só vê o que a lista já mostra (nome e utilizador); não lê nem copia segredos e fecha-se ao bloquear.
 /// </summary>
 public sealed class CommandPaletteViewModel : ObservableViewModel
@@ -44,9 +45,9 @@ public sealed class CommandPaletteViewModel : ObservableViewModel
     public string Query { get => _query; set { if (Set(ref _query, value ?? "")) Refresh(); } }
     public int SelectedIndex { get => _selectedIndex; set => Set(ref _selectedIndex, Results.Count == 0 ? 0 : Math.Clamp(value, 0, Results.Count - 1)); }
     public bool HasResults => Results.Count > 0;
-    public string EmptyText => "Nada encontrado.";
+    public string EmptyText => Loc.Get("CommandPalette_NadaEncontrado");
     /// <summary>Lido pelo leitor de ecrã quando a lista muda.</summary>
-    public string Summary => Results.Count == 0 ? "Nada encontrado." : Results.Count == 1 ? "1 resultado." : $"{Results.Count} resultados.";
+    public string Summary => Results.Count == 0 ? Loc.Get("CommandPalette_NadaEncontrado") : Results.Count == 1 ? Loc.Get("CommandPalette_1Resultado") : Loc.Get("CommandPalette_0Resultados", Results.Count);
 
     public void Open()
     {
@@ -82,7 +83,7 @@ public sealed class CommandPaletteViewModel : ObservableViewModel
                          .OrderBy(e => Fold(e.Name), StringComparer.Ordinal).Take(MaxEntries))
             {
                 var id = entry.Id;
-                Results.Add(new PaletteItem($"Abrir «{entry.Name}»", entry.Username, true, () => _openEntry(id)));
+                Results.Add(new PaletteItem(Loc.Get("CommandPalette_Abrir0", entry.Name), entry.Username, true, () => _openEntry(id)));
             }
         SelectedIndex = 0;
         Changed(nameof(HasResults)); Changed(nameof(Summary)); RunSelectedCommand.NotifyCanExecuteChanged();

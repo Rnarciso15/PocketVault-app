@@ -6,6 +6,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 
 using Brush = System.Windows.Media.Brush;
+using PocketVault.App.Localization;
+using PocketVault.App.Presentation;
 
 namespace PocketVault.App.Views;
 
@@ -21,11 +23,17 @@ public partial class LockedView : System.Windows.Controls.UserControl
     public AsyncRelayCommand SubmitCommand { get; }
     private ShellViewModel? _shell;
     private bool _clearing;
+    private bool _choosingLanguage;
+    private readonly LogoBreath _breath;
 
     public LockedView()
     {
         SubmitCommand = new AsyncRelayCommand(_ => SubmitAsync(), _ => DataContext is ShellViewModel);
         InitializeComponent();
+        // O logótipo «respira» enquanto o ecrã está à vista; parado (e sem relógio) ao sair, ao descarregar e com movimento reduzido.
+        _breath = new LogoBreath(LoginLogo);
+        Loaded += (_, _) => { if (IsVisible) _breath.Start(); };
+        Unloaded += (_, _) => _breath.Stop();
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is ShellViewModel old) Detach(old);
@@ -35,12 +43,46 @@ public partial class LockedView : System.Windows.Controls.UserControl
         IsVisibleChanged += (_, _) =>
         {
             ClearPasswords();
-            if (!IsVisible) return;
+            if (!IsVisible) { _breath.Stop(); return; }
+            if (IsLoaded) _breath.Start();
             SecondFactorAccepted = false;
             UpdateSecondFactorMessage();
-            Master.FocusPassword();
+            FocusFirstField();
         };
     }
+
+    /// <summary>Foco por teclado no primeiro controlo útil: o cartão do idioma atual no primeiro ecrã, a password nos restantes.</summary>
+    private void FocusFirstField()
+    {
+        if (DataContext is ShellViewModel { ShowLanguageStep: true }) (Loc.Language == AppLanguage.English ? LanguageCardEn : LanguageCardPt).Focus();
+        else Master.FocusPassword();
+    }
+
+    /// <summary>
+    /// Escolher o idioma: o cartão sobe 4 px com mola leve e ganha contorno, e só depois se avança (o mesmo comando de antes). Sem
+    /// movimento avança de imediato. Um segundo clique durante a subida não faz nada.
+    /// </summary>
+    private void LanguageCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (_choosingLanguage || sender is not System.Windows.Controls.Button { Tag: string code } button || _shell is not { } shell) return;
+        _choosingLanguage = true;
+        var frame = (System.Windows.Controls.Border)button.Parent;
+        frame.BorderBrush = (Brush)FindResource("Pv.Accent");
+        Choreography.PickCard(frame, () =>
+        {
+            try { shell.ChooseLanguageCommand.Execute(code); }
+            finally
+            {
+                // O passo já avançou; repõe o cartão para um regresso ao ecrã o encontrar assente.
+                frame.BorderBrush = System.Windows.Media.Brushes.Transparent;
+                Choreography.ResetPick(frame);
+                _choosingLanguage = false;
+            }
+        });
+    }
+
+    /// <summary>O logótipo está a «respirar» (há um relógio a correr). Para os testes: só verdadeiro com o ecrã à vista e com movimento.</summary>
+    internal bool IsLogoBreathing => _breath.IsRunning;
 
     public bool SecondFactorAccepted { get => (bool)GetValue(SecondFactorAcceptedProperty); set => SetValue(SecondFactorAcceptedProperty, value); }
     public Geometry? ConfirmIcon { get => (Geometry?)GetValue(ConfirmIconProperty); set => SetValue(ConfirmIconProperty, value); }
@@ -67,20 +109,23 @@ public partial class LockedView : System.Windows.Controls.UserControl
         if (sender is not ShellViewModel shell) return;
         switch (e.PropertyName)
         {
+            case nameof(ShellViewModel.ShowLanguageStep):
+                if (IsVisible) Dispatcher.BeginInvoke(new Action(FocusFirstField));
+                break;
             case nameof(ShellViewModel.SecondFactorError):
                 if (shell.HasSecondFactorError) SecondFactorDigits.PlayRejection();
                 UpdateSecondFactorMessage();
                 break;
             case nameof(ShellViewModel.IsUnlocked) when shell.IsUnlocked && SecondFactorDigits.IsVisible:
                 SecondFactorAccepted = true;
-                ConfirmCodeContent.Text = "Confirmado";
+                ConfirmCodeContent.Text = Loc.Get("Locked_Confirmado");
                 ConfirmIcon = (Geometry)FindResource("PvIcon.Check");
                 UpdateSecondFactorMessage();
                 SecondFactorDigits.PlayAcceptance(() => { });
                 break;
             case nameof(ShellViewModel.IsAwaitingSecondFactor):
                 SecondFactorAccepted = false;
-                ConfirmCodeContent.Text = "Confirmar";
+                ConfirmCodeContent.Text = Loc.Get("Confirm_Confirmar");
                 ConfirmIcon = null;
                 UpdateSecondFactorMessage();
                 break;
@@ -106,10 +151,10 @@ public partial class LockedView : System.Windows.Controls.UserControl
     private void UpdateSecondFactorMessage()
     {
         var shell = _shell;
-        if (SecondFactorAccepted) Show("Código confirmado", "Pv.Success", "PvIcon.Check");
+        if (SecondFactorAccepted) Show(Loc.Get("Locked_CodigoConfirmado"), "Pv.Success", "PvIcon.Check");
         else if (shell?.HasSecondFactorError == true) Show(shell.SecondFactorError!, "Pv.Danger", "PvIcon.Alert");
-        else if (shell?.SubmitSecondFactorCommand.IsBusyVisible == true) Show("A confirmar o código", "Pv.Text3", null);
-        else Show("Podes colar o código.", "Pv.Text3", null);
+        else if (shell?.SubmitSecondFactorCommand.IsBusyVisible == true) Show(Loc.Get("Locked_AConfirmarOCodigo"), "Pv.Text3", null);
+        else Show(Loc.Get("Locked_PodesColarOCodigo"), "Pv.Text3", null);
 
         void Show(string text, string brush, string? icon)
         {

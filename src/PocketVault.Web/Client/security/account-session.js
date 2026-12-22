@@ -3,6 +3,7 @@
 // The account layer authorises one Web vault. Identity receives the account password over
 // HTTPS and stores only its hash; the separate master password stays in the browser for local unlock.
 // The MK, VEK and plaintext never enter this module or any API request. /account and /vault share this boundary.
+import { currentLanguage, t, tf } from "../i18n/i18n.js";
 const antiforgeryHeader = "RequestVerificationToken";
 const encodeBase64Url = bytes => {
     let binary = "";
@@ -73,13 +74,13 @@ export function createAccountSession(dependencies = {}) {
 
     async function replaceProfilePhoto(file) {
         if (!file || typeof file.size !== "number" || file.size < 1 || file.size > 2 * 1024 * 1024)
-            throw Object.assign(new Error("A fotografia tem de ter entre 1 byte e 2 MiB."), { status: 413 });
+            throw Object.assign(new Error(t("A fotografia tem de ter entre 1 byte e 2 MiB.")), { status: 413 });
         const token = await antiforgery();
         const response = await fetchImpl("/api/account/profile/photo", {
             method: "PUT", credentials: "same-origin", cache: "no-store", headers: { [antiforgeryHeader]: token }, body: file
         });
         if (!response.ok) {
-            let detail = "Não foi possível guardar a fotografia.";
+            let detail = t("Não foi possível guardar a fotografia.");
             try {
                 const value = await response.json();
                 if (typeof value?.error === "string" && value.error.length <= 240) detail = value.error;
@@ -93,7 +94,7 @@ export function createAccountSession(dependencies = {}) {
         const response = await fetchImpl("/api/account/profile/photo", {
             method: "DELETE", credentials: "same-origin", cache: "no-store", headers: { [antiforgeryHeader]: token }
         });
-        if (!response.ok) throw Object.assign(new Error("Não foi possível remover a fotografia."), { status: response.status });
+        if (!response.ok) throw Object.assign(new Error(t("Não foi possível remover a fotografia.")), { status: response.status });
     }
 
     async function readSession() {
@@ -109,12 +110,12 @@ export function createAccountSession(dependencies = {}) {
         const state = await response.json();
         return Object.freeze({ authenticated: state?.authenticated === true, requiresUpgrade: state?.requiresUpgrade === true,
             hasTotp: typeof state?.hasTotp === "boolean" ? state.hasTotp : null,
-            emailProofRequired: state?.emailProofRequired === true });
+            emailProofRequired: state?.emailProofRequired === true, emailVerified: state?.emailVerified === true });
     }
 
     async function readInitialVaultId() {
         const response = await fetchImpl("/api/vault/initialize", { credentials: "same-origin", cache: "no-store" });
-        if (!response.ok) throw new Error("Request failed.");
+        if (!response.ok) throw Object.assign(new Error("Request failed."), { status: response.status });
         const value = await response.json();
         if (value?.canInitialize !== true || typeof value?.vaultId !== "string"
             || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value.vaultId)) throw new Error("Request failed.");
@@ -187,7 +188,7 @@ export function createAccountSession(dependencies = {}) {
     }
 
     async function confirmRegistration(registrationId, enrollmentId, code) {
-        const response = await post("/api/auth/register/confirm", { registrationId, enrollmentId, code });
+        const response = await post("/api/auth/register/confirm", { registrationId, enrollmentId, code, language: currentLanguage() });
         if (!response.ok) throw new Error("Request failed.");
     }
 
@@ -243,16 +244,16 @@ export function createAccountSession(dependencies = {}) {
     }
 
     async function requestEmailVerification() {
-        const response = await post("/api/auth/email/verification/resend", {});
+        const response = await post("/api/auth/email/verification/resend", { language: currentLanguage() });
         if (!response.ok) throw new Error("Request failed.");
     }
 
-    async function requestPasswordReset(email, language = "pt-PT") {
+    async function requestPasswordReset(email, language = currentLanguage()) {
         const response = await post("/api/auth/password-reset/request", { email, language });
         if (!response.ok) throw new Error("Request failed.");
     }
 
-    async function completePasswordReset(token, newPassword, language = "pt-PT") {
+    async function completePasswordReset(token, newPassword, language = currentLanguage()) {
         const response = await post("/api/auth/password-reset/complete", { token, newPassword, language });
         if (response.status === 400) return false;
         if (!response.ok) throw new Error("Request failed.");

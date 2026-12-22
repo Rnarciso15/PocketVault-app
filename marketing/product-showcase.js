@@ -96,13 +96,23 @@
     // sem JavaScript só a primeira é visível (as restantes mantêm `hidden` no HTML).
     slides.forEach(function (slide) { slide.hidden = false; slide.removeAttribute('loading'); });
 
+    let shown = null;
     function render(index, source) {
+      // Sentido da troca (seguinte ou anterior), só para o CSS saber de que lado entra a captura; a primeira não desliza.
+      const n = slides.length;
+      const enter = shown === null ? null
+        : index === (shown + 1) % n ? 'next'
+          : index === (shown - 1 + n) % n ? 'previous'
+            : index > shown ? 'next' : 'previous';
+      shown = index;
       root.dataset.showcaseIndex = String(index);
       if (root.style && root.style.setProperty) root.style.setProperty('--showcase-i', String(index));
       slides.forEach(function (slide, slideIndex) {
         const active = slideIndex === index;
         if (active) slide.setAttribute('data-active', '');
         else slide.removeAttribute('data-active');
+        if (active && enter) slide.setAttribute('data-enter', enter);
+        else slide.removeAttribute('data-enter');
         slide.setAttribute('aria-hidden', active ? 'false' : 'true');
         if (slide.tagName !== 'IMG') slide.setAttribute('aria-label', `${root.dataset.slideLabel} ${slideIndex + 1} ${root.dataset.separatorLabel} ${slides.length}`);
       });

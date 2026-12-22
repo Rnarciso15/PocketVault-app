@@ -209,7 +209,7 @@ public sealed class ConnectionRenewalTests
     {
         var names = typeof(ConnectionRenewalViewModel).GetProperties().Select(property => property.Name);
 
-        Assert.DoesNotContain(names, name => name.Contains("Palavra-passe", StringComparison.OrdinalIgnoreCase)
+        Assert.DoesNotContain(names, name => name.Contains("Password", StringComparison.OrdinalIgnoreCase)
             || name.Contains("Token", StringComparison.OrdinalIgnoreCase)
             || name.Contains("Code", StringComparison.OrdinalIgnoreCase));
     }

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Rodrigo Narciso
 
 using PocketVault.App;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 

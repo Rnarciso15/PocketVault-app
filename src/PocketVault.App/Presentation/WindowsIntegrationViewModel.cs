@@ -1,7 +1,8 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+﻿// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using PocketVault.Application.Windows;
 using System.IO;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -50,9 +51,8 @@ public sealed class WindowsIntegrationViewModel : ObservableViewModel
  private Task<bool> ConfirmRemovalAsync() => _dialogs is null
   ? Task.FromResult(true)
   : _dialogs.ConfirmAsync(
-    "Vão ser apagados o atalho do Menu Iniciar, o atalho do Ambiente de Trabalho se existir, o ícone e o ficheiro de estado deste computador.\n\n" +
-    "Se tiveres criado à mão um atalho chamado PocketVault nessas pastas, ele também é apagado.",
-    "Remover integração deste computador?", "Remover");
+    Loc.Get("sIntegration_VaoSerApagadosOAtalho"),
+    Loc.Get("sIntegration_RemoverIntegracaoDesteComputador"), Loc.Get("AccountProfilePhoto_Remover"));
 
  public AsyncRelayCommand IntegrateCommand { get; }
  public AsyncRelayCommand RemoveCommand { get; }
@@ -108,18 +108,18 @@ public sealed class WindowsIntegrationViewModel : ObservableViewModel
  public bool HasMessage => !string.IsNullOrWhiteSpace(_message);
 
  /// <summary>A resposta curta. «Recusado» e «nunca perguntado» são a mesma coisa para quem olha (nada do PocketVault neste computador).</summary>
- public string StateBadge => IsIntegrated ? "Integrado neste computador" : "Não integrado";
+ public string StateBadge => IsIntegrated ? Loc.Get("sIntegration_IntegradoNesteComputador") : Loc.Get("Settings_NaoIntegrado");
 
  /// <summary>O que este computador tem, em vez de um sim/não sem contexto.</summary>
  public string StateText => _current.Decision switch
  {
   IntegrationDecision.UpToDate or IntegrationDecision.NeedsRepair =>
-   $"Integrado neste computador. {(_integration.ReadState()?.DesktopShortcut is not null ? "Menu Iniciar e Ambiente de Trabalho" : "Menu Iniciar e pesquisa")}{(_integration.ReadState()?.StartupShortcut is not null ? "; arranque com o Windows." : ".")}",
-  IntegrationDecision.Declined => "Recusado neste computador. Nada foi criado.",
-  _ => "Não integrado. O PocketVault não deixou nada neste computador."
+   Loc.Get("sIntegration_Integrated", Loc.Get(_integration.ReadState()?.DesktopShortcut is not null ? "sIntegration_ShortcutsBoth" : "sIntegration_ShortcutsStart"), Loc.Get(_integration.ReadState()?.StartupShortcut is not null ? "sIntegration_WithStartup" : "sIntegration_NoStartup")),
+  IntegrationDecision.Declined => Loc.Get("sIntegration_RecusadoNesteComputadorNadaFoi"),
+  _ => Loc.Get("sIntegration_NaoIntegradoOPocketVaultNao")
  };
 
- public string ActionCaption => IsIntegrated ? "Reparar agora" : "Integrar com o Windows neste computador";
+ public string ActionCaption => IsIntegrated ? Loc.Get("sIntegration_RepararAgora") : Loc.Get("Main_IntegrarComOWindowsNeste");
 
  /// <summary>Repara sozinha uma integração que já existe (p. ex. a pen mudou de letra), e nunca cria uma que não exista.</summary>
  public async Task RepairIfNeededAsync(CancellationToken cancellationToken = default)
@@ -131,7 +131,7 @@ public sealed class WindowsIntegrationViewModel : ObservableViewModel
   {
    var outcome = await _integration.RepairAsync(cancellationToken);
    _current = Inspect();
-   if (outcome.Succeeded) _status?.Invoke("Atalho do Windows atualizado para a localização atual do PocketVault.");
+   if (outcome.Succeeded) _status?.Invoke(Loc.Get("sIntegration_AtalhoDoWindowsAtualizadoPara"));
    NotifyAll();
   }
   finally { IsBusy = false; SetShortcutToggleBlocked(false); }
@@ -146,12 +146,12 @@ public sealed class WindowsIntegrationViewModel : ObservableViewModel
   try
   {
    var outcome = await _integration.ApplyAsync(new IntegrationRequest(desktopShortcut, startupShortcut));
-   Message = outcome.Message;
+   Message = Loc.Tr(outcome.Message);
    if (outcome.Succeeded)
    {
     _persistedDesktopShortcut = desktopShortcut;
     _persistedStartupShortcut = startupShortcut;
-    _status?.Invoke(outcome.Message);
+    _status?.Invoke(Loc.Tr(outcome.Message));
    }
    _current = Inspect();
   }
@@ -170,14 +170,14 @@ public sealed class WindowsIntegrationViewModel : ObservableViewModel
     _persistedDesktopShortcut = desktopShortcut;
     _persistedStartupShortcut = startupShortcut;
    }
-   Message = outcome.Message;
-   if (outcome.Succeeded) _status?.Invoke(outcome.Message);
+   Message = Loc.Tr(outcome.Message);
+   if (outcome.Succeeded) _status?.Invoke(Loc.Tr(outcome.Message));
    _current = Inspect();
   }
   catch (Exception)
   {
    if (generation == _integrationGeneration)
-    Message = "Não foi possível atualizar a integração com o Windows.";
+    Message = Loc.Get("sIntegration_NaoFoiPossivelAtualizarA");
   }
   finally
   {
@@ -192,8 +192,8 @@ public sealed class WindowsIntegrationViewModel : ObservableViewModel
   try
   {
    var outcome = await _integration.RemoveAsync();
-   Message = outcome.Message;
-   if (outcome.Succeeded) _status?.Invoke(outcome.Message);
+   Message = Loc.Tr(outcome.Message);
+   if (outcome.Succeeded) _status?.Invoke(Loc.Tr(outcome.Message));
    _desktopShortcut = false;
    _persistedDesktopShortcut = false;
    _startupShortcut = false;
@@ -213,7 +213,7 @@ public sealed class WindowsIntegrationViewModel : ObservableViewModel
   try
   {
    var outcome = await _integration.DeclineAsync();
-   Message = outcome.Message;
+   Message = Loc.Tr(outcome.Message);
    _current = Inspect();
   }
   finally { IsBusy = false; SetShortcutToggleBlocked(false); }

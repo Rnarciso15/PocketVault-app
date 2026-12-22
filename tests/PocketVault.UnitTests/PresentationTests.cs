@@ -89,7 +89,7 @@ public sealed class PresentationTests
                         content.Measure(size); content.Arrange(new Rect(size)); content.UpdateLayout();
                         Assert.True(double.IsFinite(content.ActualWidth) && content.ActualWidth > 0);
                     }
-                    Render(content, page == "Entradas" ? "Palavras-passe" : page, new Size(1180, 720));
+                    Render(content, page == "Entradas" ? "Passwords" : page, new Size(1180, 720));
                     if (page is "Entradas" or "Favoritos")
                     {
                         // A estrela da linha só existe à vista nas favoritas, e é cheia.
@@ -116,7 +116,7 @@ public sealed class PresentationTests
                         Assert.Empty(FindVisualChildren<PocketVault.App.Views.RevealablePasswordBox>(security));
                     }
                     if (page is "Entradas" or "Favoritos" or "Categorias" or "Gerador" or "Segurança")
-                        Render(content, (page == "Entradas" ? "Palavras-passe" : page) + "-900x580", new Size(900, 580));
+                        Render(content, (page == "Entradas" ? "Passwords" : page) + "-900x580", new Size(900, 580));
                 }
                 // A página dos documentos com cartões a sério. A grelha só se vê com itens, e
                 // sem isto metade da página nunca era desenhada.

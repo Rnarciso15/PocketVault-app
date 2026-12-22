@@ -1,4 +1,5 @@
 /* Entrada e desbloqueio: a mesma composição grafite da landing e do espaço de trabalho. */
+.pv-page:has(> .pv-auth:not([hidden])),
 .pv-page:has(> [data-vault-signin]:not([hidden])),
 .pv-page:has(> [data-vault-locked]:not([hidden])) {
     --bg-app: var(--pv-color-surface-page);
@@ -44,8 +45,6 @@
 .pv-unlock__steps > span:first-child [data-pv-icon] { color: var(--success); }
 .pv-unlock__steps > span:last-child [data-pv-icon] { color: var(--accent-text); }
 .pv-unlock__main { min-width: 0; padding: 38px; border: 1px solid var(--pv-color-border-default); border-radius: var(--radius-card); background: var(--surface-1); }
-.pv-unlock__symbol { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 24px; border: 1px solid var(--accent-border); border-radius: var(--radius-card); color: var(--accent-text); background: var(--accent-subtle); }
-.pv-unlock__symbol .pv-icon { width: 24px; height: 24px; }
 .pv-unlock__main > .pv-access-eyebrow { margin-bottom: 12px; }
 .pv-unlock .pv-gate__title, .pv-unlock .pv-gate__lead, .pv-unlock .pv-gate__status { text-align: left; }
 .pv-unlock .pv-gate__title { font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
@@ -77,3 +76,29 @@
 }
 
 [data-vault-local="true"] .pv-unlock__account-state, [data-vault-demo="true"] .pv-unlock__account-state { display: none; }
+
+/* Idioma: o primeiro passo de «Criar conta» (cartões com bandeira dentro do cartão do registo) e o seletor PT | EN da conta. */
+.pv-langstep { display: grid; gap: var(--space-4); }
+.pv-langgate__cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.pv-langcard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 180px; min-height: 120px; padding: 20px; border: 1px solid var(--pv-color-border-default); border-radius: var(--radius-card); background: var(--surface-1); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.pv-langcard:hover { border-color: var(--accent-text); }
+.pv-langcard:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.pv-langcard img { border-radius: 3px; }
+/* Seletor PT | EN (o mesmo padrão do site e do Centro de Ajuda): ordem fixa, bandeira ao lado do código, e um
+   indicador que desliza entre as duas opções (o movimento fica no bloco no-preference, abaixo). */
+.pv-lang { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--pv-color-border-default); border-radius: var(--radius-card); background: var(--surface-1); }
+.pv-lang::before { content: ""; box-sizing: border-box; position: absolute; inset-block: 3px; inset-inline-start: 3px; width: calc((100% - 6px) / 2); border: 1px solid var(--accent-border); border-radius: var(--radius-control); background: var(--accent-subtle); }
+.pv-lang:has(> :last-child:is([aria-pressed="true"], [aria-current="page"]))::before { transform: translateX(100%); }
+.pv-lang__option { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 72px; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); font: inherit; font-weight: 600; cursor: pointer; }
+.pv-lang__option:is(button, a):hover { color: var(--text-primary); }
+.pv-lang__option[aria-pressed="true"], .pv-lang__option[aria-current="page"] { color: var(--text-primary); }
+a.pv-lang__option { text-decoration: none; }
+.pv-auth__lang { display: flex; justify-content: flex-end; margin-bottom: var(--space-4); }
+.pv-lang__option img { border-radius: 2px; }
+.pv-lang__option:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    .pv-lang::before { transition: transform var(--pv-motion-duration-slow) var(--pv-motion-easing-elastic); }
+    .pv-lang__option { transition: color var(--motion-hover); }
+}
+
+a.pv-button { text-decoration: none; }

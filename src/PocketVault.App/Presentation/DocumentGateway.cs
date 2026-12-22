@@ -5,6 +5,7 @@ using System.IO;
 using PocketVault.Core.Documents;
 using PocketVault.Core.Vaults;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -14,7 +15,7 @@ public interface IDocumentFilePicker
     /// <summary>Um ficheiro para importar, ou null se desistir.</summary>
     string? PickToImport(string title);
 
-    string? PickProfilePhoto() => PickToImport("Escolher fotografia de perfil");
+    string? PickProfilePhoto() => PickToImport(Loc.Get("DocumentGateway_EscolherFotografiaDePerfil"));
 
     /// <summary>Onde gravar a exportação, ou null se desistir.</summary>
     string? PickExportDestination(string suggestedName);
@@ -133,7 +134,7 @@ public sealed class VaultDocumentGateway : IDocumentGateway
 
     private static void RequireEntryId(Guid entryId)
     {
-        if (entryId == Guid.Empty) throw new ArgumentException("A palavra-passe tem de estar guardada.", nameof(entryId));
+        if (entryId == Guid.Empty) throw new ArgumentException("A password tem de estar guardada.", nameof(entryId));
     }
 
     private async Task<DocumentMetadata> ImportCoreAsync(string path, IReadOnlyList<Guid> linkedEntryIds, IProgress<long>? progress, CancellationToken cancellationToken)
@@ -213,7 +214,7 @@ public sealed class VaultDocumentGateway : IDocumentGateway
 public sealed class DocumentTooLargeException : Exception
 {
     public DocumentTooLargeException(string fileName, long bytes)
-        : base($"«{fileName}» tem {bytes / (1024 * 1024)} MB e o limite é {DocumentPolicy.MaximumBytes / (1024 * 1024)} MB.")
+        : base(Loc.Get("DocumentGateway_0Tem1MBE", fileName, bytes / (1024 * 1024), DocumentPolicy.MaximumBytes / (1024 * 1024)))
     {
         FileName = fileName;
         Bytes = bytes;
@@ -254,7 +255,7 @@ public interface IExternalFileLauncher
 public sealed class ShellExecuteRefusedException : Exception
 {
     public ShellExecuteRefusedException(string fileName, ShellExecuteRefusal refusal)
-        : base($"«{fileName}» não pode ser aberto fora do PocketVault. {ShellExecutePolicy.Explain(refusal)}")
+        : base(Loc.Get("DocumentGateway_0NaoPodeSerAberto", fileName, ShellExecuteExplanation.For(refusal)))
     {
         FileName = fileName;
         Refusal = refusal;

@@ -7,6 +7,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Persistence;
 using PocketVault.Application.Backups;
 using PocketVault.Core.Vaults;
+using PocketVault.App.Localization;
 namespace PocketVault.App.Presentation;
 public sealed partial class BackupsViewModel : ObservableViewModel
 {
@@ -69,19 +70,19 @@ public sealed partial class BackupsViewModel : ObservableViewModel
  private bool CanUseExternalBackup => _full is not null && _destinationStore is not null && _destinationPicker is not null;
  public string? ExternalDestination { get => _externalDestination; private set { if (Set(ref _externalDestination, value)) Changed(nameof(ExternalDestinationLabel)); } }
  public string ExternalDestinationLabel => string.IsNullOrWhiteSpace(ExternalDestination)
-  ? "Ainda não escolheste uma pasta externa."
-  : Directory.Exists(ExternalDestination) ? ExternalDestination : "Destino indisponível: " + ExternalDestination;
+  ? Loc.Get("Backups_AindaNaoEscolhesteUmaPasta")
+  : Directory.Exists(ExternalDestination) ? ExternalDestination : Loc.Get("Backups_DestinoIndisponivel") + ExternalDestination;
  public string? ExternalBackupError { get => _externalBackupError; private set { Set(ref _externalBackupError, value); Changed(nameof(HasExternalBackupError)); } }
  public bool HasExternalBackupError => !string.IsNullOrWhiteSpace(ExternalBackupError);
  public bool CanCreateExternalBackup => CanUseExternalBackup;
  public bool HasPendingAutomaticBackup => _automaticBackupState.HasPendingBackup;
  public bool CanRetryAutomaticBackup => HasPendingAutomaticBackup && !IsBusy;
  public string AutomaticBackupStatus => HasPendingAutomaticBackup
-  ? "Há alterações à espera de uma cópia externa. O cofre continua disponível."
-  : "As alterações recentes estão guardadas na cópia externa.";
+  ? Loc.Get("Backups_HaAlteracoesAEsperaDe")
+  : Loc.Get("Backups_AsAlteracoesRecentesEstaoGuardadas");
  public string Location => AppDataVaultPaths.ResolveUnderRoot("backups");
- public string Latest => Items.Count == 0 ? "Ainda não existem cópias de segurança." : Items.OrderByDescending(b => b.CreatedUtc).First().CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
- /// <summary>Exportar as palavras-passe para outro gestor.</summary>
+ public string Latest => Items.Count == 0 ? Loc.Get("Backups_AindaNaoExistemCopiasDe") : Items.OrderByDescending(b => b.CreatedUtc).First().CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+ /// <summary>Exportar as passwords para outro gestor.</summary>
  public AsyncRelayCommand ExportCommand { get; }
  private PocketVault.Application.Export.ExportFormat _exportFormat;
  /// <summary>Formato escolhido para o CSV exportado (omissão: Google, o mais aceite).</summary>
@@ -94,33 +95,35 @@ public sealed partial class BackupsViewModel : ObservableViewModel
  public bool CanExport => _export is not null && _exportPicker is not null && _sessionOf is not null;
 
  /// <summary>
- /// Exportar para CSV: o ficheiro sai SEM cifragem. Por isso: aviso claro, palavra-passe principal pedida outra vez, e a pasta
+ /// Exportar para CSV: o ficheiro sai SEM cifragem. Por isso: aviso claro, password principal pedida outra vez, e a pasta
  /// é escolhida pela pessoa. Nada é registado nem guardado: nem o caminho, nem o conteúdo.
  /// </summary>
  private async Task ExportAsync()
  {
   if (!_unlocked() || !CanExport || _sessionOf?.Invoke() is not { IsUnlocked: true } session) return;
   if (!await _dialogs.ConfirmAsync(
-    "O ficheiro CSV não é cifrado: quem o abrir lê todas as tuas palavras-passe. Não o abras numa folha de cálculo (pode alterar valores). Guarda-o num sítio de confiança e apaga-o depois de importar no outro gestor.",
-    title: "Exportar as palavras-passe?", confirmLabel: "Continuar")) return;
-  var password = await _dialogs.RequestMasterPasswordAsync("Para exportar é preciso a palavra-passe principal do cofre.");
-  if (string.IsNullOrEmpty(password)) { _status("Exportação cancelada."); return; }
+    Loc.Get("Backups_OFicheiroCSVNaoE"),
+    title: Loc.Get("Backups_ExportarAsPalavrasPasse"), confirmLabel: Loc.Get("Import_Continuar"))) return;
+  var password = await _dialogs.RequestMasterPasswordAsync(Loc.Get("Backups_ParaExportarEPrecisoA"));
+  if (string.IsNullOrEmpty(password)) { _status(Loc.Get("Documents_ExportacaoCancelada")); return; }
   if (!BeginBusy()) return;
   try
   {
-   if (!await _export!.VerifyPasswordAsync(session, password)) { _status("Palavra-passe principal incorreta. Nada foi exportado."); return; }
+   if (!await _export!.VerifyPasswordAsync(session, password)) { _status(Loc.Get("Backups_PalavraPassePrincipalIncorretaNada")); return; }
    var path = _exportPicker!.PickCsvToSave();
-   if (string.IsNullOrWhiteSpace(path)) { _status("Exportação cancelada."); return; }
+   if (string.IsNullOrWhiteSpace(path)) { _status(Loc.Get("Documents_ExportacaoCancelada")); return; }
    int count;
    await using (var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 16 * 1024, FileOptions.Asynchronous))
     count = await _export.ExportAsync(session, file, ExportFormat);
-   _status(count == 1 ? "1 palavra-passe exportada. O ficheiro não está cifrado: apaga-o depois de importar." : $"{count} palavras-passe exportadas. O ficheiro não está cifrado: apaga-o depois de importar.");
+   _status(count == 1 ? Loc.Get("Backups_1PalavraPasseExportadaO") : Loc.Get("Backups_0PalavrasPasseExportadasO", count));
   }
   catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PocketVault.Core.Vaults.VaultLockedException)
-  { _status("Não foi possível exportar. Nada foi alterado no cofre."); }
+  { _status(Loc.Get("Backups_NaoFoiPossivelExportarNada")); }
   finally { EndBusy(); }
  }
  public AsyncRelayCommand RefreshCommand { get; }
+ /// <summary>Um backup acabou de ser criado com sucesso (a página faz o visto desenhar-se).</summary>
+ public event EventHandler? BackupCreated;
  public AsyncRelayCommand CreateCommand { get; }
  public AsyncRelayCommand CreateExternalCommand { get; }
  public AsyncRelayCommand ChangeExternalDestinationCommand { get; }
@@ -144,18 +147,18 @@ public sealed partial class BackupsViewModel : ObservableViewModel
    {
     if (_full is null)
     {
-     await _service.CreateAsync(cancellation.Token); if (!_unlocked()) return; CreateError = null; await RefreshCoreAsync(cancellation.Token); _status("✓ Backup criado");
+     await _service.CreateAsync(cancellation.Token); if (!_unlocked()) return; CreateError = null; await RefreshCoreAsync(cancellation.Token); _status(Loc.Get("Backups_BackupCriado")); BackupCreated?.Invoke(this, EventArgs.Empty);
     }
     else await CreateFullAsync(_full, cancellation.Token);
    }
-   catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { _status("Criação da cópia cancelada."); }
+   catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { _status(Loc.Get("Backups_CriacaoDaCopiaCancelada")); }
   catch (InsufficientBackupSpaceException space)
   {
-   CreateError = $"Não há espaço livre suficiente na pasta dos backups: este backup precisa de cerca de {DocumentAppearances.Size(space.RequiredBytes)} e há {DocumentAppearances.Size(space.AvailableBytes)} disponíveis. Liberta espaço ou apaga backups antigos e tenta outra vez.";
-   _status("Não foi possível criar o backup.");
+   CreateError = Loc.Get("Backups_NaoHaEspacoLivreSuficiente", DocumentAppearances.Size(space.RequiredBytes), DocumentAppearances.Size(space.AvailableBytes));
+   _status(Loc.Get("Backups_NaoFoiPossivelCriarO2"));
   }
-  catch (VaultLockedException) { _status("O cofre foi bloqueado. O backup não foi criado."); }
-  catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { CreateError = "Confirma que há espaço livre e permissões na pasta de backups, e tenta outra vez."; _status("Não foi possível criar o backup."); }
+  catch (VaultLockedException) { _status(Loc.Get("Backups_OCofreFoiBloqueadoO")); }
+  catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { CreateError = Loc.Get("Backups_ConfirmaQueHaEspacoLivre"); _status(Loc.Get("Backups_NaoFoiPossivelCriarO2")); }
    finally { EndCreateProgress(); EndCancellation(cancellation); EndBusy(); }
  }
  private async Task ChangeExternalDestinationAsync()
@@ -170,13 +173,13 @@ public sealed partial class BackupsViewModel : ObservableViewModel
    ExternalDestination = Path.GetFullPath(selected);
    ExternalBackupError = null;
    if (_automaticBackup is not null) await _automaticBackup.RetryPendingAsync().ConfigureAwait(true);
-   _status("Pasta externa guardada.");
+   _status(Loc.Get("Backups_PastaExternaGuardada"));
   }
   catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
   catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
   {
-   ExternalBackupError = "Não foi possível guardar essa pasta. Confirma que a unidade está disponível e escolhe outra.";
-   _status("Não foi possível guardar a pasta externa.");
+   ExternalBackupError = Loc.Get("Backups_NaoFoiPossivelGuardarEssa");
+   _status(Loc.Get("Backups_NaoFoiPossivelGuardarA"));
   }
   finally { EndCancellation(cancellation); EndBusy(); }
  }
@@ -199,8 +202,8 @@ public sealed partial class BackupsViewModel : ObservableViewModel
    }
    else if (!Directory.Exists(destination))
    {
-    ExternalBackupError = "A unidade escolhida não está disponível. Liga-a ou escolhe outra pasta.";
-    _status("O destino externo não está disponível.");
+    ExternalBackupError = Loc.Get("Backups_AUnidadeEscolhidaNaoEsta");
+    _status(Loc.Get("Backups_ODestinoExternoNaoEsta"));
     return;
    }
 
@@ -215,17 +218,17 @@ public sealed partial class BackupsViewModel : ObservableViewModel
     SetAutomaticBackupState(await _automaticBackup.GetStateAsync());
    }
   }
-  catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { _status("Criação da cópia externa cancelada."); }
+  catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { _status(Loc.Get("Backups_CriacaoDaCopiaExternaCancelada")); }
   catch (InsufficientBackupSpaceException space)
   {
-   ExternalBackupError = $"A pasta externa não tem espaço suficiente: são necessários cerca de {DocumentAppearances.Size(space.RequiredBytes)} e há {DocumentAppearances.Size(space.AvailableBytes)} disponíveis.";
-   _status("Não foi possível criar a cópia externa.");
+   ExternalBackupError = Loc.Get("Backups_APastaExternaNaoTem", DocumentAppearances.Size(space.RequiredBytes), DocumentAppearances.Size(space.AvailableBytes));
+   _status(Loc.Get("Backups_NaoFoiPossivelCriarA2"));
   }
-  catch (VaultLockedException) { ExternalBackupError = "O cofre foi bloqueado. A cópia externa não foi criada."; }
+  catch (VaultLockedException) { ExternalBackupError = Loc.Get("Backups_OCofreFoiBloqueadoA"); }
   catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
   {
-   ExternalBackupError = "Não foi possível criar a cópia externa. Confirma que a unidade está ligada e tem espaço e permissões.";
-   _status("Não foi possível criar a cópia externa.");
+   ExternalBackupError = Loc.Get("Backups_NaoFoiPossivelCriarA3");
+   _status(Loc.Get("Backups_NaoFoiPossivelCriarA2"));
   }
   finally { EndCreateProgress(); EndCancellation(cancellation); EndBusy(); }
  }
@@ -234,9 +237,9 @@ public sealed partial class BackupsViewModel : ObservableViewModel
  {
   if (!_unlocked() || Selected is null) return Task.FromResult(false);
   return _dialogs.ConfirmAsync(
-   "O cofre é bloqueado e os dados atuais são substituídos por este backup. Antes, o PocketVault guarda um backup do estado atual.",
-   title: $"Restaurar o backup de {LongDate(Selected.CreatedUtc).ToLowerInvariant()}?",
-   confirmLabel: "Restaurar");
+   Loc.Get("Backups_OCofreEBloqueadoE"),
+   title: Loc.Get("Backups_RestaurarOBackupDe02", LongDate(Selected.CreatedUtc).ToLowerInvariant()),
+   confirmLabel: Loc.Get("Backups_Restaurar2"));
  }
  /// <summary>Restaurar: preparar ao lado, olhar, perguntar, e só então promover.</summary>
  /// <remarks>
@@ -254,14 +257,14 @@ public sealed partial class BackupsViewModel : ObservableViewModel
    if (_restore is null) { await LegacyRestoreAsync(backup); return; }
 
    var password = await _dialogs.RequestMasterPasswordAsync(
-    $"Para restaurar «{backup.FileName}» é preciso a palavra-passe principal do cofre que está nessa cópia.");
-   if (string.IsNullOrEmpty(password)) { _status("Restauro cancelado."); return; }
+    Loc.Get("Backups_ParaRestaurar0EPreciso", backup.FileName));
+   if (string.IsNullOrEmpty(password)) { _status(Loc.Get("Backups_RestauroCancelado")); return; }
 
    using var cancellation = BeginCancellation();
    var progress = new Progress<RestoreProgress>(Report);
    await using var preparation = await _restore.PrepareAsync(backup.FileName, password, progress, cancellation.Token);
 
-   if (!await DecideAsync(preparation)) { _status("Restauro cancelado. Nada foi alterado."); return; }
+   if (!await DecideAsync(preparation)) { _status(Loc.Get("Backups_RestauroCanceladoNadaFoiAlterado")); return; }
 
    // Soltar o token antes de bloquear: o bloqueio faz `Clear()`, que cancela `_operationCancellation`, e esse era o token
    // deste restauro; o bloqueio cancelava aquilo que ele próprio prepara e o rodapé dizia «Restauro cancelado.».
@@ -269,21 +272,20 @@ public sealed partial class BackupsViewModel : ObservableViewModel
    await _lock();
    // Promover e trocar são o passo atómico do restauro: a decisão está tomada e o cofre fechado, não há nada que o deva interromper.
    var outcome = await preparation.CompleteAsync(!preparation.Plan.IsComplete, CancellationToken.None);
-   var discarded = outcome.DocumentsReclaimed > 0 ? $" {outcome.DocumentsReclaimed} documento(s) mais recente(s) foram apagados." : "";
+   var discarded = outcome.DocumentsReclaimed > 0 ? Loc.Get("Backups_0DocumentoSMaisRecente", outcome.DocumentsReclaimed) : "";
    _status(outcome.WasPartial
-    ? $"✓ Cópia restaurada sem {outcome.Missing.Count} documento(s).{discarded} Desbloqueia novamente o cofre."
-    : $"✓ Cópia restaurada.{discarded} Desbloqueia novamente o cofre.");
+    ? Loc.Get("Backups_CopiaRestauradaSem0Documento", outcome.Missing.Count, discarded)
+    : Loc.Get("Backups_CopiaRestaurada0DesbloqueiaNovamente", discarded));
   }
-  catch (OperationCanceledException) when (_operationCancellation?.IsCancellationRequested == true) { _status("Restauro cancelado."); }
+  catch (OperationCanceledException) when (_operationCancellation?.IsCancellationRequested == true) { _status(Loc.Get("Backups_RestauroCancelado")); }
   catch (RestoreRefusedException refusal) { _status(refusal.Message); }
   catch (Exception ex) when (ex is BackupIntegrityException or FullBackupFormatException) { _status(DamagedBackupMessage); }
-  catch (VaultAuthenticationException) { _status("A palavra-passe principal não abre o cofre desta cópia."); }
-  catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException) { _status("Não foi possível restaurar a cópia de segurança."); }
+  catch (VaultAuthenticationException) { _status(Loc.Get("Backups_APalavraPassePrincipalNao")); }
+  catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException) { _status(Loc.Get("Backups_NaoFoiPossivelRestaurarA")); }
   finally { if (_operationCancellation is not null) { var cancellation = _operationCancellation; _operationCancellation = null; cancellation.Dispose(); } EndBusy(); }
  }
 
- public const string DamagedBackupMessage = "Esta cópia de segurança está danificada e não pode ser restaurada. O cofre atual não foi alterado.";
-
+ public static string DamagedBackupMessage => Loc.Get("Backups_EstaCopiaDeSegurancaEsta");
  /// <summary>Devolve true se o restauro deve prosseguir. Perguntas separadas, nenhuma automática.</summary>
  private async Task<bool> DecideAsync(IRestorePreparation preparation)
  {
@@ -291,9 +293,9 @@ public sealed partial class BackupsViewModel : ObservableViewModel
   // definitivo. A pergunta existe porque há uma resposta possível: cancelar, exportar o que
   // interessa, e restaurar a seguir.
   if (preparation.Plan.DocumentsToReclaim > 0 && !await _dialogs.ConfirmAsync(
-   $"Esta cópia não contém {preparation.Plan.DocumentsToReclaim} documento(s) que estão agora no cofre. Restaurar apaga-os do dispositivo, e não há como os recuperar depois.",
-   title: "Restaurar apaga documentos mais recentes?",
-   confirmLabel: "Restaurar mesmo assim")) return false;
+   Loc.Get("Backups_EstaCopiaNaoContem0", preparation.Plan.DocumentsToReclaim),
+   title: Loc.Get("Backups_RestaurarApagaDocumentosMaisRecentes"),
+   confirmLabel: Loc.Get("Backups_RestaurarMesmoAssim"))) return false;
 
   if (preparation.Plan.IsComplete) return true;
 
@@ -303,14 +305,14 @@ public sealed partial class BackupsViewModel : ObservableViewModel
   {
    // Um restauro incompleto sem registo é o que ficou proibido: o utilizador descobriria a
    // falta ao abrir um anexo, meses depois, sem nada no cofre a avisá-lo.
-   await _dialogs.InformAsync("Este cofre não tem onde registar um restauro incompleto, e um restauro incompleto sem registo não é feito.");
+   await _dialogs.InformAsync(Loc.Get("Backups_EsteCofreNaoTemOnde"));
    return false;
   }
 
   return await _dialogs.ConfirmAsync(
-   $"Estes {preparation.Plan.Missing.Count} documento(s) não são recuperados desta cópia. O cofre fica marcado como incompleto até isso ser resolvido.",
-   title: "Restaurar sem os documentos em falta?",
-   confirmLabel: "Restaurar parcialmente");
+   Loc.Get("Backups_Estes0DocumentoSNao", preparation.Plan.Missing.Count),
+   title: Loc.Get("Backups_RestaurarSemOsDocumentosEm"),
+   confirmLabel: Loc.Get("MissingDocuments_RestaurarParcialmente"));
  }
 
  internal Task<bool> ConfirmPreparedRestoreAsync(IRestorePreparation preparation) => DecideAsync(preparation);
@@ -318,20 +320,20 @@ public sealed partial class BackupsViewModel : ObservableViewModel
  private void Report(RestoreProgress progress) => _status(progress.Phase switch
  {
   RestorePhase.Verifying when progress.CurrentDocument is { } name =>
-   $"A verificar {progress.DocumentsDone + 1}/{progress.DocumentsTotal}: {name} ({progress.Fraction:P0})",
-  RestorePhase.Verifying => "A verificar a cópia de segurança...",
-  _ => $"A preparar o restauro... ({progress.Fraction:P0})"
+   Loc.Get("Backups_AVerificar012", progress.DocumentsDone + 1, progress.DocumentsTotal, name, progress.Fraction),
+  RestorePhase.Verifying => Loc.Get("Backups_AVerificarACopiaDe"),
+  _ => Loc.Get("Backups_APrepararORestauro0", progress.Fraction)
  });
 
  /// <summary>O caminho antigo, para quando o restauro por preparação não está ligado.</summary>
  private async Task LegacyRestoreAsync(BackupDescriptor backup)
  {
   // O caminho antigo só sabe de `.pvbak`; um completo precisa do restauro por preparação.
-  if (backup.IsFull) { _status("Esta cópia completa precisa do restauro com verificação, que não está disponível."); return; }
+  if (backup.IsFull) { _status(Loc.Get("Backups_EstaCopiaCompletaPrecisaDo")); return; }
   await _lock();
   using var cancellation = BeginCancellation();
   await _service.RestoreAsync(backup.FileName, true, cancellation.Token);
-  _status("✓ Cópia restaurada. Desbloqueia novamente o cofre.");
+  _status(Loc.Get("Backups_CopiaRestauradaDesbloqueiaNovamenteO"));
  }
   private async Task RefreshCoreAsync(CancellationToken cancellationToken = default)
  {
@@ -341,7 +343,7 @@ public sealed partial class BackupsViewModel : ObservableViewModel
   if (_destinationStore is not null)
   {
    try { ExternalDestination = await _destinationStore.LoadAsync(cancellationToken); }
-   catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ExternalBackupError = "Não foi possível ler a pasta externa guardada."; }
+   catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ExternalBackupError = Loc.Get("Backups_NaoFoiPossivelLerA2"); }
   }
   if (_automaticBackup is not null)
    SetAutomaticBackupState(await _automaticBackup.GetStateAsync(cancellationToken));
@@ -357,7 +359,7 @@ public sealed partial class BackupsViewModel : ObservableViewModel
   }
   catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
   {
-   if (generation == _generation && _unlocked()) { LoadError = "Não foi possível carregar os backups."; _status(LoadError); }
+   if (generation == _generation && _unlocked()) { LoadError = Loc.Get("Backups_NaoFoiPossivelCarregarOs"); _status(LoadError); }
   }
   finally { loading.Cancel(); if (generation == _generation) { IsLoadingVisible = false; Changed(nameof(IsEmptyState)); } }
  }

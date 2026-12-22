@@ -12,11 +12,11 @@ public sealed class ToastPresenterTests
 {
     [Theory]
     [InlineData("Não foi possível guardar. As tuas alterações foram mantidas.")]
-    [InlineData("Dá um nome a esta palavra-passe.")]
-    [InlineData("A palavra-passe principal atual está incorreta.")]
-    [InlineData("Esta palavra-passe foi alterada noutro local. As tuas alterações foram mantidas.")]
+    [InlineData("Dá um nome a esta password.")]
+    [InlineData("A password principal atual está incorreta.")]
+    [InlineData("Esta password foi alterada noutro local. As tuas alterações foram mantidas.")]
     [InlineData("O nome é demasiado longo: 300 caracteres, o máximo é 200.")]
-    [InlineData("Palavra-passe guardada, mas não foi possível atualizar a lista.")]
+    [InlineData("Password guardada, mas não foi possível atualizar a lista.")]
     public void ProblemsBecomeWarnings(string status)
     {
         var toast = ToastClassifier.Classify(status);
@@ -26,8 +26,8 @@ public sealed class ToastPresenterTests
     }
 
     [Theory]
-    [InlineData("✓ Palavra-passe guardada", "Palavra-passe guardada")]
-    [InlineData("✓ Palavra-passe principal alterada", "Palavra-passe principal alterada")]
+    [InlineData("✓ Password guardada", "Password guardada")]
+    [InlineData("✓ Password principal alterada", "Password principal alterada")]
     [InlineData("Website copiado.", "Website copiado.")]
     public void ConfirmationsBecomeSuccessWithoutTheTick(string status, string title)
     {
@@ -39,8 +39,8 @@ public sealed class ToastPresenterTests
 
     [Theory]
     [InlineData("Cofre desbloqueado")]
-    [InlineData("As tuas palavras-passe.")]
-    [InlineData("Palavra-passe aberta.")]
+    [InlineData("As tuas passwords.")]
+    [InlineData("Password aberta.")]
     [InlineData("")]
     [InlineData(null)]
     public void WhereThePersonAlreadyIsIsNotAnnouncedTwice(string? status) => Assert.Null(ToastClassifier.Classify(status));
@@ -79,7 +79,7 @@ public sealed class ToastPresenterTests
     public async Task TheCopyToastCountsDownToTheClipboardClearing()
     {
         var presenter = new ToastPresenter();
-        presenter.ShowCopied("Palavra-passe copiada", TimeSpan.FromMilliseconds(900));
+        presenter.ShowCopied("Password copiada", TimeSpan.FromMilliseconds(900));
         Assert.Equal("limpa em 1 s", presenter.Current?.Detail);
         Assert.True(presenter.Current?.ShowsProgress);
 
@@ -97,7 +97,7 @@ public sealed class ToastPresenterTests
         await fixture.UnlockAsync();
         await fixture.Shell.Workspace.NewEntryAsync();
         await fixture.Shell.Workspace.SaveEntryAsync();
-        Assert.Equal("Dá um nome a esta palavra-passe.", fixture.Shell.Toasts.Current?.Title);
+        Assert.Equal("Dá um nome a esta password.", fixture.Shell.Toasts.Current?.Title);
         Assert.Equal(ToastKind.Warning, fixture.Shell.Toasts.Current?.Kind);
 
         await fixture.Shell.LockAsync();

@@ -306,7 +306,7 @@ public sealed class SecurityPageTests
                 WpfTestHost.Pump(dialog.ChangeAsync());
                 Assert.True(dialog.Changed);
                 Assert.All(boxes, box => Assert.Empty(box.Password));
-                Assert.Equal("✓ Palavra-passe principal alterada", fixture.Shell.Status);
+                Assert.Equal("✓ Password principal alterada", fixture.Shell.Status);
                 dialog.Close();
             }
             finally { WpfTestHost.Pump(fixture.DisposeAsync().AsTask()); }

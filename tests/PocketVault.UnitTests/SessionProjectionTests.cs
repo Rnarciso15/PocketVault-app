@@ -23,7 +23,7 @@ public sealed class SessionProjectionTests
 
         Assert.Single(first); Assert.Same(first, second); Assert.Equal(1, vault.ReadEntriesCalls);
         Assert.Equal("Synthetic name", first[0].Name);
-        Assert.DoesNotContain(typeof(SessionEntryProjection).GetProperties(), property => property.Name.Contains("Palavra-passe", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(typeof(SessionEntryProjection).GetProperties(), property => property.Name.Contains("Password", StringComparison.OrdinalIgnoreCase));
 
         service.ClearSessionProjection(session);
         _ = await service.ReadSessionProjectionsAsync(session);
@@ -36,7 +36,7 @@ public sealed class SessionProjectionTests
         public Task CreateAsync(ReadOnlyMemory<byte> masterPassword, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<VaultAccess> OpenAsync(ReadOnlyMemory<byte> masterPassword, CancellationToken cancellationToken = default) => Task.FromResult(new VaultAccess(new VaultHeader(2, 1, Guid.NewGuid(), KdfAlgorithm.Argon2id, KdfParameters.Recommended, new byte[16], Guid.NewGuid(), [1]), new SensitiveBuffer(new byte[32])));
         public Task ChangeMasterPasswordAsync(VaultAccess access, ReadOnlyMemory<byte> currentMasterPassword, ReadOnlyMemory<byte> newMasterPassword, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task<IReadOnlyList<LoginEntry>> ReadEntriesAsync(VaultAccess access, CancellationToken cancellationToken = default) { ReadEntriesCalls++; return Task.FromResult<IReadOnlyList<LoginEntry>>([new LoginEntry(Guid.NewGuid(), "Synthetic name", "synthetic.user", "synthetic-palavra-passe", "https://example.invalid", "", "Synthetic folder", [], true, 1)]); }
+        public Task<IReadOnlyList<LoginEntry>> ReadEntriesAsync(VaultAccess access, CancellationToken cancellationToken = default) { ReadEntriesCalls++; return Task.FromResult<IReadOnlyList<LoginEntry>>([new LoginEntry(Guid.NewGuid(), "Synthetic name", "synthetic.user", "synthetic-password", "https://example.invalid", "", "Synthetic folder", [], true, 1)]); }
         public Task<LoginEntry?> ReadEntryAsync(VaultAccess access, Guid entryId, CancellationToken cancellationToken = default) => Task.FromResult<LoginEntry?>(null);
         public Task<LoginEntry> CreateEntryAsync(VaultAccess access, LoginEntry entry, CancellationToken cancellationToken = default) => Task.FromResult(entry);
         public async Task<int> ImportEntriesAsync(VaultAccess access, IAsyncEnumerable<LoginEntry> entries, int batchSize, IProgress<int>? written, CancellationToken cancellationToken = default)

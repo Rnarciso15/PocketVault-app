@@ -31,7 +31,7 @@ namespace PocketVault.UnitTests;
 /// </remarks>
 public sealed class CandidateFlowReproduction(ITestOutputHelper output) : IDisposable
 {
-    private static readonly byte[] Password = "palavra-passe-do-cofre-descartavel"u8.ToArray();
+    private static readonly byte[] Password = "password-do-cofre-descartavel"u8.ToArray();
     private readonly string _root = Path.Combine(AppContext.BaseDirectory, ".repro", Guid.NewGuid().ToString("N"));
 
     /// <summary>
@@ -46,14 +46,14 @@ public sealed class CandidateFlowReproduction(ITestOutputHelper output) : IDispo
             var page = install.DocumentsPage(out var dialogs, out var picker);
             picker.ImportPath = SyntheticFile("contrato.pdf", 12_000);
             dialogs.Confirm = true;
-            dialogs.MasterPassword = "palavra-passe-do-cofre-descartavel";
+            dialogs.MasterPassword = "password-do-cofre-descartavel";
 
             await page.RefreshAsync();
             Assert.False(page.IsActivated);
 
             await page.ImportCommand.ExecuteAsync(null);
 
-            output.WriteLine($"1a importacao : perguntas={dialogs.Confirmations} palavras-passe={dialogs.PasswordPrompts} ativado={page.IsActivated}");
+            output.WriteLine($"1a importacao : perguntas={dialogs.Confirmations} passwords={dialogs.PasswordPrompts} ativado={page.IsActivated}");
             output.WriteLine($"                estado: {string.Join(" | ", page.Statuses)}");
             Assert.Equal(1, dialogs.Confirmations);
             Assert.Equal(1, dialogs.PasswordPrompts);
@@ -97,13 +97,13 @@ public sealed class CandidateFlowReproduction(ITestOutputHelper output) : IDispo
         var page = install.DocumentsPage(out var dialogs, out var picker);
         picker.ImportPath = SyntheticFile("contrato.pdf", 4_000);
         dialogs.Confirm = true;
-        dialogs.MasterPassword = "esta-nao-e-a-palavra-passe";
+        dialogs.MasterPassword = "esta-nao-e-a-password";
 
         await page.ImportCommand.ExecuteAsync(null);
 
-        output.WriteLine($"palavra-passe errada: dialogos={dialogs.Informations} mensagem: {dialogs.LastInformMessage}");
+        output.WriteLine($"password errada: dialogos={dialogs.Informations} mensagem: {dialogs.LastInformMessage}");
         Assert.Equal(1, dialogs.Informations);
-        Assert.Contains("palavra-passe principal não está certa", dialogs.LastInformMessage!, StringComparison.Ordinal);
+        Assert.Contains("password principal não está certa", dialogs.LastInformMessage!, StringComparison.Ordinal);
         Assert.False(page.IsActivated);
         Assert.Empty(page.Items);
         Assert.Equal(1, SchemaVersionOf(install.DatabasePath));
@@ -122,7 +122,7 @@ public sealed class CandidateFlowReproduction(ITestOutputHelper output) : IDispo
         var page = install.DocumentsPage(out var dialogs, out var picker);
         picker.ImportPath = SyntheticFile("contrato.pdf", 4_000);
         dialogs.Confirm = true;
-        dialogs.MasterPassword = "palavra-passe-do-cofre-descartavel";
+        dialogs.MasterPassword = "password-do-cofre-descartavel";
         dialogs.WhileAskingForPassword = install.LockAsync;
 
         await page.ImportCommand.ExecuteAsync(null);
@@ -251,7 +251,7 @@ public sealed class CandidateFlowReproduction(ITestOutputHelper output) : IDispo
     [Fact]
     public async Task ABackupRestoresThroughThePageWithTheRealLockInTheMiddle()
     {
-        var penPassword = "palavra-passe-do-cofre-real"u8.ToArray();
+        var penPassword = "password-do-cofre-real"u8.ToArray();
         string backupName;
 
         await using (var pen = await LiveInstall.CreateAsync(Path.Combine(_root, "pen"), penPassword))
@@ -268,7 +268,7 @@ public sealed class CandidateFlowReproduction(ITestOutputHelper output) : IDispo
         await using var throwaway = await LiveInstall.CreateAsync(Path.Combine(_root, "descartavel"), Password);
         await throwaway.AddEntryAsync("lixo-do-cofre-descartavel");
 
-        var dialogs = new FeaturePresentationTests.TestDialogs { Confirm = true, MasterPassword = "palavra-passe-do-cofre-real" };
+        var dialogs = new FeaturePresentationTests.TestDialogs { Confirm = true, MasterPassword = "password-do-cofre-real" };
         var page = throwaway.BackupsPage(dialogs);
 
         await page.RefreshAsync();

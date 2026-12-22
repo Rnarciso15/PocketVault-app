@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using PocketVault.App.Localization;
 namespace PocketVault.App.Presentation;
 
 /// <summary>Uma linha da página Pastas: uma pasta e as suas entradas, ou as entradas sem pasta.</summary>
 public sealed record FolderRowItem(string Name, int Count, bool IsUnfiled)
 {
-    public string Subtitle => $"{Count} {(Count == 1 ? "palavra-passe" : "palavras-passe")}";
+    public string Subtitle => Loc.Plural(Count, "Folders_PasswordsOne", "Folders_PasswordsMany");
 
     public string AccessibleName => $"{Name}, {Subtitle}";
 
@@ -33,7 +34,7 @@ public sealed partial class EntriesWorkspaceViewModel
                 .OrderBy(category => category.Name, StringComparer.CurrentCultureIgnoreCase)
                 .Select(category => new FolderRowItem(category.Name, category.Count, IsUnfiled: false))
                 .ToList();
-            var unfiled = CategorySummaries.FirstOrDefault(category => category.Name == "Sem pasta");
+            var unfiled = CategorySummaries.FirstOrDefault(category => category.Name == Loc.Get("EntriesWorkspace_SemPasta"));
             if (unfiled is { Count: > 0 } && Matches(unfiled.Name)) rows.Add(new FolderRowItem(unfiled.Name, unfiled.Count, IsUnfiled: true));
             return rows;
         }
@@ -45,7 +46,7 @@ public sealed partial class EntriesWorkspaceViewModel
     public bool ShowFolderLoading => IsLoadingVisible && CategorySummaries.Count == 0;
     public bool HasNoFolderRows => !IsLoadingVisible && !HasLoadError && !HasFolderRows;
     public bool HasNoFolderResults => HasNoFolderRows && FolderSearch.Trim().Length > 0;
-    public string NoFolderRowsTitle => FolderSearch.Trim() is { Length: > 0 } query ? $"Nenhuma pasta com “{query}”" : "Ainda não tens pastas";
+    public string NoFolderRowsTitle => FolderSearch.Trim() is { Length: > 0 } query ? Loc.Get("EntriesWorkspaceFolders_NenhumaPastaCom0", query) : Loc.Get("EntriesWorkspaceFolders_AindaNaoTensPastas");
 
     private bool _lastRenameSucceeded;
 
@@ -61,7 +62,7 @@ public sealed partial class EntriesWorkspaceViewModel
     /// </summary>
     public async Task<bool> RenameFolderAsync(string? name, int entryCount)
     {
-        if (!IsUnlocked || IsBusy || string.IsNullOrWhiteSpace(name) || name is "Todas" or "Sem pasta") return false;
+        if (!IsUnlocked || IsBusy || string.IsNullOrWhiteSpace(name) || (name == Loc.Get("EntriesWorkspace_Todas") || name == Loc.Get("EntriesWorkspace_SemPasta"))) return false;
         var target = await _dialogs.AskFolderNameAsync(name, entryCount);
         if (target is null || !IsUnlocked) return false;
         RenameSource = name;
@@ -75,7 +76,7 @@ public sealed partial class EntriesWorkspaceViewModel
         return renamed;
     }
 
-    private static bool IsFolder(CategorySummary category) => category.Name is not ("Todas" or "Sem pasta");
+    private static bool IsFolder(CategorySummary category) => (category.Name != Loc.Get("EntriesWorkspace_Todas") && category.Name != Loc.Get("EntriesWorkspace_SemPasta"));
 
     private void RefreshFolderRows()
     {

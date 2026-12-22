@@ -170,7 +170,7 @@ public sealed class SqlServerTotpStore(string connectionString, Guid initialVaul
             db.WebSessions.Add(new WebSessionRow { TokenHash = sessionTokenHash, AccountId = accountId, CreatedUtc = now, ExpiresUtc = expires });
             await SqlServerStoreFailures.SaveChangesAsync(db, cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return (Convert.ToBase64String(rawSessionToken).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires));
+            return (Convert.ToBase64String(rawSessionToken).TrimEnd('=').Replace('+', '-').Replace('/', '_'), new AuthSession(accountId, expires, now));
         }
         finally
         {

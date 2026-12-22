@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows;
 using MessageBox = System.Windows.MessageBox;
 using PocketVault.Core.Persistence;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App;
 
@@ -30,8 +31,7 @@ internal static class PortableStartup
         switch (PortableRootPolicy.Inspect(root))
         {
             case PortableVaultState.Unavailable:
-                Show("O cofre desta unidade não está disponível (a base de dados desapareceu ou não pode ser lida). " +
-                     "O PocketVault não cria um cofre novo em silêncio. Volta a ligar a unidade ou restaura uma cópia de segurança cifrada.");
+                Show(Loc.Get("PortableStartup_OCofreDestaUnidadeNao"));
                 return false;
             case PortableVaultState.Ready:
                 try { PortableRootPolicy.WriteSentinel(root); } catch (IOException) { }
@@ -40,22 +40,28 @@ internal static class PortableStartup
         return true;
     }
 
-    /// <summary>Verdadeiro enquanto a base do cofre está acessível. Falso ⇒ unidade removida/indisponível.</summary>
+    /// <summary>Verdadeiro enquanto a unidade e (se já existiu) a base do cofre estão acessíveis. Falso ⇒ unidade removida/indisponível.</summary>
     public static bool IsVolumeAvailable()
     {
-        try { return File.Exists(AppDataVaultPaths.DatabasePath); }
+        // Sem a pen o marcador desaparece; um cofre que já existiu (sentinela) mas cuja base falta também conta como indisponível.
+        // Antes da primeira criação não há base nem sentinela, e isso NÃO é uma unidade perdida.
+        try
+        {
+            return File.Exists(Path.Combine(AppContext.BaseDirectory, PortableRootPolicy.MarkerFileName))
+                && PortableRootPolicy.Inspect(AppDataVaultPaths.Root) != PortableVaultState.Unavailable;
+        }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { return false; }
     }
 
     private static string Message(PortableRootFailure? reason) => reason switch
     {
-        PortableRootFailure.MarkerMissing => "Falta o ficheiro «pocketvault.portable» junto da aplicação. Extrai o pacote completo do PocketVault Portable.",
-        PortableRootFailure.PackagedIdentity => "O PocketVault Portable não corre como pacote da Microsoft Store.",
-        PortableRootFailure.NotLocalPath => "O PocketVault Portable tem de correr de uma unidade local ou removível, não de uma pasta de rede.",
-        PortableRootFailure.ReparsePoint => "A pasta do PocketVault Portable não pode estar atrás de uma ligação simbólica ou junction.",
-        PortableRootFailure.UnsupportedFileSystem => "Nesta versão experimental, o PocketVault Portable só funciona em unidades formatadas em NTFS. FAT32 não é suportado e exFAT ainda não foi validado.",
-        PortableRootFailure.NotWritable => "A unidade está só de leitura, cheia ou indisponível. Nada foi alterado.",
-        _ => "Não foi possível validar a pasta do PocketVault Portable. Nada foi alterado."
+        PortableRootFailure.MarkerMissing => Loc.Get("PortableStartup_FaltaOFicheiroPocketvaultPortable"),
+        PortableRootFailure.PackagedIdentity => Loc.Get("PortableStartup_OPocketVaultPortableNaoCorre"),
+        PortableRootFailure.NotLocalPath => Loc.Get("PortableStartup_OPocketVaultPortableTemDe"),
+        PortableRootFailure.ReparsePoint => Loc.Get("PortableStartup_APastaDoPocketVaultPortable"),
+        PortableRootFailure.UnsupportedFileSystem => Loc.Get("PortableStartup_NestaVersaoExperimentalOPocketVault"),
+        PortableRootFailure.NotWritable => Loc.Get("PortableStartup_AUnidadeEstaSoDe"),
+        _ => Loc.Get("PortableStartup_NaoFoiPossivelValidarA")
     };
 
     private static void Show(string message) =>

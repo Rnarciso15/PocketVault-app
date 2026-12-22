@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -60,7 +61,7 @@ internal sealed class SessionSafetyNet : IDisposable
         e.Handled = true;   // continua a correr, mas fechado: o estado interno é desconhecido
         LockQuietly();
         if (Interlocked.Exchange(ref _notified, 1) == 0)
-            _notifyUser("Ocorreu um erro inesperado. Por segurança, o cofre foi bloqueado. Podes voltar a desbloqueá-lo; se o problema se repetir, reinicia o PocketVault.");
+            _notifyUser(Loc.Get("SessionSafetyNet_OcorreuUmErroInesperadoPor"));
     }
 
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)

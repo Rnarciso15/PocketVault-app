@@ -11,8 +11,8 @@ namespace PocketVault.App.Presentation;
 
 /// <summary>
 /// O movimento do interruptor (<c>Pv.Switch</c>): a bola desliza e a pista passa de cinzento a verde. É o único sítio que o
-/// anima, para o estilo ter um só ControlTemplate. A duração e o easing vêm dos recursos <c>Pv.Motion.Duration.Switch</c> e
-/// <c>Pv.Motion.Ease.Standard</c>; sem animações (definição do Windows ou renderização por software, ver <see cref="MotionPolicy"/>)
+/// anima, para o estilo ter um só ControlTemplate. A duração e o easing da cor vêm dos recursos <c>Pv.Motion.Duration.Switch</c> e
+/// <c>Pv.Motion.Ease.Standard</c>; a bola usa a mola de <see cref="MotionPolicy.Spring"/>; sem animações (definição do Windows ou renderização por software, ver <see cref="MotionPolicy"/>)
 /// o estado aplica-se de imediato. É decoração: o estado lógico (<c>IsChecked</c>) nunca espera pela animação.
 /// </summary>
 public static class SwitchMotion
@@ -61,7 +61,8 @@ public static class SwitchMotion
 
         var duration = DurationOf(box);
         var ease = EaseOf(box);
-        var slide = new DoubleAnimation(targetX, duration) { EasingFunction = ease, FillBehavior = FillBehavior.Stop };
+        // Só a bola tem mola (ultrapassa e assenta); a cor da pista usa a curva normal, porque um excesso numa cor sairia do intervalo válido.
+        var slide = new DoubleAnimation(targetX, duration) { EasingFunction = MotionPolicy.Spring, FillBehavior = FillBehavior.Stop };
         slide.Completed += (_, _) => shift.X = targetX;
         shift.BeginAnimation(TranslateTransform.XProperty, slide, HandoffBehavior.SnapshotAndReplace);
         var tint = new ColorAnimation(targetColour, duration) { EasingFunction = ease, FillBehavior = FillBehavior.Stop };

@@ -129,6 +129,7 @@ THEN 1 ELSE 0 END;";
         "feedback_submissions.answer_language", "feedback_submissions.answer_language_why",
         "feedback_submissions.submission_key_hash", "feedback_submissions.forward_state",
         "feedback_submissions.usage_context", "feedback_submissions.guidance_needed", "feedback_submissions.improvement_priority",
+        "feedback_submissions.area_ease", "feedback_submissions.pain_points", "feedback_submissions.usage_duration",
         "feedback_invitations.account_id", "feedback_invitations.token_hash", "feedback_invitations.state",
         "feedback_invitations.created_utc", "feedback_invitations.declined_utc"
     };

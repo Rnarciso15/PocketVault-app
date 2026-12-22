@@ -18,7 +18,7 @@ public sealed class UnlockFeedbackTests
         var outcome = await fixture.Shell.UnlockOrCreateAsync("", "");
 
         Assert.Equal(UnlockOutcome.MissingPassword, outcome);
-        Assert.Equal("Introduz a palavra-passe principal.", fixture.Shell.UnlockError);
+        Assert.Equal("Introduz a password principal.", fixture.Shell.UnlockError);
         Assert.True(fixture.Shell.HasUnlockError);
         Assert.False(fixture.Shell.HasConfirmationError);
     }
@@ -32,7 +32,7 @@ public sealed class UnlockFeedbackTests
         var outcome = await fixture.Shell.UnlockOrCreateAsync("synthetic-only", "synthetic-other");
 
         Assert.Equal(UnlockOutcome.ConfirmationMismatch, outcome);
-        Assert.Equal("As palavras-passe não coincidem.", fixture.Shell.ConfirmationError);
+        Assert.Equal("As passwords não coincidem.", fixture.Shell.ConfirmationError);
         Assert.False(fixture.Shell.HasUnlockError);
         Assert.True(fixture.Shell.IsLocked);
     }
@@ -47,7 +47,7 @@ public sealed class UnlockFeedbackTests
 
         Assert.Equal(UnlockOutcome.Rejected, outcome);
         Assert.True(fixture.Shell.IsLocked);
-        Assert.Equal("Não foi possível desbloquear. Confirma a palavra-passe e tenta outra vez.", fixture.Shell.UnlockError);
+        Assert.Equal("Não foi possível desbloquear. Confirma a password e tenta outra vez.", fixture.Shell.UnlockError);
         Assert.DoesNotContain("synthetic", fixture.Shell.UnlockError);
 
         fixture.Shell.ClearUnlockFeedback();

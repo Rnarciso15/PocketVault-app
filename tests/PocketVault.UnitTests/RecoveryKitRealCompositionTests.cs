@@ -22,15 +22,15 @@ public sealed class RecoveryKitRealCompositionTests
             () => new MemoryStream(), () => Task.CompletedTask, () => Task.FromResult(true));
         // O diálogo real da chave do 2.º fator é modal (esperaria por um clique): troca-se só ele.
         shell = new ShellViewModel(dependencies with { Dialogs = new FeaturePresentationTests.TestDialogs() });
-        Assert.Equal(UnlockOutcome.Unlocked, await shell.UnlockOrCreateAsync("synthetic-palavra-passe-12345", "synthetic-palavra-passe-12345"));
+        Assert.Equal(UnlockOutcome.Unlocked, await shell.UnlockOrCreateAsync("synthetic-password-12345", "synthetic-password-12345"));
         var kit = shell.RecoveryKit;
         Assert.True(kit.IsSetupRequired);
 
-        kit.Password = "synthetic-palavra-passe-12345";
+        kit.Password = "synthetic-password-12345";
         await kit.PrepareCommand.ExecuteAsync(null);
         Assert.True(kit.IsShowingCode, kit.Message + " | " + kit.LastFailure);
         var code = kit.RecoveryCode;
-        kit.Confirmation = kit.RecoveryCode; kit.Acknowledged = true; kit.Password = "synthetic-palavra-passe-12345";
+        kit.Confirmation = kit.RecoveryCode; kit.Acknowledged = true; kit.Password = "synthetic-password-12345";
         await kit.ConfirmCommand.ExecuteAsync(null);
 
         Assert.True(kit.HasKit, kit.Message + " | " + kit.LastFailure);
@@ -42,14 +42,14 @@ public sealed class RecoveryKitRealCompositionTests
         kit.InputCode = code;
         await kit.BeginRecoveryCommand.ExecuteAsync(null);
         Assert.True(kit.IsRecovering, kit.Message);
-        kit.NewPassword = "synthetic-new-palavra-passe-67890"; kit.NewPasswordConfirmation = "synthetic-new-palavra-passe-67890";
+        kit.NewPassword = "synthetic-new-password-67890"; kit.NewPasswordConfirmation = "synthetic-new-password-67890";
         await kit.CompleteRecoveryCommand.ExecuteAsync(null);
         Assert.True(kit.IsShowingCode, kit.Message + " | " + kit.LastFailure);
         kit.Confirmation = kit.RecoveryCode; kit.Acknowledged = true;
         await kit.ConfirmRecoveryCommand.ExecuteAsync(null);
         Assert.True(kit.IsRecoveryComplete, kit.Message);
         shell.CancelVaultRecovery();
-        Assert.Equal(UnlockOutcome.Unlocked, await shell.UnlockOrCreateAsync("synthetic-new-palavra-passe-67890", ""));
+        Assert.Equal(UnlockOutcome.Unlocked, await shell.UnlockOrCreateAsync("synthetic-new-password-67890", ""));
         Assert.True(shell.IsUnlocked);
     }
 }

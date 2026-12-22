@@ -5,7 +5,9 @@
 // bytes, não pelo nome), tamanho e dimensões no cliente; mostra a pré-visualização DESENHADA num <canvas> a partir do
 // ficheiro (createImageBitmap): sem <img>, sem URLs blob:/data:, sem alargar a CSP (img-src). O servidor continua a ser a
 // autoridade e a re-codificar. Tudo com createElement/textContent/setAttribute: sem HTML inserido nem estilos em linha.
+import { t, tf } from "../i18n/i18n.js";
 import { sniffImageType } from "./markdown-images.js";
+import { setButtonBusy } from "./busy-button.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 let sequence = 0;
@@ -22,19 +24,19 @@ export function formatMegabytes(bytes) {
 
 function typesText(types) {
     const names = [...new Set(types.map(type => type.split("/")[1].replace("jpeg", "JPEG").toUpperCase()))];
-    return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ou ${names.at(-1)}`;
+    return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${t("ou")} ${names.at(-1)}`;
 }
 
 /// Mensagens pt-PT informal. Códigos estáveis para os testes.
 export function messagesFor(code, { types = ["image/jpeg", "image/png"], maxBytes = 2 * 1024 * 1024, minSide = DEFAULT_DIMENSIONS.minSide, maxSide = DEFAULT_DIMENSIONS.maxSide, size = 0 } = {}) {
     switch (code) {
         case "multiple": return "Larga só uma imagem de cada vez.";
-        case "empty": return "O ficheiro está vazio. Escolhe outra imagem.";
-        case "type": return `Só aceitamos ${typesText(types)}. Escolhe outra imagem.`;
-        case "size": return `A imagem tem ${formatMegabytes(size)} e o máximo é ${formatMegabytes(maxBytes)}. Escolhe uma mais pequena.`;
-        case "small": return `A imagem é pequena de mais. Usa uma com pelo menos ${minSide} × ${minSide} píxeis.`;
-        case "large": return `A imagem é grande de mais. Usa uma com no máximo ${maxSide} × ${maxSide} píxeis.`;
-        default: return "Não conseguimos abrir esta imagem. Experimenta outra.";
+        case "empty": return t("O ficheiro está vazio. Escolhe outra imagem.");
+        case "type": return tf("Só aceitamos {types}. Escolhe outra imagem.", { types: typesText(types) });
+        case "size": return tf("A imagem tem {size} e o máximo é {max}. Escolhe uma mais pequena.", { size: formatMegabytes(size), max: formatMegabytes(maxBytes) });
+        case "small": return tf("A imagem é pequena de mais. Mínimo {n} × {n} píxeis.", { n: minSide });
+        case "large": return tf("A imagem é grande de mais. Máximo {n} × {n} píxeis.", { n: maxSide });
+        default: return t("Não conseguimos abrir esta imagem. Experimenta outra.");
     }
 }
 
@@ -107,9 +109,11 @@ function uploadIcon(doc) {
 export function mountImageDropZone(doc, host, options = {}) {
     const {
         types = ["image/jpeg", "image/png"], maxBytes = 2 * 1024 * 1024, shape = "circle", previewSize = shape === "circle" ? 256 : 480,
-        title = "Larga uma imagem aqui ou escolhe do dispositivo", hint = `${typesText(types)}, até ${formatMegabytes(maxBytes)}.`,
-        confirmLabel = "Usar esta imagem", cancelLabel = "Cancelar", previewLabel = "Pré-visualização da imagem escolhida",
-        onConfirm = async () => {}, onChange = () => {}, announce = null, initialFile = null
+        title = t("Larga uma imagem aqui ou escolhe do dispositivo"), hint = tf("{types}, até {max}.", { types: typesText(types), max: formatMegabytes(maxBytes) }),
+        confirmLabel = t("Usar esta imagem"), cancelLabel = t("Cancelar"), previewLabel = t("Pré-visualização da imagem escolhida"),
+        onConfirm = async () => {}, onChange = () => {}, announce = null, initialFile = null,
+        // A pré-visualização pode ser desenhada noutro <canvas> (p. ex. dentro do próprio avatar); a zona fica só com o nome e as ações.
+        previewCanvas = null, showPreviewCanvas = true
     } = options;
     const win = doc.defaultView;
     const id = `pv-dropzone-${++sequence}`;
@@ -150,7 +154,9 @@ export function mountImageDropZone(doc, host, options = {}) {
     cancel.setAttribute("type", "button");
     cancel.setAttribute("data-image-dropzone-cancel", "");
     actions.append(confirm, cancel);
-    preview.append(canvas, name, actions);
+    canvas.hidden = !showPreviewCanvas;
+    if (showPreviewCanvas) preview.append(canvas);
+    preview.append(name, actions);
 
     const status = make("p", "pv-dropzone__status");
     status.setAttribute("role", "status");
@@ -186,6 +192,7 @@ export function mountImageDropZone(doc, host, options = {}) {
     function clearPreview() {
         canvas.width = 1;
         canvas.height = 1;
+        if (previewCanvas) { previewCanvas.width = 1; previewCanvas.height = 1; }
         preview.hidden = true;
         area.hidden = false;
     }
@@ -197,20 +204,20 @@ export function mountImageDropZone(doc, host, options = {}) {
         file = null;
         clearPreview();
         setState("checking");
-        say("A verificar a imagem…");
+        say(t("A verificar a imagem…"));
         const result = await inspectImage(candidate, win, { types, maxBytes, ...options });
         if (destroyed || mine !== token) { result.bitmap?.close?.(); return false; }
         if (!result.ok) { setState("error"); say(""); showError(result.message); onChange(null); return false; }
         file = candidate;
         if (result.bitmap) {
-            try { drawPreview(canvas, result.bitmap, { shape, size: previewSize }); } finally { result.bitmap.close?.(); }
+            try { drawPreview(previewCanvas ?? canvas, result.bitmap, { shape, size: previewSize }); } finally { result.bitmap.close?.(); }
         }
         const dimensions = result.width ? ` · ${result.width} × ${result.height} px` : "";
         name.textContent = `${candidate.name || "imagem"} · ${formatMegabytes(candidate.size)}${dimensions}`;
         area.hidden = true;
         preview.hidden = false;
         setState("ready");
-        say("Imagem pronta. Ainda não foi guardada: confirma para a usar.");
+        say(t("Imagem pronta. Ainda não foi guardada: confirma para a usar."));
         onChange(file);
         confirm.focus?.();
         return true;
@@ -243,17 +250,17 @@ export function mountImageDropZone(doc, host, options = {}) {
         if (!file || root.dataset.state === "uploading") return;
         const chosen = file;
         setState("uploading");
-        confirm.disabled = true;
+        setButtonBusy(confirm, true, t("A guardar…"));
         cancel.disabled = true;
-        say("A enviar a imagem…");
+        say(t("A enviar a imagem…"));
         try {
             await onConfirm(chosen);
             reset();
         } catch (failure) {
             setState("ready");
             say("");
-            showError(failure instanceof Error && failure.message ? failure.message : "Não foi possível guardar a imagem. Tenta novamente.");
-        } finally { confirm.disabled = false; cancel.disabled = false; }
+            showError(failure instanceof Error && failure.message ? failure.message : t("Não foi possível guardar a imagem. Tenta novamente."));
+        } finally { setButtonBusy(confirm, false); cancel.disabled = false; }
     });
 
     // Arrastar e largar: dragenter/dragover têm de ser cancelados para o drop ser aceite; dragleave só conta ao sair da zona toda.

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
-// Exportação das palavras-passe para CSV, gerada no browser a partir das entradas já desencriptadas: nada vai à rede.
+// Exportação das passwords para CSV, gerada no browser a partir das entradas já desencriptadas: nada vai à rede.
 // Os três formatos são os do Desktop (PasswordExportService) e têm importador no PocketVault, para ida e volta.
 //
 // O ficheiro NÃO é cifrado. Não se protege contra «injeção de fórmulas» (prefixar «=», «+», «-», «@»): isso alteraria
 // passwords legítimas e a importação noutro gestor ficaria com uma password errada; o aviso do diálogo diz para não o
 // abrir numa folha de cálculo.
+import { t, tf } from "../i18n/i18n.js";
 
 export const EXPORT_FORMATS = Object.freeze(["google", "bitwarden", "keepass"]);
 
@@ -33,11 +34,11 @@ function row(entry, format) {
 
 /// Devolve o texto CSV (linhas com CRLF, ordenadas por nome) para as entradas dadas.
 export function buildVaultCsv(entries, format = "google") {
-    if (!EXPORT_FORMATS.includes(format)) throw new RangeError("Formato de exportação desconhecido.");
+    if (!EXPORT_FORMATS.includes(format)) throw new RangeError(t("Formato de exportação desconhecido."));
     const ordered = [...entries].sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? ""), undefined, { sensitivity: "base" }));
     return [HEADERS[format], ...ordered.map(entry => row(entry, format))].join("\r\n") + "\r\n";
 }
 
 export function exportCsvFileName(format = "google") {
-    return `pocketvault-palavras-passe-${EXPORT_FORMATS.includes(format) ? format : "google"}.csv`;
+    return `pocketvault-passwords-${EXPORT_FORMATS.includes(format) ? format : "google"}.csv`;
 }

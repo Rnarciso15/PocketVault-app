@@ -21,6 +21,8 @@ internal static class ExtensionAuthorizationEndpoints
 {
     private const int MaximumOAuthRequestBytes = 16 * 1024;
     private const string OAuthTimeoutPolicy = "extension-oauth";
+    // Toda a sessão Web nasce de um segundo fator (autenticador, código de recuperação ou passkey).
+    private static readonly TimeSpan RecentSignIn = TimeSpan.FromMinutes(5);
 
     public static void AddExtensionOAuthRateLimits(this RateLimiterOptions options)
     {
@@ -122,11 +124,14 @@ internal static class ExtensionAuthorizationEndpoints
             !options.AllowsScope(scope) || !options.Scopes.Contains(scope, StringComparer.Ordinal) || state.Length is < 8 or > 256 || challenge.Length!=43 ||
             !IsValidChallenge(challenge) || q["code_challenge_method"]!="S256") return Results.BadRequest();
         // I1 (2026-11-18): a conta vem sempre de uma sessão Web (cookie); o TOTP é o segundo fator dessa conta, nunca a escolha da conta.
-        if (!WebAuthKeys.IsWebCookie(context) || context.Items[WebAuthKeys.AuthenticatedAccountId] is not Guid)
+        if (!WebAuthKeys.IsWebCookie(context) || context.Items[WebAuthKeys.AuthenticatedAccountId] is not Guid sessionAccount)
             return Results.Redirect("/login?returnUrl=" + Uri.EscapeDataString(context.Request.Path + context.Request.QueryString));
         var id=await service.StartAsync(new ExtensionAuthorizationRequest(client,redirect,state,challenge,scope),ct);
-        var tokens=antiforgery.GetAndStoreTokens(context);
         context.Response.Headers.CacheControl="no-store";
+        // Logo a seguir ao login o segundo fator acabou de ser provado; o consentimento continua a ser pedido.
+        if (context.Items[WebAuthKeys.SessionCreatedUtc] is DateTimeOffset signedIn && DateTimeOffset.UtcNow - signedIn < RecentSignIn)
+            return await ContinueAuthenticatedAsync(id, sessionAccount, context, service, antiforgery, ct);
+        var tokens=antiforgery.GetAndStoreTokens(context);
         return Html(FormPage("Confirmar acesso", "Introduza o código do autenticador para continuar.", "/connect/authorize/authenticate", id, tokens.RequestToken!, "code", "Continuar"));
     }
 
@@ -139,10 +144,16 @@ internal static class ExtensionAuthorizationEndpoints
         if(transaction is null || transaction.AccountId is not null || transaction.ClientId!=service.Options.ClientId) return Results.BadRequest();
         var result=await VerifySecondFactorAsync(context,sessionAccount,code,totp,originGuard,ct);
         if(!result.Accepted || result.AccountId is null) return Html(FormPage("Acesso não autorizado", "Código inválido. Tente novamente.", "/connect/authorize/authenticate", transactionId, antiforgery.GetAndStoreTokens(context).RequestToken!, "code", "Continuar"),401);
-        if(!await service.AuthenticateAsync(transactionId,result.AccountId.Value,ct)) return Results.BadRequest();
-        transaction=await service.GetAsync(transactionId,ct);
+        return await ContinueAuthenticatedAsync(transactionId,result.AccountId.Value,context,service,antiforgery,ct);
+    }
+
+    /// <summary>Depois do segundo fator: consentimento, ou o código de volta à extensão se já houver consentimento.</summary>
+    private static async Task<IResult> ContinueAuthenticatedAsync(Guid transactionId,Guid accountId,HttpContext context,
+        ExtensionAuthorizationService service,IAntiforgery antiforgery,CancellationToken ct)
+    {
+        if(!await service.AuthenticateAsync(transactionId,accountId,ct)) return Results.BadRequest();
+        var transaction=await service.GetAsync(transactionId,ct);
         if(transaction is null) return Results.BadRequest();
-        context.Response.Headers.CacheControl="no-store";
         if(!transaction.ConsentRequired)
         {
             var issued=await service.IssueCodeAsync(transactionId,ct);

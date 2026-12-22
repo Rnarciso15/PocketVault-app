@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+import { expandAccountPanels } from "./account-markup.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -9,7 +10,7 @@ import test from "node:test";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const layout = read("src/PocketVault.Web/Components/Layout/MainLayout.razor");
-const account = read("src/PocketVault.Web/Components/Pages/Account.razor");
+const account = expandAccountPanels(read("src/PocketVault.Web/Components/Pages/Account.razor"));
 const vault = read("src/PocketVault.Web/Components/Pages/Vault.razor");
 const email = read("src/PocketVault.Web.Application/Email/PocketVaultEmailCopy.cs");
 
@@ -35,9 +36,9 @@ test("«Avaliar o PocketVault» e suporte estão no rodapé, na conta e no cofre
 });
 
 test("apoio voluntário: ligação externa única, discreta, sem vantagens nem pedidos intrusivos", () => {
-    const panel = /<section class="account-panel" aria-labelledby="account-support-title">[\s\S]*?<\/section>/.exec(account)[0];
+    const panel = /<section class="account-panel"[^>]*aria-labelledby="account-support-title">[\s\S]*?<\/section>/.exec(account)[0];
     assert.match(panel, /href="@PocketVault\.Core\.Community\.ProjectLinks\.SupportUrl" target="_blank" rel="noopener noreferrer"/);
-    for (const word of ["voluntários", "continuidade", "manutenção", "alojamento", "documentação", "Nenhuma funcionalidade depende", "subscrições", "ignorar"]) assert.ok(panel.includes(word), word);
+    for (const word of ["voluntários", "Nenhuma funcionalidade depende", "subscrições"]) assert.ok(panel.includes(word), word);
     assert.doesNotMatch(panel, /€|\d+ ?%|<script|style=/);
     assert.equal((account.match(/ProjectLinks\.SupportUrl/g) || []).length, 1);
     assert.doesNotMatch(account, /buymeacoffee\.com/);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
 using System.Windows.Input;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -29,38 +30,38 @@ public static class ShortcutCatalog
     public static IReadOnlyList<ApplicationShortcut> All { get; } =
     [
         new(ModifierKeys.Control, Key.L, "Ctrl + L",
-            "Bloquear o cofre",
-            "Sempre, mesmo a meio de uma edição."),
+            Loc.Get("Main_BloquearOCofre"),
+            Loc.Get("ShortcutCatalog_SempreMesmoAMeioDe")),
         new(ModifierKeys.Control, Key.K, "Ctrl + K",
-            "Abrir a paleta de comandos",
-            "Pesquisa palavras-passe e executa ações só com o teclado; nas Notas, Ctrl + K continua a ser «Ligação»."),
+            Loc.Get("ShortcutCatalog_AbrirAPaletaDeComandos"),
+            Loc.Get("ShortcutCatalog_PesquisaPalavrasPasseEExecuta")),
         new(ModifierKeys.Control, Key.F, "Ctrl + F",
-            "Saltar para a pesquisa (o atalho de sempre)",
-            "Nas Palavras-passe, nos Favoritos e nas Pastas."),
+            Loc.Get("ShortcutCatalog_SaltarParaAPesquisaO"),
+            Loc.Get("ShortcutCatalog_NasPalavrasPasseNosFavoritos")),
         new(ModifierKeys.Control, Key.N, "Ctrl + N",
-            "Criar uma palavra-passe nova",
-            "Com o cofre desbloqueado e sem operação a decorrer."),
+            Loc.Get("ShortcutCatalog_CriarUmaPalavraPasseNova"),
+            Loc.Get("ShortcutCatalog_ComOCofreDesbloqueadoE")),
         new(ModifierKeys.Control, Key.Enter, "Ctrl + Enter",
-            "Guardar a palavra-passe em edição",
-            "Com o editor aberto."),
+            Loc.Get("ShortcutCatalog_GuardarAPalavraPasseEm"),
+            Loc.Get("ShortcutCatalog_ComOEditorAberto")),
         new(ModifierKeys.Control, Key.S, "Ctrl + S",
-            "Guardar o que está em edição (palavra-passe, nota ou detalhes de um documento)",
-            "Com o editor, uma nota ou a edição de um documento abertos."),
+            Loc.Get("ShortcutCatalog_GuardarOQueEstaEm"),
+            Loc.Get("ShortcutCatalog_ComOEditorUmaNota")),
         new(ModifierKeys.Control, Key.G, "Ctrl + G",
-            "Abrir o gerador de palavras-passe",
-            "Com o cofre desbloqueado; não atua com o foco num campo de texto nem nas notas."),
+            Loc.Get("ShortcutCatalog_AbrirOGeradorDePalavras"),
+            Loc.Get("ShortcutCatalog_ComOCofreDesbloqueadoNao")),
         new(ModifierKeys.Control | ModifierKeys.Shift, Key.N, "Ctrl + Shift + N",
-            "Criar uma nota nova",
-            "Com o cofre desbloqueado; não atua com o foco num campo de texto nem nas notas."),
+            Loc.Get("ShortcutCatalog_CriarUmaNotaNova"),
+            Loc.Get("ShortcutCatalog_ComOCofreDesbloqueadoNao")),
         new(ModifierKeys.Control | ModifierKeys.Shift, Key.A, "Ctrl + Shift + A",
-            "Adicionar um documento",
-            "Com o cofre desbloqueado; não atua com o foco num campo de texto nem nas notas."),
+            Loc.Get("ShortcutCatalog_AdicionarUmDocumento"),
+            Loc.Get("ShortcutCatalog_ComOCofreDesbloqueadoNao")),
         new(ModifierKeys.Control | ModifierKeys.Shift, Key.C, "Ctrl + Shift + C",
-            "Copiar a palavra-passe selecionada",
-            "No editor e nas linhas das Palavras-passe."),
+            Loc.Get("ShortcutCatalog_CopiarAPalavraPasseSelecionada"),
+            Loc.Get("ShortcutCatalog_NoEditorENasLinhas")),
         new(ModifierKeys.None, Key.Escape, "Esc",
-            "Fechar o que está aberto",
-            "Fecha uma lista pendente, depois o segundo fator, depois o editor ou a edição de um documento.")
+            Loc.Get("ShortcutCatalog_FecharOQueEstaAberto"),
+            Loc.Get("ShortcutCatalog_FechaUmaListaPendenteDepois"))
     ];
 
     public static bool Matches(Key key, ModifierKeys modifiers)

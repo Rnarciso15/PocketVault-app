@@ -27,6 +27,7 @@ public sealed class SqlServerFeedbackStore(SqlServerConnectionProvider provider)
             PrivacyNoticeVersion = e.PrivacyNoticeVersion, Insecure = e.Insecure, TwoFactor = e.TwoFactor, TwoFactorWhy = e.TwoFactorWhy,
             Language = e.Language, LanguageWhy = e.LanguageWhy,
             UsageContext = e.UsageContext, GuidanceNeeded = e.GuidanceNeeded, ImprovementPriority = e.ImprovementPriority,
+            AreaEase = e.AreaEase, PainPoints = e.PainPoints, UsageDuration = e.UsageDuration,
             SubmissionKeyHash = item.SubmissionKeyHash, ForwardState = e.ForwardState
         });
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -223,7 +224,7 @@ public sealed class SqlServerFeedbackStore(SqlServerConnectionProvider provider)
             new(row.Usability, row.Performance, row.Design, row.Features, row.Value, row.Support),
             row.Recommendation, row.UsedSupport, row.ValueContext, row.Plan, row.Version, row.Platform,
             "self-reported", row.PrivacyNoticeVersion, row.Insecure, row.TwoFactor, row.TwoFactorWhy, row.Language, row.LanguageWhy, row.ForwardState,
-            row.UsageContext, row.GuidanceNeeded, row.ImprovementPriority);
+            row.UsageContext, row.GuidanceNeeded, row.ImprovementPriority, row.AreaEase, row.PainPoints, row.UsageDuration);
 
     private async Task<T> Run<T>(Func<FeedbackDbContext, Task<T>> action, CancellationToken ct)
     {

@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Rodrigo Narciso -->
+<UserControl x:Class="PocketVault.App.Views.LanguagePicker"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:loc="clr-namespace:PocketVault.App.Localization"
+ Focusable="False">
+ <!-- Seletor de idioma (ADR-0107). Os nomes dos idiomas aparecem na própria língua e nunca se traduzem; a escolha
+      aplica-se de imediato e fica guardada neste computador. Os dois seletores (primeiro passo e Definições) usam este controlo. -->
+ <ComboBox x:Name="Choices" Style="{StaticResource Pv.ComboBox}" MinWidth="200" DisplayMemberPath="DisplayName"
+           AutomationProperties.Name="{loc:T Language_Label}" AutomationProperties.AutomationId="LanguagePicker"
+           SelectionChanged="OnSelectionChanged"/>
+</UserControl>

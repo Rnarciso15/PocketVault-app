@@ -6,6 +6,7 @@ using PocketVault.Core.Cryptography;
 using PocketVault.Core.Notes;
 using PocketVault.Core.Vaults;
 using PocketVault.Application.Vaults;
+using PocketVault.App.Localization;
 
 namespace PocketVault.App.Presentation;
 
@@ -69,8 +70,8 @@ public sealed partial class NotesViewModel : ObservableViewModel
 
     /// <summary>«Última alteração», como na barra do topo. Vazio numa nota que ainda não existe.</summary>
     public string LastChanged => _open is null
-        ? "Ainda não guardada"
-        : $"Última alteração: {_open.UpdatedUtc.ToLocalTime():dd/MM/yyyy HH:mm}";
+        ? Loc.Get("Notes_AindaNaoGuardada")
+        : Loc.Get("Notes_UltimaAlteracao0DdMM", _open.UpdatedUtc.ToLocalTime());
 
     public string Title
     {
@@ -97,7 +98,7 @@ public sealed partial class NotesViewModel : ObservableViewModel
     public Guid? SelectedId => _open?.Id;
 
     /// <summary>O estado da nota no topo do editor, com as mesmas palavras da Web.</summary>
-    public string StatusLine => HasUnsavedChanges ? "Por guardar" : "Sem alterações por guardar";
+    public string StatusLine => HasUnsavedChanges ? Loc.Get("Notes_PorGuardar") : Loc.Get("Notes_SemAlteracoesPorGuardar");
 
     public bool HasNoResults => _all.Count > 0 && Items.Count == 0;
 
@@ -157,7 +158,7 @@ public sealed partial class NotesViewModel : ObservableViewModel
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception exception) when (IsExpected(exception) && IsCurrentSession(session, sessionGeneration) && reloadGeneration == _reloadGeneration)
-        { Error = "Não foi possível ler as notas."; }
+        { Error = Loc.Get("Notes_NaoFoiPossivelLerAs"); }
         finally
         {
             if (sessionGeneration == _sessionGeneration && reloadGeneration == _reloadGeneration)
@@ -201,7 +202,7 @@ public sealed partial class NotesViewModel : ObservableViewModel
         _editorGeneration++;
         _open = null;
         _isNew = true;
-        Title = $"{title} (cópia)";
+        Title = Loc.Get("Notes_0Copia", title);
         LoadContent(content);
         HasUnsavedChanges = true;
         Error = null;
@@ -227,7 +228,7 @@ public sealed partial class NotesViewModel : ObservableViewModel
         {
             var note = await _notes.ReadNoteAsync(session, item.Id, cancellationToken);
             if (!IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration) return;
-            if (note is null) { Error = "Essa nota já não existe."; await ReloadAsync(); return; }
+            if (note is null) { Error = Loc.Get("Notes_EssaNotaJaNaoExiste"); await ReloadAsync(); return; }
             _open = note;
             _isNew = false;
             _title = note.Title; Changed(nameof(Title));
@@ -237,7 +238,7 @@ public sealed partial class NotesViewModel : ObservableViewModel
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception exception) when (IsExpected(exception) && IsCurrentSession(session, sessionGeneration) && editorGeneration == _editorGeneration)
-        { Error = "Não foi possível abrir a nota."; }
+        { Error = Loc.Get("Notes_NaoFoiPossivelAbrirA"); }
         finally { if (sessionGeneration == _sessionGeneration && editorGeneration == _editorGeneration) { _editorBusy = false; UpdateBusyState(); } }
     }
 
@@ -267,18 +268,18 @@ public sealed partial class NotesViewModel : ObservableViewModel
             NotifyOpenState();
             await ReloadAsync();
             if (IsCurrentSession(session, sessionGeneration) && editorGeneration == _editorGeneration)
-                _shell.SetStatus("✓ Nota guardada");
+                _shell.SetStatus(Loc.Get("Notes_NotaGuardada"));
         }
         catch (VaultConcurrencyException)
         {
             if (!IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration) return;
             // The note changed underneath this editor. Say so instead of overwriting: the other
             // version is as much the user's work as this one.
-            Error = "Esta nota foi alterada noutro sítio. Fecha e volta a abrir para ver a versão atual.";
+            Error = Loc.Get("Notes_EstaNotaFoiAlteradaNoutro");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception exception) when (IsExpected(exception) && IsCurrentSession(session, sessionGeneration) && editorGeneration == _editorGeneration)
-        { Error = "Não foi possível guardar a nota."; }
+        { Error = Loc.Get("Notes_NaoFoiPossivelGuardarA"); }
         finally { if (sessionGeneration == _sessionGeneration && editorGeneration == _editorGeneration) { _editorBusy = false; UpdateBusyState(); } }
     }
 
@@ -289,7 +290,7 @@ public sealed partial class NotesViewModel : ObservableViewModel
         var sessionGeneration = _sessionGeneration;
         var editorGeneration = _editorGeneration;
         var open = _open;
-        if (!await _dialogs.ConfirmAsync($"Apagar a nota “{open.Title}”? Esta ação não pode ser anulada.", confirmLabel: "Apagar nota")) return;
+        if (!await _dialogs.ConfirmAsync(Loc.Get("Notes_ApagarANota0Esta", open.Title), confirmLabel: Loc.Get("Notes_ApagarNota"))) return;
         if (cancellationToken.IsCancellationRequested || !IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration || IsBusy) return;
 
         _editorBusy = true;
@@ -301,12 +302,12 @@ public sealed partial class NotesViewModel : ObservableViewModel
             if (!IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration) return;
             await CloseInternalAsync();
             await ReloadAsync();
-            if (IsCurrentSession(session, sessionGeneration)) _shell.SetStatus("Nota apagada");
+            if (IsCurrentSession(session, sessionGeneration)) _shell.SetStatus(Loc.Get("Notes_NotaApagada"));
         }
-        catch (VaultConcurrencyException) { if (IsCurrentSession(session, sessionGeneration)) Error = "Esta nota foi alterada noutro sítio e não foi eliminada."; }
+        catch (VaultConcurrencyException) { if (IsCurrentSession(session, sessionGeneration)) Error = Loc.Get("Notes_EstaNotaFoiAlteradaNoutro2"); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception exception) when (IsExpected(exception) && IsCurrentSession(session, sessionGeneration))
-        { Error = "Não foi possível apagar a nota."; }
+        { Error = Loc.Get("Notes_NaoFoiPossivelApagarA"); }
         finally { if (sessionGeneration == _sessionGeneration) { _editorBusy = false; UpdateBusyState(); } }
     }
 
@@ -315,8 +316,8 @@ public sealed partial class NotesViewModel : ObservableViewModel
         if (_shell.Session is not { IsUnlocked: true } session || !IsOpen || _exports is null || _picker is null) return;
         var sessionGeneration = _sessionGeneration;
         var editorGeneration = _editorGeneration;
-        if (!await _dialogs.ConfirmAsync("A exportação grava o texto Markdown em claro fora do cofre. Essa cópia deixa de estar protegida pelo PocketVault.",
-            title: "Exportar nota ou rascunho?", confirmLabel: "Escolher destino")) return;
+        if (!await _dialogs.ConfirmAsync(Loc.Get("Notes_AExportacaoGravaOTexto"),
+            title: Loc.Get("Notes_ExportarNotaOuRascunho"), confirmLabel: Loc.Get("Documents_EscolherDestino"))) return;
         if (cancellationToken.IsCancellationRequested || !IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration || IsBusy) return;
         var destination = _picker.PickExportDestination("nota.md");
         if (string.IsNullOrWhiteSpace(destination)) return;
@@ -329,16 +330,16 @@ public sealed partial class NotesViewModel : ObservableViewModel
             try { await session.RunAsync(token => _exports.ExportAsync(note, destination, false, token), cancellationToken); }
             catch (PocketVault.Core.Documents.DocumentExportConflictException)
             {
-                if (!await _dialogs.ConfirmAsync("Já existe um ficheiro nesse destino. Substituí-lo pela exportação em claro?", confirmLabel: "Substituir")) return;
+                if (!await _dialogs.ConfirmAsync(Loc.Get("NotesTools_JaExisteUmFicheiroNesse"), confirmLabel: Loc.Get("Notes_Substituir"))) return;
                 if (cancellationToken.IsCancellationRequested || !IsCurrentSession(session, sessionGeneration) || editorGeneration != _editorGeneration) return;
                 await session.RunAsync(token => _exports.ExportAsync(note, destination, true, token), cancellationToken);
             }
             if (IsCurrentSession(session, sessionGeneration) && editorGeneration == _editorGeneration)
-                _shell.SetStatus("✓ Markdown exportado em claro. O rascunho continua no editor.");
+                _shell.SetStatus(Loc.Get("Notes_MarkdownExportadoEmClaroO"));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception exception) when (IsExpected(exception) && IsCurrentSession(session, sessionGeneration) && editorGeneration == _editorGeneration)
-        { Error = "Não foi possível exportar a nota. O texto foi mantido."; }
+        { Error = Loc.Get("NotesTools_NaoFoiPossivelExportarA"); }
         finally { if (sessionGeneration == _sessionGeneration && editorGeneration == _editorGeneration) { _editorBusy = false; UpdateBusyState(); } }
     }
 
@@ -367,7 +368,7 @@ public sealed partial class NotesViewModel : ObservableViewModel
     {
         if (!HasUnsavedChanges) return true;
         // As mesmas palavras do diálogo de saída da Web (título, mensagem e botão).
-        return await _dialogs.ConfirmAsync("Perdes o que escreveste. Continuar?", title: "Alterações por guardar", confirmLabel: "Continuar");
+        return await _dialogs.ConfirmAsync(Loc.Get("Notes_PerdesOQueEscrevesteContinuar"), title: Loc.Get("Notes_AlteracoesPorGuardar"), confirmLabel: Loc.Get("Import_Continuar"));
     }
 
     public void Clear()

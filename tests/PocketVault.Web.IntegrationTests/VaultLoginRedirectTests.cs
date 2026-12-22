@@ -55,7 +55,7 @@ public sealed class VaultLoginRedirectTests
         Assert.Matches("<section[^>]*data-vault-locked[^>]*\\shidden(?=[\\s>=])", page);
         Assert.Contains("data-vault-register-steps", page);
         Assert.Contains("Passos para criar a conta", page);
-        Assert.Contains("Passo 1 de 3 · Conta", page);
+        Assert.Contains("Passo 1 de 6 · Idioma", page);
         Assert.Contains(">Authenticator</li>", page);
         Assert.Contains(">Password principal</li>", page);
     }
