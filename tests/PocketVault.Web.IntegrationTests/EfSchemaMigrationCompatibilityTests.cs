@@ -41,6 +41,10 @@ public sealed class EfSchemaMigrationCompatibilityTests : IAsyncLifetime
         Assert.Equal(await ReadLegacyIdsAsync(_legacy), await ReadLegacyIdsAsync(_ef));
         Assert.Equal(SqlServerAuthSchemaMigrator.GetEfMigrationIds().Order(StringComparer.Ordinal), await ReadEfIdsAsync(_ef));
         Assert.Equal(await ReadSeedRowsAsync(_legacy), await ReadSeedRowsAsync(_ef));
+
+        // FeedbackQuestionnaireOptions: comentário vazio só é aceite no feedback; o limite de 4000 mantém-se.
+        Assert.Equal(["<sys>|(len([comment])>=(1) AND len([comment])<=(4000))|0|0"], await ReadCommentChecksAsync(_legacy));
+        Assert.Equal(["CK_feedback_submissions_comment|(len([comment])>=(1) AND len([comment])<=(4000) OR [kind]='feedback' AND len([comment])=(0))|0|0"], await ReadCommentChecksAsync(_ef));
     }
 
     [Fact]
@@ -236,6 +240,9 @@ public sealed class EfSchemaMigrationCompatibilityTests : IAsyncLifetime
         return rows.Select(row => row.Split('|')).ToDictionary(parts => parts[0], parts => int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
     }
 
+    private static Task<List<string>> ReadCommentChecksAsync(SqlServerDisposableFixture fixture) =>
+        ReadRowsAsync(fixture, "SELECT CASE WHEN is_system_named=1 THEN N'<sys>' ELSE name END, definition, CONVERT(nvarchar(4),is_disabled), CONVERT(nvarchar(4),is_not_trusted) FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.feedback_submissions') AND CHARINDEX(N'len([comment])',definition)>0;");
+
     /// <summary>
     /// Metadados comparáveis do schema: colunas (tipo, tamanho, nulidade, colação, identidade, default), chaves, índices
     /// (incluindo filtros e colunas incluídas), CHECKs, FKs, triggers e propriedades da base. Nomes gerados pelo sistema
@@ -245,8 +252,8 @@ public sealed class EfSchemaMigrationCompatibilityTests : IAsyncLifetime
     {
         var exclusion = includeEf ? "N'<none>'" : "N'__EFMigrationsHistory',N'document_upload_leases',N'document_content_purges',N'account_invites',N'beta_access_settings',N'beta_access_audit',N'pro_cloud_demo_terms',N'academic_account_onboarding',N'family_groups',N'family_memberships',N'family_invites',N'family_quota_locks',N'family_member_caps',N'family_audit',N'cloud_storage_usage',N'account_profile_photos',N'family_member_avatars',N'feedback_invitations',N'account_sharing_identities',N'account_shares',N'account_share_blocks',N'account_external_identities'";
         // Objetos introduzidos por migrations EF posteriores ao baseline, preservados nas verificações completas.
-        var efColumn = includeEf ? "" : " AND NOT (t.name=N'accounts' AND c.name IN(N'deleted_utc',N'created_utc')) AND NOT (t.name=N'pending_account_registrations' AND c.name IN(N'invite_id',N'academic_plan',N'display_name')) AND NOT (t.name=N'feedback_submissions' AND c.name IN(N'answer_insecure',N'answer_twofactor',N'answer_twofactor_why',N'answer_language',N'answer_language_why',N'submission_key_hash',N'forward_state',N'usage_context',N'guidance_needed',N'improvement_priority')) AND NOT (t.name=N'vault_state' AND c.name=N'min_cursor') AND NOT (t.name=N'desktop_account_devices' AND c.name=N'scope') AND NOT (t.name=N'desktop_account_authorization_codes' AND c.name=N'scope')";
-        var efCheck = includeEf ? "" : " AND k.name NOT IN(N'CK_accounts_deleted_tombstone',N'CK_pending_academic_plan',N'CK_account_profile_photos_size',N'CK_feedback_submissions_twofactor',N'CK_feedback_submissions_language',N'CK_feedback_submissions_forward',N'CK_feedback_submissions_comment',N'CK_account_sharing_identities_keys',N'CK_account_sharing_identities_wrapped',N'CK_account_shares_parties',N'CK_account_shares_state',N'CK_account_shares_shape',N'CK_account_share_blocks_parties') AND NOT (t.name IN(N'extension_grants',N'extension_auth_transactions',N'extension_authorization_codes') AND k.definition LIKE N'%vault.read%') AND NOT (t.name=N'feedback_submissions' AND k.is_system_named=1 AND COL_NAME(k.parent_object_id,k.parent_column_id)=N'comment')";
+        var efColumn = includeEf ? "" : " AND NOT (t.name=N'accounts' AND c.name IN(N'deleted_utc',N'created_utc')) AND NOT (t.name=N'pending_account_registrations' AND c.name IN(N'invite_id',N'academic_plan',N'display_name')) AND NOT (t.name=N'feedback_submissions' AND c.name IN(N'answer_insecure',N'answer_twofactor',N'answer_twofactor_why',N'answer_language',N'answer_language_why',N'submission_key_hash',N'forward_state',N'usage_context',N'guidance_needed',N'improvement_priority',N'area_ease',N'pain_points',N'usage_duration')) AND NOT (t.name=N'vault_state' AND c.name=N'min_cursor') AND NOT (t.name=N'desktop_account_devices' AND c.name=N'scope') AND NOT (t.name=N'desktop_account_authorization_codes' AND c.name=N'scope')";
+        var efCheck = includeEf ? "" : " AND NOT (t.name=N'feedback_submissions' AND CHARINDEX(N'len([comment])',k.definition)>0) AND k.name NOT IN(N'CK_accounts_deleted_tombstone',N'CK_pending_academic_plan',N'CK_account_profile_photos_size',N'CK_feedback_submissions_twofactor',N'CK_feedback_submissions_language',N'CK_feedback_submissions_forward',N'CK_feedback_submissions_comment',N'CK_account_sharing_identities_keys',N'CK_account_sharing_identities_wrapped',N'CK_account_shares_parties',N'CK_account_shares_state',N'CK_account_shares_shape',N'CK_account_share_blocks_parties') AND NOT (t.name IN(N'extension_grants',N'extension_auth_transactions',N'extension_authorization_codes') AND k.definition LIKE N'%vault.read%') AND NOT (t.name=N'feedback_submissions' AND k.is_system_named=1 AND COL_NAME(k.parent_object_id,k.parent_column_id)=N'comment')";
         var efIndex = includeEf ? "" : " AND NOT (t.name=N'feedback_submissions' AND i.name=N'UX_feedback_submissions_key') AND NOT (t.name=N'vault_changes' AND i.name=N'ix_vault_changes_record')";
         var excludeInviteForeignKey = includeEf ? "1=1" : "f.name<>N'FK_pending_account_registrations_invite'";
         var sql = $@"

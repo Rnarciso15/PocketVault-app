@@ -19,8 +19,8 @@ public sealed class ProductionMigrationRehearsalTests
     ];
 
     [Theory]
-    [InlineData(BaselineBuilder.ProductionBaselineTarget, 12)]
-    [InlineData(BaselineBuilder.PrePhotoBaselineTarget, 13)]
+    [InlineData(BaselineBuilder.ProductionBaselineTarget, 13)]
+    [InlineData(BaselineBuilder.PrePhotoBaselineTarget, 14)]
     public async Task Pending_migrations_preserve_every_row_and_give_the_same_schema_as_a_fresh_database(string baseline, int pendingCount)
     {
         await using var old = new SqlServerDisposableFixture();
@@ -167,7 +167,7 @@ public sealed class ProductionMigrationRehearsalTests
         await SqlServerSchemaMigrationCommand.RunAsync(fixture.ConnectionString, "Testing", null, TimeProvider.System);
         Assert.Equal(SqlServerAuthSchemaMigrator.GetEfMigrationIds().Order(StringComparer.Ordinal), await ReadHistoryAsync(fixture));
         var final = DataSnapshot.Differences(before, await DataSnapshot.CaptureAsync(fixture.ConnectionString, before));
-        Assert.Contains(final, d => d.StartsWith("__EFMigrationsHistory: 10->22", StringComparison.Ordinal));
+        Assert.Contains(final, d => d.StartsWith("__EFMigrationsHistory: 10->23", StringComparison.Ordinal));
         Assert.Equal(["__EFMigrationsHistory", "family_audit", "family_groups", "family_invites", "family_memberships"],
             final.Select(d => d[..d.IndexOf(':')]).Order(StringComparer.Ordinal).ToArray());
     }

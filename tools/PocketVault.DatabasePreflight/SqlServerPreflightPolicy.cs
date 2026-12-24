@@ -52,7 +52,8 @@ public static class SqlServerPreflightPolicy
         "20261204000500_ShareSenderBlocks",
         "20261212000100_FeedbackQuestionnaireOptions",
         "20261216000100_VaultChangesRetention",
-        "20261216000200_ExternalIdentities"
+        "20261216000200_ExternalIdentities",
+        "20261218000100_FeedbackExtendedQuestions"
     ];
 
     private static readonly HashSet<string> ExpectedTableNames = new(StringComparer.Ordinal)
