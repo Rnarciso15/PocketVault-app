@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using PocketVault.Core.Accounts;
 using PocketVault.Web.Application.Auth;
 
 namespace PocketVault.Web.Hosting;
@@ -37,7 +38,7 @@ internal static class SecurityHeadersExtensions
                     "base-uri 'self'; " +
                     "object-src 'none'; " +
                     "frame-ancestors 'none'; " +
-                    "form-action 'self'" + ExtensionRedirectSources(context) + "; " +
+                    "form-action 'self'" + ExtensionRedirectSources(context) + DesktopRedirectSource(context) + "; " +
                     (administrative || feedback ? "script-src 'self'; " : "script-src 'self' 'wasm-unsafe-eval'; ") +
                     "style-src 'self'; " +
                     "img-src 'self'; " +
@@ -77,6 +78,19 @@ internal static class SecurityHeadersExtensions
         var options = context.RequestServices.GetService<ExtensionAuthOptions>();
         if (options is null || !options.IsValid()) return string.Empty;
         return string.Concat(options.RedirectUris.Select(uri => " " + new Uri(uri).GetLeftPart(UriPartial.Authority)));
+    }
+
+    /// <summary>
+    /// O mesmo para o Desktop, que recebe o código num porto local (RFC 8252): só o porto pedido, depois de validado, e só
+    /// nas páginas de autorização do dispositivo. A CSP não aceita endereços IPv6, por isso só o 127.0.0.1 entra.
+    /// </summary>
+    private static string DesktopRedirectSource(HttpContext context)
+    {
+        if (!context.Request.Path.StartsWithSegments("/connect/desktop/authorize")) return string.Empty;
+        var redirect = context.Request.Query["redirect_uri"].ToString();
+        if (!DesktopAccountProtocol.IsValidRedirectUri(redirect)) return string.Empty;
+        var uri = new Uri(redirect);
+        return uri.Host == "127.0.0.1" ? " " + uri.GetLeftPart(UriPartial.Authority) : string.Empty;
     }
 
     private static readonly string[] PrivateAppPrefixes =

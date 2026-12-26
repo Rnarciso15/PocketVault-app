@@ -132,7 +132,7 @@ internal static class ExtensionAuthorizationEndpoints
         if (context.Items[WebAuthKeys.SessionCreatedUtc] is DateTimeOffset signedIn && DateTimeOffset.UtcNow - signedIn < RecentSignIn)
             return await ContinueAuthenticatedAsync(id, sessionAccount, context, service, antiforgery, ct);
         var tokens=antiforgery.GetAndStoreTokens(context);
-        return Html(FormPage("Confirmar acesso", "Introduza o código do autenticador para continuar.", "/connect/authorize/authenticate", id, tokens.RequestToken!, "code", "Continuar"));
+        return Html(FormPage("Confirmar acesso", "Introduz o código do autenticador para continuar.", "/connect/authorize/authenticate", id, tokens.RequestToken!, "code", "Continuar"));
     }
 
     private static async Task<IResult> AuthenticateAsync([FromForm] Guid transactionId,[FromForm] string? code, HttpContext context,
@@ -143,7 +143,7 @@ internal static class ExtensionAuthorizationEndpoints
         var transaction=await service.GetAsync(transactionId,ct);
         if(transaction is null || transaction.AccountId is not null || transaction.ClientId!=service.Options.ClientId) return Results.BadRequest();
         var result=await VerifySecondFactorAsync(context,sessionAccount,code,totp,originGuard,ct);
-        if(!result.Accepted || result.AccountId is null) return Html(FormPage("Acesso não autorizado", "Código inválido. Tente novamente.", "/connect/authorize/authenticate", transactionId, antiforgery.GetAndStoreTokens(context).RequestToken!, "code", "Continuar"),401);
+        if(!result.Accepted || result.AccountId is null) return Html(FormPage("Acesso não autorizado", "Código inválido. Tenta novamente.", "/connect/authorize/authenticate", transactionId, antiforgery.GetAndStoreTokens(context).RequestToken!, "code", "Continuar"),401);
         return await ContinueAuthenticatedAsync(transactionId,result.AccountId.Value,context,service,antiforgery,ct);
     }
 
@@ -275,7 +275,7 @@ internal static class ExtensionAuthorizationEndpoints
             var id=await service.StartManagementTransactionAsync(result.AccountId.Value,grant.GrantId,ct);
             forms.Append($"<li>{E(grant.ClientId)} — {E(grant.Scope)} <form method=\"post\" action=\"/connect/authorized-apps/revoke\"><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(tokens.RequestToken!)}\"><input type=\"hidden\" name=\"transactionId\" value=\"{id:D}\"><input type=\"hidden\" name=\"grantId\" value=\"{grant.GrantId:D}\"><button>Revogar</button></form></li>");
         }
-        return Html($"<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><title>Aplicações autorizadas</title><h1>Aplicações autorizadas</h1><ul>{forms}</ul></html>");
+        return Html(ConnectPage.Render("Aplicações autorizadas", forms.Length == 0 ? "<p>Não há aplicações com acesso à tua conta.</p>" : $"<ul>{forms}</ul>"));
     }
 
     private static async Task<IResult> RevokeGrantAsync([FromForm] Guid transactionId,[FromForm] Guid grantId,HttpContext context,ExtensionAuthorizationService service,CancellationToken ct)
@@ -329,9 +329,9 @@ internal static class ExtensionAuthorizationEndpoints
         try { var bytes=Convert.FromBase64String(value.Replace('-','+').Replace('_','/')+"="); var canonical=Convert.ToBase64String(bytes).TrimEnd('=').Replace('+','-').Replace('/','_'); return bytes.Length==32 && canonical==value; }
         catch(FormatException) { return false; }
     }
-    private static string FormPage(string title,string description,string action,Guid id,string token,string field,string button)=>$"<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>{E(title)}</title><h1>{E(title)}</h1><p>{E(description)}</p><form method=\"post\" action=\"{action}\"><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(token)}\"><input type=\"hidden\" name=\"transactionId\" value=\"{id:D}\"><label>Código do autenticador <input name=\"{field}\" inputmode=\"numeric\" autocomplete=\"one-time-code\" required></label><button>{E(button)}</button></form></html>";
-    private static string ConsentPage(ExtensionAuthTransaction t,string token)=>$"<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><title>Autorizar aplicação</title><h1>Autorizar aplicação</h1><p>A aplicação {E(t.ClientId)} pede acesso de leitura aos identificadores, cabeçalho e entradas cifradas dos seus cofres. {(t.Scope == ExtensionAuthOptions.EntryWriteScope ? "Também poderá criar e atualizar entradas de login cifradas, com a sua confirmação na extensão; não poderá apagar entradas nem escrever notas ou documentos." : "")} As entradas só podem ser decifradas no seu browser depois de desbloquear o cofre.</p><form method=\"post\" action=\"/connect/authorize/consent\"><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(token)}\"><input type=\"hidden\" name=\"transactionId\" value=\"{t.Id:D}\"><button name=\"decision\" value=\"allow\">Autorizar</button><button name=\"decision\" value=\"deny\">Cancelar</button></form></html>";
-    private static string ManagementAuthPage(string token)=>$"<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><title>Aplicações autorizadas</title><h1>Aplicações autorizadas</h1><p>Introduza o código do autenticador para gerir os acessos.</p><form method=\"post\" action=\"/connect/authorized-apps/authenticate\"><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(token)}\"><label>Código do autenticador <input name=\"code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" required></label><button>Continuar</button></form></html>";
+    private static string FormPage(string title,string description,string action,Guid id,string token,string field,string button)=>ConnectPage.Render(title,$"<p>{E(description)}</p><form method=\"post\" action=\"{action}\"><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(token)}\"><input type=\"hidden\" name=\"transactionId\" value=\"{id:D}\"><label>Código do autenticador <input name=\"{field}\" inputmode=\"numeric\" autocomplete=\"one-time-code\" required></label><button class=\"pv-connect__primary\">{E(button)}</button></form>");
+    private static string ConsentPage(ExtensionAuthTransaction t,string token)=>ConnectPage.Render("Autorizar aplicação",$"<p>A aplicação {E(t.ClientId)} pede acesso de leitura aos identificadores, cabeçalho e entradas cifradas dos teus cofres. {(t.Scope == ExtensionAuthOptions.EntryWriteScope ? "Também poderá criar e atualizar entradas de login cifradas, com a tua confirmação na extensão; não poderá apagar entradas nem escrever notas ou documentos." : "")} As entradas só podem ser decifradas no teu browser depois de desbloquear o cofre.</p><form method=\"post\" action=\"/connect/authorize/consent\"><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(token)}\"><input type=\"hidden\" name=\"transactionId\" value=\"{t.Id:D}\"><button class=\"pv-connect__primary\" name=\"decision\" value=\"allow\">Autorizar</button><button name=\"decision\" value=\"deny\">Cancelar</button></form>");
+    private static string ManagementAuthPage(string token)=>ConnectPage.Render("Aplicações autorizadas",$"<p>Introduz o código do autenticador para gerir os acessos.</p><form method=\"post\" action=\"/connect/authorized-apps/authenticate\"><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(token)}\"><label>Código do autenticador <input name=\"code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" required></label><button class=\"pv-connect__primary\">Continuar</button></form>");
     public sealed record TokenRequest([property: System.Text.Json.Serialization.JsonPropertyName("grant_type")] string GrantType,
         [property: System.Text.Json.Serialization.JsonPropertyName("code")] string Code,
         [property: System.Text.Json.Serialization.JsonPropertyName("redirect_uri")] string RedirectUri,

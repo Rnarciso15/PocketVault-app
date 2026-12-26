@@ -71,6 +71,23 @@ public sealed class ExtensionOAuthHardeningHttpTests
         Assert.Contains(expected, directives);
     }
 
+    // O Desktop recebe o código num porto local: só esse porto, e só nas páginas que o autorizam.
+    [Theory]
+    [InlineData("/connect/desktop/authorize?redirect_uri=http%3A%2F%2F127.0.0.1%3A60471%2Foauth%2Fcallback", "form-action 'self' http://127.0.0.1:60471")]
+    [InlineData("/connect/desktop/authorize?redirect_uri=https%3A%2F%2Fevil.example%2Foauth%2Fcallback", "form-action 'self'")]
+    [InlineData("/connect/desktop/authorize", "form-action 'self'")]
+    [InlineData("/login?redirect_uri=http%3A%2F%2F127.0.0.1%3A60471%2Foauth%2Fcallback", "form-action 'self'")]
+    public async Task The_desktop_authorization_page_may_submit_a_form_that_ends_at_its_loopback_port(string path, string expected)
+    {
+        await using var factory = Factory(new OAuthStore());
+        using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false, AllowAutoRedirect = false });
+
+        using var response = await client.GetAsync(path);
+
+        var directives = response.Headers.GetValues("Content-Security-Policy").Single().Split(';', StringSplitOptions.TrimEntries);
+        Assert.Contains(expected, directives);
+    }
+
     // Toda a sessão Web nasce de um segundo fator; logo a seguir ao login não se volta a pedir o código.
     [Theory]
     [InlineData(1, "Autorizar aplicação")]

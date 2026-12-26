@@ -1,0 +1,24 @@
+/* Páginas de autorização (ligar dispositivo, login da extensão): um cartão ao centro, só com tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+body.pv-connect { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; background: var(--bg-app); color: var(--text-primary); font-family: var(--font-ui); line-height: 1.65; }
+.pv-connect__card { width: min(100%, 520px); padding: 38px; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-1); overflow-wrap: anywhere; }
+.pv-connect__brand { display: flex; align-items: center; gap: 12px; margin: 0 0 24px; font-weight: 650; }
+.pv-connect h1 { margin: 0 0 16px; font-size: 1.75rem; line-height: 1.2; letter-spacing: var(--pv-font-letter-spacing-display); }
+.pv-connect p, .pv-connect li { margin: 0 0 14px; color: var(--text-secondary); }
+.pv-connect strong { color: var(--text-primary); }
+.pv-connect ul { margin: 0; padding: 0; list-style: none; }
+.pv-connect li { padding: 14px 0; border-top: 1px solid var(--border-subtle); }
+.pv-connect form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.pv-connect li form { margin-top: 10px; }
+.pv-connect label { display: grid; gap: 8px; width: 100%; color: var(--text-secondary); }
+.pv-connect input:not([type="hidden"]) { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--bg-app); color: var(--text-primary); font: inherit; font-family: var(--font-mono); font-size: 1.125rem; letter-spacing: .2em; }
+.pv-connect input:hover { border-color: var(--border-hover); }
+.pv-connect button { flex: 1 1 160px; min-height: 48px; padding: 0 20px; border: 1px solid var(--border-control); border-radius: var(--radius-control); background: transparent; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.pv-connect button:hover { background: var(--surface-2); }
+.pv-connect button.pv-connect__primary { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--pv-color-graphite-050); }
+.pv-connect button.pv-connect__primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
+.pv-connect :is(button, input):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 480px) {
+    .pv-connect__card { padding: 24px 20px; }
+    .pv-connect button { flex-basis: 100%; }
+}

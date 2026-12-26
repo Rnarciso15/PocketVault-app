@@ -149,8 +149,8 @@ internal static class DesktopAccountAuthEndpoints
     private static string E(string value) => WebUtility.HtmlEncode(value);
 
     private static string ConsentPage(DesktopAccountAuthorizationRequest request, string token) =>
-        "<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Autorizar dispositivo — PocketVault</title>"
-        + "<h1>Ligar dispositivo ao PocketVault</h1><p>Confirma que autorizas <strong>" + E(request.DeviceName)
+        ConnectPage.Render("Ligar dispositivo ao PocketVault",
+        "<p>Confirma que autorizas <strong>" + E(request.DeviceName)
         + "</strong> a consultar o perfil desta conta e o estado desta associação. Por si só, esta credencial não dá acesso a cofres, sincronização ou licenças; ligar a sincronização continua a exigir o código do teu autenticador, pedido no Desktop.</p>"
         + (DesktopAccountProtocol.AllowsProfilePhotoWrite(request.Scope)
             ? "<p>Também poderá consultar, substituir ou remover a fotografia de perfil desta conta. A fotografia é armazenada no serviço e pode ser acedida pelos administradores da base de dados. Este âmbito é opcional e pode ser recusado sem bloquear as restantes funções.</p>"
@@ -164,8 +164,8 @@ internal static class DesktopAccountAuthEndpoints
         + "<input type=\"hidden\" name=\"responseType\" value=\"code\"><input type=\"hidden\" name=\"state\" value=\"" + E(request.State) + "\">"
         + "<input type=\"hidden\" name=\"challenge\" value=\"" + E(request.Challenge) + "\"><input type=\"hidden\" name=\"challengeMethod\" value=\"S256\">"
         + "<input type=\"hidden\" name=\"scope\" value=\"" + E(request.Scope) + "\"><input type=\"hidden\" name=\"deviceId\" value=\"" + request.DeviceId.ToString("D") + "\">"
-        + "<input type=\"hidden\" name=\"deviceName\" value=\"" + E(request.DeviceName) + "\"><button name=\"decision\" value=\"allow\">Autorizar dispositivo</button>"
-        + "<button name=\"decision\" value=\"deny\">Cancelar</button></form></html>";
+        + "<input type=\"hidden\" name=\"deviceName\" value=\"" + E(request.DeviceName) + "\"><button class=\"pv-connect__primary\" name=\"decision\" value=\"allow\">Autorizar dispositivo</button>"
+        + "<button name=\"decision\" value=\"deny\">Cancelar</button></form>");
 
     private sealed record ConsentRequest(string? ClientId, string? RedirectUri, string? ResponseType, string? State,
         string? Challenge, string? ChallengeMethod, string? Scope, Guid DeviceId, string? DeviceName, string? Decision);
