@@ -21,6 +21,14 @@ internal static class AccountSharingEndpoints
         MapRoutes(app.MapGroup("/api/account/desktop/sharing").WithMetadata(new AccountAuthenticationMiddleware.DesktopAccountBearerEndpoint()), desktop: true);
     }
 
+    /// <summary>
+    /// Partilha desligada: as rotas Desktop continuam a reconhecer o bearer da conta e respondem «não existe». Sem rota, o
+    /// bearer era lido como credencial de sincronização, recebia 401 e a aplicação mandava religar a conta sem fim.
+    /// </summary>
+    public static void MapAccountSharingDisabled(this IEndpointRouteBuilder app) =>
+        app.Map("/api/account/desktop/sharing/{**path}", () => Results.NotFound())
+            .WithMetadata(new AccountAuthenticationMiddleware.DesktopAccountBearerEndpoint());
+
     private static RouteHandlerBuilder Guard(this RouteHandlerBuilder builder, bool desktop) => desktop ? builder : builder.RequirePocketVaultAntiforgery();
 
     private static void MapRoutes(RouteGroupBuilder group, bool desktop)

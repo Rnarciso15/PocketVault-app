@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using System.Globalization;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -399,12 +400,13 @@ public sealed class DesktopAccountGateway : IDesktopAccountGateway, IDesktopAcco
                     {
                         if (expected.Length != received.Length || !CryptographicOperations.FixedTimeEquals(expected, received))
                         {
-                            await RespondAsync(client, 400, "Pedido de ligação inválido. Fecha esta janela e tenta novamente.", timeout.Token).ConfigureAwait(false);
+                            await RespondAsync(client, 400, LoopbackOutcome.Failed, timeout.Token).ConfigureAwait(false);
                             continue;
                         }
                     }
                     finally { CryptographicOperations.ZeroMemory(expected); CryptographicOperations.ZeroMemory(received); }
-                    await RespondAsync(client, 200, "Podes regressar ao PocketVault.", timeout.Token).ConfigureAwait(false);
+                    await RespondAsync(client, 200, result.Error == "access_denied" ? LoopbackOutcome.Cancelled
+                        : result.Error is null && !string.IsNullOrWhiteSpace(result.Code) ? LoopbackOutcome.Linked : LoopbackOutcome.Failed, timeout.Token).ConfigureAwait(false);
                     if (result.Error == "access_denied") throw new AccountAuthorizationCancelledException();
                     if (result.Error is not null || string.IsNullOrWhiteSpace(result.Code)) throw new AccountGatewayUnavailableException();
                     return new AuthorizationCallback(result.Code, state, verifier, redirectUri);
@@ -489,10 +491,10 @@ public sealed class DesktopAccountGateway : IDesktopAccountGateway, IDesktopAcco
         catch (UriFormatException) { return null; }
     }
 
-    private static async Task RespondAsync(TcpClient client, int status, string message, CancellationToken cancellationToken)
+    private static async Task RespondAsync(TcpClient client, int status, LoopbackOutcome outcome, CancellationToken cancellationToken)
     {
-        var body = Encoding.UTF8.GetBytes("<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><title>PocketVault</title><p>" + WebUtility.HtmlEncode(message) + "</p></html>");
-        var header = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} {(status == 200 ? "OK" : "Bad Request")}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {body.Length}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n");
+        var body = Encoding.UTF8.GetBytes(LoopbackPage.Html(outcome, CultureInfo.CurrentUICulture));
+        var header = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} {(status == 200 ? "OK" : "Bad Request")}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {body.Length}\r\nCache-Control: no-store\r\nContent-Security-Policy: {LoopbackPage.ContentSecurityPolicy}\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
         await client.GetStream().WriteAsync(header, cancellationToken).ConfigureAwait(false);
         await client.GetStream().WriteAsync(body, cancellationToken).ConfigureAwait(false);
         CryptographicOperations.ZeroMemory(body);

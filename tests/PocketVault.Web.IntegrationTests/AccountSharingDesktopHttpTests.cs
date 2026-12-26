@@ -20,11 +20,11 @@ public sealed class AccountSharingDesktopHttpTests
     private const string BaseToken = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
     private static readonly Guid Account = Guid.Parse("0f3c8a52-6d19-4b7e-9a40-2c5e1b7d8f31");
 
-    private static WebApplicationFactory<Program> CreateFactory(AccountSharingHttpTests.MemoryStore store) =>
+    private static WebApplicationFactory<Program> CreateFactory(AccountSharingHttpTests.MemoryStore store, bool enabled = true) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             IsolatedWebTestHost.Configure(builder);
-            builder.UseSetting("PocketVault:Sharing:Enabled", "true");
+            builder.UseSetting("PocketVault:Sharing:Enabled", enabled ? "true" : "false");
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IDesktopAccountAuthStore>();
@@ -95,6 +95,22 @@ public sealed class AccountSharingDesktopHttpTests
         Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
         using var block = await client.SendAsync(Bearer(HttpMethod.Put, $"/api/account/desktop/sharing/blocks/{Guid.NewGuid()}", SharingToken));
         Assert.Equal(HttpStatusCode.NotFound, block.StatusCode);
+    }
+
+    // Com a partilha desligada, a aplicação tem de receber «não existe» e não «ligação expirada»: um 401 mandava religar a conta sem fim.
+    [Fact]
+    public async Task With_sharing_off_a_linked_desktop_gets_not_found_instead_of_a_rejected_credential()
+    {
+        await using var factory = CreateFactory(new AccountSharingHttpTests.MemoryStore(), enabled: false);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        foreach (var (method, path) in new[] { (HttpMethod.Get, "/api/account/desktop/sharing/me"), (HttpMethod.Get, "/api/account/desktop/sharing/shares/received"), (HttpMethod.Put, "/api/account/desktop/sharing/identity") })
+        {
+            using var linked = await client.SendAsync(Bearer(method, path, SharingToken));
+            Assert.Equal(HttpStatusCode.NotFound, linked.StatusCode);
+            using var unknown = await client.SendAsync(Bearer(method, path, new string('Z', 43)));
+            Assert.Equal(HttpStatusCode.Unauthorized, unknown.StatusCode);
+        }
     }
 
     private sealed class Devices(Dictionary<string, DesktopAccountDeviceSession> sessions) : IDesktopAccountAuthStore

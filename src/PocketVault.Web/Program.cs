@@ -427,6 +427,7 @@ app.MapDesktopAccountAuth();
 app.MapAccountProfilePhotos();
 // ADR-0100: a partilha entre contas fica DESLIGADA por omissão (rotas inexistentes -> 404) até as validações de segurança estarem concluídas.
 if (app.Configuration.GetValue<bool>("PocketVault:Sharing:Enabled")) app.MapAccountSharing();
+else app.MapAccountSharingDisabled();
 app.MapPasskeyAuth();
 // ADR-0111: entrar com Google fica DESLIGADO por omissão (rotas inexistentes -> 404) até haver credenciais do Google.
 if (app.Configuration.GetValue<bool>("PocketVault:ExternalLogin:Enabled")) app.MapExternalLogin();
