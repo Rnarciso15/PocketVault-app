@@ -179,6 +179,8 @@ public sealed class SharingViewModel : ObservableViewModel
     {
         var now = DateTimeOffset.UtcNow;
         string StateOf(bool revoked, DateTimeOffset? expires, bool accepted) => revoked ? Loc.Get("Sharing_Revogada") : expires <= now ? Loc.Get("Sharing_Expirada") : accepted ? Loc.Get("Sharing_Aceite") : Loc.Get("Sharing_Pendente");
+        // Os botões decidem-se pelos dados, nunca pelo texto traduzido do estado.
+        bool Open(DateTimeOffset? expires) => expires is null || expires > now;
         string Expiry(DateTimeOffset? expires) => expires is { } e ? e.ToLocalTime().ToString("d", System.Globalization.CultureInfo.GetCultureInfo("pt-PT")) : Loc.Get("Sharing_SemExpiracao");
         var received = await _sharing.ListReceivedAsync(ct).ConfigureAwait(true);
         var sent = await _sharing.ListSentAsync(ct).ConfigureAwait(true);
@@ -187,12 +189,12 @@ public sealed class SharingViewModel : ObservableViewModel
         foreach (var share in received)
         {
             var state = StateOf(false, share.ExpiresUtc, share.AcceptedUtc is not null);
-            Received.Add(new ReceivedShareRow(share, Loc.Get("Sharing_Conta0", Short(share.Envelope.OwnerAccountId)), state, Expiry(share.ExpiresUtc), state == "Pendente", state == "Aceite"));
+            Received.Add(new ReceivedShareRow(share, Loc.Get("Sharing_Conta0", Short(share.Envelope.OwnerAccountId)), state, Expiry(share.ExpiresUtc), Open(share.ExpiresUtc) && share.AcceptedUtc is null, Open(share.ExpiresUtc) && share.AcceptedUtc is not null));
         }
         foreach (var share in sent)
         {
             var state = StateOf(share.State == "revoked", share.ExpiresUtc, share.AcceptedUtc is not null);
-            Sent.Add(new SentShareRow(share, Loc.Get("Sharing_Conta0", Short(share.RecipientAccountId)), state, Expiry(share.ExpiresUtc), state is "Pendente" or "Aceite"));
+            Sent.Add(new SentShareRow(share, Loc.Get("Sharing_Conta0", Short(share.RecipientAccountId)), state, Expiry(share.ExpiresUtc), share.State != "revoked" && Open(share.ExpiresUtc)));
         }
         foreach (var id in blocked) Blocked.Add(new BlockedSenderRow(id, Loc.Get("Sharing_Conta0", Short(id))));
     }

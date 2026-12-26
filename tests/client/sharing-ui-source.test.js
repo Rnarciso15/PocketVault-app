@@ -33,7 +33,7 @@ test("the stylesheet only uses design-system tokens for colours and is linked by
 
 test("the vault page renders the sharing controls only when the server flag is on", async () => {
     const razor = await read("../../src/PocketVault.Web/Components/Pages/Vault.razor");
-    assert.match(razor, /private bool SharingEnabled => Configuration\.GetValue<bool>\("PocketVault:Sharing:Enabled"\)/);
+    assert.match(razor, /private bool SharingEnabled => Configuration\.GetValue<bool>\("PocketVault:Sharing:Enabled"\) && !IsLocalRoute && !IsDemoRoute;/);
     assert.match(razor, /@if \(SharingEnabled\)\s*\{\s*<button[^>]*data-vault-entry-share/);
     assert.match(razor, /@if \(SharingEnabled\)\s*\{\s*<button[^>]*data-vault-shares-open/);
 });

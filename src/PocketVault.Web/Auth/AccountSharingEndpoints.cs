@@ -15,10 +15,10 @@ internal static class AccountSharingEndpoints
     private const long MaximumBodyBytes = 1_200_000;
 
     /// <summary>Rotas Web (cookie + antiforgery) e rotas Desktop (bearer da conta com o âmbito de partilha; sem cookies nem antiforgery).</summary>
-    public static void MapAccountSharing(this WebApplication app)
+    public static void MapAccountSharing(this WebApplication app, bool desktopRoutes)
     {
         MapRoutes(app.MapGroup("/api/account/sharing"), desktop: false);
-        MapRoutes(app.MapGroup("/api/account/desktop/sharing").WithMetadata(new AccountAuthenticationMiddleware.DesktopAccountBearerEndpoint()), desktop: true);
+        if (desktopRoutes) MapRoutes(app.MapGroup("/api/account/desktop/sharing").WithMetadata(new AccountAuthenticationMiddleware.DesktopAccountBearerEndpoint()), desktop: true);
     }
 
     /// <summary>

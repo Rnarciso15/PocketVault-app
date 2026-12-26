@@ -1461,7 +1461,7 @@ Ctrl+click to open</value></data>
   <data name="Sharing_SelecionaPrimeiroACredencialA" xml:space="preserve"><value>First select the credential to share (in Passwords).</value></data>
   <data name="Sharing_SemEspacoNaQuotaDa" xml:space="preserve"><value>No room in your account's quota.</value></data>
   <data name="Sharing_SemExpiracao" xml:space="preserve"><value>no expiry</value></data>
-  <data name="Sharing_VaisPartilhar0UtilizadorE" xml:space="preserve"><value>You are about to share "{0}" (username and password) with account {1}. The person will be able to see and use the credential. You can revoke the share, but you can't delete copies the person has already made.</value></data>
+  <data name="Sharing_VaisPartilhar0UtilizadorE" xml:space="preserve"><value>You are about to share "{0}" (name, username, password and website; notes are not sent) with account {1}. The person will be able to see and use the credential. You can revoke the share, but you can't delete copies the person has already made.</value></data>
   <data name="Sharing_VerCredencial" xml:space="preserve"><value>View credential</value></data>
   <data name="Sharing_VerificaORemetenteAntesDe" xml:space="preserve"><value>Verify the sender before accepting (safety number or code).</value></data>
   <data name="Sharing_VerificaPrimeiroAIdentidadeDesta" xml:space="preserve"><value>First verify this person's identity.</value></data>

@@ -16,8 +16,8 @@ const TEXT = {
         changedBlock: "A identidade criptográfica desta pessoa mudou desde a última verificação. Pode ser uma reinstalação ou rotação legítima, mas também uma tentativa de substituição. Novas partilhas estão bloqueadas até verificares de novo o número de segurança por outro canal.",
         unverifiedBlock: "Antes da primeira partilha tens de verificar a identidade desta pessoa. O servidor não prova quem ela é.",
         validity: "Validade", noExpiry: "Sem expiração", days7: "7 dias", days30: "30 dias",
-        shareSummary: (name, who) => `Vais partilhar «${name}» (utilizador e password) com a conta ${who}. A pessoa poderá ver e usar a credencial. Podes revogar a partilha, mas não podes apagar cópias que a pessoa já tenha feito.`,
-        shareNow: "Partilhar agora", shared: "Partilha enviada. Fica pendente até a pessoa a aceitar.",
+        shareSummary: (name, who) => `Vais partilhar «${name}» (nome, utilizador, password e website) com a conta ${who}. A pessoa poderá ver e usar a credencial. Podes revogar a partilha, mas não podes apagar cópias que a pessoa já tenha feito.`,
+        shareNow: "Partilhar agora", includeNotes: "Incluir também as notas desta credencial", shared: "Partilha enviada. Fica pendente até a pessoa a aceitar.",
         myCode: "O meu código de contacto", copy: "Copiar", copied: "Copiado", received: "Partilhados comigo", sent: "Partilhados por mim", pending: "Convites pendentes",
         none: "Nada por aqui.", from: "De", to: "Para", account: "Conta", status: "Estado", expires: "Expira", noExpiryShort: "sem expiração",
         statePending: "Pendente", stateAccepted: "Aceite", stateRevoked: "Revogada", stateExpired: "Expirada", accept: "Aceitar", decline: "Rejeitar", revoke: "Revogar", verifySender: "Verificar remetente",
@@ -44,8 +44,8 @@ const TEXT = {
         changedBlock: "This person's cryptographic identity has changed since you last verified it. It may be a legitimate reinstall or rotation, but also a substitution attempt. New shares are blocked until you verify the safety number again over another channel.",
         unverifiedBlock: "Before the first share you must verify this person's identity. The server does not prove who they are.",
         validity: "Validity", noExpiry: "No expiry", days7: "7 days", days30: "30 days",
-        shareSummary: (name, who) => `You are about to share “${name}” (username and password) with account ${who}. They will be able to view and use the credential. You can revoke the share, but you cannot delete copies they already made.`,
-        shareNow: "Share now", shared: "Share sent. It stays pending until the person accepts it.",
+        shareSummary: (name, who) => `You are about to share “${name}” (name, username, password and website) with account ${who}. They will be able to view and use the credential. You can revoke the share, but you cannot delete copies they already made.`,
+        shareNow: "Share now", includeNotes: "Also include this credential's notes", shared: "Share sent. It stays pending until the person accepts it.",
         myCode: "My contact code", copy: "Copy", copied: "Copied", received: "Shared with me", sent: "Shared by me", pending: "Pending invitations",
         none: "Nothing here.", from: "From", to: "To", account: "Account", status: "Status", expires: "Expires", noExpiryShort: "no expiry",
         statePending: "Pending", stateAccepted: "Accepted", stateRevoked: "Revoked", stateExpired: "Expired", accept: "Accept", decline: "Decline", revoke: "Revoke", verifySender: "Verify sender",
@@ -172,15 +172,18 @@ export function createSharingUi({ doc, client, root = doc.body, clipboard = glob
                 const validity = h("select", { id: "pv-share-validity" },
                     h("option", { value: "", text: t.noExpiry }), h("option", { value: "7", text: t.days7 }), h("option", { value: "30", text: t.days30 }));
                 const go = h("button", { type: "button", class: "pv-button pv-button--primary", text: t.shareNow });
+                const notes = h("input", { type: "checkbox", id: "pv-share-notes" });
                 go.addEventListener("click", () => void withBusyButton(go, t.working, async () => {
                     feedback.replaceChildren(status(t.working));
                     try {
-                        await client.shareCredential({ entry, contact, expiresInDays: validity.value ? Number(validity.value) : null });
+                        await client.shareCredential({ entry, contact, expiresInDays: validity.value ? Number(validity.value) : null, includeNotes: notes.checked });
                         area.replaceChildren(); feedback.replaceChildren(status(t.shared, "is-ok"));
                     } catch (error) { feedback.replaceChildren(status(message(error), "is-error")); }
                 }));
                 area.append(safetyBlock(contact), h("label", { for: "pv-share-validity", text: t.validity }), validity,
-                    h("p", { class: "pv-share__help", text: t.shareSummary(entry.name ?? "", short(contact.identity.accountId) + "…") }), go);
+                    h("p", { class: "pv-share__help", text: t.shareSummary(entry.name ?? "", short(contact.identity.accountId) + "…") }));
+                if (entry.notes) area.append(h("label", { for: "pv-share-notes", class: "pv-share__check" }, notes, h("span", { text: t.includeNotes })));
+                area.append(go);
             };
             find.addEventListener("click", () => void withBusyButton(find, t.working, async () => {
                 feedback.replaceChildren(status(t.working)); area.replaceChildren();

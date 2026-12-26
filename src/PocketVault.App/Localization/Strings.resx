@@ -1461,7 +1461,7 @@ Ctrl+clique para abrir</value></data>
   <data name="Sharing_SelecionaPrimeiroACredencialA" xml:space="preserve"><value>Seleciona primeiro a credencial a partilhar (em Entradas).</value></data>
   <data name="Sharing_SemEspacoNaQuotaDa" xml:space="preserve"><value>Sem espaço na quota da tua conta.</value></data>
   <data name="Sharing_SemExpiracao" xml:space="preserve"><value>sem expiração</value></data>
-  <data name="Sharing_VaisPartilhar0UtilizadorE" xml:space="preserve"><value>Vais partilhar «{0}» (utilizador e password) com a conta {1}. A pessoa poderá ver e usar a credencial. Podes revogar a partilha, mas não podes apagar cópias que a pessoa já tenha feito.</value></data>
+  <data name="Sharing_VaisPartilhar0UtilizadorE" xml:space="preserve"><value>Vais partilhar «{0}» (nome, utilizador, password e website; as notas não são enviadas) com a conta {1}. A pessoa poderá ver e usar a credencial. Podes revogar a partilha, mas não podes apagar cópias que a pessoa já tenha feito.</value></data>
   <data name="Sharing_VerCredencial" xml:space="preserve"><value>Ver credencial</value></data>
   <data name="Sharing_VerificaORemetenteAntesDe" xml:space="preserve"><value>Verifica o remetente antes de aceitar (número de segurança ou código).</value></data>
   <data name="Sharing_VerificaPrimeiroAIdentidadeDesta" xml:space="preserve"><value>Verifica primeiro a identidade desta pessoa.</value></data>

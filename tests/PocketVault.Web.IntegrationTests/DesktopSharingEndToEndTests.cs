@@ -39,6 +39,7 @@ public sealed class DesktopSharingEndToEndTests : IAsyncLifetime
         {
             IsolatedWebTestHost.Configure(builder);
             builder.UseSetting("PocketVault:Sharing:Enabled", "true");
+            builder.UseSetting("PocketVault:Sharing:DesktopEnabled", "true");
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IDesktopAccountAuthStore>();

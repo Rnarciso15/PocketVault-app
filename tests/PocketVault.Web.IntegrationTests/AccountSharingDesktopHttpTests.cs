@@ -20,11 +20,12 @@ public sealed class AccountSharingDesktopHttpTests
     private const string BaseToken = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
     private static readonly Guid Account = Guid.Parse("0f3c8a52-6d19-4b7e-9a40-2c5e1b7d8f31");
 
-    private static WebApplicationFactory<Program> CreateFactory(AccountSharingHttpTests.MemoryStore store, bool enabled = true) =>
+    private static WebApplicationFactory<Program> CreateFactory(AccountSharingHttpTests.MemoryStore store, bool enabled = true, bool desktop = true) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             IsolatedWebTestHost.Configure(builder);
             builder.UseSetting("PocketVault:Sharing:Enabled", enabled ? "true" : "false");
+            builder.UseSetting("PocketVault:Sharing:DesktopEnabled", desktop ? "true" : "false");
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IDesktopAccountAuthStore>();
@@ -111,6 +112,17 @@ public sealed class AccountSharingDesktopHttpTests
             using var unknown = await client.SendAsync(Bearer(method, path, new string('Z', 43)));
             Assert.Equal(HttpStatusCode.Unauthorized, unknown.StatusCode);
         }
+    }
+
+    // A partilha na Web pode estar ligada com a do Desktop desligada: versões antigas enviavam as notas sem avisar.
+    [Fact]
+    public async Task The_desktop_routes_need_their_own_switch()
+    {
+        await using var factory = CreateFactory(new AccountSharingHttpTests.MemoryStore(), enabled: true, desktop: false);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var response = await client.SendAsync(Bearer(HttpMethod.Get, "/api/account/desktop/sharing/me", SharingToken));
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private sealed class Devices(Dictionary<string, DesktopAccountDeviceSession> sessions) : IDesktopAccountAuthStore

@@ -774,7 +774,8 @@
     [Inject] private Microsoft.Extensions.Hosting.IHostEnvironment HostEnvironment { get; set; } = default!;
     // ADR-0100: partilha entre contas desligada por omissão; o mesmo interruptor liga as rotas e esta interface.
     private bool PwnedRelayEnabled => Configuration.GetValue<bool>("PocketVault:Security:PwnedRelayEnabled");
-    private bool SharingEnabled => Configuration.GetValue<bool>("PocketVault:Sharing:Enabled");
+    // Nunca na demonstração nem no cofre local: publicariam uma identidade cifrada com a chave errada.
+    private bool SharingEnabled => Configuration.GetValue<bool>("PocketVault:Sharing:Enabled") && !IsLocalRoute && !IsDemoRoute;
     private bool AcademicRegistrationEnabled => PocketVault.Web.Billing.AcademicRegistrationSetting.IsEnabled(Configuration, HostEnvironment);
     // /entrar e /criar-conta são ecrãs do mesmo documento que /vault (a password principal do registo só existe em memória
     // e é consumida sem recarregar; ADR-0065, emenda técnica). /login é o nome antigo e continua a abrir a entrada.

@@ -223,9 +223,9 @@ public sealed partial class EntriesWorkspaceViewModel : ObservableViewModel
     public string CategoryFilter { get => _categoryFilter; set { if (!_updatingCategories && value is not null && Set(ref _categoryFilter, value)) _ = ReloadEntriesSafeAsync(); } }
     public EntryListItem? SelectedItem { get; private set; }
     public bool HasSelectedEntry => _selectedEntry is not null;
-    /// <summary>A entrada selecionada, na forma que a partilha cifra; nula sem seleção. Não regista nem guarda o conteúdo.</summary>
+    /// <summary>A entrada selecionada, na forma que a partilha cifra; nula sem seleção. As notas não seguem. Não regista nem guarda o conteúdo.</summary>
     internal PocketVault.Application.Sharing.SharedCredential? CurrentSharedCredential() =>
-        _selectedEntry is { } e ? new PocketVault.Application.Sharing.SharedCredential(e.Name, e.Username, e.Password, e.Url, e.Notes) : null;
+        _selectedEntry is { } e ? new PocketVault.Application.Sharing.SharedCredential(e.Name, e.Username, e.Password, e.Url, null) : null;
     public bool IsCreating => _isCreating;
     public bool ShowEditor => _isCreating || HasSelectedEntry;
     public bool ShowEditorPlaceholder => !ShowEditor;

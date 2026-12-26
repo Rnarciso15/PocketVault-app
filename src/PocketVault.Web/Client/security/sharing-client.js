@@ -178,19 +178,20 @@ export function createSharingClient({ session, fetchImpl = globalThis.fetch.bind
         return describeContact(sender.identity);
     }
 
-    function contentOf(entry) {
-        const allowed = ["name", "username", "password", "url", "notes"];
+    // As notas podem guardar códigos de recuperação ou PIN: só seguem quando a pessoa o pede.
+    function contentOf(entry, includeNotes) {
+        const allowed = includeNotes ? ["name", "username", "password", "url", "notes"] : ["name", "username", "password", "url"];
         const content = {};
         for (const key of allowed) if (typeof entry[key] === "string" && entry[key] !== "") content[key] = entry[key];
         return encoder.encode(JSON.stringify(content));
     }
 
     /** Partilha uma credencial (visualizar e usar). Recusa contactos não verificados ou com identidade alterada. */
-    async function shareCredential({ entry, contact, expiresInDays = null }) {
+    async function shareCredential({ entry, contact, expiresInDays = null, includeNotes = false }) {
         requireReady();
         const fresh = await trust.evaluate(contact.identity);
         if (!trust.canShare(fresh.state)) throw new SharingClientError(fresh.state === "changed" ? "identity-changed" : "contact-unverified", 0);
-        const content = contentOf(entry);
+        const content = contentOf(entry, includeNotes);
         const shareId = crypto.randomUUID();
         // Formato 2: a expiração (segundos Unix) e as versões de chave vão assinadas; o servidor guarda exatamente isto.
         const expiresUnix = expiresInDays ? Math.floor(now() / 1000) + expiresInDays * 86_400 : 0;

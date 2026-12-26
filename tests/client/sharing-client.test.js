@@ -89,7 +89,8 @@ test("two accounts share a credential end to end, with explicit verification on 
     const sender = await bob.client.lookupSender(ALICE);
     assert.equal(sender.safetyNumber, contact.safetyNumber, "as duas contas veem o mesmo número de segurança");
     await bob.client.confirmContact(sender.identity);
-    assert.deepEqual(await bob.client.open(received), credential);
+    const { notes, ...semNotas } = credential;
+    assert.deepEqual(await bob.client.open(received), semNotas, "as notas não seguem sem pedido");
     assert.equal(await bob.client.accept(shareId), true);
     assert.equal((await alice.client.listSent())[0].state, "accepted");
 });
@@ -223,4 +224,17 @@ test("rotating the recipient's identity declines the received shares made obsole
     assert.equal((await bob.client.listReceived()).length, 1);
     await bob.client.rotateIdentity();
     assert.equal((await bob.client.listReceived()).length, 0, "a partilha com a chave antiga foi recusada");
+});
+
+test("notes travel only when the person asks for them", async () => {
+    const server = createFakeServer();
+    const alice = await person(server, ALICE), bob = await person(server, BOB);
+    await alice.client.ensureIdentity();
+    await bob.client.ensureIdentity();
+    const contact = await alice.client.lookupContact(await bob.client.ownContactCode());
+    await alice.client.confirmContact(contact.identity);
+    await alice.client.shareCredential({ entry: credential, contact: await alice.client.lookupContact(await bob.client.ownContactCode()), includeNotes: true });
+    await bob.client.confirmContact((await bob.client.lookupSender(ALICE)).identity);
+    const [received] = await bob.client.listReceived();
+    assert.deepEqual(await bob.client.open(received), credential);
 });
