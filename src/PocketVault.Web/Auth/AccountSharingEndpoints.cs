@@ -15,10 +15,21 @@ internal static class AccountSharingEndpoints
     private const long MaximumBodyBytes = 1_200_000;
 
     /// <summary>Rotas Web (cookie + antiforgery) e rotas Desktop (bearer da conta com o âmbito de partilha; sem cookies nem antiforgery).</summary>
-    public static void MapAccountSharing(this WebApplication app, bool desktopRoutes)
+    public static void MapAccountSharing(this WebApplication app, bool desktopRoutes, Guid initialVaultId)
     {
         MapRoutes(app.MapGroup("/api/account/sharing"), desktop: false);
-        if (desktopRoutes) MapRoutes(app.MapGroup("/api/account/desktop/sharing").WithMetadata(new AccountAuthenticationMiddleware.DesktopAccountBearerEndpoint()), desktop: true);
+        if (!desktopRoutes) return;
+        var desktop = app.MapGroup("/api/account/desktop/sharing").WithMetadata(new AccountAuthenticationMiddleware.DesktopAccountBearerEndpoint());
+        // Versões que não confirmam o cofre nem deixam as notas de fora não enviam este cabeçalho e continuam sem partilha.
+        desktop.AddEndpointFilter(async (context, next) =>
+            context.HttpContext.Request.Headers["X-PocketVault-Sharing-Client"] == "2" ? await next(context) : Results.NotFound());
+        MapRoutes(desktop, desktop: true);
+        // O mesmo cofre que a Web abre para a conta (AccountVault).
+        desktop.MapGet("/vault", async (HttpContext context, VaultAuthorizationService authorization, CancellationToken ct) =>
+            !TryAccount(context, out var account) ? Results.Unauthorized()
+                : await authorization.FindOwnedVaultIdAsync(account, initialVaultId, ct).ConfigureAwait(false) is { } vaultId
+                    ? Results.Ok(new { vaultId }) : Results.NotFound())
+            .RequireRateLimiting(AccountRateLimitPolicies.VaultReadsPolicy);
     }
 
     /// <summary>

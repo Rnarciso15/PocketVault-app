@@ -429,7 +429,7 @@ app.MapAccountProfilePhotos();
 var sharingEnabled = app.Configuration.GetValue<bool>("PocketVault:Sharing:Enabled");
 // As rotas Desktop têm chave própria: versões anteriores da aplicação enviavam as notas sem avisar.
 var desktopSharing = sharingEnabled && app.Configuration.GetValue<bool>("PocketVault:Sharing:DesktopEnabled");
-if (sharingEnabled) app.MapAccountSharing(desktopSharing);
+if (sharingEnabled) app.MapAccountSharing(desktopSharing, initialVaultId);
 if (!desktopSharing) app.MapAccountSharingDisabled();
 app.MapPasskeyAuth();
 // ADR-0111: entrar com Google fica DESLIGADO por omissão (rotas inexistentes -> 404) até haver credenciais do Google.

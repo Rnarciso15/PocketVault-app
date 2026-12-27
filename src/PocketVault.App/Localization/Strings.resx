@@ -1394,6 +1394,7 @@ Ctrl+clique para abrir</value></data>
   <data name="Sharing_AIdentidadeDestaPessoaMudou2" xml:space="preserve"><value>A identidade desta pessoa mudou: verifica-a de novo antes de continuar.</value></data>
   <data name="Sharing_AIdentidadeDevolvidaNaoCorresponde" xml:space="preserve"><value>A identidade devolvida não corresponde ao código. Não foi confiada.</value></data>
   <data name="Sharing_AIdentidadeMudouNoutroDispositivo" xml:space="preserve"><value>A identidade mudou noutro dispositivo. Atualiza e tenta de novo.</value></data>
+  <data name="Sharing_OCofreAbertoNaoEOda" xml:space="preserve"><value>A partilha na aplicação ainda não funciona com este cofre, que não é o da tua conta na Web. Usa a partilha no site.</value></data>
   <data name="Sharing_ALigacaoDaContaExpirou" xml:space="preserve"><value>A ligação da conta expirou. Liga de novo a conta.</value></data>
   <data name="Sharing_APalavraPasseSoPode" xml:space="preserve"><value>A password só pode ser usada a partir da credencial partilhada; esta vista fecha ao bloquear o cofre.</value></data>
   <data name="Sharing_APartilhaDiretaEntreContas" xml:space="preserve"><value>A partilha direta entre contas é opcional e exige a conta ligada.</value></data>

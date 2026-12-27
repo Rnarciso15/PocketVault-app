@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Rodrigo Narciso
+using PocketVault.Application.Sharing;
 using PocketVault.Core.Lifecycle;
 using PocketVault.Core.Sharing;
 using PocketVault.Core.Vaults;
@@ -12,10 +13,10 @@ namespace PocketVault.Application.Vaults;
 /// </summary>
 public sealed class SessionSharingKeyProvider(IApplicationOperationCoordinator operations, Func<IVaultSession?> session)
 {
-    public Task<byte[]> DeriveWrapKeyAsync(Guid accountId, CancellationToken cancellationToken = default)
+    public Task<SharingWrapKey> DeriveWrapKeyAsync(Guid accountId, CancellationToken cancellationToken = default)
     {
         var current = session() as VaultSession ?? throw new VaultLockedException();
         return operations.ExecuteAsync(ApplicationOperationCatalog.VaultRead,
-            token => current.RunWithAccessAsync((access, _) => Task.FromResult(SharingIdentityCodec.DeriveWrapKey(access.VaultKey, accountId)), token), cancellationToken);
+            token => current.RunWithAccessAsync((access, _) => Task.FromResult(new SharingWrapKey(access.Header.VaultId, SharingIdentityCodec.DeriveWrapKey(access.VaultKey, accountId))), token), cancellationToken);
     }
 }

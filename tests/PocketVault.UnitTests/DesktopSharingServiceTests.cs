@@ -28,12 +28,16 @@ public sealed class DesktopSharingServiceTests
         public readonly Dictionary<Guid, (SharingPublicIdentity Identity, byte[] Wrapped)> Identities = [];
         public readonly Dictionary<Guid, (ShareEnvelope Envelope, DateTimeOffset Created, DateTimeOffset? Accepted, bool Revoked)> Shares = [];
         public readonly HashSet<(Guid Blocker, Guid Sender)> Blocks = [];
+        /// <summary>Cofre que o servidor atribui a cada conta; sem entrada, a conta não tem cofre na nuvem.</summary>
+        public readonly Dictionary<Guid, Guid> Vaults = [];
         public Gateway For(Guid account) => new(this, account);
     }
 
     private sealed class Gateway(FakeServer server, Guid account) : IDesktopSharingGateway
     {
         public Task<Guid> GetAccountAsync(DesktopAccountCredential c, CancellationToken ct) => Task.FromResult(account);
+        public Task<Guid?> GetAccountVaultAsync(DesktopAccountCredential c, CancellationToken ct) =>
+            Task.FromResult(server.Vaults.TryGetValue(account, out var vault) ? vault : (Guid?)null);
         public Task<RemoteOwnIdentity?> GetOwnIdentityAsync(DesktopAccountCredential c, CancellationToken ct) =>
             Task.FromResult(server.Identities.TryGetValue(account, out var i) ? new RemoteOwnIdentity(i.Identity, i.Wrapped) : null);
         public Task<bool> PutIdentityAsync(DesktopAccountCredential c, SharingPublicIdentity identity, byte[] wrapped, CancellationToken ct)
@@ -79,14 +83,59 @@ public sealed class DesktopSharingServiceTests
         public Task<bool> UnblockAsync(DesktopAccountCredential c, Guid sender, CancellationToken ct) => Task.FromResult(server.Blocks.Remove((account, sender)));
     }
 
-    private static DesktopSharingService Person(FakeServer server, Guid account, byte[]? vault = null, IContactTrustStore? pins = null)
+    // Nos testes, o cofre da conta tem o mesmo identificador que a conta; os outros casos passam openVault.
+    private static DesktopSharingService Person(FakeServer server, Guid account, byte[]? vault = null, IContactTrustStore? pins = null, Guid? openVault = null)
     {
         var key = vault ?? RandomNumberGenerator.GetBytes(32);
+        server.Vaults.TryAdd(account, account);
         return new(server.For(account), pins ?? new Pins(), _ => Task.FromResult<DesktopAccountCredential?>(new DesktopAccountCredential(Guid.NewGuid(), "synthetic-token", DateTimeOffset.UtcNow.AddDays(1))),
-            (id, _) => Task.FromResult(SharingIdentityCodec.DeriveWrapKey(key, id)));
+            (id, _) => Task.FromResult(new SharingWrapKey(openVault ?? account, SharingIdentityCodec.DeriveWrapKey(key, id))));
     }
 
     private static byte[] Vault() => RandomNumberGenerator.GetBytes(32);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Another_open_vault_never_publishes_an_identity(bool accountHasCloudVault)
+    {
+        var server = new FakeServer();
+        var alice = Person(server, AliceId, openVault: Guid.NewGuid());
+        if (!accountHasCloudVault) server.Vaults.Remove(AliceId);
+
+        var error = await Assert.ThrowsAsync<SharingException>(() => alice.EnsureIdentityAsync(default));
+
+        Assert.Equal("vault-not-account", error.Code);
+        Assert.Empty(server.Identities);
+        Assert.False(alice.IsReady);
+    }
+
+    [Fact]
+    public async Task Another_open_vault_cannot_rotate_the_identity_of_the_account()
+    {
+        var server = new FakeServer();
+        await Person(server, AliceId).EnsureIdentityAsync(default);
+        var before = server.Identities[AliceId].Identity;
+        var other = Person(server, AliceId, openVault: Guid.NewGuid());
+
+        var error = await Assert.ThrowsAsync<SharingException>(() => other.RotateIdentityAsync(default));
+
+        Assert.Equal("vault-not-account", error.Code);
+        Assert.Same(before, server.Identities[AliceId].Identity);
+    }
+
+    [Fact]
+    public async Task A_cached_identity_is_dropped_when_the_account_vault_no_longer_matches()
+    {
+        var server = new FakeServer();
+        var alice = Person(server, AliceId);
+        await alice.EnsureIdentityAsync(default);
+        server.Vaults[AliceId] = Guid.NewGuid();
+
+        await Assert.ThrowsAsync<SharingException>(() => alice.EnsureIdentityAsync(default));
+
+        Assert.False(alice.IsReady);
+    }
     private static async Task<(DesktopSharingService Alice, DesktopSharingService Bob, FakeServer Server)> Pair()
     {
         var server = new FakeServer();

@@ -15,7 +15,7 @@ namespace PocketVault.Application.Sharing;
 /// </summary>
 public sealed class DesktopSharingService(IDesktopSharingGateway gateway, IContactTrustStore trust,
     Func<CancellationToken, Task<DesktopAccountCredential?>> credentials,
-    Func<Guid, CancellationToken, Task<byte[]>> wrapKeyProvider, TimeProvider? time = null)
+    Func<Guid, CancellationToken, Task<SharingWrapKey>> wrapKeyProvider, TimeProvider? time = null)
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
     private readonly TimeProvider _time = time ?? TimeProvider.System;
@@ -33,12 +33,14 @@ public sealed class DesktopSharingService(IDesktopSharingGateway gateway, IConta
     /// <summary>Cria a identidade na primeira utilização ou recupera-a do blob cifrado (novo dispositivo, reinstalação, mudança da password). Nunca substitui uma existente em silêncio.</summary>
     public async Task<SharingIdentityState> EnsureIdentityAsync(CancellationToken ct)
     {
-        if (_own is not null) return SharingIdentityState.Ready;
         var credential = await CredentialAsync(ct).ConfigureAwait(false);
-        _account = await gateway.GetAccountAsync(credential, ct).ConfigureAwait(false);
-        var wrapKey = await wrapKeyProvider(_account, ct).ConfigureAwait(false);
+        var account = await gateway.GetAccountAsync(credential, ct).ConfigureAwait(false);
+        if (account != _account) Lock();
+        _account = account;
+        var wrapKey = await AccountWrapKeyAsync(credential, ct).ConfigureAwait(false);
         try
         {
+            if (_own is not null) return SharingIdentityState.Ready;
             var remote = await gateway.GetOwnIdentityAsync(credential, ct).ConfigureAwait(false);
             if (remote is null) return await PublishAsync(credential, 1, wrapKey, ct).ConfigureAwait(false);
             if (remote.WrappedPrivate is null) return SharingIdentityState.Unrecoverable;
@@ -48,12 +50,28 @@ public sealed class DesktopSharingService(IDesktopSharingGateway gateway, IConta
         finally { CryptographicOperations.ZeroMemory(wrapKey); }
     }
 
+    /// <summary>
+    /// A identidade fica embrulhada com uma chave do cofre aberto: se não for o cofre da conta, a Web não a recupera e substituí-la
+    /// revoga partilhas. Por isso nada se cria, recupera ou roda com outro cofre.
+    /// </summary>
+    private async Task<byte[]> AccountWrapKeyAsync(DesktopAccountCredential credential, CancellationToken ct)
+    {
+        var accountVault = await gateway.GetAccountVaultAsync(credential, ct).ConfigureAwait(false);
+        var wrap = await wrapKeyProvider(_account, ct).ConfigureAwait(false);
+        if (accountVault == wrap.VaultId) return wrap.Key;
+        CryptographicOperations.ZeroMemory(wrap.Key);
+        Lock();
+        throw new SharingException("vault-not-account");
+    }
+
     /// <summary>Nova identidade (versão seguinte): o servidor revoga as partilhas enviadas com a anterior. Ação explícita da pessoa.</summary>
     public async Task<SharingIdentityState> RotateIdentityAsync(CancellationToken ct)
     {
         var credential = await CredentialAsync(ct).ConfigureAwait(false);
-        _account = await gateway.GetAccountAsync(credential, ct).ConfigureAwait(false);
-        var wrapKey = await wrapKeyProvider(_account, ct).ConfigureAwait(false);
+        var account = await gateway.GetAccountAsync(credential, ct).ConfigureAwait(false);
+        if (account != _account) Lock();
+        _account = account;
+        var wrapKey = await AccountWrapKeyAsync(credential, ct).ConfigureAwait(false);
         try
         {
             var current = await gateway.GetOwnIdentityAsync(credential, ct).ConfigureAwait(false);

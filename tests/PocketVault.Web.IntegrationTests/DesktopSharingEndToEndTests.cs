@@ -47,6 +47,8 @@ public sealed class DesktopSharingEndToEndTests : IAsyncLifetime
                 {
                     [AliceToken] = Session(_accounts.AccountA), [BobToken] = Session(_accounts.AccountB)
                 }));
+                services.RemoveAll<IAuthStore>();
+                services.AddSingleton<IAuthStore>(_ => new SqlServerAuthStore(_fixture.ConnectionString));
                 services.RemoveAll<ServerSharing.ISharingStore>();
                 services.AddSingleton<ServerSharing.ISharingStore>(_ => new SqlServerSharingStore(_fixture.ConnectionString));
                 services.RemoveAll<ServerSharing.SharingService>();
@@ -90,10 +92,11 @@ public sealed class DesktopSharingEndToEndTests : IAsyncLifetime
 
     private DesktopSharingService Person(string token, byte[] vault)
     {
+        var vaultId = token == AliceToken ? _accounts.VaultA : _accounts.VaultB;
         var gateway = new DesktopSharingGateway(new Endpoint(), _factory.Server.CreateHandler());
         _gateways.Add(gateway);
         return new DesktopSharingService(gateway, new Pins(), _ => Task.FromResult<DesktopAccountCredential?>(new DesktopAccountCredential(Guid.NewGuid(), token, DateTimeOffset.UtcNow.AddDays(1))),
-            (id, _) => Task.FromResult(SharingIdentityCodec.DeriveWrapKey(vault, id)));
+            (id, _) => Task.FromResult(new SharingWrapKey(vaultId, SharingIdentityCodec.DeriveWrapKey(vault, id))));
     }
 
     [Fact]

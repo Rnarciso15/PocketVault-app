@@ -1394,6 +1394,7 @@ Ctrl+click to open</value></data>
   <data name="Sharing_AIdentidadeDestaPessoaMudou2" xml:space="preserve"><value>This person's identity has changed: verify it again before continuing.</value></data>
   <data name="Sharing_AIdentidadeDevolvidaNaoCorresponde" xml:space="preserve"><value>The identity returned does not match the code. It was not trusted.</value></data>
   <data name="Sharing_AIdentidadeMudouNoutroDispositivo" xml:space="preserve"><value>The identity changed on another device. Refresh and try again.</value></data>
+  <data name="Sharing_OCofreAbertoNaoEOda" xml:space="preserve"><value>Sharing in the app does not work with this vault yet, because it is not the vault of your Web account. Use sharing on the website.</value></data>
   <data name="Sharing_ALigacaoDaContaExpirou" xml:space="preserve"><value>The account connection has expired. Connect the account again.</value></data>
   <data name="Sharing_APalavraPasseSoPode" xml:space="preserve"><value>The password can only be used from the shared credential; this view closes when the vault is locked.</value></data>
   <data name="Sharing_APartilhaDiretaEntreContas" xml:space="preserve"><value>Direct sharing between accounts is optional and requires the account to be connected.</value></data>

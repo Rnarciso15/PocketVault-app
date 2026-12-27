@@ -46,6 +46,8 @@ public sealed class DesktopSharingGateway : IDesktopSharingGateway, IDisposable
         var request = new HttpRequestMessage(method, new Uri(origin, Root + path));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential.AccessToken);
         request.Headers.CacheControl = new CacheControlHeaderValue { NoStore = true };
+        // O servidor só aceita as versões que confirmam o cofre da conta e não enviam notas.
+        request.Headers.Add("X-PocketVault-Sharing-Client", "2");
         if (body is not null) request.Content = JsonContent.Create(body, options: Options);
         return request;
     }
@@ -86,6 +88,9 @@ public sealed class DesktopSharingGateway : IDesktopSharingGateway, IDisposable
     /// <summary>Sonda da funcionalidade: com <c>PocketVault:Sharing:Enabled=false</c> as rotas não existem (404), o que não é uma falha do serviço.</summary>
     public async Task<Guid> GetAccountAsync(DesktopAccountCredential credential, CancellationToken ct) =>
         (await ReadAsync<MeDto>("/me", credential, ct).ConfigureAwait(false))?.AccountId ?? throw new SharingException("sharing-disabled");
+
+    public async Task<Guid?> GetAccountVaultAsync(DesktopAccountCredential credential, CancellationToken ct) =>
+        (await ReadAsync<VaultDto>("/vault", credential, ct).ConfigureAwait(false))?.VaultId;
 
     public async Task<RemoteOwnIdentity?> GetOwnIdentityAsync(DesktopAccountCredential credential, CancellationToken ct)
     {
@@ -149,6 +154,7 @@ public sealed class DesktopSharingGateway : IDesktopSharingGateway, IDisposable
     public Task<bool> UnblockAsync(DesktopAccountCredential credential, Guid senderAccountId, CancellationToken ct) => ActAsync(HttpMethod.Delete, $"/blocks/{senderAccountId}", credential, ct);
 
     private sealed record MeDto(Guid AccountId);
+    private sealed record VaultDto(Guid VaultId);
     private sealed record ErrorDto(string? Error);
     private sealed record BlockDto(Guid AccountId);
     private sealed record IdentityDto(Guid AccountId, string SigningPublicKey, string EncapsulationPublicKey, int KeyVersion, string SelfSignature, string? WrappedPrivate);

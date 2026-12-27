@@ -3,6 +3,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Reflection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,8 @@ public sealed class AccountSharingDesktopHttpTests
     private const string BaseToken = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
     private static readonly Guid Account = Guid.Parse("0f3c8a52-6d19-4b7e-9a40-2c5e1b7d8f31");
 
+    private static readonly Guid Vault = Guid.Parse("7d1c2b3a-4f5e-4d6c-8b9a-0a1b2c3d4e5f");
+
     private static WebApplicationFactory<Program> CreateFactory(AccountSharingHttpTests.MemoryStore store, bool enabled = true, bool desktop = true) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
@@ -34,6 +37,9 @@ public sealed class AccountSharingDesktopHttpTests
                     [SharingToken] = Session(DesktopAccountProtocol.SharingScope),
                     [BaseToken] = Session(DesktopAccountProtocol.Scope)
                 }));
+                // Só o serviço de autorização de cofres usa o duplo; a autenticação dos pedidos fica como estava.
+                services.RemoveAll<VaultAuthorizationService>();
+                services.AddSingleton(new VaultAuthorizationService(OwnedVaultStore.Create(Account, Vault)));
                 services.RemoveAll<ISharingStore>();
                 services.AddSingleton<ISharingStore>(store);
                 services.RemoveAll<SharingService>();
@@ -41,12 +47,32 @@ public sealed class AccountSharingDesktopHttpTests
             });
         });
 
+    /// <summary>Só responde à pergunta «qual é o cofre da conta»; qualquer outra leitura falha o teste.</summary>
+    public class OwnedVaultStore : DispatchProxy
+    {
+        private Guid _account, _vault;
+
+        public static IAuthStore Create(Guid account, Guid vault)
+        {
+            var proxy = DispatchProxy.Create<IAuthStore, OwnedVaultStore>();
+            var store = (OwnedVaultStore)proxy;
+            store._account = account; store._vault = vault;
+            return proxy;
+        }
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) =>
+            targetMethod?.Name == nameof(IAuthStore.FindOwnedVaultIdAsync)
+                ? Task.FromResult((Guid)args![0]! == _account ? _vault : (Guid?)null)
+                : throw new NotSupportedException(targetMethod?.Name);
+    }
+
     private static DesktopAccountDeviceSession Session(string scope) =>
         new(Account, Guid.NewGuid(), "Synthetic device", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddDays(1), scope);
 
     private static HttpRequestMessage Bearer(HttpMethod method, string path, string token, object? body = null)
     {
         var request = new HttpRequestMessage(method, path);
+        request.Headers.Add("X-PocketVault-Sharing-Client", "2");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (body is not null) request.Content = JsonContent.Create(body);
         return request;
@@ -69,7 +95,9 @@ public sealed class AccountSharingDesktopHttpTests
         {
             using var noScope = await client.SendAsync(Bearer(HttpMethod.Get, path, BaseToken));
             Assert.Equal(HttpStatusCode.Unauthorized, noScope.StatusCode);
-            using var anonymous = await client.GetAsync(path);
+            using var unauthenticated = new HttpRequestMessage(HttpMethod.Get, path);
+            unauthenticated.Headers.Add("X-PocketVault-Sharing-Client", "2");
+            using var anonymous = await client.SendAsync(unauthenticated);
             Assert.True(anonymous.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden, path);
         }
         // O bearer da conta não é aceite pelas rotas Web (só cookie), nem o cookie pelas Desktop.
@@ -77,6 +105,7 @@ public sealed class AccountSharingDesktopHttpTests
         Assert.True(onWeb.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
         using var cookieOnDesktop = new HttpRequestMessage(HttpMethod.Get, "/api/account/desktop/sharing/me");
         cookieOnDesktop.Headers.Add("Cookie", "__Host-PocketVault-Session=synthetic-session");
+        cookieOnDesktop.Headers.Add("X-PocketVault-Sharing-Client", "2");
         using var cookieResponse = await client.SendAsync(cookieOnDesktop);
         Assert.True(cookieResponse.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
         Assert.Equal(0, store.Calls);
@@ -112,6 +141,36 @@ public sealed class AccountSharingDesktopHttpTests
             using var unknown = await client.SendAsync(Bearer(method, path, new string('Z', 43)));
             Assert.Equal(HttpStatusCode.Unauthorized, unknown.StatusCode);
         }
+    }
+
+    // A aplicação só cria a identidade de partilha com o cofre da conta aberto: o servidor diz-lhe qual é.
+    [Fact]
+    public async Task The_desktop_learns_the_vault_of_its_own_account()
+    {
+        await using var factory = CreateFactory(new AccountSharingHttpTests.MemoryStore());
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var vault = await client.SendAsync(Bearer(HttpMethod.Get, "/api/account/desktop/sharing/vault", SharingToken));
+        Assert.Equal(HttpStatusCode.OK, vault.StatusCode);
+        Assert.Contains(Vault.ToString(), await vault.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        using var noScope = await client.SendAsync(Bearer(HttpMethod.Get, "/api/account/desktop/sharing/vault", BaseToken));
+        Assert.Equal(HttpStatusCode.Unauthorized, noScope.StatusCode);
+    }
+
+    // As versões que não confirmam o cofre nem deixam as notas de fora não se identificam e continuam sem partilha.
+    [Fact]
+    public async Task A_desktop_build_without_the_vault_check_gets_not_found()
+    {
+        var store = new AccountSharingHttpTests.MemoryStore();
+        await using var factory = CreateFactory(store);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var old = new HttpRequestMessage(HttpMethod.Get, "/api/account/desktop/sharing/me");
+        old.Headers.Authorization = new AuthenticationHeaderValue("Bearer", SharingToken);
+        using var response = await client.SendAsync(old);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(0, store.Calls);
     }
 
     // A partilha na Web pode estar ligada com a do Desktop desligada: versões antigas enviavam as notas sem avisar.

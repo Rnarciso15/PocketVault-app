@@ -19,6 +19,8 @@ public enum CreateShareResult { Created, RecipientUnavailable, SentLimitReached,
 public interface IDesktopSharingGateway
 {
     Task<Guid> GetAccountAsync(DesktopAccountCredential credential, CancellationToken cancellationToken);
+    /// <summary>Cofre que a Web abre para esta conta; <c>null</c> se a conta não tiver cofre na nuvem.</summary>
+    Task<Guid?> GetAccountVaultAsync(DesktopAccountCredential credential, CancellationToken cancellationToken);
     Task<RemoteOwnIdentity?> GetOwnIdentityAsync(DesktopAccountCredential credential, CancellationToken cancellationToken);
     /// <summary>Publica uma identidade; <c>false</c> em conflito de versão.</summary>
     Task<bool> PutIdentityAsync(DesktopAccountCredential credential, SharingPublicIdentity identity, byte[] wrappedPrivate, CancellationToken cancellationToken);
@@ -52,6 +54,9 @@ public sealed record ContactInfo(SharingPublicIdentity Identity, ContactTrust Tr
 
 /// <summary>Campos partilhados de uma credencial (as mesmas chaves JSON da Web, para as duas plataformas se abrirem entre si).</summary>
 public sealed record SharedCredential(string? Name, string? Username, string? Password, string? Url, string? Notes);
+
+/// <summary>Chave de embrulho e o cofre de onde foi derivada, obtidos no mesmo acesso à sessão.</summary>
+public sealed record SharingWrapKey(Guid VaultId, byte[] Key);
 
 public sealed class SharingException(string code) : Exception(code)
 {

@@ -127,6 +127,7 @@ public sealed class SharingViewModel : ObservableViewModel
     private static string Describe(string code) => code switch
     {
         "sharing-disabled" => Loc.Get("Sharing_APartilhaEntreContasNao"),
+        "vault-not-account" => Loc.Get("Sharing_OCofreAbertoNaoEOda"),
         "invalid-code" => Loc.Get("Sharing_OCodigoDeContactoNao"),
         "self" => Loc.Get("Sharing_EsseCodigoEOTeu"),
         "contact-unavailable" => Loc.Get("Sharing_NaoFoiPossivelEncontrarEssa"),
